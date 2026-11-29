@@ -8,6 +8,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'role_management_card.dart';
 
 class UserDetailScreen extends StatefulWidget {
   final UserModel? initialUser;
@@ -150,6 +151,15 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                 _infoRow("Registration Reason", user.registrationReason ?? "-"),
                 _infoRow("Date Joined", AppDate.dateTime(user.dateJoined)),
               ],
+            ),
+
+            const SizedBox(height: 16),
+
+            /// Role Management: one-time Buyer / Seller -> Buyer & Seller conversion (Admin / Super Admin).
+            RoleManagementCard(
+              key: ValueKey('role-${user.id}-${user.role}'),
+              userId: user.id,
+              onConverted: _fetchDetailedData,
             ),
 
             const SizedBox(height: 16),
