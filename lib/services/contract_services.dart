@@ -11,11 +11,22 @@ class ContractService {
   /// ===============================
   /// [delivery] = "in_transit" / "completed" asks the server for contracts by their challan's delivery
   /// status: the same rule the dashboard cards count with.
-  static Future<List<ContractModel>> fetchContracts({bool silent = false, String? delivery}) async {
+  /// [tab] = "active" (in progress) / "completed" / null (every status, older behaviour); [filters] are the
+  /// server filters: date_field (start / completion), date_from, date_to, category, branch, status, sort.
+  static Future<List<ContractModel>> fetchContracts({
+    bool silent = false,
+    String? delivery,
+    String? tab,
+    Map<String, String> filters = const {},
+  }) async {
+    final query = <String, String>{
+      if ((delivery ?? '').isNotEmpty) 'delivery': delivery!,
+      if ((tab ?? '').isNotEmpty) 'tab': tab!,
+      for (final entry in filters.entries)
+        if (entry.value.trim().isNotEmpty) entry.key: entry.value.trim(),
+    };
     final response = await ApiClient.get(
-      endpoint: (delivery ?? '').isEmpty
-          ? ApiUrls.contracts
-          : '${ApiUrls.contracts}?delivery=${Uri.encodeQueryComponent(delivery!)}',
+      endpoint: query.isEmpty ? ApiUrls.contracts : '${ApiUrls.contracts}?${Uri(queryParameters: query).query}',
       requireAuth: true,
       suppressErrorDialog: silent,
     );

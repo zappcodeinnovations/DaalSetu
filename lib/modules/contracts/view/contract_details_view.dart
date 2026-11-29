@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:daalsetu/utils/app_date.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:daalsetu/modules/downloads/service/downloads_service.dart';
@@ -236,12 +237,42 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                   _item('Created By', _withId(contract.createdByUserName, contract.createdByUserId)),
                   _item('Assigned Sub Admin', _withId(contract.assignedSubAdminName, contract.assignedSubAdminId)),
                 ]),
+              if (contract.qualityTags.isNotEmpty ||
+                  contract.sellerBranch.isNotEmpty ||
+                  contract.buyerBranch.isNotEmpty)
+                _section('Product Details', [
+                  if (contract.qualityTags.isNotEmpty) _item('Quality Tags', contract.qualityTags.join(', ')),
+                  if (contract.sellerBranch.isNotEmpty) _item('Seller Branch', contract.sellerBranch),
+                  if (contract.buyerBranch.isNotEmpty) _item('Buyer Branch', contract.buyerBranch),
+                ]),
               _section('Timeline', [
                 _item('Created', _date(contract.createdAt)),
                 _item('Confirmed', _date(contract.confirmedAt)),
                 if (contract.readyForLoadingAt.isNotEmpty)
                   _item('Ready For Loading', _date(contract.readyForLoadingAt)),
                 _item('Updated', _date(contract.updatedAt)),
+                // Start, expected and actual completion are kept apart (expected is only the plan).
+                _item('Start Date', AppDate.date(contract.timeline['start_date'])),
+                _item(
+                  'Expected Completion',
+                  '${AppDate.date(contract.timeline['expected_completion_date'])}'
+                      '${contract.timeline['is_overdue'] == true ? ' (overdue)' : ''}',
+                ),
+                _item('Completed At', AppDate.dateTime(contract.timeline['completed_at'])),
+                if ('${contract.timeline['duration_label'] ?? ''}'.isNotEmpty)
+                  _item('Duration', '${contract.timeline['duration_label']}'),
+              ]),
+              _section('Activity History', [
+                if (contract.activity.isEmpty)
+                  _item('Activity', 'No activity recorded yet.')
+                else
+                  for (final row in contract.activity)
+                    _item(
+                      AppDate.dateTime(row['at']),
+                      row['action'] == 'status_changed'
+                          ? 'Status: ${row['from_status_label'] ?? '-'} → ${row['to_status_label'] ?? '-'} (${row['by'] ?? 'System'})'
+                          : '${row['note'] ?? row['action']} (${row['by'] ?? 'System'})',
+                    ),
               ]),
             ],
           ),

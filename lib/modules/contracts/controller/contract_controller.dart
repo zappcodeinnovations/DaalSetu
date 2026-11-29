@@ -43,6 +43,31 @@ class ContractController extends GetxController {
   /// "in_transit" while the In Transit tab is open (the server applies the dashboard's rule), else null.
   String? deliveryFilter;
 
+  /// Contract Management tabs: "active" (in progress) or "completed".
+  final contractTab = 'active'.obs;
+
+  /// Server filters: date_field (start / completion), date_from, date_to, category, sort.
+  final contractFilters = <String, String>{}.obs;
+
+  void selectTab(String tab) {
+    if (contractTab.value == tab) return;
+    contractTab.value = tab;
+    fetchContracts();
+  }
+
+  void applyFilters(Map<String, String> filters) {
+    contractFilters
+      ..clear()
+      ..addAll({for (final e in filters.entries) if (e.value.trim().isNotEmpty) e.key: e.value.trim()});
+    fetchContracts();
+  }
+
+  void clearFilters() {
+    if (contractFilters.isEmpty) return;
+    contractFilters.clear();
+    fetchContracts();
+  }
+
   bool _refetchAfter = false;
 
   Future<void> fetchContracts({bool silent = false}) async {
@@ -57,7 +82,13 @@ class ContractController extends GetxController {
     try {
       if (!silent) isLoading.value = true;
 
-      final result = await ContractService.fetchContracts(silent: silent, delivery: deliveryFilter);
+      final result = await ContractService.fetchContracts(
+        silent: silent,
+        delivery: deliveryFilter,
+        // The In Transit chip lists every in-transit contract (the dashboard's rule), whatever the tab.
+        tab: deliveryFilter == null ? contractTab.value : null,
+        filters: Map<String, String>.from(contractFilters),
+      );
 
       if (!isClosed) contracts.assignAll(result);
     } catch (e) {

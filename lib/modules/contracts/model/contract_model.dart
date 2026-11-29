@@ -44,6 +44,18 @@ class ContractModel {
   final String? readyForLoadingAt;
   final bool? hasDeliveryChallan;
 
+  /// Contract Management timeline from the server: start, expected / actual completion, last update, duration.
+  final Map<String, dynamic> timeline;
+  int? get categoryId => int.tryParse('${timeline['_category_id'] ?? ''}');
+
+  String get startDate => '${timeline['start_date'] ?? ''}';
+  String get expectedCompletionDate => '${timeline['expected_completion_date'] ?? ''}';
+  String get completedAt => '${timeline['completed_at'] ?? ''}';
+  String get lastUpdatedAt => '${timeline['last_updated_at'] ?? ''}';
+  String get durationLabel => '${timeline['duration_label'] ?? ''}';
+  String get statusLabel => '${timeline['status_label'] ?? status}';
+  bool get isOverdue => timeline['is_overdue'] == true;
+
   ContractModel({
     required this.id,
     required this.productTitle,
@@ -78,6 +90,7 @@ class ContractModel {
     this.transporterVisibleAt,
     this.readyForLoadingAt,
     this.hasDeliveryChallan,
+    this.timeline = const {},
   });
 
   factory ContractModel.fromJson(Map<String, dynamic> json) {
@@ -137,6 +150,10 @@ class ContractModel {
       productBrand: text('product_brand_name'),
       transporterVisibleAt: text('transporter_visible_at').isNotEmpty ? text('transporter_visible_at') : null,
       readyForLoadingAt: text('ready_for_loading_at').isNotEmpty ? text('ready_for_loading_at') : null,
+      timeline: {
+        if (json['timeline'] is Map) ...Map<String, dynamic>.from(json['timeline'] as Map),
+        '_category_id': json['category_id'] ?? (json['product'] is Map ? json['product']['category'] : null),
+      },
       hasDeliveryChallan: json['has_delivery_challan'] == true ||
           json['delivery_challan_id'] != null ||
           json['delivery_challan'] != null ||

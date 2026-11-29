@@ -57,6 +57,10 @@ void main() {
   testWidgets(
       'Bug 3: ContractsScreen has Reserved filter and shows RESERVED badge when activeBidCount > 0',
       (WidgetTester tester) async {
+    // Tall screen: both cards in view below the Active / Completed tabs and the filters.
+    tester.view.physicalSize = const Size(450, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
     final controller = _MockContractController();
     controller.contracts.assignAll([
       ContractModel(

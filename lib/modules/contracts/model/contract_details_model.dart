@@ -88,6 +88,20 @@ class ContractDetailModel {
   /// party, can_select, selected, current_company_id, options, *_company_name.
   final Map<String, dynamic> billCompany;
 
+  /// Contract Management: timeline (start / expected / actual completion), activity history, quality tags,
+  /// brand and both parties' branches, as the server sends them.
+  final Map<String, dynamic> management;
+
+  Map<String, dynamic> get timeline =>
+      management['timeline'] is Map ? Map<String, dynamic>.from(management['timeline'] as Map) : const {};
+  List<Map<String, dynamic>> get activity => [
+        for (final row in (management['activity'] as List? ?? const []))
+          if (row is Map) Map<String, dynamic>.from(row),
+      ];
+  List<String> get qualityTags => [for (final t in (management['quality_tags'] as List? ?? const [])) '$t'];
+  String get sellerBranch => '${management['seller_branch'] ?? ''}';
+  String get buyerBranch => '${management['buyer_branch'] ?? ''}';
+
   ContractDetailModel({
     required this.id,
     required this.contractId,
@@ -166,6 +180,7 @@ class ContractDetailModel {
     this.deliveryChallanNumber,
     this.deliveryPeriod = '',
     this.billCompany = const {},
+    this.management = const {},
   });
 
   factory ContractDetailModel.fromJson(Map<String, dynamic> json) {
@@ -323,6 +338,10 @@ class ContractDetailModel {
       billCompany: json['bill_company'] is Map
           ? Map<String, dynamic>.from(json['bill_company'] as Map)
           : const {},
+      management: {
+        for (final key in const ['timeline', 'activity', 'quality_tags', 'seller_branch', 'buyer_branch'])
+          if (json[key] != null) key: json[key],
+      },
     );
   }
 

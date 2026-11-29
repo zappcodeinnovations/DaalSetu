@@ -89,6 +89,21 @@ void main() {
             submitted = jsonDecode(request.body) as Map<String, dynamic>;
             return http.Response(jsonEncode({'success': true}), 201);
           }
+          // The form lists only the buyer's approved categories (requirement form options).
+          if (request.url.queryParameters['view'] == 'form_options') {
+            return http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'categories': [
+                    {'id': 1, 'category_name': 'Chana'},
+                  ],
+                  'branches': [],
+                },
+              }),
+              200,
+            );
+          }
           if (request.url.path.contains('parent-dropdown')) {
             return http.Response(
               jsonEncode({

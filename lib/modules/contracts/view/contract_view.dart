@@ -11,6 +11,7 @@ import './contract_details_view.dart';
 import '../../admin_catalog/view/transport_bids_sheet.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/utils/app_date.dart';
 
 class ContractsScreen extends StatefulWidget {
   final String? initialFilter;
@@ -49,13 +50,36 @@ class _ContractsScreenState extends State<ContractsScreen> {
   final selectedContracts = <int>{}.obs;
   final isSelectionMode = false.obs;
   // Backend contract statuses: active, reserved (or active with bids), in_transit, received, completed, cancelled.
-  final filters = const ['All', 'Active', 'Reserved', 'In Transit', 'Received', 'Completed', 'Cancelled'];
+  static const _allFilters = ['All', 'Active', 'Reserved', 'In Transit', 'Received', 'Completed', 'Cancelled'];
+  static const _activeFilters = ['All', 'Active', 'Reserved', 'In Transit', 'Received'];
+
+  /// Status chips of the open tab: Active (in progress) / Completed (none) / All (every status).
+  List<String> get filters {
+    switch (controller.contractTab.value) {
+      case 'completed':
+        return const [];
+      case 'all':
+        return _allFilters;
+      default:
+        return _activeFilters;
+    }
+  }
   String _userRole = '';
 
   @override
   void initState() {
     super.initState();
     selectedFilter = (widget.initialFilter ?? 'All').obs;
+    // Dashboard links open the matching tab: Completed -> Completed tab, Cancelled -> All, others -> Active.
+    final initialTab = switch (selectedFilter.value) {
+      'Completed' => 'completed',
+      'Cancelled' => 'all',
+      _ => 'active',
+    };
+    if (initialTab == 'completed') selectedFilter.value = 'All';
+    if (controller.contractTab.value != initialTab) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.selectTab(initialTab));
+    }
     _loadRole();
     // Opened from the dashboard's In Transit card: ask for the same contracts the card counted.
     if (selectedFilter.value == 'In Transit') {
@@ -107,6 +131,141 @@ class _ContractsScreenState extends State<ContractsScreen> {
       }).toList();
     }
     return contracts;
+  }
+
+  /// Filters on both tabs: start / completion date range, category and sort (applied by the server).
+  Future<void> _openFilters() async {
+    final current = Map<String, String>.from(controller.contractFilters);
+    String dateField = current['date_field'] ?? 'start';
+    String? dateFrom = current['date_from'];
+    String? dateTo = current['date_to'];
+    String? category = current['category'];
+    String sort = current['sort'] ?? '';
+    final categories = <String, String>{
+      for (final c in controller.contracts)
+        if (c.categoryId != null && c.productCategory.isNotEmpty) '${c.categoryId}': c.productCategory,
+    };
+    if (category != null && !categories.containsKey(category)) categories[category] = 'Selected category';
+    final completedTab = controller.contractTab.value == 'completed';
+
+    Future<String?> pickDate(String? value) async {
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: DateTime.tryParse(value ?? '') ?? DateTime.now(),
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2100),
+      );
+      return picked == null ? value : picked.toIso8601String().substring(0, 10);
+    }
+
+    final result = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Filters', style: Theme.of(sheetContext).textTheme.titleMedium),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: dateField,
+                decoration: const InputDecoration(labelText: 'Date', border: OutlineInputBorder()),
+                items: [
+                  const DropdownMenuItem(value: 'start', child: Text('Start date')),
+                  DropdownMenuItem(
+                    value: 'completion',
+                    child: Text(completedTab ? 'Completion date' : 'Expected completion'),
+                  ),
+                ],
+                onChanged: (v) => setSheet(() => dateField = v ?? 'start'),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.date_range_outlined, size: 18),
+                      label: Text(dateFrom == null ? 'From' : AppDate.date(dateFrom)),
+                      onPressed: () async {
+                        final v = await pickDate(dateFrom);
+                        setSheet(() => dateFrom = v);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.date_range_outlined, size: 18),
+                      label: Text(dateTo == null ? 'To' : AppDate.date(dateTo)),
+                      onPressed: () async {
+                        final v = await pickDate(dateTo);
+                        setSheet(() => dateTo = v);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: category,
+                decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('All categories')),
+                  for (final e in categories.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+                ],
+                onChanged: (v) => setSheet(() => category = (v ?? '').isEmpty ? null : v),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: sort,
+                decoration: const InputDecoration(labelText: 'Sort by', border: OutlineInputBorder()),
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('Default')),
+                  DropdownMenuItem(value: 'newest', child: Text('Newest')),
+                  DropdownMenuItem(value: 'oldest', child: Text('Oldest')),
+                  DropdownMenuItem(value: 'updated', child: Text('Recently updated')),
+                ],
+                onChanged: (v) => setSheet(() => sort = v ?? ''),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(sheetContext, <String, String>{}),
+                      child: const Text('Clear Filters'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(sheetContext, <String, String>{
+                        if (dateFrom != null || dateTo != null) 'date_field': dateField,
+                        if (dateFrom != null) 'date_from': dateFrom!,
+                        if (dateTo != null) 'date_to': dateTo!,
+                        if (category != null) 'category': category!,
+                        if (sort.isNotEmpty) 'sort': sort,
+                      }),
+                      child: const Text('Apply'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (result == null) return;
+    if (result.isEmpty) {
+      controller.clearFilters();
+    } else {
+      controller.applyFilters(result);
+    }
   }
 
   @override
@@ -195,6 +354,45 @@ class _ContractsScreenState extends State<ContractsScreen> {
         body: Column(
           children: [
             Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Obx(
+                      () => SegmentedButton<String>(
+                        key: const Key('contract-tabs'),
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(value: 'active', label: Text('Active Contracts')),
+                          ButtonSegment(value: 'completed', label: Text('Completed')),
+                          ButtonSegment(value: 'all', label: Text('All')),
+                        ],
+                        selected: {controller.contractTab.value},
+                        onSelectionChanged: (value) {
+                          selectedFilter.value = 'All';
+                          controller.deliveryFilter = null;
+                          controller.selectTab(value.first);
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Obx(
+                    () => IconButton.filledTonal(
+                      key: const Key('contract-filters'),
+                      tooltip: 'Filters',
+                      onPressed: _openFilters,
+                      icon: Badge(
+                        isLabelVisible: controller.contractFilters.isNotEmpty,
+                        label: Text('${controller.contractFilters.length}'),
+                        child: const Icon(Icons.tune_rounded),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
               child: TextField(
                 controller: searchController,
@@ -210,7 +408,9 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 ),
               ),
             ),
-            SizedBox(
+            Obx(() => filters.isEmpty
+                ? const SizedBox.shrink()
+                : SizedBox(
               height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
@@ -231,7 +431,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   );
                 },
               ),
-            ),
+            )),
             const SizedBox(height: 10),
             Expanded(
               child: Obx(() {
@@ -375,6 +575,17 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 Icons.tag_rounded,
                 'Contract ID',
                 _text(contract.contractId),
+              ),
+              const SizedBox(height: 6),
+              // Start -> expected (or actual) completion, and the last update.
+              _infoLine(
+                Icons.event_outlined,
+                'Timeline',
+                contract.completedAt.isNotEmpty
+                    ? '${AppDate.date(contract.startDate)} → Completed ${AppDate.dateTime(contract.completedAt)}'
+                        '${contract.durationLabel.isEmpty ? '' : ' (${contract.durationLabel})'}'
+                    : '${AppDate.date(contract.startDate)} → Expected ${AppDate.date(contract.expectedCompletionDate)}'
+                        '${contract.isOverdue ? ' (overdue)' : ''} · Updated ${AppDate.dateTime(contract.lastUpdatedAt)}',
               ),
               const Divider(height: 18),
               Row(
