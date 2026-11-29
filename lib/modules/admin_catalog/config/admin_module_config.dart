@@ -50,12 +50,14 @@ class AdminFieldConfig {
     this.derivedFrom,
     this.derivedKey,
     this.defaultLoader,
+    this.readOnly = false,
     this.dependsOn,
     this.dependentOptionsLoader,
     this.sendEmptyAsNull = false,
   });
 
   final String key;
+  final bool readOnly;
 
   /// Choices that depend on another field's value (e.g. a transporter's own drivers). The loader gets that
   /// field's current value and the id of the record being edited (null for a new one); picking a new parent
@@ -407,6 +409,7 @@ class AdminModules {
           'Branch Ref Code',
           // Pre-filled with the creator's own branch code, like the web form.
           defaultLoader: loadOwnBranchCode,
+          readOnly: true,
         ),
         AdminFieldConfig(
           'company_id',

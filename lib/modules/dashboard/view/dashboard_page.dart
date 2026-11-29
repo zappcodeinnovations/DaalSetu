@@ -13,6 +13,7 @@ import '../../profile/controller/profile_controller.dart';
 import '../../../theme/glass_widgets.dart';
 import '../../../routes/app_routes.dart';
 import '../../admin_notifications/controller/admin_notification_controller.dart';
+import '../../admin_catalog/view/admin_module_list_screen.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../nav_bar/controller/nav_controller.dart';
 import 'admin_overview_kpis_view.dart';
@@ -664,15 +665,15 @@ class AdminDashboardScreen extends StatelessWidget {
             value: '${kpis.branches}',
             subtitle: 'Admins active: ${kpis.adminsActive}',
             icon: IconlyLight.category,
-            // Same as the web card: the branch requests page.
-            onTap: () => Get.toNamed(AppRoutes.adminModule('branch_requests')),
+            // Navigates directly to the Branch Master screen.
+            onTap: () => Get.toNamed(AppRoutes.adminModule('branches')),
           ),
           (
             title: 'Deals in Negotiation',
             value: '${kpis.dealsInNegotiation}',
             subtitle: 'Avg time-to-close: ${_webNum(kpis.avgTtcDays)} days',
             icon: IconlyLight.swap,
-            onTap: () => Get.toNamed(AppRoutes.adminContracts),
+            onTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_offers')),
           ),
         ];
 
@@ -2792,6 +2793,14 @@ class AdminDashboardScreen extends StatelessWidget {
       },
     );
   }
+
+  @visibleForTesting
+  Widget buildWebGtvDealsChartForTesting(
+    BuildContext context,
+    GtvDealsChart data,
+    DashboardController controller,
+  ) =>
+      _buildWebGtvDealsChart(context, data, controller);
 
   static Widget _emptyAxisLabel(double value, TitleMeta meta) => const SizedBox.shrink();
 
