@@ -126,33 +126,16 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     try {
       List<OfferOption> catOptions = [];
 
-      // 1. Fetch from master parent categories API (/api/categories/parent-dropdown/)
+      // Only the buyer's approved categories (server form options, the same list as the web form). No fallback
+      // to every category: the server refuses a requirement in a category not approved for the buyer.
       try {
-        final parentCats = await ProductService.getParentCategories();
-        if (parentCats.isNotEmpty) {
-          catOptions = parentCats
-              .where((c) => c.name.trim().isNotEmpty)
-              .toList();
-        }
+        final cats = await BuyerServices.getRequirementCategories();
+        catOptions = [
+          for (final c in cats)
+            if ((c['name'] as String).trim().isNotEmpty) OfferOption(id: c['id'] as int, name: c['name'] as String),
+        ];
       } catch (e) {
-        print("⚠️ Master parent categories fetch error: $e");
-      }
-
-      // 2. Fallback to categories tree if parent dropdown fails or returns empty
-      if (catOptions.isEmpty) {
-        try {
-          final catData = await SellerServices.getCategoriesTree();
-          final parsed = catData.map((e) => CategoryTreeModel.fromJson(e)).toList();
-          catOptions = parsed
-              .where((c) =>
-                  (c.level == 0 || c.parentId == null) &&
-                  c.status.toLowerCase() == 'active' &&
-                  c.name.trim().isNotEmpty)
-              .map((c) => OfferOption(id: c.id, name: c.name))
-              .toList();
-        } catch (e) {
-          print("⚠️ Fallback categories tree fetch error: $e");
-        }
+        debugPrint("Requirement categories fetch error: $e");
       }
 
       // The buyer's own branches only, the same list the web form offers (server form options). There is no
@@ -426,6 +409,14 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                     onChanged: _onCategoryChanged,
                     icon: IconlyLight.category,
                   ),
+                  if (!isLoading && categories.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        "No approved category yet. Request category access first, then raise a requirement.",
+                        style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                      ),
+                    ),
                   const SizedBox(height: 16),
 
                   _buildDropdown<int>(

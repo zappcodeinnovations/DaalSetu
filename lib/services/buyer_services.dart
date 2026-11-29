@@ -23,6 +23,25 @@ class BuyerServices {
     ];
   }
 
+  /// Categories a buyer may raise a requirement in: only their approved categories (server form options).
+  static Future<List<Map<String, dynamic>>> getRequirementCategories() async {
+    final response = await ApiClient.get(
+      endpoint: '${ApiUrls.buyerRequirements}?view=form_options',
+      requireAuth: true,
+    );
+    final data = response is Map ? response['data'] : null;
+    final categories = data is Map ? data['categories'] : null;
+    if (categories is! List) return const [];
+    return [
+      for (final c in categories)
+        if (c is Map && int.tryParse('${c['id']}') != null)
+          {
+            'id': int.parse('${c['id']}'),
+            'name': (c['category_name'] ?? c['name'] ?? '').toString(),
+          },
+    ];
+  }
+
   static Future<void> updateBuyerRequirement(dynamic id, Map<String, dynamic> values) async {
     final response = await ApiClient.post(
       endpoint: ApiUrls.buyerRequirementDetails(id),
