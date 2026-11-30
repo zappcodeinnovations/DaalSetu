@@ -18,7 +18,10 @@ class MockBuyerOffersController extends BuyerOffersController {
   MockBuyerOffersController({required super.offerType});
 
   @override
-  Future<void> fetchOffers({bool silent = false, bool isRefresh = false}) async {}
+  Future<void> fetchOffers({
+    bool silent = false,
+    bool isRefresh = false,
+  }) async {}
 }
 
 void main() {
@@ -92,35 +95,42 @@ void main() {
       expect(filtered.first.title, 'Valid Active Deal');
     });
 
-    test('excludes deals whose expiry date has passed, whatever field or format', () {
-      final now = DateTime.now();
-      final past = now.subtract(const Duration(days: 2));
-      final future = now.add(const Duration(days: 2));
-      String dmy(DateTime d) =>
-          '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
-      Map<String, dynamic> offer(int id, Map<String, dynamic> expiry) => {
-            'id': id,
-            'title': 'Deal $id',
-            'amount': '1000',
-            'available_quantity': '10.000',
-            'status': 'active',
-            ...expiry,
-          };
+    test(
+      'excludes deals whose expiry date has passed, whatever field or format',
+      () {
+        final now = DateTime.now();
+        final past = now.subtract(const Duration(days: 2));
+        final future = now.add(const Duration(days: 2));
+        String dmy(DateTime d) =>
+            '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
+        Map<String, dynamic> offer(int id, Map<String, dynamic> expiry) => {
+          'id': id,
+          'title': 'Deal $id',
+          'amount': '1000',
+          'available_quantity': '10.000',
+          'status': 'active',
+          ...expiry,
+        };
 
-      final items = [
-        offer(1, {'broadcast_expiry': past.toIso8601String()}),
-        offer(2, {'expires_at': past.toUtc().toIso8601String()}),
-        offer(3, {'deal_expiry_datetime': dmy(past)}),
-        offer(4, {'rfq': {'expiry_datetime': past.toIso8601String()}}),
-        offer(5, {'broadcast_expiry_datetime': future.toIso8601String()}),
-        // A date without a time stays valid until the end of that day.
-        offer(6, {'expiry_date': now.toIso8601String().substring(0, 10)}),
-        offer(7, {}),
-      ];
+        final items = [
+          offer(1, {'broadcast_expiry': past.toIso8601String()}),
+          offer(2, {'expires_at': past.toUtc().toIso8601String()}),
+          offer(3, {'deal_expiry_datetime': dmy(past)}),
+          offer(4, {
+            'rfq': {'expiry_datetime': past.toIso8601String()},
+          }),
+          offer(5, {'broadcast_expiry_datetime': future.toIso8601String()}),
+          // A date without a time stays valid until the end of that day.
+          offer(6, {'expiry_date': now.toIso8601String().substring(0, 10)}),
+          offer(7, {}),
+        ];
 
-      final ids = BuyerDashboardController.filterValidOffers(items).map((o) => o.id);
-      expect(ids, [5, 6, 7]);
-    });
+        final ids = BuyerDashboardController.filterValidOffers(
+          items,
+        ).map((o) => o.id);
+        expect(ids, [5, 6, 7]);
+      },
+    );
 
     test('drops a deal whose expiry passes after it was loaded', () {
       final offer = BuyerOfferModel(
@@ -211,9 +221,7 @@ void main() {
         GetMaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
-              child: BuyerOffersCarouselSlider(
-                offers: const [],
-              ),
+              child: BuyerOffersCarouselSlider(offers: const []),
             ),
           ),
         ),
@@ -244,9 +252,7 @@ void main() {
         GetMaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
-              child: BuyerOffersCarouselSlider(
-                offers: [singleOffer],
-              ),
+              child: BuyerOffersCarouselSlider(offers: [singleOffer]),
             ),
           ),
         ),
@@ -302,9 +308,7 @@ void main() {
           GetMaterialApp(
             home: Scaffold(
               body: SingleChildScrollView(
-                child: BuyerOffersCarouselSlider(
-                  offers: offers,
-                ),
+                child: BuyerOffersCarouselSlider(offers: offers),
               ),
             ),
           ),
@@ -329,226 +333,225 @@ void main() {
       },
     );
 
-    testWidgets('tapping View Details navigates to ProductDetailScreen for product offer', (
-      tester,
-    ) async {
-      final offer = BuyerOfferModel(
-        id: 701,
-        productId: 701,
-        title: 'Kabuli Chana Dollar',
-        displayTitle: 'Kabuli Chana Dollar',
-        displayPrice: '₹11,000.00/QTL',
-        displayQuantity: '30.000 QTL',
-        status: 'active',
-        isActive: true,
-      );
-
-      await tester.pumpWidget(
-        GetMaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BuyerOffersCarouselSlider(
-                offers: [offer],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final viewDetailsFinder = find.text('View Details');
-      expect(viewDetailsFinder, findsOneWidget);
-
-      await tester.tap(viewDetailsFinder);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.byType(ProductDetailScreen), findsOneWidget);
-    });
-
-    testWidgets('tapping anywhere on the card navigates to ProductDetailScreen', (
-      tester,
-    ) async {
-      final offer = BuyerOfferModel(
-        id: 705,
-        productId: 705,
-        title: 'Moong Dal Premium',
-        displayTitle: 'Moong Dal Premium',
-        displayPrice: '₹9,500.00/QTL',
-        displayQuantity: '20.000 QTL',
-        status: 'active',
-        isActive: true,
-      );
-
-      await tester.pumpWidget(
-        GetMaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BuyerOffersCarouselSlider(
-                offers: [offer],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      // Tap on the card title directly (not on the 'View Details' button)
-      final titleFinder = find.text('Moong Dal Premium');
-      expect(titleFinder, findsOneWidget);
-
-      await tester.tap(titleFinder);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.byType(ProductDetailScreen), findsOneWidget);
-    });
-
-    testWidgets('tapping View Details navigates to BuyerOfferDetailsView for RFQ', (
-      tester,
-    ) async {
-      final rfqOffer = BuyerOfferModel(
-        id: 801,
-        isRfq: true,
-        title: 'Requirement for Moong Dal',
-        displayTitle: 'Requirement for Moong Dal',
-        displayPrice: '₹7,000.00/QTL',
-        displayQuantity: '200.000 QTL',
-        status: 'open',
-        isActive: true,
-      );
-
-      await tester.pumpWidget(
-        GetMaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BuyerOffersCarouselSlider(
-                offers: [rfqOffer],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final viewDetailsFinder = find.text('View Details');
-      expect(viewDetailsFinder, findsOneWidget);
-
-      await tester.tap(viewDetailsFinder);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.byType(BuyerOffersView), findsOneWidget);
-    });
-
-    testWidgets('renders multiple offers in dark mode without any layout overflow', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final offers = [
-        BuyerOfferModel(
-          id: 801,
-          isRfq: true,
-          title: 'toor daal',
-          displayTitle: 'toor daal',
-          displayPrice: '₹120.00/QTL',
-          displayQuantity: '120.000 QTL',
-          status: 'open',
-          isActive: true,
-        ),
-        BuyerOfferModel(
-          id: 802,
-          isRfq: false,
-          title: 'masoor dal',
-          displayTitle: 'masoor dal',
-          displayPrice: '₹50.0/QTL',
-          displayQuantity: '50.000 QTL',
+    testWidgets(
+      'tapping View Details navigates to ProductDetailScreen for product offer',
+      (tester) async {
+        final offer = BuyerOfferModel(
+          id: 701,
+          productId: 701,
+          title: 'Kabuli Chana Dollar',
+          displayTitle: 'Kabuli Chana Dollar',
+          displayPrice: '₹11,000.00/QTL',
+          displayQuantity: '30.000 QTL',
           status: 'active',
           isActive: true,
-        ),
-      ];
+        );
 
-      await tester.pumpWidget(
-        GetMaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BuyerOffersCarouselSlider(
-                offers: offers,
+        await tester.pumpWidget(
+          GetMaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BuyerOffersCarouselSlider(offers: [offer]),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pump();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('ACTIVE REQUIREMENT'), findsOneWidget);
-      expect(find.text('toor daal'), findsOneWidget);
-      expect(find.text('View Details'), findsOneWidget);
-    });
+        final viewDetailsFinder = find.text('View Details');
+        expect(viewDetailsFinder, findsOneWidget);
+
+        await tester.tap(viewDetailsFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(find.byType(ProductDetailScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'tapping anywhere on the card navigates to ProductDetailScreen',
+      (tester) async {
+        final offer = BuyerOfferModel(
+          id: 705,
+          productId: 705,
+          title: 'Moong Dal Premium',
+          displayTitle: 'Moong Dal Premium',
+          displayPrice: '₹9,500.00/QTL',
+          displayQuantity: '20.000 QTL',
+          status: 'active',
+          isActive: true,
+        );
+
+        await tester.pumpWidget(
+          GetMaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BuyerOffersCarouselSlider(offers: [offer]),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Tap on the card title directly (not on the 'View Details' button)
+        final titleFinder = find.text('Moong Dal Premium');
+        expect(titleFinder, findsOneWidget);
+
+        await tester.tap(titleFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(find.byType(ProductDetailScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'tapping View Details navigates to BuyerOfferDetailsView for RFQ',
+      (tester) async {
+        final rfqOffer = BuyerOfferModel(
+          id: 801,
+          isRfq: true,
+          title: 'Requirement for Moong Dal',
+          displayTitle: 'Requirement for Moong Dal',
+          displayPrice: '₹7,000.00/QTL',
+          displayQuantity: '200.000 QTL',
+          status: 'open',
+          isActive: true,
+        );
+
+        await tester.pumpWidget(
+          GetMaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BuyerOffersCarouselSlider(offers: [rfqOffer]),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final viewDetailsFinder = find.text('View Details');
+        expect(viewDetailsFinder, findsOneWidget);
+
+        await tester.tap(viewDetailsFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(find.byType(BuyerOffersView), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders multiple offers in dark mode without any layout overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final offers = [
+          BuyerOfferModel(
+            id: 801,
+            isRfq: true,
+            title: 'toor daal',
+            displayTitle: 'toor daal',
+            displayPrice: '₹120.00/QTL',
+            displayQuantity: '120.000 QTL',
+            status: 'open',
+            isActive: true,
+          ),
+          BuyerOfferModel(
+            id: 802,
+            isRfq: false,
+            title: 'masoor dal',
+            displayTitle: 'masoor dal',
+            displayPrice: '₹50.0/QTL',
+            displayQuantity: '50.000 QTL',
+            status: 'active',
+            isActive: true,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          GetMaterialApp(
+            theme: ThemeData.dark(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BuyerOffersCarouselSlider(offers: offers),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('ACTIVE REQUIREMENT'), findsOneWidget);
+        expect(find.text('toor daal'), findsOneWidget);
+        expect(find.text('View Details'), findsOneWidget);
+      },
+    );
   });
 
   group('BuyerDashboardController offers loading integration', () {
-    test('populates activeOffers from offersLoader while filtering out invalid deals', () async {
-      final rawMockOffers = [
-        {
-          'id': 901,
-          'title': 'Out of stock item',
-          'amount': '1000',
-          'available_quantity': '0.000',
-          'status': 'out_of_stock',
-        },
-        {
-          'id': 902,
-          'title': 'Expired item',
-          'amount': '2000',
-          'available_quantity': '10.000',
-          'status': 'deal_expired',
-        },
-        {
-          'id': 903,
-          'title': 'Valid Active Deal 1',
-          'amount': '3000',
-          'available_quantity': '50.000',
-          'status': 'active',
-          'is_active': true,
-        },
-        {
-          'id': 904,
-          'title': 'Valid Active Deal 2',
-          'amount': '4000',
-          'available_quantity': '80.000',
-          'status': 'active',
-          'is_active': true,
-        },
-      ];
+    test(
+      'populates activeOffers from offersLoader while filtering out invalid deals',
+      () async {
+        final rawMockOffers = [
+          {
+            'id': 901,
+            'title': 'Out of stock item',
+            'amount': '1000',
+            'available_quantity': '0.000',
+            'status': 'out_of_stock',
+          },
+          {
+            'id': 902,
+            'title': 'Expired item',
+            'amount': '2000',
+            'available_quantity': '10.000',
+            'status': 'deal_expired',
+          },
+          {
+            'id': 903,
+            'title': 'Valid Active Deal 1',
+            'amount': '3000',
+            'available_quantity': '50.000',
+            'status': 'active',
+            'is_active': true,
+          },
+          {
+            'id': 904,
+            'title': 'Valid Active Deal 2',
+            'amount': '4000',
+            'available_quantity': '80.000',
+            'status': 'active',
+            'is_active': true,
+          },
+        ];
 
-      final controller = BuyerDashboardController(
-        dashboardLoader: ({range}) async => {
-          'kpis': {},
-          'charts': {},
-          'recent_rfqs': [],
-          'recent_orders': [],
-          'transport_tracking': [],
-        },
-        categoryLoader: () async => [],
-        offersLoader: () async => rawMockOffers,
-      );
+        final controller = BuyerDashboardController(
+          dashboardLoader: ({range}) async => {
+            'kpis': {},
+            'charts': {},
+            'recent_rfqs': [],
+            'recent_orders': [],
+            'transport_tracking': [],
+          },
+          categoryLoader: () async => [],
+          offersLoader: () async => rawMockOffers,
+        );
 
-      await controller.fetchDashboardData();
+        await controller.fetchDashboardData();
 
-      expect(controller.activeOffers.length, 2);
-      expect(controller.activeOffers[0].id, 903);
-      expect(controller.activeOffers[0].title, 'Valid Active Deal 1');
-      expect(controller.activeOffers[1].id, 904);
-      expect(controller.activeOffers[1].title, 'Valid Active Deal 2');
-    });
+        expect(controller.activeOffers.length, 2);
+        expect(controller.activeOffers[0].id, 903);
+        expect(controller.activeOffers[0].title, 'Valid Active Deal 1');
+        expect(controller.activeOffers[1].id, 904);
+        expect(controller.activeOffers[1].title, 'Valid Active Deal 2');
+      },
+    );
   });
 }

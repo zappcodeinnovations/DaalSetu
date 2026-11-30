@@ -203,19 +203,12 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
           child: Container(
             height: 44,
             decoration: BoxDecoration(
-              color: isDark ? theme.cardColor : Colors.white,
+              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0),
+                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                 width: 1.0,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: TextField(
               controller: _searchController,
@@ -237,6 +230,10 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
                   color: Color(0xFFF57C00),
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: 12,
