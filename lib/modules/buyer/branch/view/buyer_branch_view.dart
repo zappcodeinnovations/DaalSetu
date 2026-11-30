@@ -36,6 +36,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
 
   Widget _buildPageContent(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final primaryColor = theme.colorScheme.primary;
 
     return Scaffold(
@@ -109,7 +110,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
               children: [
                 // Join Branch Quick Action Card
                 GlassCard(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   child: Row(
                     children: [
                       Container(
@@ -136,14 +137,38 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                           ],
                         ),
                       ),
-                      ElevatedButton(
-                        onPressed: () => _showRequestBranchDialog(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => _showRequestBranchDialog(context),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Ink(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: primaryColor,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: primaryColor.withValues(alpha: 0.8),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primaryColor.withValues(alpha: 0.35),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.add_rounded,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                            ),
+                          ),
                         ),
-                        child: const Text("JOIN CODE", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
                       ),
                     ],
                   ),
@@ -168,10 +193,13 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                       Container(
                         height: 42,
                         decoration: BoxDecoration(
-                          color: theme.cardColor,
+                          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: theme.dividerColor.withValues(alpha: 0.3),
+                            color: isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFE2E8F0),
+                            width: 1,
                           ),
                         ),
                         child: Row(
@@ -190,6 +218,10 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                                   hintText: "Branch code, location, city, area, admin, user",
                                   hintStyle: GoogleFonts.inter(fontSize: 11.5, color: Colors.grey),
                                   border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
                                   isDense: true,
                                   contentPadding: const EdgeInsets.symmetric(vertical: 11),
                                 ),
@@ -210,6 +242,25 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                       Row(
                         children: [
                           Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {
+                                FocusScope.of(context).unfocus();
+                                controller.resetFilter();
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: theme.textTheme.bodyMedium?.color,
+                                side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.4)),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              ),
+                              child: Text(
+                                "Reset",
+                                style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
                             child: ElevatedButton(
                               onPressed: () {
                                 FocusScope.of(context).unfocus();
@@ -225,25 +276,6 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                               child: Text(
                                 "Apply",
                                 style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {
-                                FocusScope.of(context).unfocus();
-                                controller.resetFilter();
-                              },
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: theme.textTheme.bodyMedium?.color,
-                                side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.4)),
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                              ),
-                              child: Text(
-                                "Reset",
-                                style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13),
                               ),
                             ),
                           ),
