@@ -1,3 +1,4 @@
+import '../offer_date_defaults.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -31,12 +32,24 @@ class _EditOfferViewState extends State<EditOfferView> {
   DateTime? _deliveryFrom;
   DateTime? _deliveryTo;
   DateTime? _dealExpiry;
+
+  /// Delivery / expiry still equal to the loading dates follow them; dates the seller changed stay.
+  final _dateDefaults = OfferDateDefaults();
+
+  void _followLoading(String source, DateTime? value) {
+    _dateDefaults.follow(source, value).forEach((field, date) {
+      if (field == 'delivery_from') _deliveryFrom = date;
+      if (field == 'delivery_to') _deliveryTo = date;
+      if (field == 'deal_expiry_datetime') _dealExpiry = date;
+    });
+  }
   bool _loading = true;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _dateDefaults.load();
     _load();
   }
 
@@ -65,6 +78,13 @@ class _EditOfferViewState extends State<EditOfferView> {
         _deliveryFrom = DeliveryPeriodPicker.parseUpcoming(offer['delivery_from']?.toString());
         _deliveryTo = DeliveryPeriodPicker.parseUpcoming(offer['delivery_to']?.toString()) ?? _deliveryFrom;
         _dealExpiry = DateTime.tryParse(offer['deal_expiry_datetime']?.toString() ?? '')?.toLocal();
+        _dateDefaults.initFromValues({
+          'loading_from': _loadingFrom,
+          'loading_to': _loadingTo,
+          'delivery_from': _deliveryFrom,
+          'delivery_to': _deliveryTo,
+          'deal_expiry_datetime': _dealExpiry,
+        }, edit: true);
         _loading = false;
       });
     } catch (e) {
@@ -130,7 +150,10 @@ class _EditOfferViewState extends State<EditOfferView> {
         SellerUi.error('Deal expiry time must be in the future.');
         return;
       }
-      setState(() => _dealExpiry = selectedExpiry);
+      setState(() {
+        _dealExpiry = selectedExpiry;
+        _dateDefaults.markUserChange('deal_expiry_datetime', selectedExpiry);
+      });
     }
   }
 
@@ -340,8 +363,14 @@ class _EditOfferViewState extends State<EditOfferView> {
                         ),
                       ],
                     ),
-                    _dateTile("Loading From *", _ymd(_loadingFrom), () => _pickDate(_loadingFrom, (d) => _loadingFrom = d)),
-                    _dateTile("Loading To", _ymd(_loadingTo), () => _pickDate(_loadingTo, (d) => _loadingTo = d)),
+                    _dateTile("Loading From *", _ymd(_loadingFrom), () => _pickDate(_loadingFrom, (d) {
+                      _loadingFrom = d;
+                      _followLoading('loading_from', d);
+                    })),
+                    _dateTile("Loading To", _ymd(_loadingTo), () => _pickDate(_loadingTo, (d) {
+                      _loadingTo = d;
+                      _followLoading('loading_to', d);
+                    })),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: DeliveryPeriodPicker(
@@ -352,6 +381,8 @@ class _EditOfferViewState extends State<EditOfferView> {
                         onChanged: (from, to) => setState(() {
                           _deliveryFrom = from;
                           _deliveryTo = to;
+                          _dateDefaults.markUserChange('delivery_from', from);
+                          _dateDefaults.markUserChange('delivery_to', to);
                         }),
                       ),
                     ),

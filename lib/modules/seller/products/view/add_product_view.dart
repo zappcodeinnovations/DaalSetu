@@ -286,7 +286,7 @@ class _AddProductViewState extends State<AddProductView> {
                       context,
                       "Loading From *",
                       controller.loadingFrom.value,
-                      (d) => controller.loadingFrom.value = d,
+                      (d) => controller.setLoadingFrom(d),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -295,7 +295,7 @@ class _AddProductViewState extends State<AddProductView> {
                       context,
                       "Loading To *",
                       controller.loadingTo.value,
-                      (d) => controller.loadingTo.value = d,
+                      (d) => controller.setLoadingTo(d),
                     ),
                   ),
                 ],
@@ -305,10 +305,7 @@ class _AddProductViewState extends State<AddProductView> {
                 from: controller.deliveryFrom.value,
                 to: controller.deliveryTo.value,
                 hint: "This delivery period is visible to buyers, and they can negotiate it",
-                onChanged: (from, to) {
-                  controller.deliveryFrom.value = from;
-                  controller.deliveryTo.value = to;
-                },
+                onChanged: (from, to) => controller.setDeliveryPeriod(from, to),
               ),
               const SizedBox(height: 8),
               _expiryField(context, controller),
@@ -917,7 +914,7 @@ class _AddProductViewState extends State<AddProductView> {
           SellerUi.error('Deal expiry time must be in the future.');
           return;
         }
-        controller.dealExpiry.value = selectedExpiry;
+        controller.setDealExpiry(selectedExpiry);
       },
     );
   }

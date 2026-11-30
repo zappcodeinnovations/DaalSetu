@@ -8,6 +8,7 @@ import '../service/seller_offer_export_service.dart';
 import '../../../../services/seller_services.dart';
 import '../../../../utils/app_preferences.dart';
 import '../../common/seller_ui.dart';
+import '../offer_date_defaults.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -78,6 +79,53 @@ class SellerProductController extends GetxController {
   var deliveryFrom = Rxn<DateTime>();
   var deliveryTo = Rxn<DateTime>();
   var dealExpiry = Rxn<DateTime>();
+
+  /// Delivery From / To and Deal Expiry follow the loading dates until the seller changes them.
+  final dateDefaults = OfferDateDefaults();
+
+  void _applyDateDefaults(Map<String, DateTime> updates) {
+    updates.forEach((field, value) {
+      switch (field) {
+        case 'delivery_from':
+          deliveryFrom.value = value;
+          break;
+        case 'delivery_to':
+          deliveryTo.value = value;
+          break;
+        case 'deal_expiry_datetime':
+          dealExpiry.value = value;
+          break;
+        case 'loading_from':
+          loadingFrom.value = value;
+          break;
+        case 'loading_to':
+          loadingTo.value = value;
+          break;
+      }
+    });
+  }
+
+  void setLoadingFrom(DateTime value) {
+    loadingFrom.value = value;
+    _applyDateDefaults(dateDefaults.follow('loading_from', value));
+  }
+
+  void setLoadingTo(DateTime value) {
+    loadingTo.value = value;
+    _applyDateDefaults(dateDefaults.follow('loading_to', value));
+  }
+
+  void setDeliveryPeriod(DateTime? from, DateTime? to) {
+    deliveryFrom.value = from;
+    deliveryTo.value = to;
+    dateDefaults.markUserChange('delivery_from', from);
+    dateDefaults.markUserChange('delivery_to', to);
+  }
+
+  void setDealExpiry(DateTime? value) {
+    dealExpiry.value = value;
+    dateDefaults.markUserChange('deal_expiry_datetime', value);
+  }
 
   final titleController = TextEditingController();
   final descController = TextEditingController();
@@ -257,6 +305,7 @@ class SellerProductController extends GetxController {
 
     fetchProducts();
     fetchSupportData();
+    dateDefaults.load();
     // Keep interest counts (heart badge) live without a manual refresh.
     _liveTimer = startLiveRefresh(() => fetchProducts(silent: true));
   }
@@ -675,6 +724,7 @@ class SellerProductController extends GetxController {
     deliveryFrom.value = null;
     deliveryTo.value = null;
     dealExpiry.value = null;
+    dateDefaults.reset();
     selectedBranchIds.clear();
     if (branches.isNotEmpty) {
       selectedBranchIds.addAll(branches.map((b) => b.id!));
