@@ -583,127 +583,98 @@ class _OfferList extends StatelessWidget {
                     borderRadius: BorderRadius.circular(18),
                     onTap: () => _openDetails(offer, offerType),
                     child: Container(
-                      padding: const EdgeInsets.all(15),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isDark ? theme.cardColor : Colors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0),
-                          width: 1.2,
+                          width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
+                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Top Header: Thumbnail + Title/Heart & Status/Code/Brand
+                          // 1. Top Header: Thumbnail + Title & Status / Brand
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Image thumbnail / NO MEDIA box. Tap = open the photo / video right away.
                               GestureDetector(
                                 key: Key('buyer_offer_media_${offer.id}'),
                                 behavior: HitTestBehavior.opaque,
                                 onTap: () => _openMediaThenDetails(offer, offerType),
                                 child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  width: 58,
-                                  height: 58,
-                                  decoration: BoxDecoration(
-                                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                                      ),
                                     ),
+                                    child: (offer.imageUrl != null &&
+                                            offer.imageUrl!.isNotEmpty)
+                                        ? AuthenticatedNetworkImage(
+                                            url: offer.imageUrl!,
+                                            width: 48,
+                                            height: 48,
+                                            fit: BoxFit.cover,
+                                            fallback:
+                                                _buildNoMediaPlaceholder(theme),
+                                          )
+                                        : _buildNoMediaPlaceholder(theme),
                                   ),
-                                  child: (offer.imageUrl != null &&
-                                          offer.imageUrl!.isNotEmpty)
-                                      ? AuthenticatedNetworkImage(
-                                          url: offer.imageUrl!,
-                                          width: 58,
-                                          height: 58,
-                                          fit: BoxFit.cover,
-                                          fallback:
-                                              _buildNoMediaPlaceholder(theme),
-                                        )
-                                      : _buildNoMediaPlaceholder(theme),
                                 ),
                               ),
-                              ),
                               const SizedBox(width: 12),
-
-                              // Title + Heart & Status/Code/Brand
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // Row 1: Title + Heart badge
                                     Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
                                         Expanded(
                                           child: Text(
                                             offer.displayTitle ?? 'Offer',
-                                            maxLines: 2,
+                                            maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.poppins(
                                               fontWeight: FontWeight.w700,
-                                              fontSize: 15,
+                                              fontSize: 16,
                                               color: isDark ? Colors.white : const Color(0xFF0F172A),
-                                              height: 1.2,
                                             ),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
-                                        _buildHeartBadge(
-                                          offer.interestCount ?? '0',
-                                          isDark,
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-
-                                    // Row 2: Status & Code & Brand in a responsive Wrap
-                                    Wrap(
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      spacing: 6,
-                                      runSpacing: 4,
-                                      children: [
                                         _buildStatusBadge(
                                           offer.displayStatus ?? 'ACTIVE',
                                           theme,
                                         ),
-                                        if (offer.code != null &&
-                                            offer.code!.isNotEmpty)
-                                          Text(
-                                            offer.code!,
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFFEA580C),
-                                            ),
-                                          ),
-                                        if (offer.brand != null &&
-                                            offer.brand!.isNotEmpty &&
-                                            offer.brand != offer.displayTitle)
-                                          Text(
-                                            offer.brand!,
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                                            ),
-                                          ),
                                       ],
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      (offer.brand != null && offer.brand!.isNotEmpty && offer.brand != offer.displayTitle)
+                                          ? offer.brand!
+                                          : (offer.sellerName ?? 'DaalSetu Verified'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -711,116 +682,101 @@ class _OfferList extends StatelessWidget {
                             ],
                           ),
 
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 14),
 
-                          // Main Highlights Box: Available/Required Quantity & Offer/Target Price / Offered Amount
+                          // 2. High-contrast Key Metric Box (Offer Price | Available)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF1A2235) : const Color(0xFFF8FAFC),
+                              color: isDark
+                                  ? const Color(0xFF1E293B).withValues(alpha: 0.6)
+                                  : const Color(0xFFFFFBF5),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: isDark ? const Color(0xFF2D3B55) : const Color(0xFFE2E8F0),
+                                color: isDark
+                                    ? const Color(0xFFF57C00).withValues(alpha: 0.3)
+                                    : const Color(0xFFFFD8A8),
+                                width: 1.0,
                               ),
                             ),
                             child: Row(
                               children: [
+                                // Left: Offer Price
                                 Expanded(
-                                  child: Row(
+                                  flex: 5,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: isDark ? const Color(0xFFEA580C).withValues(alpha: 0.15) : const Color(0xFFFFF7ED),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: const Icon(
-                                          IconlyLight.buy,
-                                          size: 16,
-                                          color: Color(0xFFEA580C),
+                                      Text(
+                                        "$priceLabel:",
+                                        style: GoogleFonts.inter(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              qtyLabel,
-                                              style: GoogleFonts.inter(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w500,
-                                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                                              ),
-                                            ),
-                                            Text(
-                                              displayQtyStr,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        displayPriceStr,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
                                   ),
                                 ),
+                                // Divider
                                 Container(
                                   width: 1,
-                                  height: 28,
-                                  color: isDark ? const Color(0xFF2D3B55) : const Color(0xFFE2E8F0),
+                                  height: 36,
+                                  color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 14),
+                                // Right: Available / Required Quantity & Sub-info
                                 Expanded(
-                                  child: Row(
+                                  flex: 6,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: isDark ? const Color(0xFF059669).withValues(alpha: 0.15) : const Color(0xFFECFDF5),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: const Icon(
-                                          IconlyLight.wallet,
-                                          size: 16,
-                                          color: Color(0xFF059669),
+                                      Text(
+                                        isInterestsTab ? "Required:" : "Available:",
+                                        style: GoogleFonts.inter(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              priceLabel,
-                                              style: GoogleFonts.inter(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w500,
-                                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                                              ),
-                                            ),
-                                            Text(
-                                              displayPriceStr,
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: isDark ? const Color(0xFFFB923C) : const Color(0xFFC2410C),
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        displayQtyStr,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: isDark ? Colors.white : const Color(0xFF0F172A),
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
+                                      if (displayBagsStr != null || displayPackingStr != null) ...[
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          [
+                                            if (displayBagsStr != null) displayBagsStr,
+                                            if (displayPackingStr != null) displayPackingStr,
+                                          ].join(" × "),
+                                          style: GoogleFonts.inter(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -828,68 +784,44 @@ class _OfferList extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 10),
-
-                          // Metadata Chips: Variety, Bags/Packing, Interest Date, Pickup, Location
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              if (offer.category != null &&
-                                  offer.category!.isNotEmpty &&
-                                  offer.category != offer.title)
-                                _buildBadge(
-                                  theme,
-                                  Icons.grain,
-                                  offer.category!,
-                                ),
-                              if (displayBagsStr != null)
-                                _buildBadge(
-                                  theme,
-                                  IconlyLight.work,
-                                  displayBagsStr,
-                                ),
-                              if (displayPackingStr != null)
-                                _buildBadge(
-                                  theme,
-                                  Icons.scale_outlined,
-                                  "Packing: $displayPackingStr",
-                                ),
-                              if (offer.createdAt != null &&
-                                  offer.createdAt!.isNotEmpty)
-                                _buildBadge(
-                                  theme,
-                                  IconlyLight.time_circle,
-                                  isInterestsTab
-                                      ? "Interest Date: ${offer.createdAt!}"
-                                      : offer.createdAt!,
-                                ),
-                              if (offer.pickupFrom != null &&
-                                  offer.pickupFrom!.isNotEmpty)
-                                _buildBadge(
-                                  theme,
-                                  IconlyLight.calendar,
-                                  "Pickup: ${offer.pickupFrom}${(offer.pickupTo != null && offer.pickupTo!.isNotEmpty) ? ' - ${offer.pickupTo}' : ''}",
-                                ),
-                              if (offer.location != null &&
-                                  offer.location!.isNotEmpty)
-                                _buildBadge(
-                                  theme,
-                                  IconlyLight.location,
-                                  offer.location!,
-                                ),
-                              if (offer.sellerName != null &&
-                                  offer.sellerName!.isNotEmpty)
-                                _buildBadge(
-                                  theme,
-                                  Icons.storefront_outlined,
-                                  offer.sellerName!,
-                                ),
-                            ],
-                          ),
-
                           const SizedBox(height: 12),
 
+                          // 3. Clean Key-Value Details Rows (Location, Offer Expires, Pickup Window)
+                          if (offer.location != null && offer.location!.isNotEmpty) ...[
+                            _buildInfoLine(
+                              isDark: isDark,
+                              icon: IconlyLight.location,
+                              label: "Location: ",
+                              value: offer.location!,
+                            ),
+                            const SizedBox(height: 6),
+                          ],
+                          if (offer.createdAt != null && offer.createdAt!.isNotEmpty) ...[
+                            _buildInfoLine(
+                              isDark: isDark,
+                              icon: IconlyLight.time_circle,
+                              label: isInterestsTab ? "Interest Date: " : "Offer Expires: ",
+                              value: offer.createdAt!,
+                            ),
+                            const SizedBox(height: 6),
+                          ],
+                          if (offer.pickupFrom != null && offer.pickupFrom!.isNotEmpty) ...[
+                            _buildInfoLine(
+                              isDark: isDark,
+                              icon: IconlyLight.calendar,
+                              label: "Pickup Window: ",
+                              value: "${offer.pickupFrom}${(offer.pickupTo != null && offer.pickupTo!.isNotEmpty) ? ' – ${offer.pickupTo}' : ''}",
+                            ),
+                            const SizedBox(height: 6),
+                          ],
+                          if (offer.code != null && offer.code!.isNotEmpty) ...[
+                            _buildCodeChip(isDark, offer.code!),
+                            const SizedBox(height: 8),
+                          ],
+
+                          const SizedBox(height: 6),
+
+                          // 4. Action Buttons (View Details & Submit Offer)
                           _buildActionButtons(
                             context,
                             controller,
@@ -906,6 +838,80 @@ class _OfferList extends StatelessWidget {
           }),
         ),
       ],
+    );
+  }
+
+  Widget _buildInfoLine({
+    required bool isDark,
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(
+          icon,
+          size: 15,
+          color: const Color(0xFFC2410C),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w400,
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.inter(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCodeChip(bool isDark, String code) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            "ID: ",
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            ),
+          ),
+          Text(
+            code,
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1039,13 +1045,22 @@ class _OfferList extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: borderColor, width: 0.8),
       ),
-      child: Text(
-        displayStatus,
-        style: GoogleFonts.inter(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          color: textColor,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isGood) ...[
+            Icon(Icons.check_circle_rounded, size: 11, color: textColor),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            displayStatus,
+            style: GoogleFonts.inter(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1126,7 +1141,6 @@ class _OfferList extends StatelessWidget {
 
     if (type == 'requirements' || offer.isRfq) {
       return Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           _ActionBtn(
             label: "View Details",
@@ -1141,10 +1155,9 @@ class _OfferList extends StatelessWidget {
     final productId = offer.productId ?? offer.id;
     if (productId == null) {
       return Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           _ActionBtn(
-            label: "View",
+            label: "View Details",
             color: Colors.blue,
             icon: IconlyLight.show,
             onTap: () => _openDetails(offer, type),
@@ -1155,21 +1168,18 @@ class _OfferList extends StatelessWidget {
 
     // For active/today/all offers without interest:
     if (type == 'today' || type == 'all') {
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.end,
+      return Row(
         children: [
           _ActionBtn(
-            label: "View",
+            label: "View Details",
             color: Colors.blue,
             icon: IconlyLight.show,
             onTap: () => _openDetails(offer, type),
           ),
-          // Expired / out of stock is already shown in the status badge; no second copy here.
           if (offer.isExpired || offer.isOutOfStock)
             ...const <Widget>[]
-          else if (!offer.isActive)
+          else if (!offer.isActive) ...[
+            const SizedBox(width: 10),
             _ActionBtn(
               label: "Unavailable",
               color: Colors.grey,
@@ -1180,8 +1190,9 @@ class _OfferList extends StatelessWidget {
                   message: "This offer is no longer active.",
                 );
               },
-            )
-          else if (offer.canSubmitOffer)
+            ),
+          ] else if (offer.canSubmitOffer) ...[
+            const SizedBox(width: 10),
             Obx(() {
               final isSubmitted =
                   controller.isOfferSubmitted(productId, offer: offer);
@@ -1193,6 +1204,7 @@ class _OfferList extends StatelessWidget {
                     _showInterestDialog(context, controller, productId, offer),
               );
             }),
+          ],
         ],
       );
     }
@@ -1854,46 +1866,58 @@ class _ActionBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isPrimary = label.contains("Submit") || label.contains("Post");
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bool isPrimary = label.contains("Submit") || label.contains("Post") || label.contains("Resubmit");
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: isPrimary ? const Color(0xFFF57C00) : color.withValues(alpha: 0.12),
-          border: Border.all(
-            color: isPrimary ? const Color(0xFFE65100) : color.withValues(alpha: 0.35),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: isPrimary
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFFF57C00).withValues(alpha: 0.3),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 14, color: isPrimary ? Colors.white : color),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: isPrimary ? Colors.white : color,
-              ),
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          height: 42,
+          decoration: BoxDecoration(
+            color: isPrimary
+                ? const Color(0xFFE65100)
+                : (isDark ? const Color(0xFF1E293B) : Colors.white),
+            border: Border.all(
+              color: isPrimary
+                  ? const Color(0xFFE65100)
+                  : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+              width: 1.2,
             ),
-          ],
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: isPrimary
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFFE65100).withValues(alpha: 0.35),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 16,
+                  color: isPrimary ? Colors.white : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isPrimary ? Colors.white : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
