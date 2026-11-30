@@ -2,7 +2,6 @@ import 'package:daalsetu/widgets/chart_tooltips.dart';
 import 'package:daalsetu/widgets/dashboard_period_bar.dart';
 import '../../challans/view/seller_delivery_challan_view.dart';
 import 'package:flutter/material.dart';
-import 'package:daalsetu/widgets/header_profile_avatar.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -114,61 +113,63 @@ class SellerDashboardView extends StatelessWidget {
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return HeroHeader(
       leading: const AppBarLeading(showBack: false),
-      titleWidget: SizedBox(
-        width: 120,
-        height: 32,
-        child: Image.asset(
-          'assets/images/app_name.png',
-          fit: BoxFit.contain,
-          color: Colors.white,
+      centerTitle: true,
+      titleWidget: Center(
+        child: SizedBox(
+          width: 120,
+          height: 32,
+          child: Image.asset(
+            'assets/images/app_name.png',
+            fit: BoxFit.contain,
+            color: Colors.white,
+          ),
         ),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          StatefulBuilder(
-            builder: (context, setState) => FutureBuilder<int>(
-              future: NotificationServices.getUnreadCount(silent: true).catchError((_) => 0),
-              builder: (context, snapshot) {
-                final unread = snapshot.data ?? 0;
-                return Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(IconlyLight.notification, color: Colors.white, size: 24),
-                      onPressed: () async {
-                        await Get.toNamed(AppRoutes.sellerNotifications);
-                        setState(() {});
-                      },
-                    ),
-                    if (unread > 0)
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            unread > 99 ? '99+' : '$unread',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+      trailing: StatefulBuilder(
+        builder: (context, setState) => FutureBuilder<int>(
+          future: NotificationServices.getUnreadCount(
+            silent: true,
+          ).catchError((_) => 0),
+          builder: (context, snapshot) {
+            final unread = snapshot.data ?? 0;
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    IconlyLight.notification,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                  onPressed: () async {
+                    await Get.toNamed(AppRoutes.sellerNotifications);
+                    setState(() {});
+                  },
+                ),
+                if (unread > 0)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        unread > 99 ? '99+' : '$unread',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: 4),
-          const HeaderProfileAvatar(),
-        ],
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
       bottom: Obx(() {
         final data = controller.dashboardData.value;
@@ -181,7 +182,9 @@ class SellerDashboardView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              sellerName.isNotEmpty ? "Hello, $sellerName 👋" : "Seller Dashboard",
+              sellerName.isNotEmpty
+                  ? "Hello, $sellerName 👋"
+                  : "Seller Dashboard",
               style: GoogleFonts.poppins(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -263,12 +266,17 @@ class SellerDashboardView extends StatelessWidget {
               Get.to(() => const AddProductView());
             },
             icon: const Icon(Icons.add_circle_outline, size: 16),
-            label: const Text("Post Offer", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            label: const Text(
+              "Post Offer",
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFE65100),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ],
@@ -323,19 +331,27 @@ class SellerDashboardView extends StatelessWidget {
     final titleLower = kpi.title.toLowerCase();
     final screenLower = kpi.screen.toLowerCase();
 
-    if (kpi.type == 'currency' || titleLower.contains('earning') || titleLower.contains('revenue')) {
+    if (kpi.type == 'currency' ||
+        titleLower.contains('earning') ||
+        titleLower.contains('revenue')) {
       return IconlyLight.wallet;
     }
-    if (screenLower == 'buyer_offers' || titleLower.contains('deal') || titleLower.contains('negotiat')) {
+    if (screenLower == 'buyer_offers' ||
+        titleLower.contains('deal') ||
+        titleLower.contains('negotiat')) {
       return IconlyLight.swap;
     }
     if (screenLower == 'contracts' || titleLower.contains('contract')) {
       return IconlyLight.document;
     }
-    if (screenLower == 'offers' || titleLower.contains('listing') || titleLower.contains('product')) {
+    if (screenLower == 'offers' ||
+        titleLower.contains('listing') ||
+        titleLower.contains('product')) {
       return Icons.inventory_2_outlined;
     }
-    if (screenLower == 'challans' || titleLower.contains('transit') || titleLower.contains('shipment')) {
+    if (screenLower == 'challans' ||
+        titleLower.contains('transit') ||
+        titleLower.contains('shipment')) {
       return Icons.local_shipping_outlined;
     }
     return IconlyLight.chart;
@@ -389,11 +405,7 @@ class SellerDashboardView extends StatelessWidget {
           children: kpis.map((kpi) {
             return SizedBox(
               width: cardWidth,
-              child: _buildDynamicMetricCard(
-                context,
-                kpi,
-                _getKpiIcon(kpi),
-              ),
+              child: _buildDynamicMetricCard(context, kpi, _getKpiIcon(kpi)),
             );
           }).toList(),
         );
@@ -425,7 +437,9 @@ class SellerDashboardView extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFE65100).withValues(alpha: isDark ? 0.15 : 0.05),
+              color: const Color(
+                0xFFE65100,
+              ).withValues(alpha: isDark ? 0.15 : 0.05),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -467,7 +481,9 @@ class SellerDashboardView extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
                           ),
                         ),
                         if (metric.subtitle.isNotEmpty) ...[
@@ -479,7 +495,9 @@ class SellerDashboardView extends StatelessWidget {
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
-                              color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                              color: isDark
+                                  ? Colors.grey.shade400
+                                  : Colors.grey.shade600,
                             ),
                           ),
                         ],
@@ -502,15 +520,23 @@ class SellerDashboardView extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE65100).withValues(alpha: 0.12),
+                          color: const Color(
+                            0xFFE65100,
+                          ).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(icon, size: 18, color: const Color(0xFFE65100)),
+                        child: Icon(
+                          icon,
+                          size: 18,
+                          color: const Color(0xFFE65100),
+                        ),
                       ),
                       Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 12,
-                        color: isDark ? Colors.grey.shade400 : Colors.grey.shade500,
+                        color: isDark
+                            ? Colors.grey.shade400
+                            : Colors.grey.shade500,
                       ),
                     ],
                   ),
@@ -547,7 +573,9 @@ class SellerDashboardView extends StatelessWidget {
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                        color: isDark
+                            ? Colors.grey.shade400
+                            : Colors.grey.shade600,
                       ),
                     ),
                   ],
@@ -562,7 +590,9 @@ class SellerDashboardView extends StatelessWidget {
   static String countText(dynamic value) {
     final number = value is num ? value : num.tryParse('${value ?? ''}'.trim());
     if (number == null) return '${value ?? 0}';
-    return number == number.roundToDouble() ? number.toInt().toString() : number.toString();
+    return number == number.roundToDouble()
+        ? number.toInt().toString()
+        : number.toString();
   }
 
   void _openKpi(dynamic kpiOrScreen, [String? fallbackTitle]) {
@@ -576,20 +606,33 @@ class SellerDashboardView extends StatelessWidget {
       title = fallbackTitle?.toLowerCase().trim() ?? '';
     }
 
-    if (screen == 'contracts' || screen == 'contract' || title.contains('contract')) {
+    if (screen == 'contracts' ||
+        screen == 'contract' ||
+        title.contains('contract')) {
       Get.to(() => const SellerContractsView());
       return;
     }
-    if (screen == 'challans' || screen == 'challan' || title.contains('transit') || title.contains('shipment') || title.contains('challan')) {
+    if (screen == 'challans' ||
+        screen == 'challan' ||
+        title.contains('transit') ||
+        title.contains('shipment') ||
+        title.contains('challan')) {
       // In Transit: the dispatched, not yet delivered shipments (the same ones the count shows).
       Get.to(() => const SellerDeliveryChallanView(statusFilter: 'dispatched'));
       return;
     }
-    if (screen == 'buyer_offers' || screen == 'buyer_offer' || screen == 'negotiation' || title.contains('deal') || title.contains('negotiat')) {
+    if (screen == 'buyer_offers' ||
+        screen == 'buyer_offer' ||
+        screen == 'negotiation' ||
+        title.contains('deal') ||
+        title.contains('negotiat')) {
       Get.to(() => const SellerBuyerOffersView());
       return;
     }
-    if (screen == 'offers' || screen == 'offer' || title.contains('listing') || title.contains('product')) {
+    if (screen == 'offers' ||
+        screen == 'offer' ||
+        title.contains('listing') ||
+        title.contains('product')) {
       Get.to(() => const SellerProductView());
       return;
     }
@@ -779,7 +822,10 @@ class SellerDashboardView extends StatelessWidget {
               ),
               if (!hasData)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: theme.dividerColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
@@ -815,7 +861,9 @@ class SellerDashboardView extends StatelessWidget {
                         reservedSize: 26,
                         getTitlesWidget: (value, meta) {
                           final i = value.toInt();
-                          if (i < 0 || i >= labels.length || value != i.toDouble()) {
+                          if (i < 0 ||
+                              i >= labels.length ||
+                              value != i.toDouble()) {
                             return const SizedBox.shrink();
                           }
                           return SizedBox(
@@ -825,7 +873,11 @@ class SellerDashboardView extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(fontSize: 7, height: 1.1, fontWeight: FontWeight.w600),
+                              style: GoogleFonts.inter(
+                                fontSize: 7,
+                                height: 1.1,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           );
                         },
@@ -840,7 +892,9 @@ class SellerDashboardView extends StatelessWidget {
                         reservedSize: 16,
                         getTitlesWidget: (value, meta) {
                           final i = value.toInt();
-                          if (i < 0 || i >= values.length || value != i.toDouble()) {
+                          if (i < 0 ||
+                              i >= values.length ||
+                              value != i.toDouble()) {
                             return const SizedBox.shrink();
                           }
                           return Text(
@@ -886,10 +940,14 @@ class SellerDashboardView extends StatelessWidget {
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE65100).withValues(alpha: 0.08),
+                          color: const Color(
+                            0xFFE65100,
+                          ).withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFFE65100).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFFE65100,
+                            ).withValues(alpha: 0.2),
                           ),
                         ),
                         child: Center(
@@ -1055,7 +1113,10 @@ class SellerDashboardView extends StatelessWidget {
                     sections: items.asMap().entries.map((e) {
                       return valuePieSection(
                         value: e.value.volume,
-                        total: items.fold<double>(0, (sum, item) => sum + item.volume),
+                        total: items.fold<double>(
+                          0,
+                          (sum, item) => sum + item.volume,
+                        ),
                         color: colors[e.key % colors.length],
                         radius: 19,
                         fontSize: 8,
@@ -1180,13 +1241,21 @@ class SellerDashboardView extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFFE65100),
                 side: const BorderSide(color: Color(0xFFE65100), width: 1),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 visualDensity: VisualDensity.compact,
               ),
               child: Text(
                 actionLabel,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -1361,11 +1430,11 @@ class SellerDashboardView extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       [
-                        if (contract.categoryName.trim().isNotEmpty)
-                          contract.categoryName.trim(),
-                        if (contract.brandName.trim().isNotEmpty)
-                          contract.brandName.trim(),
-                      ].join(' • ').isNotEmpty
+                            if (contract.categoryName.trim().isNotEmpty)
+                              contract.categoryName.trim(),
+                            if (contract.brandName.trim().isNotEmpty)
+                              contract.brandName.trim(),
+                          ].join(' • ').isNotEmpty
                           ? [
                               if (contract.categoryName.trim().isNotEmpty)
                                 contract.categoryName.trim(),
@@ -1402,7 +1471,9 @@ class SellerDashboardView extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.green.withValues(alpha: 0.1),
-                      border: Border.all(color: Colors.green.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: Colors.green.withValues(alpha: 0.5),
+                      ),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(

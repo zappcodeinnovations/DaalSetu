@@ -61,7 +61,7 @@ void main() {
         'Enter first name',
         'Enter last name',
         'Enter email address',
-        'Enter 10-digit mobile number',
+        'Enter 10-digit number',
         'Enter company name',
         'Enter branch code',
         'Minimum 8 characters',
@@ -77,7 +77,9 @@ void main() {
     expect(find.textContaining('Date of Birth'), findsNothing);
   });
 
-  testWidgets('the branch code is required to create an account', (tester) async {
+  testWidgets('the branch code is required to create an account', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

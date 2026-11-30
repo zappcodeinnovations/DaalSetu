@@ -25,7 +25,9 @@ class AppPreferences {
   static const defaultPanel = 'seller';
 
   static final FlutterSecureStorage _secureStorage =
-      const FlutterSecureStorage();
+      const FlutterSecureStorage(
+        aOptions: AndroidOptions(encryptedSharedPreferences: true),
+      );
 
   /// Bumped on every login and logout, so screens that cache per-user state (the
   /// side drawer's role menu) can tell a different session started.

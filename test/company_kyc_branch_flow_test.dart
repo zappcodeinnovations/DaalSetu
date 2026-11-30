@@ -132,15 +132,15 @@ void main() {
       expect(KycLock.locks(key), isFalse, reason: key);
     }
     expect(MainNavigationScreen.tabLocked('seller', 0), isFalse); // Dashboard
-    expect(MainNavigationScreen.tabLocked('seller', 1), isTrue); // Offers
-    expect(MainNavigationScreen.tabLocked('seller', 2), isFalse); // Menu drawer
-    expect(MainNavigationScreen.tabLocked('seller', 3), isTrue); // Contracts
+    expect(MainNavigationScreen.tabLocked('seller', 1), isTrue); // Products
+    expect(MainNavigationScreen.tabLocked('seller', 2), isTrue); // Deals/Contracts
     expect(MainNavigationScreen.tabLocked('buyer', 4), isFalse); // Branch
     expect(MainNavigationScreen.tabLocked('transporter', 2), isTrue); // Drivers
 
     controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false});
     expect(KycLock.locks('offers'), isFalse);
     expect(MainNavigationScreen.tabLocked('seller', 1), isFalse);
+    expect(MainNavigationScreen.tabLocked('seller', 2), isFalse);
   });
 
   test('screens opened from KPI cards / buttons are locked by name; KYC stays open, company and branch wait', () {

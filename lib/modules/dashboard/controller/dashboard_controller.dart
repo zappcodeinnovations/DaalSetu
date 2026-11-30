@@ -6,6 +6,8 @@ import '../../../utils/app_snackbar.dart';
 
 class DashboardController extends GetxController {
   final isLoading = false.obs;
+  final isError = false.obs;
+  final errorMessage = ''.obs;
   final dashboardData = Rxn<DashboardModel>();
   final isPaymentsExpanded = false.obs;
   final isKpiExpanded = false.obs;
@@ -47,6 +49,8 @@ class DashboardController extends GetxController {
   Future<void> fetchDashboard() async {
     try {
       isLoading.value = true;
+      isError.value = false;
+      errorMessage.value = '';
       isKpiExpanded.value = false;
 
       if (kDebugMode) {
@@ -68,6 +72,8 @@ class DashboardController extends GetxController {
         debugPrint("Commodity Mix: ${data.charts.commodityMix.labels}");
       }
     } catch (e, stackTrace) {
+      isError.value = true;
+      errorMessage.value = e.toString().replaceFirst('Exception: ', '');
       if (kDebugMode) {
         debugPrint("❌ Dashboard Error: $e");
         debugPrint("StackTrace: $stackTrace");

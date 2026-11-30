@@ -7,6 +7,8 @@ import 'package:http_parser/http_parser.dart';
 import '../comman/api_url.dart';
 import '../utils/app_preferences.dart';
 import '../utils/global_error_handler.dart';
+import '../routes/app_routes.dart';
+import 'package:get/get.dart';
 
 /// An error safe to show directly in the UI.
 ///
@@ -361,6 +363,7 @@ class ApiClient {
       if (token != null) {
         headers["Authorization"] = "Bearer $token";
       } else {
+        _triggerSessionExpiryRedirect();
         throw const ApiRequestException("Please sign in again to continue.");
       }
     }
@@ -489,6 +492,7 @@ class ApiClient {
           fieldErrors: rawFieldErrors.isNotEmpty ? rawFieldErrors : null,
         );
       } else if (statusCode == 401) {
+        _triggerSessionExpiryRedirect();
         throw ApiRequestException(
           userFriendlyErrorMessage(
             errorMessage.isNotEmpty &&
@@ -628,5 +632,25 @@ class ApiClient {
     return readableField.isEmpty
         ? friendlyDetail
         : '$readableField: $friendlyDetail';
+  }
+
+  static bool _isRedirecting = false;
+  static void _triggerSessionExpiryRedirect() {
+    if (_isRedirecting) return;
+    _isRedirecting = true;
+    Future.microtask(() async {
+      try {
+        await AppPreferences.logout();
+      } catch (_) {}
+      try {
+        if (Get.currentRoute != AppRoutes.login) {
+          Get.offAllNamed(AppRoutes.login);
+        }
+      } finally {
+        Future.delayed(const Duration(seconds: 2), () {
+          _isRedirecting = false;
+        });
+      }
+    });
   }
 }

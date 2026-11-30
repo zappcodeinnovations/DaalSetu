@@ -10,7 +10,6 @@ import '../../../theme/app_theme.dart';
 import '../../seller/dashboard/view/seller_dashboard_view.dart';
 import '../../seller/products/view/seller_product_view.dart';
 import '../../seller/contracts/view/seller_contracts_view.dart';
-import '../../../widgets/app_shell.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../dashboard/view/dashboard_page.dart';
 import '../../kyc_users/view/kyc_user_view.dart';
@@ -26,6 +25,7 @@ import '../../buyer/offers/view/buyer_activity_view.dart';
 import '../../buyer/delivery_challan/view/buyer_delivery_challan_view.dart';
 import '../../buyer/branch/view/buyer_branch_view.dart';
 import '../../settings/view/settings_page.dart';
+import '../../../routes/app_routes.dart';
 
 class MainNavigationScreen extends StatelessWidget {
   MainNavigationScreen({super.key});
@@ -36,13 +36,10 @@ class MainNavigationScreen extends StatelessWidget {
     // "both_sellerandbuyer" users get the seller app instead of falling through to admin tabs.
     if (role == 'seller' || role == 'both_sellerandbuyer') {
       return [
-            SellerDashboardView(),
-            const SellerProductView(),
-            // "Menu" opens the side drawer (see _onTap), so this slot is never shown.
-            const SizedBox.shrink(),
-            const SellerContractsView(),
-          ] +
-          [SettingsScreen()];
+        SellerDashboardView(),
+        const SellerProductView(),
+        const SellerContractsView(),
+      ];
     }
     if (role == 'transporter') {
       return [
@@ -65,12 +62,25 @@ class MainNavigationScreen extends StatelessWidget {
         const BuyerBranchView(),
       ];
     }
+    if (role == 'admin' || role == 'super_admin' || role == 'sub_admin') {
+      return [
+        AdminDashboardScreen(),
+        ContractsScreen(),
+        KycUsersScreen(),
+        ProductScreen(),
+        SettingsScreen(),
+      ];
+    }
+    // If role is uninitialized or invalid, redirect to login rather than falling into admin
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.offAllNamed(AppRoutes.login);
+    });
     return [
-      AdminDashboardScreen(),
-      ContractsScreen(),
-      KycUsersScreen(),
-      ProductScreen(),
-      SettingsScreen(),
+      const Scaffold(body: Center(child: CircularProgressIndicator())),
+      const SizedBox.shrink(),
+      const SizedBox.shrink(),
+      const SizedBox.shrink(),
+      const SizedBox.shrink(),
     ];
   }
 
@@ -120,23 +130,14 @@ class MainNavigationScreen extends StatelessWidget {
   Widget _withBranchGate(String role, Widget pages) =>
       _tradingRoles.contains(role) ? BranchJoinGate(child: KycStatusGate(child: pages)) : pages;
 
-  static const _sellerMenuTab = 2;
-
-  /// KYC pending: business tabs are locked (Dashboard, the Menu drawer, Settings and the buyer's Branch
-  /// tab stay open), the same sections the web sidebar locks.
+  /// KYC pending: business tabs are locked (Dashboard and the buyer's Branch tab stay open).
   static bool tabLocked(String role, int index) => KycLock.tabLocked(role, index);
 
   void _onTap(int index) {
     final role = navController.userRole.value;
-    final isSeller = role == 'seller' || role == 'both_sellerandbuyer';
     if (tabLocked(role, index)) {
       final context = Get.context;
       if (context != null) KycLock.explain(context);
-      return;
-    }
-    if (isSeller && index == _sellerMenuTab) {
-      // The seller tools live in the side drawer, the same list on every page.
-      AppShell.openDrawer();
       return;
     }
     navController.changeIndex(index);
@@ -170,19 +171,9 @@ class GlassNavBar extends StatelessWidget {
           label: 'Products',
         ),
         _NavItem(
-          icon: IconlyLight.category,
-          activeIcon: IconlyBold.category,
-          label: 'Menu',
-        ),
-        _NavItem(
           icon: IconlyLight.paper,
           activeIcon: IconlyBold.paper,
           label: 'Deals',
-        ),
-        _NavItem(
-          icon: IconlyLight.setting,
-          activeIcon: IconlyBold.setting,
-          label: 'Settings',
         ),
       ];
     }

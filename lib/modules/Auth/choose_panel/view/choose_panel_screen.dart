@@ -4,6 +4,7 @@ import 'package:daalsetu/services/realtime_notification_service.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
+import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -45,11 +46,23 @@ class _ChoosePanelScreenState extends State<ChoosePanelScreen> {
   }
 
   Future<void> _logout() async {
-    await AppPreferences.logout();
-    if (Get.isRegistered<RealtimeNotificationService>()) {
-      RealtimeNotificationService.to.clearOnLogout();
-    }
-    Get.offAllNamed(AppRoutes.login);
+    Get.defaultDialog(
+      title: "Log Out",
+      middleText: "Do you want to log out?",
+      actions: confirmActions(
+        confirmText: "OK",
+        cancelText: "NO",
+        color: Theme.of(context).colorScheme.error,
+        onConfirm: () async {
+          Get.back();
+          await AppPreferences.logout();
+          if (Get.isRegistered<RealtimeNotificationService>()) {
+            RealtimeNotificationService.to.clearOnLogout();
+          }
+          Get.offAllNamed(AppRoutes.login);
+        },
+      ),
+    );
   }
 
   @override
