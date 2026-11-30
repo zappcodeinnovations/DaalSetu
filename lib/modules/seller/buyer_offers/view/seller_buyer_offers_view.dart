@@ -8,6 +8,7 @@ import '../../../../services/seller_services.dart';
 import '../../../../utils/app_preferences.dart';
 import '../../../../utils/global_error_handler.dart';
 import '../../common/seller_ui.dart';
+import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 
@@ -68,28 +69,9 @@ class SellerBuyerOffersView extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: TextField(
+            child: AppSearchBar(
               onChanged: (val) => controller.search.value = val,
-              decoration: InputDecoration(
-                hintText: "Search buyer offers...",
-                prefixIcon: const Icon(
-                  IconlyLight.search,
-                  color: Color(0xFFE65100),
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: isDark ? Colors.white12 : Colors.grey.shade300,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFE65100), width: 1.5),
-                ),
-                filled: true,
-                fillColor: theme.cardColor,
-              ),
+              hintText: "Search buyer offers...",
             ),
           ),
           Expanded(

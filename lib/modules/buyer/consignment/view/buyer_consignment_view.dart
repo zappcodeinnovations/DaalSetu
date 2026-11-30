@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -228,20 +229,18 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
+            child: AppSearchBar(
               controller: _searchController,
               onChanged: (_) => _applyFilter(),
               onSubmitted: (_) => _load(),
-              decoration: InputDecoration(
-                hintText: 'Search contract, product, seller or route',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  onPressed: _load,
-                  icon: const Icon(Icons.arrow_forward_rounded),
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+              onClear: () {
+                _searchController.clear();
+                _applyFilter();
+              },
+              hintText: 'Search contract, product, seller or route',
+              suffixIcon: IconButton(
+                onPressed: _load,
+                icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFF57C00), size: 18),
               ),
             ),
           ),

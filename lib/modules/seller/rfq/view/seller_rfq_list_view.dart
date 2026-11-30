@@ -6,6 +6,7 @@ import '../../common/seller_ui.dart';
 import '../controller/seller_rfq_controller.dart';
 import '../model/seller_rfq_model.dart';
 import 'seller_rfq_detail_view.dart';
+import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 
@@ -46,28 +47,9 @@ class SellerRfqListView extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: TextField(
+            child: AppSearchBar(
               onChanged: (val) => controller.searchQuery.value = val,
-              decoration: InputDecoration(
-                hintText: "Search by requirement title or ID...",
-                prefixIcon: const Icon(
-                  IconlyLight.search,
-                  color: Color(0xFFE65100),
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: isDark ? Colors.white12 : Colors.grey.shade300,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFE65100), width: 1.5),
-                ),
-                filled: true,
-                fillColor: theme.cardColor,
-              ),
+              hintText: "Search by requirement title or ID...",
             ),
           ),
           SizedBox(

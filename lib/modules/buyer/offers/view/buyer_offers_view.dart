@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
@@ -200,47 +201,14 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
         // Clean Search bar
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-          child: Container(
-            height: 44,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                width: 1.0,
-              ),
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-              ),
-              decoration: InputDecoration(
-                hintText: "Search offers (name, price, qty)...",
-                hintStyle: GoogleFonts.inter(
-                  fontSize: 12.5,
-                  color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-                ),
-                prefixIcon: const Icon(
-                  IconlyLight.search,
-                  size: 18,
-                  color: Color(0xFFF57C00),
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 12,
-                ),
-              ),
-            ),
+          child: AppSearchBar(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            hintText: "Search offers (name, price, qty)...",
+            onClear: () {
+              _searchController.clear();
+              _onSearchChanged('');
+            },
           ),
         ),
 

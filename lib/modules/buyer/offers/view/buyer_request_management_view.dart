@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:get/get.dart';
@@ -656,25 +657,14 @@ class _BuyerRequestManagementViewState
           child: Row(
             children: [
               Expanded(
-                child: TextField(
+                child: AppSearchBar(
                   controller: _searchController,
                   onSubmitted: (_) => _load(),
-                  decoration: InputDecoration(
-                    hintText: 'Search $heading',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              _load();
-                            },
-                            icon: const Icon(Icons.clear),
-                          ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                  onClear: () {
+                    _searchController.clear();
+                    _load();
+                  },
+                  hintText: 'Search $heading',
                 ),
               ),
               const SizedBox(width: 8),
