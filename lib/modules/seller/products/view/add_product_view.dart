@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../routes/app_routes.dart';
@@ -211,13 +212,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                             child: Text('per Ton'),
                           ),
                         ],
-                        onChanged: controller.setOfferUnit,
+                        onChanged: controller.setRateUnit,
                         icon: Icons.scale_outlined,
                       ),
                     ),
                   ),
                 ],
               ),
+              _unitChips(controller, rate: true),
               Row(
                 children: [
                   Expanded(
@@ -242,13 +244,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                           DropdownMenuItem(value: 'qtl', child: Text('QTL')),
                           DropdownMenuItem(value: 'ton', child: Text('TON')),
                         ],
-                        onChanged: controller.setOfferUnit,
+                        onChanged: controller.setQuantityUnit,
                         icon: Icons.scale_outlined,
                       ),
                     ),
                   ),
                 ],
               ),
+              _unitChips(controller, rate: false),
               Row(
                 children: [
                   Expanded(
@@ -271,6 +274,27 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     ),
                   ),
                 ],
+              ),
+              // Rate per quantity unit and the total (MoM point 7: units are independent).
+              AnimatedBuilder(
+                animation: Listenable.merge([controller.amountController, controller.quantityController]),
+                builder: (context, _) {
+                  final summary = SellerProductController.priceSummary(
+                    rateText: controller.amountController.text,
+                    rateUnit: controller.amountUnit.value,
+                    quantityText: controller.quantityController.text,
+                    quantityUnit: controller.quantityUnit.value,
+                  );
+                  if (summary.isEmpty) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      summary,
+                      key: const Key('offer-price-summary'),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100)),
+                    ),
+                  );
+                },
               ),
               Text(
                 "Updating weight or bags dynamically keeps units in sync with total quantity.",
@@ -718,4 +742,39 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
   }
 
 
+
+  /// The rate / quantity in the other units; tapping one switches to that unit with the converted number
+  /// (MoM point 7: units are independent).
+  Widget _unitChips(SellerProductController controller, {required bool rate}) {
+    final text = rate ? controller.amountController : controller.quantityController;
+    return AnimatedBuilder(
+      animation: text,
+      builder: (context, _) {
+        final value = SellerProductController.parseDecimalInput(text.text);
+        final unit = rate ? controller.amountUnit.value : controller.quantityUnit.value;
+        if (value == null || value <= 0) return const SizedBox.shrink();
+        final kg = SellerProductController.unitKg;
+        final number = NumberFormat.decimalPattern('en_IN');
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final other in const ['qtl', 'ton', 'kg'])
+                if (other != unit)
+                  ActionChip(
+                    key: Key('${rate ? 'rate' : 'qty'}-unit-$other'),
+                    visualDensity: VisualDensity.compact,
+                    label: Text(rate
+                        ? '= \u20B9${number.format(value * kg[other]! / kg[unit]!)} / ${other.toUpperCase()}'
+                        : '= ${number.format(value * kg[unit]! / kg[other]!)} ${other.toUpperCase()}'),
+                    onPressed: () => rate ? controller.setRateUnit(other) : controller.setQuantityUnit(other),
+                  ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -490,9 +491,14 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                           items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
                           onChanged: (val) {
                             if (val != null) {
+                              // MoM point 7: only the quantity unit; the quantity is converted (10 TON -> 100 QTL).
                               setState(() {
+                                final qty = SellerProductController.parseDecimalInput(quantityController.text);
+                                if (qty != null && qty > 0 && val != selectedUnit) {
+                                  quantityController.text = _trimNumber(
+                                    qty * SellerProductController.unitKg[selectedUnit]! / SellerProductController.unitKg[val]!, 3);
+                                }
                                 selectedUnit = val;
-                                selectedAmountUnit = val;
                                 _calculateBags();
                               });
                             }
@@ -515,10 +521,14 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                           items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
                           onChanged: (val) {
                             if (val != null) {
+                              // MoM point 7: only the price unit; the price is converted (Rs 4,000 / QTL -> Rs 40,000 / TON).
                               setState(() {
-                                selectedUnit = val;
+                                final price = SellerProductController.parseDecimalInput(amountController.text);
+                                if (price != null && price > 0 && val != selectedAmountUnit) {
+                                  amountController.text = _trimNumber(
+                                    price * SellerProductController.unitKg[val]! / SellerProductController.unitKg[selectedAmountUnit]!, 2);
+                                }
                                 selectedAmountUnit = val;
-                                _calculateBags();
                               });
                             }
                           },
@@ -526,6 +536,23 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  AnimatedBuilder(
+                    animation: Listenable.merge([amountController, quantityController]),
+                    builder: (context, _) {
+                      final summary = SellerProductController.priceSummary(
+                        rateText: amountController.text,
+                        rateUnit: selectedAmountUnit,
+                        quantityText: quantityController.text,
+                        quantityUnit: selectedUnit,
+                      );
+                      if (summary.isEmpty) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(summary, key: const Key('requirement-price-summary'),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -687,5 +714,11 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
         ),
       ),
     );
+  }
+
+  static String _trimNumber(double value, int places) {
+    var text = value.toStringAsFixed(places);
+    if (text.contains('.')) text = text.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+    return text;
   }
 }

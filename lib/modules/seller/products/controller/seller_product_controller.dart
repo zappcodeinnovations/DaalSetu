@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'dart:async';
 import 'package:daalsetu/utils/live_refresh.dart';
 import '../../categories/model/seller_category_model.dart';
@@ -136,7 +137,61 @@ class SellerProductController extends GetxController {
   final locationController = TextEditingController();
   final remarkController = TextEditingController();
 
-  /// An offer's rate and quantity must use the same unit (KG/QTL/TON).
+  static const Map<String, double> unitKg = {'kg': 1, 'qtl': 100, 'ton': 1000};
+
+  static String _trim(double value, int places) {
+    var text = value.toStringAsFixed(places);
+    if (text.contains('.')) text = text.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+    return text;
+  }
+
+  /// MoM point 7: the rate unit is chosen on its own. The rate is converted so the offer keeps its value
+  /// (Rs 4,000 / QTL -> Rs 40,000 / TON).
+  void setRateUnit(String? value) {
+    final unit = value ?? 'qtl';
+    final rate = parseDecimalInput(amountController.text);
+    if (rate != null && rate > 0 && unit != amountUnit.value) {
+      amountController.text = _trim(rate * unitKg[unit]! / unitKg[amountUnit.value]!, 2);
+    }
+    amountUnit.value = unit;
+  }
+
+  /// MoM point 7: the quantity unit is chosen on its own. The quantity is converted, the goods stay the same
+  /// (10 TON -> 100 QTL); bags and packing are unchanged.
+  void setQuantityUnit(String? value) {
+    final unit = value ?? 'qtl';
+    final quantity = parseDecimalInput(quantityController.text);
+    if (quantity != null && quantity > 0 && unit != quantityUnit.value) {
+      _isCalculating = true;
+      quantityController.text = _trim(quantity * unitKg[quantityUnit.value]! / unitKg[unit]!, 3);
+      _isCalculating = false;
+    }
+    quantityUnit.value = unit;
+  }
+
+  /// "Equivalent: Rs 4,000 per QTL · Total: Rs 4,00,000" for the entered rate and quantity.
+  static String priceSummary({
+    required String rateText,
+    required String rateUnit,
+    required String quantityText,
+    required String quantityUnit,
+  }) {
+    final rate = parseDecimalInput(rateText);
+    if (rate == null || rate <= 0) return '';
+    final kgRate = unitKg[rateUnit] ?? 100, kgQty = unitKg[quantityUnit] ?? 100;
+    final money = NumberFormat.decimalPattern('en_IN');
+    final parts = <String>[];
+    if (rateUnit != quantityUnit) {
+      parts.add('Equivalent: \u20B9${money.format(rate * kgQty / kgRate)} per ${quantityUnit.toUpperCase()}');
+    }
+    final quantity = parseDecimalInput(quantityText);
+    if (quantity != null && quantity > 0) {
+      parts.add('Total: \u20B9${money.format(rate * quantity * kgQty / kgRate)}');
+    }
+    return parts.join('  \u00B7  ');
+  }
+
+  /// Sets both units together (kept for callers that want one trading unit).
   void setOfferUnit(String? value) {
     final unit = value ?? 'qtl';
     amountUnit.value = unit;
