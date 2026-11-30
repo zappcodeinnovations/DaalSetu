@@ -50,7 +50,7 @@ class KycLock {
     if (!active) return false;
     if (role == 'seller' || role == 'both_sellerandbuyer') return index == 1 || index == 2;
     if (role == 'transporter') return index >= 1 && index <= 3;
-    if (role == 'buyer' || role == 'buyer_seller' || role == 'both') return index >= 1 && index <= 3;
+    if (role == 'buyer' || role == 'buyer_seller' || role == 'both') return index == 1 || index == 2;
     return false;
   }
 

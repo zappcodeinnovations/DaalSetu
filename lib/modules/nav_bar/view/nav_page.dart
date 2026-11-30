@@ -57,7 +57,6 @@ class MainNavigationScreen extends StatelessWidget {
       return [
         BuyerDashboardView(),
         const BuyerOffersView(),
-        const BuyerActivityView(),
         const BuyerDeliveryChallanView(),
         const BuyerBranchView(),
       ];
@@ -220,11 +219,6 @@ class GlassNavBar extends StatelessWidget {
           icon: IconlyLight.ticket_star,
           activeIcon: IconlyBold.ticket_star,
           label: 'Products',
-        ),
-        _NavItem(
-          icon: IconlyLight.paper,
-          activeIcon: IconlyBold.paper,
-          label: 'Activity',
         ),
         _NavItem(
           icon: IconlyLight.document,

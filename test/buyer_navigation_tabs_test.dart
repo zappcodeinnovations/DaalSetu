@@ -38,7 +38,7 @@ void main() {
   });
 
   testWidgets(
-    'Buyer GlassNavBar renders exactly 5 tabs and shows full Dashboard label',
+    'Buyer GlassNavBar renders exactly 4 tabs and shows full Dashboard label',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(376, 799);
       tester.view.devicePixelRatio = 1.0;
@@ -63,12 +63,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify exactly 5 tabs are present in the buyer navigation bar
+      // Verify exactly 4 tabs are present in the buyer navigation bar
       expect(find.text('Dashboard'), findsOneWidget);
       expect(find.text('Products'), findsOneWidget);
-      expect(find.text('Activity'), findsOneWidget);
       expect(find.text('Challan'), findsOneWidget);
       expect(find.text('Branch'), findsOneWidget);
+      expect(find.text('Activity'), findsNothing);
 
       // Settings must no longer be in the bottom bar
       final settingsInNavBar = find.descendant(

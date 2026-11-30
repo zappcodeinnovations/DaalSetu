@@ -14,6 +14,8 @@ import '../model/buyer_offer_model.dart';
 import 'add_buyer_offer_view.dart';
 import 'buyer_offer_details_view.dart';
 import 'buyer_negotiation_view.dart';
+import 'buyer_my_interests_view.dart';
+import 'buyer_request_management_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 
@@ -45,72 +47,291 @@ bool Function() buyerOfferSubmittedCheck(BuyerOfferModel offer, {String tag = 'a
   };
 }
 
-class BuyerOffersView extends StatelessWidget {
+class BuyerOffersView extends StatefulWidget {
   final int initialIndex;
   const BuyerOffersView({super.key, this.initialIndex = 0});
 
   @override
+  State<BuyerOffersView> createState() => _BuyerOffersViewState();
+}
+
+class _BuyerOffersViewState extends State<BuyerOffersView>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    final idx = (widget.initialIndex >= 0 && widget.initialIndex < 3)
+        ? widget.initialIndex
+        : 0;
+    _tabController = TabController(length: 3, vsync: this, initialIndex: idx);
+    _tabController.addListener(() {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final mediaQuery = MediaQuery.of(context);
+    final isKeyboardOpen = mediaQuery.viewInsets.bottom > 0;
+    final fabBottom = isKeyboardOpen ? 0.0 : mediaQuery.padding.bottom;
 
-    return DefaultTabController(
-      length: 4,
-      initialIndex: (initialIndex >= 0 && initialIndex < 4) ? initialIndex : 0,
-      child: Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        appBar: HeroHeader(
-          leading: AppBarLeading(
-            child: Navigator.canPop(context)
-                ? IconButton(
-                    icon: const Icon(
-                      IconlyLight.arrow_left_2,
-                      color: Colors.white,
-                    ),
-                    onPressed: () => Get.back(),
-                  )
-                : null,
-          ),
-          title: "Offers",
-          bottom: TabBar(
-            isScrollable: false,
-            indicatorColor: Colors.white,
-            indicatorWeight: 3,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
-            labelStyle: GoogleFonts.poppins(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            unselectedLabelStyle: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(text: "Offers"),
-              Tab(text: "Today"),
-              Tab(text: "Pending"),
-              Tab(text: "Previous"),
-            ],
-          ),
+    // Show Post Requirement FAB when on the "My Requirements" tab (index 2)
+    final showFab = _tabController.index == 2;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: HeroHeader(
+        leading: AppBarLeading(
+          child: Navigator.canPop(context)
+              ? IconButton(
+                  icon: const Icon(
+                    IconlyLight.arrow_left_2,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => Get.back(),
+                )
+              : null,
         ),
-        // "Post Requirement" lives only on the Activity tab.
-        body: const TabBarView(
-          children: [
-            _OfferList(offerType: 'all'),
-            _OfferList(offerType: 'today'),
-            _OfferList(offerType: 'pending'),
-            _OfferList(offerType: 'previous'),
+        title: "Offers & Requests",
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: false,
+          indicatorColor: Colors.white,
+          indicatorWeight: 3,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
+          labelStyle: GoogleFonts.poppins(
+            fontWeight: FontWeight.bold,
+            fontSize: 12.5,
+          ),
+          unselectedLabelStyle: GoogleFonts.poppins(
+            fontWeight: FontWeight.w600,
+            fontSize: 12.5,
+          ),
+          tabs: const [
+            Tab(text: "Offers"),
+            Tab(text: "My Interests"),
+            Tab(text: "My Requirements"),
           ],
         ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: showFab
+          ? Padding(
+              padding: EdgeInsets.only(bottom: fabBottom),
+              child: FloatingActionButton.extended(
+                key: const Key('buyer_activity_post_requirement_fab'),
+                heroTag: 'buyer_activity_post_requirement_fab',
+                onPressed: () => Get.to(() => const AddBuyerOfferScreen()),
+                icon: const Icon(IconlyLight.plus, color: Colors.white),
+                label: Text(
+                  "Post Requirement",
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    fontSize: 14,
+                  ),
+                ),
+                backgroundColor: theme.colorScheme.primary,
+                elevation: 4,
+              ),
+            )
+          : null,
+      body: TabBarView(
+        controller: _tabController,
+        children: const [
+          _OffersSubTabsView(),
+          BuyerMyInterestsView(showAppBar: false),
+          BuyerRequestManagementView(
+            mode: BuyerRequestMode.requirements,
+            wrapInScaffold: false,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OffersSubTabsView extends StatefulWidget {
+  const _OffersSubTabsView();
+
+  @override
+  State<_OffersSubTabsView> createState() => _OffersSubTabsViewState();
+}
+
+class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
+  int _selectedSubTab = 0; // 0: All, 1: Today, 2: Pending, 3: Previous
+  final _searchController = TextEditingController();
+
+  final List<String> _subTabTypes = const ['all', 'today', 'pending', 'previous'];
+  final List<String> _subTabLabels = const ['All', 'Today', 'Pending', 'Previous'];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    for (final tag in _subTabTypes) {
+      if (Get.isRegistered<BuyerOffersController>(tag: tag)) {
+        Get.find<BuyerOffersController>(tag: tag).searchOffers(query);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
+    return Column(
+      children: [
+        // Clean Search bar
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+          child: Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: isDark ? theme.cardColor : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0),
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: _onSearchChanged,
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+              ),
+              decoration: InputDecoration(
+                hintText: "Search offers (name, price, qty)...",
+                hintStyle: GoogleFonts.inter(
+                  fontSize: 12.5,
+                  color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                ),
+                prefixIcon: const Icon(
+                  IconlyLight.search,
+                  size: 18,
+                  color: Color(0xFFF57C00),
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 12,
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Sub-tabs under search bar
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(
+            children: List.generate(_subTabLabels.length, (index) {
+              final isSelected = _selectedSubTab == index;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: index == 0 ? 0 : 4,
+                    right: index == _subTabLabels.length - 1 ? 0 : 4,
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _selectedSubTab = index;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(10),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? primaryColor
+                            : (isDark
+                                ? const Color(0xFF1E293B)
+                                : const Color(0xFFF1F5F9)),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isSelected
+                              ? primaryColor
+                              : (isDark
+                                  ? const Color(0xFF334155)
+                                  : const Color(0xFFE2E8F0)),
+                          width: 1,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _subTabLabels[index],
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white
+                              : (isDark
+                                  ? const Color(0xFFCBD5E1)
+                                  : const Color(0xFF475569)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+
+        // Offers list matching the selected sub-tab
+        Expanded(
+          child: IndexedStack(
+            index: _selectedSubTab,
+            children: [
+              _OfferList(offerType: 'all', showSearchBar: false),
+              _OfferList(offerType: 'today', showSearchBar: false),
+              _OfferList(offerType: 'pending', showSearchBar: false),
+              _OfferList(offerType: 'previous', showSearchBar: false),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _OfferList extends StatelessWidget {
   final String offerType;
+  final bool showSearchBar;
 
-  const _OfferList({required this.offerType});
+  const _OfferList({
+    required this.offerType,
+    this.showSearchBar = true,
+  });
 
   /// Thumbnail tap: show the offer's photo / video right away (both: split screen).
   /// Requirements and offers without media still open the details page.
@@ -165,54 +386,55 @@ class _OfferList extends StatelessWidget {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: isDark ? theme.cardColor : Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0),
-                width: 1.2,
+        if (showSearchBar)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Container(
+              height: 46,
+              decoration: BoxDecoration(
+                color: isDark ? theme.cardColor : Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+              child: TextField(
+                onChanged: controller.searchOffers,
+                style: GoogleFonts.inter(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                  color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
-              ],
-            ),
-            child: TextField(
-              onChanged: controller.searchOffers,
-              style: GoogleFonts.inter(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-              ),
-              decoration: InputDecoration(
-                hintText: offerType == 'requirements'
-                    ? "Search requirements..."
-                    : "Search offers (name, price, qty)...",
-                hintStyle: GoogleFonts.inter(
-                  fontSize: 13,
-                  color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-                ),
-                prefixIcon: const Icon(
-                  IconlyLight.search,
-                  size: 20,
-                  color: Color(0xFFF57C00),
-                ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 14,
+                decoration: InputDecoration(
+                  hintText: offerType == 'requirements'
+                      ? "Search requirements..."
+                      : "Search offers (name, price, qty)...",
+                  hintStyle: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                  ),
+                  prefixIcon: const Icon(
+                    IconlyLight.search,
+                    size: 20,
+                    color: Color(0xFFF57C00),
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 14,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         Expanded(
           child: Obx(() {
             if (controller.isLoading.value &&

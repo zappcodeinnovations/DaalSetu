@@ -9,6 +9,7 @@ import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:daalsetu/modules/buyer/offers/controller/buyer_offers_controller.dart';
 import 'package:daalsetu/modules/products/view/product_detail.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_offer_details_view.dart';
+import 'package:daalsetu/modules/buyer/offers/view/buyer_offers_view.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_activity_view.dart';
 
 class MockProfileController extends ProfileController {}
@@ -437,7 +438,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.byType(BuyerActivityView), findsOneWidget);
+      expect(find.byType(BuyerOffersView), findsOneWidget);
     });
 
     testWidgets('renders multiple offers in dark mode without any layout overflow', (

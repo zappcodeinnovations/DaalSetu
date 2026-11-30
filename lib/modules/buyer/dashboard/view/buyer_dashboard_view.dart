@@ -143,7 +143,7 @@ class BuyerDashboardView extends StatelessWidget {
                         "View All",
                         onTap: () {
                           Get.to(
-                            () => const BuyerActivityView(initialIndex: 0),
+                            () => const BuyerOffersView(initialIndex: 2),
                           );
                         },
                       ),
@@ -1051,7 +1051,7 @@ class BuyerDashboardView extends StatelessWidget {
                 ),
               );
             } else {
-              Get.to(() => const BuyerActivityView(initialIndex: 0));
+              Get.to(() => const BuyerOffersView(initialIndex: 2));
             }
           },
           child: GlassCard(
@@ -1459,7 +1459,10 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         "Post Requirement",
-                        style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12),
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -1499,7 +1502,10 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         "Browse Offers",
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 12),
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -1586,9 +1592,9 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
 
     void navigateToDetails() {
       if (isRfq) {
-        // The banner shows the buyer's live requirement/interest: open My
-        // Activity on "My Interests" (QA), not "My Requirements".
-        Get.to(() => const BuyerActivityView(initialIndex: 0));
+        // The banner shows the buyer's live requirement/interest: open Offers on
+        // "My Interests" (tab 1), not "My Requirements".
+        Get.to(() => const BuyerOffersView(initialIndex: 1));
       } else {
         final pId = offer.productId ?? offer.id;
         if (pId != null) {
@@ -1786,9 +1792,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFFEA580C)
-                            : Colors.white,
+                        color: isDark ? const Color(0xFFEA580C) : Colors.white,
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
