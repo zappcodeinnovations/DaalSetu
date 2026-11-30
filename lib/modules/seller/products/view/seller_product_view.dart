@@ -418,6 +418,8 @@ class SellerProductView extends StatelessWidget {
                     context,
                     product.id,
                     onSuccess: controller.fetchProducts,
+                    currentStock: _quantityLabel(product),
+                    currentUnit: product.quantityUnit,
                   ),
                   icon: const Icon(IconlyLight.work, size: 14),
                   label: const Text("Stock", maxLines: 1, style: TextStyle(fontSize: 12)),

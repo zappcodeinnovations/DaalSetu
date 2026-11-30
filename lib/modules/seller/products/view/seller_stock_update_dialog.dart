@@ -4,14 +4,22 @@ import '../../../../services/seller_services.dart';
 import '../../common/seller_ui.dart';
 
 class SellerStockUpdateDialog {
+  /// Increase / Decrease change the existing stock (another unit is converted, e.g. +12 TON on a QTL offer
+  /// adds 120 QTL); Replace sets the entered quantity AND unit as the stock (12,000 TON -> 12,000 QTL),
+  /// nothing is added. [currentStock] / [currentUnit] show what the offer has now.
   static void show(
     BuildContext context,
     int productId, {
     required VoidCallback onSuccess,
+    String? currentStock,
+    String? currentUnit,
   }) {
     final qtyCtrl = TextEditingController();
     String selectedMode = 'quantity'; // 'quantity' or 'bag_count'
-    String selectedOp = 'set'; // 'set', 'add', 'subtract'
+    String selectedOp = 'add'; // 'add', 'subtract', 'set' (replace)
+    const units = ['qtl', 'kg', 'ton'];
+    final initialUnit = (currentUnit ?? '').trim().toLowerCase();
+    String selectedUnit = units.contains(initialUnit) ? initialUnit : 'qtl';
 
     Future<void> submit() async {
       if (qtyCtrl.text.trim().isEmpty) {
@@ -29,6 +37,7 @@ class SellerStockUpdateDialog {
           mode: selectedMode,
           operation: selectedOp,
           quantity: qtyCtrl.text.trim(),
+          quantityUnit: selectedMode == 'quantity' ? selectedUnit : null,
         );
         if (Get.isDialogOpen ?? false) Get.back();
         if (res['success'] == true) {
@@ -70,36 +79,83 @@ class SellerStockUpdateDialog {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
+                  if ((currentStock ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      "Current stock: $currentStock",
+                      key: const Key('stock-current'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   DropdownButtonFormField<String>(
-                    initialValue: selectedMode,
-                    isExpanded: true,
-                    decoration: field("Stock Mode"),
-                    items: const [
-                      DropdownMenuItem(value: 'quantity', child: Text("Quantity (Qtl)")),
-                      DropdownMenuItem(value: 'bag_count', child: Text("Bag Count")),
-                    ],
-                    onChanged: (val) => setState(() => selectedMode = val!),
-                  ),
-                  fieldGap,
-                  DropdownButtonFormField<String>(
+                    key: const Key('stock-operation'),
                     initialValue: selectedOp,
                     isExpanded: true,
                     decoration: field("Operation"),
                     items: const [
-                      DropdownMenuItem(value: 'set', child: Text("Set Exact Value")),
-                      DropdownMenuItem(value: 'add', child: Text("Add Stock")),
-                      DropdownMenuItem(value: 'subtract', child: Text("Subtract Stock")),
+                      DropdownMenuItem(value: 'add', child: Text("Increase Stock")),
+                      DropdownMenuItem(value: 'subtract', child: Text("Decrease Stock")),
+                      DropdownMenuItem(value: 'set', child: Text("Replace Quantity & Unit")),
                     ],
                     onChanged: (val) => setState(() => selectedOp = val!),
                   ),
                   fieldGap,
-                  TextField(
-                    controller: qtyCtrl,
-                    keyboardType: TextInputType.number,
-                    maxLength: 10,
-                    buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-                    decoration: field("Value"),
+                  DropdownButtonFormField<String>(
+                    key: const Key('stock-measure'),
+                    initialValue: selectedMode,
+                    isExpanded: true,
+                    decoration: field("Enter As"),
+                    items: const [
+                      DropdownMenuItem(value: 'quantity', child: Text("Quantity")),
+                      DropdownMenuItem(value: 'bag_count', child: Text("Bags")),
+                    ],
+                    onChanged: (val) => setState(() => selectedMode = val!),
+                  ),
+                  fieldGap,
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: TextField(
+                          key: const Key('stock-value'),
+                          controller: qtyCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          maxLength: 12,
+                          buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                          decoration: field(selectedMode == 'bag_count' ? "Bags" : "Quantity"),
+                        ),
+                      ),
+                      if (selectedMode == 'quantity') ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: DropdownButtonFormField<String>(
+                            key: const Key('stock-unit'),
+                            initialValue: selectedUnit,
+                            isExpanded: true,
+                            decoration: field("Unit"),
+                            items: const [
+                              DropdownMenuItem(value: 'qtl', child: Text("QTL")),
+                              DropdownMenuItem(value: 'kg', child: Text("KG")),
+                              DropdownMenuItem(value: 'ton', child: Text("TON")),
+                            ],
+                            onChanged: (val) => setState(() => selectedUnit = val!),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    selectedOp == 'set'
+                        ? "The quantity and unit you enter replace the current stock (nothing is added)."
+                        : selectedOp == 'add'
+                            ? "Added to the current stock (another unit is converted)."
+                            : "Taken from the current stock (another unit is converted).",
+                    key: const Key('stock-hint'),
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                   const SizedBox(height: 22),
                   // Fixed 46px height for both, one-line labels: "UPDATE STOCK" wrapped

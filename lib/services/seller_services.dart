@@ -607,8 +607,14 @@ class SellerServices {
     required String mode,
     required String operation,
     required String quantity,
+    String? quantityUnit,
   }) async {
-    final body = {"mode": mode, "operation": operation, "quantity": quantity};
+    final body = {
+      "mode": mode,
+      "operation": operation,
+      "quantity": quantity,
+      if (quantityUnit != null && quantityUnit.isNotEmpty) "quantity_unit": quantityUnit,
+    };
     final response = await ApiClient.patch(
       endpoint: ApiUrls.offerUpdateStock(productId),
       data: body,
