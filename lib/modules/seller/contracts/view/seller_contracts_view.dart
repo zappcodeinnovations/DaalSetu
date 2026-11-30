@@ -7,7 +7,7 @@ import '../controller/seller_contract_controller.dart';
 import '../../common/seller_ui.dart';
 import 'seller_contract_detail_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
-import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/app_shell.dart';
 
 class SellerContractsView extends StatelessWidget {
   const SellerContractsView({super.key});
@@ -29,10 +29,7 @@ class SellerContractsView extends StatelessWidget {
       appBar: HeroHeader(
         title: "Deal Contracts",
         subtitle: "Signed deals & legal trade agreements",
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: () => goBackOrHome(context),
-        ),
+        leading: const AppBarLeading(showBack: false),
         trailing: IconButton(
           tooltip: 'Refresh contracts',
           onPressed: controller.fetchContracts,

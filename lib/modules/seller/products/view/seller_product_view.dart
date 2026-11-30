@@ -1,4 +1,4 @@
-﻿import 'package:daalsetu/widgets/offer_media_viewer.dart';
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,7 +15,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../../widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/offer_card_parts.dart';
-import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/app_shell.dart';
 
 class SellerProductView extends StatelessWidget {
   const SellerProductView({super.key});
@@ -43,10 +43,7 @@ class SellerProductView extends StatelessWidget {
       appBar: HeroHeader(
         title: "My Products",
         subtitle: "Active listings & stock inventory",
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: () => goBackOrHome(context),
-        ),
+        leading: const AppBarLeading(showBack: false),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
