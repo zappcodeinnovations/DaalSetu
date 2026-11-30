@@ -14,6 +14,7 @@ class AppSearchBar extends StatelessWidget {
   final Widget? suffixIcon;
   final bool autofocus;
   final double height;
+  final double borderRadius;
   final FocusNode? focusNode;
 
   const AppSearchBar({
@@ -26,6 +27,7 @@ class AppSearchBar extends StatelessWidget {
     this.suffixIcon,
     this.autofocus = false,
     this.height = 44,
+    this.borderRadius = 10,
     this.focusNode,
   });
 
@@ -38,7 +40,7 @@ class AppSearchBar extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
           width: 1.0,
