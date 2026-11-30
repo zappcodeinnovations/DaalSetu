@@ -336,36 +336,9 @@ class SellerMediaController extends GetxController {
   }) async {
     if (isUploading.value) return;
 
-    final file = File(filePath);
-    if (!file.existsSync()) {
-      _showNotification(
-        "Invalid file",
-        "The selected video file could not be found.",
-        isError: true,
-      );
-      return;
-    }
-
-    final fileSize = file.lengthSync();
-    const maxSizeBytes = 100 * 1024 * 1024; // 100MB limit from backend
-    if (fileSize > maxSizeBytes) {
-      final sizeMb = (fileSize / (1024 * 1024)).toStringAsFixed(1);
-      _showNotification(
-        "File too large",
-        "Video size must be 100MB or less. Selected file is ${sizeMb}MB.",
-        isError: true,
-      );
-      return;
-    }
-
-    final ext = filePath.split('.').last.toLowerCase();
-    const allowed = ['mp4', 'mov', 'avi', 'webm'];
-    if (!allowed.contains(ext)) {
-      _showNotification(
-        "Unsupported format",
-        "Allowed video formats are MP4, MOV, AVI, and WEBM.",
-        isError: true,
-      );
+    final error = videoFileError(filePath);
+    if (error != null) {
+      _showNotification("Invalid video", error, isError: true);
       return;
     }
 
@@ -431,6 +404,106 @@ class SellerMediaController extends GetxController {
       );
     } finally {
       isUploading(false);
+    }
+  }
+
+  /// Why a video file cannot be uploaded (missing, over 100 MB, wrong format), or null when it is fine.
+  String? videoFileError(String filePath) {
+    final file = File(filePath);
+    if (!file.existsSync()) return "The selected video file could not be found.";
+    final fileSize = file.lengthSync();
+    const maxSizeBytes = 100 * 1024 * 1024; // 100MB limit from backend
+    if (fileSize > maxSizeBytes) {
+      final sizeMb = (fileSize / (1024 * 1024)).toStringAsFixed(1);
+      return "Video size must be 100MB or less. Selected file is ${sizeMb}MB.";
+    }
+    const allowed = ['mp4', 'mov', 'avi', 'webm'];
+    if (!allowed.contains(filePath.split('.').last.toLowerCase())) {
+      return "Allowed video formats are MP4, MOV, AVI, and WEBM.";
+    }
+    return null;
+  }
+
+  void _showProgress(String message) {
+    if (Get.context == null) return;
+    Get.dialog(
+      PopScope(
+        canPop: false,
+        child: Center(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(width: 20),
+                  Text(message),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+  Future<void> _afterChange() async {
+    await fetchMedia();
+    if (Get.isRegistered<SellerProductController>()) {
+      Get.find<SellerProductController>().fetchProducts(silent: true);
+    }
+  }
+
+  /// Puts a new image in place of [old] (it keeps the primary mark). With room left the new one is uploaded
+  /// first, so a failed upload keeps the old image; at the 10-image limit the old one has to go first.
+  Future<void> replaceImage(ProductImageModel old, String filePath) async {
+    if (isUploading.value || old.id == null) return;
+    if (!File(filePath).existsSync()) {
+      _showNotification("Invalid file", "The selected image file could not be found.", isError: true);
+      return;
+    }
+    final full = imagesList.length >= maxOfferImages;
+    try {
+      isUploading(true);
+      _showProgress("Replacing image...");
+      if (full) await SellerServices.deleteProductImage(old.id!);
+      await SellerServices.uploadProductImage(productId, filePath, isPrimary: old.isPrimary == true);
+      if (!full) await SellerServices.deleteProductImage(old.id!);
+      if (Get.isDialogOpen ?? false) Get.back();
+      _showNotification("Success", "Image replaced");
+    } catch (e) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      _showNotification("Replace failed", ApiClient.userFriendlyErrorMessage(e.toString()), isError: true);
+    } finally {
+      isUploading(false);
+      await _afterChange();
+    }
+  }
+
+  /// Puts a new video in place of [old]. An offer has one video, so the old one is removed first
+  /// (only after the new file passes the size / format checks).
+  Future<void> replaceVideo(ProductVideoModel old, String filePath) async {
+    if (isUploading.value || old.id == null) return;
+    final error = videoFileError(filePath);
+    if (error != null) {
+      _showNotification("Invalid video", error, isError: true);
+      return;
+    }
+    try {
+      isUploading(true);
+      _showProgress("Replacing video...");
+      await SellerServices.deleteProductVideo(old.id!);
+      await SellerServices.uploadProductVideo(productId, filePath, old.title ?? "Product Video", isPrimary: true);
+      if (Get.isDialogOpen ?? false) Get.back();
+      _showNotification("Success", "Video replaced");
+    } catch (e) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      _showNotification("Replace failed", ApiClient.userFriendlyErrorMessage(e.toString()), isError: true);
+    } finally {
+      isUploading(false);
+      await _afterChange();
     }
   }
 

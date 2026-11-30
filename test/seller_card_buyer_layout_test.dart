@@ -62,7 +62,7 @@ void main() {
     expect(find.text('View Details'), findsOneWidget);
     expect(find.text('Interests (3)'), findsOneWidget);
     expect(find.text('Stock'), findsOneWidget);
-    expect(find.text('Media'), findsOneWidget);
+    expect(find.text('Media'), findsNothing); // media is managed in Edit Offer
     expect(find.byIcon(Icons.more_vert), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -93,7 +93,7 @@ void main() {
     expect(nav.selectedIndex.value, 1); // untouched
   });
 
-  testWidgets('My Products: "Interests (n)" stays on one line next to Stock and Media', (tester) async {
+  testWidgets('My Products: "Interests (n)" stays on one line next to Stock', (tester) async {
     phone(tester);
     final products = _FakeProducts();
     Get.put<SellerProductController>(products);
@@ -117,9 +117,10 @@ void main() {
     final label = find.text('Interests (12)');
     expect(label, findsOneWidget);
     expect(tester.getSize(label).height, lessThan(24), reason: 'one line, not "Interests" over "(12)"');
-    // the three buttons sit side by side in one row
-    final interests = tester.getRect(find.widgetWithText(OutlinedButton, 'Stock')).top;
-    expect(tester.getRect(find.widgetWithText(OutlinedButton, 'Media')).top, interests);
+    // the two buttons sit side by side in one row; media is managed in Edit Offer now
+    final stock = tester.getRect(find.widgetWithText(OutlinedButton, 'Stock')).top;
+    expect(tester.getRect(find.widgetWithText(OutlinedButton, 'Interests (12)')).top, stock);
+    expect(find.widgetWithText(OutlinedButton, 'Media'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

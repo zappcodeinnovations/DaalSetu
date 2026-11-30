@@ -12,6 +12,7 @@ import 'package:daalsetu/modules/admin_catalog/view/offer_interests_dialog.dart'
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/modules/seller/products/view/edit_offer_view.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   /// Buyer screens pass this to show "Submit Offer" on the offer page (MoM 7);
@@ -24,6 +25,10 @@ class ProductDetailScreen extends StatefulWidget {
   final bool isResubmit;
   final ProductModel? initialProduct;
 
+  /// The seller's own offer (opened from My Products): shows "Edit Offer", which opens the
+  /// Edit Offer screen with all details and media.
+  final bool canEditOffer;
+
   const ProductDetailScreen({
     super.key,
     required this.productId,
@@ -31,6 +36,7 @@ class ProductDetailScreen extends StatefulWidget {
     this.isOfferSubmitted,
     this.isResubmit = false,
     this.initialProduct,
+    this.canEditOffer = false,
   });
   final int productId;
 
@@ -65,6 +71,37 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (mounted) setState(() => _role = role);
   }
 
+  bool _edited = false;
+
+  Future<void> _openEditOffer() async {
+    final updated = await Get.to(() => EditOfferView(productId: widget.productId));
+    if (updated == true) {
+      _edited = true;
+      await _refresh();
+    }
+  }
+
+  Widget _buildEditOfferButton() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: OutlinedButton.icon(
+          key: const Key('product-edit-offer'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.primary,
+            side: BorderSide(color: Theme.of(context).colorScheme.primary),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onPressed: _openEditOffer,
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Edit Offer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        ),
+      ),
+    );
+  }
+
   Future<void> _refresh() async {
     setState(() {
       _product = ProductService.getProductDetail(widget.productId, silent: true);
@@ -84,7 +121,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         subtitle: 'Commodity specifications & seller terms',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: () => goBackOrHome(context),
+          // After an edit the list behind refreshes too.
+          onPressed: () => _edited && Navigator.of(context).canPop()
+              ? Navigator.of(context).pop(true)
+              : goBackOrHome(context),
         ),
         trailing: IconButton(
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
@@ -174,6 +214,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ],
                     ),
                   ),
+                if (widget.canEditOffer) _buildEditOfferButton(),
                 if (widget.onSubmitOffer != null)
                   _buildSubmitOfferButton(product, context)
                 else if (_canManageInterests)

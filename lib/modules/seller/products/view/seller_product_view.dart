@@ -9,7 +9,6 @@ import '../../../products/view/product_detail.dart';
 import 'add_product_view.dart';
 import 'seller_stock_update_dialog.dart';
 import 'seller_offer_interests_view.dart';
-import 'seller_media_gallery_view.dart';
 import 'edit_offer_view.dart';
 import 'offer_stock_history_view.dart';
 import '../../../../routes/app_routes.dart';
@@ -171,9 +170,7 @@ class SellerProductView extends StatelessWidget {
     return InkWell(
       key: Key('seller_product_card_${product.id}'),
       borderRadius: cardRadius,
-      onTap: () => Get.to(
-        () => ProductDetailScreen(productId: product.id),
-      ),
+      onTap: () => _openDetails(controller, product),
       child: Container(
         padding: const EdgeInsets.all(15),
         decoration: offerCardDecoration(context),
@@ -194,7 +191,7 @@ class SellerProductView extends StatelessWidget {
                       videoUrls: product.videoUrls,
                       title: product.title,
                     );
-                    if (!opened) Get.to(() => ProductDetailScreen(productId: product.id));
+                    if (!opened) _openDetails(controller, product);
                   },
                   child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -363,9 +360,7 @@ class SellerProductView extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => Get.to(
-                  () => ProductDetailScreen(productId: product.id),
-                ),
+                onPressed: () => _openDetails(controller, product),
                 icon: const Icon(IconlyLight.show, size: 16),
                 label: const Text(
                   'View Details',
@@ -438,34 +433,18 @@ class SellerProductView extends StatelessWidget {
                   ),
                 ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: OutlinedButton.icon(
-                  onPressed: () => Get.to(
-                    () => SellerMediaGalleryView(productId: product.id),
-                    arguments: product.id,
-                  ),
-                  icon: const Icon(IconlyLight.image, size: 14),
-                  label: const Text("Media", maxLines: 1, style: TextStyle(fontSize: 12)),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size.zero,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 8,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                ),
               ],
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// The seller's own offer page, with "Edit Offer"; the list refreshes after an edit.
+  Future<void> _openDetails(SellerProductController controller, SellerProductModel product) async {
+    final edited = await Get.to(() => ProductDetailScreen(productId: product.id, canEditOffer: true));
+    if (edited == true) controller.fetchProducts(silent: true);
   }
 
   /// Stock left, e.g. "16.700 QTL"; falls back to bags x packing when the server sends none.

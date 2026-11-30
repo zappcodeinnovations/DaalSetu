@@ -9,6 +9,7 @@ import 'package:daalsetu/widgets/offer_image_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'dart:io';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'offer_form_style.dart';
 
 class AddProductView extends StatefulWidget {
   const AddProductView({super.key});
@@ -19,7 +20,7 @@ class AddProductView extends StatefulWidget {
   State<AddProductView> createState() => _AddProductViewState();
 }
 
-class _AddProductViewState extends State<AddProductView> {
+class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
   static const Color primaryColor = AddProductView.primaryColor;
   late final SellerProductController controller;
 
@@ -67,14 +68,14 @@ class _AddProductViewState extends State<AddProductView> {
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionTitle("Offer Details"),
+              sectionTitle("Offer Details"),
               const SizedBox(height: 16),
-              _buildTextField(
+              buildTextField(
                 controller.titleController,
                 "Offer Title * (e.g. Premium Toor Dal)",
                 IconlyLight.bag,
               ),
-              _buildTextField(
+              buildTextField(
                 controller.descController,
                 "Detailed Description",
                 IconlyLight.document,
@@ -84,9 +85,9 @@ class _AddProductViewState extends State<AddProductView> {
               ),
 
               const SizedBox(height: 8),
-              _sectionTitle("Category & Brand"),
+              sectionTitle("Category & Brand"),
               const SizedBox(height: 16),
-              _buildDropdown<int>(
+              buildDropdown<int>(
                 hint: "Select Category *",
                 // Only a category from the list (the seller's own approved ones) can be the selected value.
                 value: controller.categories.any((c) => c.id == controller.selectedCategoryId.value)
@@ -104,7 +105,7 @@ class _AddProductViewState extends State<AddProductView> {
                 icon: IconlyLight.category,
               ),
               const SizedBox(height: 16),
-              _buildDropdown<int>(
+              buildDropdown<int>(
                 hint: controller.selectedCategoryId.value == null
                     ? "Select category first"
                     : controller.isBrandsLoading.value
@@ -178,12 +179,12 @@ class _AddProductViewState extends State<AddProductView> {
               ),
 
               const SizedBox(height: 24),
-              _sectionTitle("Pricing & Quantity"),
+              sectionTitle("Pricing & Quantity"),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
-                    child: _buildTextField(
+                    child: buildTextField(
                       controller.amountController,
                       "Price *",
                       IconlyLight.wallet,
@@ -196,7 +197,7 @@ class _AddProductViewState extends State<AddProductView> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: _buildDropdown<String>(
+                      child: buildDropdown<String>(
                         hint: "Per",
                         value: controller.amountUnit.value,
                         items: const [
@@ -220,7 +221,7 @@ class _AddProductViewState extends State<AddProductView> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildTextField(
+                    child: buildTextField(
                       controller.quantityController,
                       "Quantity *",
                       Icons.inventory_2_outlined,
@@ -233,7 +234,7 @@ class _AddProductViewState extends State<AddProductView> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: _buildDropdown<String>(
+                      child: buildDropdown<String>(
                         hint: "Quantity Unit",
                         value: controller.quantityUnit.value,
                         items: const [
@@ -251,7 +252,7 @@ class _AddProductViewState extends State<AddProductView> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildTextField(
+                    child: buildTextField(
                       controller.bagCountController,
                       "Bags",
                       IconlyLight.work,
@@ -260,7 +261,7 @@ class _AddProductViewState extends State<AddProductView> {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: _buildTextField(
+                    child: buildTextField(
                       controller.packingWeightController,
                       "Packing (kg/bag)",
                       Icons.monitor_weight_outlined,
@@ -277,7 +278,7 @@ class _AddProductViewState extends State<AddProductView> {
               ),
 
               const SizedBox(height: 24),
-              _sectionTitle("Loading & Validity"),
+              sectionTitle("Loading & Validity"),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -312,7 +313,7 @@ class _AddProductViewState extends State<AddProductView> {
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller.locationController,
                 builder: (context, value, _) {
-                  return _buildTextField(
+                  return buildTextField(
                     controller.locationController,
                     "Enter Loading Location",
                     IconlyLight.location,
@@ -332,7 +333,7 @@ class _AddProductViewState extends State<AddProductView> {
                   );
                 },
               ),
-              _buildTextField(
+              buildTextField(
                 controller.remarkController,
                 "Add Remark",
                 IconlyLight.edit,
@@ -340,10 +341,10 @@ class _AddProductViewState extends State<AddProductView> {
               ),
 
               const SizedBox(height: 8),
-              _sectionTitle("Offer Media (Optional)"),
+              sectionTitle("Offer Media (Optional)"),
               const SizedBox(height: 16),
               _offerImagesPicker(),
-              _mediaPicker(
+              mediaPicker(
                 label: "Offer Video",
                 fileName: controller.fileName(
                   controller.selectedVideoPath.value,
@@ -355,7 +356,7 @@ class _AddProductViewState extends State<AddProductView> {
 
               if (controller.companiesLoaded.value && controller.companies.isEmpty) ...[
                 const SizedBox(height: 8),
-                _sectionTitle("Company"),
+                sectionTitle("Company"),
                 const SizedBox(height: 12),
                 Container(
                   key: const Key('no-company-notice'),
@@ -389,9 +390,9 @@ class _AddProductViewState extends State<AddProductView> {
               ],
               if (controller.companies.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                _sectionTitle("Company"),
+                sectionTitle("Company"),
                 const SizedBox(height: 16),
-                _buildDropdown<int>(
+                buildDropdown<int>(
                   hint: "Select Company",
                   value: controller.selectedCompanyId.value,
                   items: controller.companies
@@ -415,7 +416,7 @@ class _AddProductViewState extends State<AddProductView> {
               // they are in none - why the offer cannot be published and where to join one.
               if (controller.branches.isEmpty) ...[
                 const SizedBox(height: 24),
-                _sectionTitle("Visible in Branches"),
+                sectionTitle("Visible in Branches"),
                 const SizedBox(height: 12),
                 Container(
                   key: const Key('no-branch-notice'),
@@ -448,7 +449,7 @@ class _AddProductViewState extends State<AddProductView> {
               ],
               if (controller.branches.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                _sectionTitle("Visible in Branches"),
+                sectionTitle("Visible in Branches"),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -560,168 +561,6 @@ class _AddProductViewState extends State<AddProductView> {
     );
   }
 
-  Widget _sectionTitle(String title) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: const Color(0xFFE65100),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTextField(
-    TextEditingController controller,
-    String hint,
-    IconData? icon, {
-    int maxLines = 1,
-    int? minLines,
-    int? hintMaxLines,
-    TextInputType keyboardType = TextInputType.text,
-    Widget? suffixIcon,
-  }) {
-    final bool isMultiLine =
-        maxLines > 1 || (minLines != null && minLines > 1);
-    final effectiveKeyboardType =
-        isMultiLine && keyboardType == TextInputType.text
-        ? TextInputType.multiline
-        : keyboardType;
-    final iconColor =
-        Get.theme.iconTheme.color?.withValues(alpha: 0.6) ?? Colors.grey;
-    final field = TextField(
-      controller: controller,
-      minLines: minLines,
-      maxLines: maxLines,
-      textInputAction: isMultiLine
-          ? TextInputAction.newline
-          : TextInputAction.next,
-      textAlignVertical:
-          isMultiLine ? TextAlignVertical.top : TextAlignVertical.center,
-      keyboardType: effectiveKeyboardType,
-      maxLength:
-          keyboardType == TextInputType.number ||
-              keyboardType ==
-                  const TextInputType.numberWithOptions(decimal: true)
-          ? 10
-          : null,
-      buildCounter:
-          (_, {required currentLength, required isFocused, maxLength}) => null,
-      style: const TextStyle(fontSize: 14),
-      decoration: InputDecoration(
-        isDense: true,
-        constraints: isMultiLine
-            ? const BoxConstraints(minHeight: 96)
-            : const BoxConstraints(minHeight: 48),
-        hintText: hint,
-        hintMaxLines: hintMaxLines ?? maxLines,
-        hintStyle: TextStyle(
-          fontSize: 14,
-          color: Get.theme.hintColor.withValues(alpha: 0.8),
-        ),
-        suffixIcon: suffixIcon,
-        prefixIcon: icon != null && !isMultiLine
-            ? SizedBox(
-                width: 46,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 14, right: 8),
-                    child: Icon(icon, size: 20, color: iconColor),
-                  ),
-                ),
-              )
-            : null,
-        prefixIconConstraints: icon != null && !isMultiLine
-            ? const BoxConstraints(
-                minWidth: 46,
-                maxWidth: 46,
-                minHeight: 48,
-                maxHeight: 48,
-              )
-            : null,
-        filled: true,
-        fillColor: Get.theme.colorScheme.surface,
-        contentPadding: EdgeInsets.only(
-          left: isMultiLine && icon != null ? 46 : (icon != null ? 0 : 16),
-          right: 16,
-          top: isMultiLine ? 16 : 14,
-          bottom: isMultiLine ? 16 : 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: primaryColor, width: 1.5),
-        ),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: isMultiLine && icon != null
-          ? Stack(
-              children: [
-                field,
-                Positioned(
-                  left: 14,
-                  top: 14,
-                  child: IgnorePointer(
-                    child: Icon(icon, size: 20, color: iconColor),
-                  ),
-                ),
-              ],
-            )
-          : field,
-    );
-  }
-
-  Widget _pickerBox(String label, String value, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: BoxDecoration(
-            color: Get.theme.cardColor,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              const Icon(IconlyLight.calendar, size: 20, color: primaryColor),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  value.isEmpty ? label : value,
-                  style: TextStyle(
-                    color: value.isEmpty ? Get.theme.disabledColor : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Offer images: multi-select from the gallery, up to 10, each removable.
   Widget _offerImagesPicker() {
     final paths = controller.selectedImagePaths;
@@ -801,54 +640,13 @@ class _AddProductViewState extends State<AddProductView> {
     );
   }
 
-  Widget _mediaPicker({
-    required String label,
-    required String fileName,
-    required IconData icon,
-    required VoidCallback onPick,
-    required VoidCallback onClear,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: Get.theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: primaryColor),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                fileName.isEmpty ? label : fileName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (fileName.isNotEmpty)
-              IconButton(
-                onPressed: onClear,
-                icon: const Icon(Icons.close_rounded),
-              ),
-            TextButton(
-              onPressed: onPick,
-              child: Text(fileName.isEmpty ? "Choose" : "Change"),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _dateField(
     BuildContext context,
     String label,
     DateTime? value,
     ValueChanged<DateTime> onPicked,
   ) {
-    return _pickerBox(
+    return pickerBox(
       label,
       value == null
           ? ''
@@ -871,7 +669,7 @@ class _AddProductViewState extends State<AddProductView> {
     SellerProductController controller,
   ) {
     final value = controller.dealExpiry.value;
-    return _pickerBox(
+    return pickerBox(
       "Deal Expiry (date & time) *",
       value == null ? '' : SellerUi.date(value.toIso8601String()),
       () async {
@@ -919,36 +717,5 @@ class _AddProductViewState extends State<AddProductView> {
     );
   }
 
-  Widget _buildDropdown<T>({
-    required String hint,
-    required T? value,
-    required List<DropdownMenuItem<T>> items,
-    required ValueChanged<T?>? onChanged,
-    required IconData icon,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Get.theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          hint: Row(
-            children: [
-              Icon(icon, size: 20, color: Get.theme.disabledColor),
-              const SizedBox(width: 12),
-              Text(hint, style: TextStyle(color: Get.theme.disabledColor)),
-            ],
-          ),
-          isExpanded: true,
-          items: items,
-          onChanged: onChanged,
-          borderRadius: BorderRadius.circular(16),
-          dropdownColor: Get.theme.cardColor,
-        ),
-      ),
-    );
-  }
+
 }
