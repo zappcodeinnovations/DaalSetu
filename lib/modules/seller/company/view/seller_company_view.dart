@@ -31,22 +31,17 @@ class SellerCompanyView extends StatelessWidget {
               : null,
         ),
         title: "Registered Company",
-        trailing: Container(
-          margin: const EdgeInsets.only(right: 4),
-          child: TextButton.icon(
-            onPressed: () {
-              controller.clearForm();
-              Get.to(() => const AddCompanyView());
-            },
-            icon: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
-            label: const Text("Add", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            style: TextButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.25),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            ),
-          ),
-        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          controller.clearForm();
+          Get.to(() => const AddCompanyView());
+        },
+        backgroundColor: AppTheme.secondaryOrange,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add_rounded, size: 28),
       ),
       body: RefreshIndicator(
         onRefresh: controller.fetchCompanies,
