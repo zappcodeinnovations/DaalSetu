@@ -310,7 +310,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
             _row2('Email', '${registration['email'] ?? '-'}'),
             _row2('Mobile Number', '${registration['mobile'] ?? '-'}'),
             _row2('Registration Date', _date(registration['registration_date'], time: false)),
-            _row2('User ID', '#${registration['user_id'] ?? '-'} (${registration['username'] ?? ''})'),
+            _row2('User ID', '${registration['username'] ?? '-'}'),
           ]),
           if (submission == null)
             _card(context, 'KYC', [Text('This user has not submitted KYC yet (${kyc.statusLabel}).')])

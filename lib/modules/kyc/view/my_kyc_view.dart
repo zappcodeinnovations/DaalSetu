@@ -268,7 +268,7 @@ class _MyKycViewState extends State<MyKycView> {
           _readOnly('Email Address', '${registration['email'] ?? '-'}'),
           _readOnly('Mobile Number', '${registration['mobile'] ?? '-'}'),
           _readOnly('Registration Date', _date(registration['registration_date'])),
-          _readOnly('User ID', '${registration['user_id'] ?? '-'}'),
+          _readOnly('User ID', '${registration['username'] ?? registration['mobile'] ?? '-'}'),
           Text('These details come from your registration and cannot be changed here.',
               style: TextStyle(fontSize: 12, color: theme.disabledColor)),
         ]),
