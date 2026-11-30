@@ -382,28 +382,34 @@ class TransporterDriversView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Row(
-              children: [
-                Expanded(
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 42,
                   child: OutlinedButton.icon(
                     onPressed: () => _openDetail(driver),
                     icon: const Icon(IconlyLight.show, size: 16),
                     label: const Text("View", maxLines: 1),
-                    style: _buttonStyle(
-                      OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFE65100),
-                        side: const BorderSide(
-                          color: Color(0xFFFFB300),
-                          width: 1.2,
-                        ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFE65100),
+                      side: const BorderSide(
+                        color: Color(0xFFFFB300),
+                        width: 1.2,
                       ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      textStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 42,
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: isActive
@@ -424,36 +430,28 @@ class TransporterDriversView extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      style: _buttonStyle(
-                        ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          foregroundColor: Colors.white,
-                          disabledForegroundColor: Colors.white70,
-                          disabledBackgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        disabledForegroundColor: Colors.white70,
+                        disabledBackgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
+                        textStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-
-  ButtonStyle _buttonStyle(ButtonStyle base) => base.copyWith(
-    minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
-    textStyle: WidgetStatePropertyAll(
-      GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
-    ),
-    shape: WidgetStatePropertyAll(
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    ),
-  );
 
   Widget _buildMenu(BuildContext context, DriverModel driver) {
     return PopupMenuButton<String>(
