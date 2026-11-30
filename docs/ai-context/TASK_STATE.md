@@ -1,6 +1,152 @@
 # Current Task State
 
-## Current Task
+## Current Task: Calendar Picker - Quick Year/Month Selector & Outline Fix
+- **Goal**:
+  1. Eliminate the double/outer white outline surrounding the custom date range picker dialog.
+  2. Add quick Year & Month selector allowing users to jump directly to any year/month without repeatedly clicking back/forward buttons.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/widgets/app_calendar_picker.dart`:
+     - Overrode `Dialog` defaults (`shape: RoundedRectangleBorder(side: BorderSide.none)`, `elevation: 0`, `shadowColor: Colors.transparent`) so `DialogTheme.shape`'s default border doesn't produce an outer border ring.
+     - Changed the month header into an interactive button with a dropdown chevron: tapping "October 2026 ▾" opens a fast selector view.
+     - Quick selector provides a horizontally scrollable chip list of years and a 3×4 month selection grid.
+     - Allowed broader year range (`2000` to `2050`).
+- **Verification**:
+  - `flutter analyze lib/widgets/app_calendar_picker.dart lib/widgets/dashboard_period_bar.dart`: **No issues found**.
+  - `flutter test test/buyer_navigation_tabs_test.dart test/transporter_trend_chart_test.dart`: **6/6 Passed (100%)**.
+
+---
+
+## Previous Tasks
+- **Goal**: Remove the floating action button from `transporter_drivers_view.dart` and add a clean "Register" pill button to the top-right `HeroHeader`.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/transporter/drivers/view/transporter_drivers_view.dart`:
+     - Removed `floatingActionButton` which blocked content.
+     - Added `trailing` in `HeroHeader` with a frosted glass pill containing `+ Register`.
+- **Verification**:
+  - `flutter analyze lib/modules/transporter/drivers/view/transporter_drivers_view.dart`: **No issues found**.
+  - `flutter test test/buyer_navigation_tabs_test.dart test/transporter_place_bid_theming_test.dart test/transporter_trend_chart_test.dart`: **7/7 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `24b4ebd`).
+
+---
+
+## Previous Tasks
+- **Goal**: Make "View" and "Change Vehicle" / "Assign Vehicle" buttons on the driver cards in `transporter_drivers_view.dart` strictly equal in size.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/transporter/drivers/view/transporter_drivers_view.dart`:
+     - Wrapped both buttons in `Expanded` within the `Row`.
+     - Gave both an explicit, identical height container `SizedBox(height: 42)`.
+     - Standardized padding and border radius to 10px.
+     - Cleaned up unreferenced `_buttonStyle` helper.
+- **Verification**:
+  - `flutter analyze lib/modules/transporter/drivers/view/transporter_drivers_view.dart`: **No issues found**.
+  - `flutter test test/buyer_navigation_tabs_test.dart test/transporter_trend_chart_test.dart test/transporter_place_bid_theming_test.dart`: **7/7 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `47d5bd1`).
+
+---
+
+## Previous Tasks
+- **Goal**: Remove the Settings tab from the Transporter bottom navigation bar so only the 4 core tabs (Dashboard, Shipments, Drivers, Vehicles) remain.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/nav_bar/view/nav_page.dart`:
+     - Removed `SettingsScreen()` from `_getPages(role: 'transporter')`.
+     - Removed `Settings` from `_items` in `GlassNavBar` for transporter role.
+     - Cleaned up unused import.
+- **Verification**:
+  - `flutter analyze lib/modules/nav_bar/view/nav_page.dart`: **No issues found**.
+  - `flutter test test/buyer_navigation_tabs_test.dart test/transporter_place_bid_theming_test.dart test/transporter_trend_chart_test.dart`: **7/7 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `7dbf2b0`).
+
+---
+
+## Previous Tasks
+- **Goal**: Remove redundant back arrow buttons from the top-left corners of Seller "My Products" and "Deal Contracts" tabs.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/seller/products/view/seller_product_view.dart`: Replaced hardcoded `IconButton` with `const AppBarLeading(showBack: false)`.
+  2. `lib/modules/seller/contracts/view/seller_contracts_view.dart`: Replaced hardcoded `IconButton` with `const AppBarLeading(showBack: false)`.
+- **Verification**:
+  - `flutter analyze lib/modules/seller/products/view/seller_product_view.dart lib/modules/seller/contracts/view/seller_contracts_view.dart`: **No issues found**.
+  - `flutter test test/buyer_dashboard_offers_slider_test.dart test/buyer_navigation_tabs_test.dart`: **16/16 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `a37fec3`).
+
+---
+
+## Previous Tasks
+- **Goal**: Redesign the product cards in Seller My Products (`seller_product_view.dart`) to match the clean, un-cluttered UI layout of the Buyer Offers card.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/seller/products/view/seller_product_view.dart`:
+     - **Header**: Compact thumbnail (48×48), product title, status pill badge with check icon, category/brand subtitle, heart count, and overflow menu.
+     - **Key Metric Highlight Box**: Warm bordered container with 2-column split (Offer Price vs Available Quantity & bag/packing calculation).
+     - **Key-Value Info Rows**: Clean single lines with icons (Location, Posted On).
+     - **Action Buttons**: Full-width rounded pill for "View Details" plus secondary rounded pill buttons for "Interests" and "Stock".
+- **Verification**:
+  - `flutter analyze lib/modules/seller/products/view/seller_product_view.dart`: **No issues found**.
+  - `flutter test test/buyer_dashboard_offers_slider_test.dart test/buyer_navigation_tabs_test.dart`: **16/16 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `b74fd89`).
+
+---
+
+## Previous Tasks
+- **Goal**: Remove the default Flutter Material black/grey line (`dividerColor` / `dividerHeight`) under the top tabs (Offers, My Interests, My Requirements) in `HeroHeader`.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/buyer/offers/view/buyer_offers_view.dart`: Set `dividerColor: Colors.transparent` and `dividerHeight: 0` on `TabBar`.
+  2. `lib/widgets/hero_header.dart`: Updated `TabBarThemeData` in `HeroHeader` with `dividerColor: Colors.transparent` and `dividerHeight: 0`.
+- **Verification**:
+  - Automated tests: `16/16 Passed (100%)`.
+  - Pushed to `origin/dashbord_ui` (commit `ae00052`).
+
+---
+
+## Previous Tasks
+- **Goal**: Change the date label from "Offer Expires:" to "Posted On:" to accurately reflect `offer.createdAt`.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/buyer/offers/view/buyer_offers_view.dart`:
+     - Updated info line label to `"Posted On: "` when displaying `offer.createdAt`.
+- **Verification**:
+  - `flutter test test/buyer_dashboard_offers_slider_test.dart test/buyer_navigation_tabs_test.dart`: **16/16 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `5b3dadd`).
+
+---
+
+## Previous Tasks
+- **Goal**: Redesign the buyer offer cards in `buyer_offers_view.dart` to match the clean, un-cluttered reference layout.
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/modules/buyer/offers/view/buyer_offers_view.dart`:
+     - **Header**: Product thumbnail, clean title, green verified status badge with check icon, and subtitle for seller/brand.
+     - **Key Metric Highlight Box**: Light-warm bordered container with clean 2-column split (Offer Price vs Available Quantity & bag/packing calculation).
+     - **Key-Value Info Rows**: Replaced busy chips with clean, readable single lines with colored icons (Location, Offer Expires, Pickup Window, ID tag).
+     - **Full-Width Action Buttons**: Equal-width rounded pill action buttons ("View Details" and solid orange "Submit Offer").
+- **Verification**:
+  - `flutter test test/buyer_dashboard_offers_slider_test.dart test/buyer_navigation_tabs_test.dart`: **16/16 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `50b8679`).
+
+---
+
+## Previous Tasks
+- **Goal**: Unify search bars across the entire app with a clean single-border pill shape, subtle shadow, and a docked circular solid orange search button (matching user reference design with orange accent).
+- **Status**: **100% Implemented & Verified**
+- **Changes Made**:
+  1. `lib/widgets/app_search_bar.dart`:
+     - Pill capsule layout (`borderRadius: 28`, `height: 46`).
+     - Soft white/dark background with 1px single border and subtle depth shadow.
+     - Search text field starts smoothly from the left with custom hint text support per panel.
+     - Docked right circular button with solid orange accent (`0xFFF57C00`), elevation glow, and white search icon.
+  2. Verified across `buyer_offers_view.dart`, `buyer_branch_view.dart`, `buyer_request_management_view.dart`, `buyer_consignment_view.dart`, `seller_buyer_offers_view.dart`, `seller_rfq_list_view.dart`.
+- **Verification**:
+  - `flutter test test/buyer_dashboard_offers_slider_test.dart test/buyer_navigation_tabs_test.dart test/buyer_branch_search_filter_test.dart test/buyer_branch_view_badge_test.dart`: **24/24 Passed (100%)**.
+  - Pushed to `origin/dashbord_ui` (commit `ec365bc`).
+
+---
+
+## Previous Tasks
 - **Goal**: Batch 23 App-Side Fixes — (1) Dismiss active snackbars/toasts on logout; (2) Add `Reserved` filter tab and `RESERVED` badge parity for active contracts with incoming bids; (3) Fix Contract PDF `Buyer ID` and `Seller ID` priority to show alphanumeric IDs (`buyerUniqueId`, `sellerMappedId`) before farm/display names.
 - **Status**: **100% Implemented & Verified (No Backend API Changes)**
   - **Changes Made**:

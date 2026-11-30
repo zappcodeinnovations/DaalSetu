@@ -15,8 +15,8 @@ Future<DateTimeRange?> showAppDateRangePicker({
     builder: (ctx) => _AppDateRangePickerDialog(
       initialStartDate: initialStartDate,
       initialEndDate: initialEndDate,
-      firstDate: firstDate ?? DateTime(2020),
-      lastDate: lastDate ?? DateTime.now(),
+      firstDate: firstDate ?? DateTime(2000),
+      lastDate: lastDate ?? DateTime(2050),
     ),
   );
 }
@@ -43,6 +43,7 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
   late DateTime _currentMonth;
   DateTime? _startDate;
   DateTime? _endDate;
+  bool _isSelectingYearMonth = false;
 
   final List<String> _weekdays = const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   final List<String> _monthNames = const [
@@ -124,7 +125,13 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(24)),
+        side: BorderSide.none,
+      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Center(
         child: Container(
           width: 340,
@@ -134,151 +141,179 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-              width: 1.2,
+              width: 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.10),
+                blurRadius: 28,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 1. Header: < Month Year >
+              // 1. Header: < Month Year ▾ >
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _CircleArrowButton(
                     icon: Icons.chevron_left_rounded,
-                    onPressed: canGoPrev ? _prevMonth : null,
+                    onPressed: (!_isSelectingYearMonth && canGoPrev) ? _prevMonth : null,
                     isDark: isDark,
                   ),
-                  Text(
-                    "${_monthNames[_currentMonth.month - 1]} ${_currentMonth.year}",
-                    style: GoogleFonts.poppins(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () {
+                      setState(() {
+                        _isSelectingYearMonth = !_isSelectingYearMonth;
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "${_monthNames[_currentMonth.month - 1]} ${_currentMonth.year}",
+                            style: GoogleFonts.poppins(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            _isSelectingYearMonth
+                                ? Icons.keyboard_arrow_up_rounded
+                                : Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                            color: const Color(0xFFF57C00),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   _CircleArrowButton(
                     icon: Icons.chevron_right_rounded,
-                    onPressed: canGoNext ? _nextMonth : null,
+                    onPressed: (!_isSelectingYearMonth && canGoNext) ? _nextMonth : null,
                     isDark: isDark,
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              // 2. Weekdays Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  for (final wd in _weekdays)
-                    SizedBox(
-                      width: 36,
-                      child: Text(
-                        wd,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF94A3B8),
+              if (_isSelectingYearMonth)
+                _buildYearMonthPicker(isDark)
+              else ...[
+                // 2. Weekdays Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    for (final wd in _weekdays)
+                      SizedBox(
+                        width: 36,
+                        child: Text(
+                          wd,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF94A3B8),
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // 3. Days Grid
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: (firstDayWeekday - 1) + daysInMonth + trailingCount,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: 6,
-                  crossAxisSpacing: 4,
-                  childAspectRatio: 1.0,
+                  ],
                 ),
-                itemBuilder: (context, index) {
-                  final leadingCount = firstDayWeekday - 1;
-                  if (index < leadingCount) {
-                    final dayNum = daysInPrevMonth - leadingCount + index + 1;
+                const SizedBox(height: 10),
+
+                // 3. Days Grid
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: (firstDayWeekday - 1) + daysInMonth + trailingCount,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    mainAxisSpacing: 6,
+                    crossAxisSpacing: 4,
+                    childAspectRatio: 1.0,
+                  ),
+                  itemBuilder: (context, index) {
+                    final leadingCount = firstDayWeekday - 1;
+                    if (index < leadingCount) {
+                      final dayNum = daysInPrevMonth - leadingCount + index + 1;
+                      return Center(
+                        child: Text(
+                          "$dayNum",
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
+                          ),
+                        ),
+                      );
+                    }
+
+                    final monthDayIndex = index - leadingCount;
+                    if (monthDayIndex < daysInMonth) {
+                      final dayNum = monthDayIndex + 1;
+                      final dayDate = DateTime(_currentMonth.year, _currentMonth.month, dayNum);
+
+                      final isStart = _startDate != null && _isSameDay(dayDate, _startDate!);
+                      final isEnd = _endDate != null && _isSameDay(dayDate, _endDate!);
+                      final inRange = _isInRange(dayDate);
+                      final isDisabled = dayDate.isAfter(widget.lastDate) || dayDate.isBefore(widget.firstDate);
+
+                      return GestureDetector(
+                        onTap: isDisabled ? null : () => _onDayTapped(dayDate),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: (isStart || isEnd)
+                                ? const Color(0xFFF57C00) // Solid vibrant orange
+                                : (inRange
+                                    ? const Color(0xFFFFF7ED)
+                                    : Colors.transparent),
+                            borderRadius: BorderRadius.circular(
+                              (isStart || isEnd) ? 10 : (inRange ? 6 : 8),
+                            ),
+                            border: inRange
+                                ? Border.all(color: const Color(0xFFFFD8A8), width: 0.8)
+                                : null,
+                          ),
+                          child: Center(
+                            child: Text(
+                              "$dayNum",
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: (isStart || isEnd) ? FontWeight.bold : FontWeight.w500,
+                                color: (isStart || isEnd)
+                                    ? Colors.white
+                                    : (inRange
+                                        ? const Color(0xFFEA580C)
+                                        : (isDisabled
+                                            ? (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1))
+                                            : (isDark ? Colors.white : const Color(0xFF0F172A)))),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    // Trailing days from next month
+                    final nextDayNum = monthDayIndex - daysInMonth + 1;
                     return Center(
                       child: Text(
-                        "$dayNum",
+                        "$nextDayNum",
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
                         ),
                       ),
                     );
-                  }
-
-                  final monthDayIndex = index - leadingCount;
-                  if (monthDayIndex < daysInMonth) {
-                    final dayNum = monthDayIndex + 1;
-                    final dayDate = DateTime(_currentMonth.year, _currentMonth.month, dayNum);
-
-                    final isStart = _startDate != null && _isSameDay(dayDate, _startDate!);
-                    final isEnd = _endDate != null && _isSameDay(dayDate, _endDate!);
-                    final inRange = _isInRange(dayDate);
-                    final isDisabled = dayDate.isAfter(widget.lastDate) || dayDate.isBefore(widget.firstDate);
-
-                    return GestureDetector(
-                      onTap: isDisabled ? null : () => _onDayTapped(dayDate),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: (isStart || isEnd)
-                              ? const Color(0xFFF57C00) // Solid vibrant orange
-                              : (inRange
-                                  ? const Color(0xFFFFF7ED)
-                                  : Colors.transparent),
-                          borderRadius: BorderRadius.circular(
-                            (isStart || isEnd) ? 10 : (inRange ? 6 : 8),
-                          ),
-                          border: inRange
-                              ? Border.all(color: const Color(0xFFFFD8A8), width: 0.8)
-                              : null,
-                        ),
-                        child: Center(
-                          child: Text(
-                            "$dayNum",
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: (isStart || isEnd) ? FontWeight.bold : FontWeight.w500,
-                              color: (isStart || isEnd)
-                                  ? Colors.white
-                                  : (inRange
-                                      ? const Color(0xFFEA580C)
-                                      : (isDisabled
-                                          ? (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1))
-                                          : (isDark ? Colors.white : const Color(0xFF0F172A)))),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  // Trailing days from next month
-                  final nextDayNum = monthDayIndex - daysInMonth + 1;
-                  return Center(
-                    child: Text(
-                      "$nextDayNum",
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                  },
+                ),
+              ],
               const SizedBox(height: 18),
 
               // 4. Action Buttons (Cancel and Done)
@@ -335,6 +370,113 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildYearMonthPicker(bool isDark) {
+    final startYear = widget.firstDate.year;
+    final endYear = widget.lastDate.year;
+    final years = [for (int y = endYear; y >= startYear; y--) y];
+
+    return SizedBox(
+      height: 260,
+      child: Column(
+        children: [
+          // Year Selector Row
+          SizedBox(
+            height: 42,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: years.length,
+              itemBuilder: (context, index) {
+                final year = years[index];
+                final isSelected = year == _currentMonth.year;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceChip(
+                    label: Text("$year"),
+                    selected: isSelected,
+                    selectedColor: const Color(0xFFF57C00),
+                    labelStyle: GoogleFonts.inter(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                    ),
+                    backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(
+                        color: isSelected
+                            ? const Color(0xFFF57C00)
+                            : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                      ),
+                    ),
+                    onSelected: (_) {
+                      setState(() {
+                        _currentMonth = DateTime(year, _currentMonth.month, 1);
+                      });
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Month Selector Grid (3x4)
+          Expanded(
+            child: GridView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: 12,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 2.2,
+              ),
+              itemBuilder: (context, index) {
+                final monthNum = index + 1;
+                final isSelected = monthNum == _currentMonth.month;
+                final monthName = _monthNames[index].substring(0, 3);
+
+                return InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    setState(() {
+                      _currentMonth = DateTime(_currentMonth.year, monthNum, 1);
+                      _isSelectingYearMonth = false;
+                    });
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? const Color(0xFFF57C00)
+                          : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC)),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFFF57C00)
+                            : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        monthName,
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                          color: isSelected
+                              ? Colors.white
+                              : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
