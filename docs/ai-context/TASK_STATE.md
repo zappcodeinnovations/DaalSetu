@@ -1,16 +1,21 @@
 # Current Task State
 
-## Current Task: Calendar Picker - Quick Year/Month Selector & Outline Fix
+## Current Task: Smooth Dual From/To Range Selection & Extended Date Bounds
 - **Goal**:
-  1. Eliminate the double/outer white outline surrounding the custom date range picker dialog.
-  2. Add quick Year & Month selector allowing users to jump directly to any year/month without repeatedly clicking back/forward buttons.
+  1. Fix date range picker closing prematurely or restricting user when picking multi-year/multi-month ranges.
+  2. Implement an intuitive "From Date" and "To Date" header selector pill so users can tap and switch between selecting the start date and end date effortlessly.
+  3. Expand `firstDate` and `lastDate` in `dashboard_period_bar.dart` so selecting historical years (e.g., 2021) is fully supported without being blocked by a 5-year clamp.
 - **Status**: **100% Implemented & Verified**
 - **Changes Made**:
   1. `lib/widgets/app_calendar_picker.dart`:
-     - Overrode `Dialog` defaults (`shape: RoundedRectangleBorder(side: BorderSide.none)`, `elevation: 0`, `shadowColor: Colors.transparent`) so `DialogTheme.shape`'s default border doesn't produce an outer border ring.
-     - Changed the month header into an interactive button with a dropdown chevron: tapping "October 2026 ▾" opens a fast selector view.
-     - Quick selector provides a horizontally scrollable chip list of years and a 3×4 month selection grid.
-     - Allowed broader year range (`2000` to `2050`).
+     - Added prominent interactive **FROM DATE** and **TO DATE** tabs at the top of the dialog.
+     - Displays formatted dates (`DD/MM/YYYY`) with an active orange focus highlight.
+     - Tapping either "FROM DATE" or "TO DATE" smoothly focuses the calendar on that date's month and sets the active selection mode.
+     - Automatically advances active selection to "TO DATE" after "FROM DATE" is tapped.
+     - Dialog stays open so user can easily navigate years/months and choose both dates without sudden closure.
+  2. `lib/widgets/dashboard_period_bar.dart`:
+     - Changed `firstDate: DateTime(2000)` and `lastDate: DateTime(now.year + 5)` (was `DateTime(now.year - 5)` and `now`), fully supporting 2021 and future date ranges.
+     - Passed existing filter `current.from` and `current.to` as `initialStartDate` and `initialEndDate`.
 - **Verification**:
   - `flutter analyze lib/widgets/app_calendar_picker.dart lib/widgets/dashboard_period_bar.dart`: **No issues found**.
   - `flutter test test/buyer_navigation_tabs_test.dart test/transporter_trend_chart_test.dart`: **6/6 Passed (100%)**.

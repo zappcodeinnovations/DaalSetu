@@ -156,10 +156,10 @@ class _PeriodSheet extends StatelessWidget {
     final now = DateTime.now();
     final range = await showAppDateRangePicker(
       context: context,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
-      initialStartDate: now.subtract(const Duration(days: 7)),
-      initialEndDate: now,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 5),
+      initialStartDate: current.from ?? now.subtract(const Duration(days: 7)),
+      initialEndDate: current.to ?? now,
     );
     if (range != null && context.mounted) {
       Navigator.pop(context, DashboardFilterValue(from: range.start, to: range.end));

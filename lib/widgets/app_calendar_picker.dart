@@ -39,10 +39,13 @@ class _AppDateRangePickerDialog extends StatefulWidget {
       _AppDateRangePickerDialogState();
 }
 
+enum _ActiveSelectionTarget { start, end }
+
 class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
   late DateTime _currentMonth;
   DateTime? _startDate;
   DateTime? _endDate;
+  _ActiveSelectionTarget _activeTarget = _ActiveSelectionTarget.start;
   bool _isSelectingYearMonth = false;
 
   final List<String> _weekdays = const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -56,8 +59,11 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
     super.initState();
     _startDate = widget.initialStartDate;
     _endDate = widget.initialEndDate;
+    if (_startDate != null && _endDate == null) {
+      _activeTarget = _ActiveSelectionTarget.end;
+    }
     final now = DateTime.now();
-    final anchor = _endDate ?? _startDate ?? now;
+    final anchor = _startDate ?? _endDate ?? now;
     _currentMonth = DateTime(anchor.year, anchor.month, 1);
   }
 
@@ -65,15 +71,27 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
     if (day.isAfter(widget.lastDate) || day.isBefore(widget.firstDate)) return;
 
     setState(() {
-      if (_startDate == null || (_startDate != null && _endDate != null)) {
+      if (_activeTarget == _ActiveSelectionTarget.start) {
         _startDate = day;
-        _endDate = null;
+        // If end date is already picked and is before this new start date, reset end date
+        if (_endDate != null && _endDate!.isBefore(day)) {
+          _endDate = null;
+        }
+        // Seamlessly switch active target to "To" date
+        _activeTarget = _ActiveSelectionTarget.end;
       } else {
-        // We have start date, picking end date
-        if (day.isBefore(_startDate!)) {
+        // Active target is end date
+        if (_startDate == null) {
           _startDate = day;
+          _activeTarget = _ActiveSelectionTarget.end;
+        } else if (day.isBefore(_startDate!)) {
+          // If tapped day is before start date, user is indicating an earlier start date
+          _startDate = day;
+          _endDate = null;
+          _activeTarget = _ActiveSelectionTarget.end;
         } else {
           _endDate = day;
+          // Both dates are set!
         }
       }
     });
@@ -100,6 +118,14 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
         _currentMonth = next;
       });
     }
+  }
+
+  String _formatDisplayDate(DateTime? date, String placeholder) {
+    if (date == null) return placeholder;
+    final d = date.day.toString().padLeft(2, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final y = date.year;
+    return "$d/$m/$y";
   }
 
   @override
@@ -154,6 +180,139 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // 0. From - To Date Selection Tabs
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () {
+                          setState(() {
+                            _activeTarget = _ActiveSelectionTarget.start;
+                            _isSelectingYearMonth = false;
+                            if (_startDate != null) {
+                              _currentMonth = DateTime(_startDate!.year, _startDate!.month, 1);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: _activeTarget == _ActiveSelectionTarget.start
+                                ? (isDark ? const Color(0xFF1E293B) : Colors.white)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: _activeTarget == _ActiveSelectionTarget.start
+                                ? [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.05),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    )
+                                  ]
+                                : null,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "FROM DATE",
+                                style: GoogleFonts.inter(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                  color: _activeTarget == _ActiveSelectionTarget.start
+                                      ? const Color(0xFFF57C00)
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _formatDisplayDate(_startDate, "Select date"),
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: _startDate != null
+                                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () {
+                          setState(() {
+                            _activeTarget = _ActiveSelectionTarget.end;
+                            _isSelectingYearMonth = false;
+                            if (_endDate != null) {
+                              _currentMonth = DateTime(_endDate!.year, _endDate!.month, 1);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: _activeTarget == _ActiveSelectionTarget.end
+                                ? (isDark ? const Color(0xFF1E293B) : Colors.white)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: _activeTarget == _ActiveSelectionTarget.end
+                                ? [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.05),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    )
+                                  ]
+                                : null,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "TO DATE",
+                                style: GoogleFonts.inter(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                  color: _activeTarget == _ActiveSelectionTarget.end
+                                      ? const Color(0xFFF57C00)
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _formatDisplayDate(_endDate, "Select date"),
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: _endDate != null
+                                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
               // 1. Header: < Month Year ▾ >
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -202,7 +361,7 @@ class _AppDateRangePickerDialogState extends State<_AppDateRangePickerDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               if (_isSelectingYearMonth)
                 _buildYearMonthPicker(isDark)
@@ -495,29 +654,29 @@ class _CircleArrowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = onPressed != null;
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onPressed,
         borderRadius: BorderRadius.circular(20),
+        onTap: onPressed,
         child: Container(
-          width: 32,
-          height: 32,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
             shape: BoxShape.circle,
             border: Border.all(
               color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              width: 1,
             ),
+            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
           ),
-          child: Center(
-            child: Icon(
-              icon,
-              size: 18,
-              color: onPressed != null
-                  ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                  : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1)),
-            ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: isEnabled
+                ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1)),
           ),
         ),
       ),
