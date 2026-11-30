@@ -18,71 +18,83 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('OnboardingScreen renders brand pill, skip button, and initial page', (tester) async {
-    tester.view.physicalSize = const Size(450, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() => tester.view.resetPhysicalSize());
+  testWidgets(
+    'OnboardingScreen renders brand pill, skip button, and initial page',
+    (tester) async {
+      tester.view.physicalSize = const Size(450, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
 
-    Get.put(OnboardingController());
+      Get.put(OnboardingController());
 
-    await tester.pumpWidget(const GetMaterialApp(
-      home: OnboardingScreen(),
-    ));
-    await tester.pump();
+      await tester.pumpWidget(const GetMaterialApp(home: OnboardingScreen()));
+      await tester.pump();
 
-    // Verify Brand Pill
-    expect(find.text('DAALSETU'), findsOneWidget);
+      // Verify Brand Pill
+      expect(find.text('DAALSETU'), findsOneWidget);
 
-    // Verify Skip Pill
-    expect(find.text('Skip'), findsOneWidget);
+      // Verify Skip Pill
+      expect(find.text('Skip'), findsOneWidget);
 
-    // Verify First Page Title & Description
-    expect(find.text('Welcome to DaalSetu'), findsOneWidget);
-    expect(find.text('Buy & sell commodities easily.'), findsOneWidget);
+      // Verify First Page Title & Description
+      expect(find.text('Welcome to DaalSetu'), findsOneWidget);
+      expect(find.text('Buy & sell supplies easily.'), findsOneWidget);
 
-    // Verify Action button
-    expect(find.text('Next'), findsOneWidget);
-  });
+      // Verify Action button
+      expect(find.text('Next'), findsOneWidget);
+    },
+  );
 
-  testWidgets('OnboardingScreen navigates to next page on Next tap and updates dot indicator', (tester) async {
+  testWidgets(
+    'OnboardingScreen navigates to next page on Next tap and updates dot indicator',
+    (tester) async {
+      tester.view.physicalSize = const Size(450, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final controller = Get.put(OnboardingController());
+
+      await tester.pumpWidget(const GetMaterialApp(home: OnboardingScreen()));
+      await tester.pump();
+
+      // Verify currently on page 0
+      expect(controller.currentPage, 0);
+
+      // Tap Next button
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+
+      // Verify advanced to page 1
+      expect(controller.currentPage, 1);
+      expect(find.text('Secure Payments'), findsOneWidget);
+      expect(
+        find.text('Effortlessly track contracts and secure businesses.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('OnboardingScreen reaches last page and shows Get Started', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(450, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
 
     final controller = Get.put(OnboardingController());
 
-    await tester.pumpWidget(const GetMaterialApp(
-      home: OnboardingScreen(),
-    ));
-    await tester.pump();
-
-    // Verify currently on page 0
-    expect(controller.currentPage, 0);
-
-    // Tap Next button
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-
-    // Verify advanced to page 1
-    expect(controller.currentPage, 1);
-    expect(find.text('Secure Payments'), findsOneWidget);
-    expect(find.text('Track contracts and payments securely.'), findsOneWidget);
-  });
-
-  testWidgets('OnboardingScreen reaches last page and shows Get Started', (tester) async {
-    tester.view.physicalSize = const Size(450, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() => tester.view.resetPhysicalSize());
-
-    final controller = Get.put(OnboardingController());
-
-    await tester.pumpWidget(GetMaterialApp(
-      initialRoute: '/onboarding',
-      getPages: [
-        GetPage(name: '/onboarding', page: () => const OnboardingScreen()),
-        GetPage(name: AppRoutes.login, page: () => const Scaffold(body: Text('Login Screen'))),
-      ],
-    ));
+    await tester.pumpWidget(
+      GetMaterialApp(
+        initialRoute: '/onboarding',
+        getPages: [
+          GetPage(name: '/onboarding', page: () => const OnboardingScreen()),
+          GetPage(
+            name: AppRoutes.login,
+            page: () => const Scaffold(body: Text('Login Screen')),
+          ),
+        ],
+      ),
+    );
     await tester.pump();
 
     // Go to page 1
@@ -107,20 +119,27 @@ void main() {
     expect(find.text('Login Screen'), findsOneWidget);
   });
 
-  testWidgets('OnboardingScreen Skip button triggers completion', (tester) async {
+  testWidgets('OnboardingScreen Skip button triggers completion', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(450, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
 
     Get.put(OnboardingController());
 
-    await tester.pumpWidget(GetMaterialApp(
-      initialRoute: '/onboarding',
-      getPages: [
-        GetPage(name: '/onboarding', page: () => const OnboardingScreen()),
-        GetPage(name: AppRoutes.login, page: () => const Scaffold(body: Text('Login Screen'))),
-      ],
-    ));
+    await tester.pumpWidget(
+      GetMaterialApp(
+        initialRoute: '/onboarding',
+        getPages: [
+          GetPage(name: '/onboarding', page: () => const OnboardingScreen()),
+          GetPage(
+            name: AppRoutes.login,
+            page: () => const Scaffold(body: Text('Login Screen')),
+          ),
+        ],
+      ),
+    );
     await tester.pump();
 
     // Tap Skip

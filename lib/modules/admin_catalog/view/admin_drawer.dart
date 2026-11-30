@@ -38,6 +38,9 @@ import 'package:daalsetu/modules/seller/contracts/view/seller_contracts_view.dar
 import 'package:daalsetu/modules/seller/branches/view/seller_branches_view.dart';
 import 'package:daalsetu/modules/seller/challans/view/seller_delivery_challan_view.dart';
 import 'package:daalsetu/modules/transporter/bidding/view/transporter_bidding_view.dart';
+import 'package:daalsetu/widgets/header_profile_avatar.dart';
+import 'package:iconly/iconly.dart';
+import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
 
@@ -156,28 +159,7 @@ class AdminDrawer extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(18, topInset + 14, 14, 18),
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.all(4),
-              child: Image.asset(
-                'assets/images/thumb_logo.png',
-                width: 36,
-                height: 36,
-                fit: BoxFit.contain,
-              ),
-            ),
+            const HeaderProfileAvatar(radius: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -202,10 +184,6 @@ class AdminDrawer extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.4),
-                        width: 0.8,
-                      ),
                     ),
                     child: Text(
                       subtitle,
@@ -225,13 +203,16 @@ class AdminDrawer extends StatelessWidget {
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: IconButton(
-                tooltip: 'Close menu',
+                tooltip: 'Settings',
                 iconSize: 20,
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.all(8),
                 constraints: const BoxConstraints(),
-                onPressed: () => _closeDrawer(context),
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                onPressed: () {
+                  _closeDrawer(context);
+                  Get.to(() => SettingsScreen());
+                },
+                icon: const Icon(IconlyLight.setting, color: Colors.white),
               ),
             ),
           ],
@@ -837,11 +818,23 @@ class AdminDrawer extends StatelessWidget {
   }
 
   Future<void> _logout() async {
-    await AppPreferences.logout();
-    if (Get.isRegistered<RealtimeNotificationService>()) {
-      RealtimeNotificationService.to.clearOnLogout();
-    }
-    Get.offAllNamed(AppRoutes.login);
+    Get.defaultDialog(
+      title: "Log Out",
+      middleText: "Do you want to log out?",
+      actions: confirmActions(
+        confirmText: "OK",
+        cancelText: "NO",
+        color: Get.theme.colorScheme.error,
+        onConfirm: () async {
+          Get.back();
+          await AppPreferences.logout();
+          if (Get.isRegistered<RealtimeNotificationService>()) {
+            RealtimeNotificationService.to.clearOnLogout();
+          }
+          Get.offAllNamed(AppRoutes.login);
+        },
+      ),
+    );
   }
 
   // ── SELLER MENU ────────────────────────────────────────────────────────────

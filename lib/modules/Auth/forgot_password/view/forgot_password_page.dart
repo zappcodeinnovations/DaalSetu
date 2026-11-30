@@ -68,31 +68,20 @@ class ForgotPasswordScreen extends StatelessWidget {
             ),
           ),
 
-          // Top-anchored Back Button & Navigation
-          Positioned(
-            top: 0,
-            left: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8, top: 4),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-                  tooltip: 'Back',
-                  onPressed: () => Get.back(),
-                ),
-              ),
-            ),
-          ),
-
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      const SizedBox(height: 10),
+
                       // Brand Logo & Platform Badge
                       Container(
                         width: 76,
@@ -102,12 +91,16 @@ class ForgotPasswordScreen extends StatelessWidget {
                           color: Colors.white,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFFFFB300).withValues(alpha: 0.7),
+                            color: const Color(
+                              0xFFFFB300,
+                            ).withValues(alpha: 0.7),
                             width: 2.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFFB300).withValues(alpha: 0.30),
+                              color: const Color(
+                                0xFFFFB300,
+                              ).withValues(alpha: 0.30),
                               blurRadius: 24,
                               offset: const Offset(0, 8),
                             ),
@@ -132,24 +125,37 @@ class ForgotPasswordScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF2A2010) : const Color(0xFFFFF3E0),
+                          color: isDark
+                              ? const Color(0xFF2A2010)
+                              : const Color(0xFFFFF3E0),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: const Color(0xFFFFB300).withValues(alpha: 0.4),
+                            color: const Color(
+                              0xFFFFB300,
+                            ).withValues(alpha: 0.4),
                           ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.verified_rounded, size: 13, color: Color(0xFFE65100)),
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 13,
+                              color: Color(0xFFE65100),
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               "Pulse Trading Platform",
                               style: GoogleFonts.inter(
                                 fontSize: 9.5,
-                                color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
+                                color: isDark
+                                    ? Colors.grey.shade400
+                                    : Colors.grey.shade700,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -162,15 +168,21 @@ class ForgotPasswordScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                          color: isDark
+                              ? const Color(0xFF1E1E1E)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                            color: isDark ? const Color(0xFF333333) : const Color(0xFFFFE0B2),
+                            color: isDark
+                                ? const Color(0xFF333333)
+                                : const Color(0xFFFFE0B2),
                             width: 1.3,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: isDark ? Colors.black38 : Colors.black.withValues(alpha: 0.05),
+                              color: isDark
+                                  ? Colors.black38
+                                  : Colors.black.withValues(alpha: 0.05),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -189,7 +201,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              "Enter your registered email address. Password instructions will be dispatched to your inbox.",
+                              "Enter your registered email address. Password instructions will be sent to your inbox.",
                               style: GoogleFonts.inter(
                                 fontSize: 13,
                                 color: Colors.grey.shade600,
@@ -204,23 +216,42 @@ class ForgotPasswordScreen extends StatelessWidget {
                               keyboardType: TextInputType.emailAddress,
                               decoration: InputDecoration(
                                 labelText: "Email Address",
-                                labelStyle: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                                labelStyle: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
                                 hintText: "Enter registered email",
-                                prefixIcon: const Icon(IconlyLight.message, color: Color(0xFFFFB300), size: 20),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                                prefixIcon: const Icon(
+                                  IconlyLight.message,
+                                  color: Color(0xFFFFB300),
+                                  size: 20,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: BorderSide(
-                                    color: isDark ? const Color(0xFF333333) : const Color(0xFFFFE0B2),
+                                    color: isDark
+                                        ? const Color(0xFF333333)
+                                        : const Color(0xFFFFE0B2),
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: Color(0xFFFFB300), width: 1.5),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFFFFB300),
+                                    width: 1.5,
+                                  ),
                                 ),
                                 filled: true,
-                                fillColor: isDark ? const Color(0xFF282828) : const Color(0xFFFAFAFA),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                fillColor: isDark
+                                    ? const Color(0xFF282828)
+                                    : const Color(0xFFFAFAFA),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 24),
@@ -233,31 +264,43 @@ class ForgotPasswordScreen extends StatelessWidget {
                                 height: 48,
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFFFF9800), Color(0xFFF57C00)],
+                                    colors: [
+                                      Color(0xFFFF9800),
+                                      Color(0xFFF57C00),
+                                    ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFFF9800).withValues(alpha: 0.35),
+                                      color: const Color(
+                                        0xFFFF9800,
+                                      ).withValues(alpha: 0.35),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
                                   ],
                                 ),
                                 child: ElevatedButton(
-                                  onPressed: loading ? null : controller.submitForgotPassword,
+                                  onPressed: loading
+                                      ? null
+                                      : controller.submitForgotPassword,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.transparent,
                                     shadowColor: Colors.transparent,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
                                   child: loading
                                       ? const SizedBox(
                                           height: 22,
                                           width: 22,
-                                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                          child: CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                          ),
                                         )
                                       : Text(
                                           "SEND PASSWORD",
@@ -278,7 +321,11 @@ class ForgotPasswordScreen extends StatelessWidget {
                       // Back to login button
                       TextButton.icon(
                         onPressed: () => Get.back(),
-                        icon: const Icon(Icons.arrow_back_rounded, size: 16, color: AppTheme.secondaryOrange),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          size: 16,
+                          color: AppTheme.secondaryOrange,
+                        ),
                         label: Text(
                           "Back to Sign In",
                           style: GoogleFonts.inter(
@@ -305,11 +352,7 @@ class _Glow extends StatelessWidget {
   final Color color;
   final bool isDark;
 
-  const _Glow({
-    required this.size,
-    required this.color,
-    required this.isDark,
-  });
+  const _Glow({required this.size, required this.color, required this.isDark});
 
   @override
   Widget build(BuildContext context) {

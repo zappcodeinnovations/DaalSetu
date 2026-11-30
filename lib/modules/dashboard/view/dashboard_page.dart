@@ -47,6 +47,53 @@ class AdminDashboardScreen extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
+        if (controller.isError.value && controller.dashboardData.value == null) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.cloud_off_rounded,
+                    size: 54,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    "Unable to load dashboard",
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    controller.errorMessage.value.isNotEmpty
+                        ? controller.errorMessage.value
+                        : "Something went wrong while fetching data.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.color
+                          ?.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton.icon(
+                    onPressed: controller.fetchDashboard,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text("Retry"),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
         final data = controller.dashboardData.value;
         if (data == null) return const Center(child: Text("No Data Found"));
 

@@ -5,7 +5,6 @@ import '../../../utils/app_preferences.dart';
 import '../model/onboarding_model.dart';
 
 class OnboardingController extends GetxController {
-
   final PageController pageController = PageController();
 
   int currentPage = 0;
@@ -13,12 +12,12 @@ class OnboardingController extends GetxController {
   final List<OnboardingModel> pages = [
     OnboardingModel(
       title: "Welcome to DaalSetu",
-      description: "Buy & sell commodities easily.",
+      description: "Buy & sell supplies easily.",
       image: "assets/images/onboard1.png",
     ),
     OnboardingModel(
       title: "Secure Payments",
-      description: "Track contracts and payments securely.",
+      description: "Effortlessly track contracts and secure businesses.",
       image: "assets/images/onboard2.png",
     ),
     OnboardingModel(

@@ -1,6 +1,8 @@
 import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import '../../../routes/app_routes.dart';
 import '../../../utils/app_preferences.dart';
 
 class BottomNavController extends GetxController {
@@ -18,8 +20,16 @@ class BottomNavController extends GetxController {
     try {
       isLoading.value = true;
       final role = await AppPreferences.getRole();
-      if (role != null) {
+      if (role != null && role.isNotEmpty) {
         userRole.value = role;
+      } else {
+        // If role is missing or unauthenticated, redirect to login
+        final loggedIn = await AppPreferences.isLoggedIn();
+        if (!loggedIn) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Get.offAllNamed(AppRoutes.login);
+          });
+        }
       }
     } finally {
       isLoading.value = false;

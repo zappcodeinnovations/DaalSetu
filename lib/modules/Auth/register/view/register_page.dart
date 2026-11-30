@@ -195,7 +195,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         autofillHints: const [AutofillHints.givenName],
                         validator: (value) =>
                             _required(value, 'First name') ??
-                            InputValidators.personName(value, label: 'First name'),
+                            InputValidators.personName(
+                              value,
+                              label: 'First name',
+                            ),
                       ),
                     ),
                   ),
@@ -213,7 +216,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         autofillHints: const [AutofillHints.familyName],
                         validator: (value) =>
                             _required(value, 'Last name') ??
-                            InputValidators.personName(value, label: 'Last name'),
+                            InputValidators.personName(
+                              value,
+                              label: 'Last name',
+                            ),
                       ),
                     ),
                   ),
@@ -250,7 +256,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       required: true,
                       child: GlassTextField(
                         controller: _controller.mobileController,
-                        hintText: 'Enter 10-digit mobile number',
+                        hintText: 'Enter 10-digit number',
                         prefixIcon: IconlyLight.call,
                         keyboardType: TextInputType.phone,
                         textInputAction: TextInputAction.next,
@@ -413,7 +419,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(width: 9),
                 Expanded(
                   child: Text(
-                    'Set a strong password. You can use it to sign in immediately after registration.',
+                    'Create a strong password to sign in after registering',
                     style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
                   ),
                 ),
@@ -628,7 +634,9 @@ class _MobileBrandHeader extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           'DaalSetu',
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w900,
+          ),
         ),
         const SizedBox(height: 4),
         Container(
@@ -643,7 +651,11 @@ class _MobileBrandHeader extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.verified_rounded, size: 13, color: Color(0xFFE65100)),
+              const Icon(
+                Icons.verified_rounded,
+                size: 13,
+                color: Color(0xFFE65100),
+              ),
               const SizedBox(width: 4),
               Text(
                 "Pulse Trading Platform",
@@ -718,7 +730,11 @@ class _BrandPanel extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.verified_rounded, size: 14, color: Color(0xFFE65100)),
+                const Icon(
+                  Icons.verified_rounded,
+                  size: 14,
+                  color: Color(0xFFE65100),
+                ),
                 const SizedBox(width: 5),
                 Text(
                   "Pulse Trading Platform",

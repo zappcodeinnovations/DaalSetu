@@ -18,6 +18,8 @@ import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/app_shell.dart';
+import 'package:daalsetu/modules/dashboard/view/simplified_trading_demo_view.dart';
+import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart' show switchPanelFromMenu;
 
@@ -264,6 +266,14 @@ class SettingsScreen extends StatelessWidget {
                       "https://www.daall-setu.com/privacy-policy/",
                     ),
                   ),
+                  _glassDivider(context),
+                  _buildTile(
+                    context,
+                    icon: Icons.preview_outlined,
+                    title: "UI Prototype Preview",
+                    subtitle: "Experience the simplified Mandi Trading layout",
+                    onTap: () => Get.to(() => const SimplifiedTradingDemoView()),
+                  ),
                 ],
               ),
             ),
@@ -300,12 +310,24 @@ class SettingsScreen extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
-                  onTap: () async {
-                    await AppPreferences.logout();
-                    if (Get.isRegistered<RealtimeNotificationService>()) {
-                      RealtimeNotificationService.to.clearOnLogout();
-                    }
-                    Get.offAllNamed(AppRoutes.login);
+                  onTap: () {
+                    Get.defaultDialog(
+                      title: "Log Out",
+                      middleText: "Do you want to log out?",
+                      actions: confirmActions(
+                        confirmText: "OK",
+                        cancelText: "NO",
+                        color: theme.colorScheme.error,
+                        onConfirm: () async {
+                          Get.back();
+                          await AppPreferences.logout();
+                          if (Get.isRegistered<RealtimeNotificationService>()) {
+                            RealtimeNotificationService.to.clearOnLogout();
+                          }
+                          Get.offAllNamed(AppRoutes.login);
+                        },
+                      ),
+                    );
                   },
                   child: Center(
                     child: Row(
