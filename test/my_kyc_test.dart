@@ -110,7 +110,7 @@ void main() {
     );
   });
 
-  testWidgets('before approval the popup blocks the dashboard and comes back after My KYC', (tester) async {
+  testWidgets('the popup shows once per session, then the dashboard shows the KYC message', (tester) async {
     final pending = MyKycModel.fromJson(_payload('pending', extra: {
       'popup': {
         'type': 'pending',
@@ -123,27 +123,35 @@ void main() {
       },
     }));
     var opened = 0;
-    var loggedOut = false;
     KycStatusGate.openKyc = () async => opened++;
-    KycStatusGate.logout = () async => loggedOut = true;
     await tester.pumpWidget(GetMaterialApp(
       home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard'))),
     ));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
-    expect(find.text('Close'), findsNothing); // cannot be dismissed
-    await tester.tapAt(const Offset(5, 5)); // tapping outside does nothing
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
-
     await tester.tap(find.byKey(const Key('kyc-popup-action')));
     await tester.pumpAndSettle();
-    expect(opened, 1);
-    expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget); // back from My KYC: still pending
-
-    await tester.tap(find.byKey(const Key('kyc-popup-logout')));
+    expect(opened, 1); // redirected to My KYC
+    expect(find.byKey(const Key('kyc-popup-pending')), findsNothing); // no popup again this session
+    expect(find.byKey(const Key('kyc-message-card')), findsOneWidget);
+    expect(find.text('Your KYC is pending. The admin is verifying your documents.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('kyc-message-open')));
     await tester.pumpAndSettle();
-    expect(loggedOut, isTrue);
+    expect(opened, 2);
+    expect(find.text('dashboard'), findsOneWidget);
+  });
+
+  testWidgets('the dashboard message follows the status (rejected shows the reason)', (tester) async {
+    final rejected = MyKycModel.fromJson(_payload('incomplete', extra: {
+      'status': 'rejected',
+      'admin_remarks': 'PAN image is unclear.',
+    }));
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(load: () async => rejected, child: const Scaffold(body: Text('dashboard'))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Your KYC has been rejected. Reason: PAN image is unclear.'), findsOneWidget);
+    expect(find.text('Resubmit'), findsOneWidget);
   });
 
   testWidgets('the approved popup offers company registration', (tester) async {

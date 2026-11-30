@@ -9,11 +9,11 @@ import 'package:get/get.dart';
 
 /// After login: the KYC popup (same rules as the web).
 ///
-/// Until the KYC is approved the dashboard is covered by the KYC popup (Incomplete / Pending / Rejected /
-/// Resubmission Required), which cannot be dismissed: its button opens My KYC (or Logout), and it comes back
-/// when the user returns from My KYC, so the dashboard works only after approval. "KYC Approved" shows once,
-/// until tapped (the server remembers), and offers company registration. The status is read again when the
-/// app returns to the foreground. The server enforces the access rules either way.
+/// Before approval the popup (Incomplete / Pending / Rejected / Resubmission Required) shows once per app
+/// session; its button opens My KYC. After that the dashboard shows a short KYC message with a button to
+/// My KYC (business sections stay locked until approval). "KYC Approved" shows once, until tapped (the server
+/// remembers), and offers company registration. The status is read again when the app returns to the
+/// foreground and after My KYC closes. The server enforces the access rules either way.
 class KycStatusGate extends StatefulWidget {
   const KycStatusGate({super.key, required this.child, this.load});
 
@@ -47,6 +47,9 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   bool _inKyc = false;
   String? _lastStatus;
 
+  /// The KYC shown in the dashboard message (null: approved / not loaded / not a KYC user).
+  MyKycModel? _kyc;
+
   @override
   void initState() {
     super.initState();
@@ -78,51 +81,119 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
       Get.find<ProfileController>().fetchProfile(silent: true); // the KYC lock follows the new status
     }
     _lastStatus = kyc.status;
+    setState(() => _kyc = kyc.isApproved ? null : kyc);
     final popup = kyc.popup;
     if (popup == null) return;
-    final blocking = popup.type != 'approved';
     final userId = '${kyc.registration['user_id'] ?? ''}';
     final key = '$userId|${popup.type}';
-    if (!blocking && KycStatusGate.shownThisSession.contains(key)) return;
+    // Each popup once per app session; "KYC Approved" until tapped (the server stops sending it).
+    if (KycStatusGate.shownThisSession.contains(key)) return;
     KycStatusGate.shownThisSession.add(key);
     _dialogOpen = true;
     final choice = await showDialog<String>(
       context: context,
-      barrierDismissible: !blocking,
-      builder: (_) => PopScope(canPop: !blocking, child: KycPopupDialog(popup: popup, blocking: blocking)),
+      builder: (_) => KycPopupDialog(popup: popup),
     );
     _dialogOpen = false;
     if (!mounted) return;
-    if (choice == 'logout') {
-      await KycStatusGate.logout();
-      return;
-    }
-    if (!blocking) {
+    if (popup.type == 'approved') {
       await MyKycService.markApprovalPopupSeen();
       if (choice == 'go' && popup.target == 'company') openCompanyRegistration();
       return;
     }
-    // Blocking: open My KYC, then check again (the popup returns until the KYC is approved).
+    if (choice == 'go') await _openKyc();
+  }
+
+  Future<void> _openKyc() async {
     _inKyc = true;
     try {
       await KycStatusGate.openKyc();
     } finally {
       _inKyc = false;
     }
-    if (mounted) _check();
+    if (mounted) _check(); // the status may have changed (submitted)
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    final kyc = _kyc;
+    if (kyc == null) return widget.child;
+    return Column(
+      children: [
+        SafeArea(bottom: false, child: KycMessageCard(kyc: kyc, onOpen: _openKyc)),
+        Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child)),
+      ],
+    );
+  }
+}
+
+/// The short KYC message on the dashboard before approval, with a button to My KYC.
+class KycMessageCard extends StatelessWidget {
+  const KycMessageCard({super.key, required this.kyc, required this.onOpen});
+
+  final MyKycModel kyc;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final remarks = kyc.adminRemarks.trim();
+    final (String text, String button, Color color) = switch (kyc.status) {
+      'pending' => ('Your KYC is pending. The admin is verifying your documents.', 'View KYC', const Color(0xFF0284C7)),
+      'rejected' => (
+          'Your KYC has been rejected.${remarks.isNotEmpty ? ' Reason: $remarks' : ''}',
+          'Resubmit',
+          const Color(0xFFDC2626)
+        ),
+      'resubmission_required' => (
+          'Fill in the details / documents the admin asked for and resubmit.${remarks.isNotEmpty ? ' Remarks: $remarks' : ''}',
+          'Resubmit',
+          const Color(0xFFD97706)
+        ),
+      _ => ('Your KYC is incomplete. Complete your KYC to continue.', 'Complete KYC', const Color(0xFFE65100)),
+    };
+    return Container(
+      key: const Key('kyc-message-card'),
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.badge_outlined, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            key: const Key('kyc-message-open'),
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: onOpen,
+            child: Text(button),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class KycPopupDialog extends StatelessWidget {
-  const KycPopupDialog({super.key, required this.popup, this.blocking = false});
+  const KycPopupDialog({super.key, required this.popup});
 
   final KycPopup popup;
-
-  /// Before approval: no Close, only the KYC button (and Logout).
-  final bool blocking;
 
   @override
   Widget build(BuildContext context) {
@@ -186,14 +257,7 @@ class KycPopupDialog extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop('go'),
           child: Text(popup.button),
         ),
-        if (blocking)
-          TextButton(
-            key: const Key('kyc-popup-logout'),
-            onPressed: () => Navigator.of(context).pop('logout'),
-            child: const Text('Logout'),
-          )
-        else
-          TextButton(onPressed: () => Navigator.of(context).pop('close'), child: const Text('Close')),
+        TextButton(onPressed: () => Navigator.of(context).pop('close'), child: const Text('Close')),
       ],
     );
   }
