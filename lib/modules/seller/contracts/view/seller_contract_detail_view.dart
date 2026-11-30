@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -112,17 +113,15 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
     }
   }
 
+  /// Ready for loading with the seller's bill (MoM point 6): the delivery challan needs the bill.
   Future<void> _markReady() async {
-    final ok = await SellerUi.confirm(
-      'Ready for Loading',
-      'Mark this consignment ready? Transporters will be able to bid on it.',
-      confirmText: 'Mark Ready',
-    );
-    if (!ok) return;
+    final bills = await askReadyBills();
+    if (bills == null) return;
     final result = await SellerUi.run(
       () => SellerServices.consignmentAction(
         widget.contractId,
         'ready_for_loading',
+        billPaths: bills,
       ),
     );
     if (result != null) await _load();

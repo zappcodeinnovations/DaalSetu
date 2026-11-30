@@ -7,6 +7,7 @@ import '../../common/seller_ui.dart';
 import '../../contracts/view/seller_contract_detail_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 
 /// Consignment management (single API: /api/consignments/).
 class SellerConsignmentController extends GetxController {
@@ -119,14 +120,20 @@ class SellerConsignmentController extends GetxController {
     fetch(silent: true); // Background server sync
   }
 
+  /// Ready for loading with the seller's bill (MoM point 6): the delivery challan needs the bill.
   Future<void> markReady(Map<String, dynamic> row) async {
-    final ok = await SellerUi.confirm(
-      "Ready for Loading",
-      "Mark contract ${row['contract_id']} ready? Transporters will be able to bid on it.",
-      confirmText: "Mark Ready",
+    final bills = await askReadyBills();
+    if (bills == null) return;
+    final result = await SellerUi.run(
+      () => SellerServices.consignmentAction(row['id'] as int, 'ready_for_loading', billPaths: bills),
     );
-    if (!ok) return;
-    final result = await SellerUi.run(() => SellerServices.consignmentAction(row['id'] as int, 'ready_for_loading'));
+    if (result != null) fetch();
+  }
+
+  Future<void> uploadBill(Map<String, dynamic> row) async {
+    final bills = await askConsignmentBills();
+    if (bills == null || bills.isEmpty) return;
+    final result = await SellerUi.run(() => SellerServices.uploadConsignmentBills(row['id'] as int, bills));
     if (result != null) fetch();
   }
 }
@@ -276,6 +283,35 @@ class SellerConsignmentsView extends StatelessWidget {
     );
   }
 
+  /// Bill status: uploaded files, or "Bill pending" once the consignment is ready (the challan needs it).
+  Widget _billLine(Map<String, dynamic> row) {
+    final bills = (row['bills'] as List? ?? const []);
+    if (bills.isNotEmpty) {
+      final names = bills.map((b) => b is Map ? '${b['file_name'] ?? 'Bill'}' : 'Bill').join(', ');
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          children: [
+            const Icon(Icons.receipt_long_rounded, size: 16, color: Color(0xFF16A34A)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text('Bill: $names', maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+    }
+    if (row['ready_label'] == 'Ready') {
+      return const Padding(
+        padding: EdgeInsets.only(top: 6),
+        child: Text('Bill pending: the delivery challan needs it.',
+            key: Key('bill-pending'), style: TextStyle(fontSize: 12, color: Color(0xFFDC2626), fontWeight: FontWeight.w600)),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
   Widget _card(BuildContext context, SellerConsignmentController controller, Map<String, dynamic> row) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -372,6 +408,18 @@ class SellerConsignmentsView extends StatelessWidget {
                 SellerUi.infoRow("Quantity", "${row['deal_quantity'] ?? '-'} ${row['quantity_unit'] ?? ''}"),
                 SellerUi.infoRow("Trade Value", SellerUi.money(row['trade_value'])),
                 SellerUi.infoRow("Transporter", row['assigned_transporter']?.toString()),
+                _billLine(row),
+                if (row['can_upload_bill'] == true && row['can_mark_ready'] != true)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: OutlinedButton.icon(
+                      key: Key('upload-bill-${row['id']}'),
+                      onPressed: () => controller.uploadBill(row),
+                      icon: const Icon(Icons.upload_file_rounded, size: 18),
+                      label: Text((row['bills'] as List? ?? const []).isEmpty ? 'Upload Bill' : 'Add Bill'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                    ),
+                  ),
                 if (row['can_mark_ready'] == true) ...[
                   const SizedBox(height: 14),
                   Container(

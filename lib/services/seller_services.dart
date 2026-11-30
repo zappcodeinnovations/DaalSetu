@@ -1266,14 +1266,34 @@ class SellerServices {
 
   static Future<Map<String, dynamic>> consignmentAction(
     int contractId,
-    String action,
-  ) async {
+    String action, {
+    List<String> billPaths = const [],
+  }) async {
+    if (billPaths.isNotEmpty) {
+      // Consignment Ready with the seller's bill (MoM point 6), in one request.
+      return ApiClient.postMultipart(
+        endpoint: ApiUrls.consignmentDetail(contractId),
+        fields: {"action": action},
+        fileLists: {'bill_files': billPaths},
+        requireAuth: true,
+      );
+    }
     final response = await ApiClient.post(
       endpoint: ApiUrls.consignmentDetail(contractId),
       body: {"action": action},
       requireAuth: true,
     );
     return _asMap(response, "Request failed");
+  }
+
+  /// The seller's bill on a ready consignment (needed before the delivery challan).
+  static Future<Map<String, dynamic>> uploadConsignmentBills(int contractId, List<String> paths) {
+    return ApiClient.postMultipart(
+      endpoint: '/api/contracts/$contractId/bills/',
+      fields: const {},
+      fileLists: {'bill_files': paths},
+      requireAuth: true,
+    );
   }
 
   /// ============================================================

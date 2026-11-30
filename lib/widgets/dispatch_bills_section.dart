@@ -4,20 +4,65 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Asks, before a dispatch, whether to attach bills. Returns the chosen file paths
-/// (empty = dispatch without a bill) or null when the user cancels the dispatch.
-///
-/// Picking files never dispatches by itself: the chosen files are listed and the seller must press
-/// "Confirm Dispatch" (or choose other files / remove them / cancel).
+/// Confirms a dispatch. The seller's bill is uploaded at Consignment Ready, before the challan (MoM point 6),
+/// so nothing is picked here. Returns an empty list to dispatch, or null when cancelled.
 Future<List<String>?> askDispatchBills({Future<List<String>> Function()? picker}) async {
-  return Get.dialog<List<String>>(DispatchBillsDialog(picker: picker));
+  final ok = await Get.dialog<bool>(
+    AlertDialog(
+      key: const Key('dispatch-confirm-dialog'),
+      title: const Text('Dispatch Shipment'),
+      content: const Text('Dispatch this shipment? The seller\'s bill is already attached to the consignment.'),
+      actions: [
+        FilledButton(onPressed: () => Get.back(result: true), child: const Text('Confirm Dispatch')),
+        TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+      ],
+    ),
+  );
+  return ok == true ? const <String>[] : null;
+}
+
+/// Consignment Ready: optional bill files (the delivery challan needs a bill). Returns the files (empty = mark
+/// ready without a bill for now) or null when cancelled.
+Future<List<String>?> askReadyBills({Future<List<String>> Function()? picker}) {
+  return Get.dialog<List<String>>(DispatchBillsDialog(
+    picker: picker,
+    title: 'Ready for Loading',
+    message: 'Transporters will be able to bid on this consignment. Upload the bill now: the admin can create '
+        'the delivery challan only after the bill is uploaded.',
+    confirmWithFiles: 'Mark Ready & Upload',
+    confirmWithout: 'Mark Ready without bill',
+  ));
+}
+
+/// Upload Bill on a ready consignment: at least one file. Returns the files or null when cancelled.
+Future<List<String>?> askConsignmentBills({Future<List<String>> Function()? picker}) {
+  return Get.dialog<List<String>>(DispatchBillsDialog(
+    picker: picker,
+    title: 'Upload Bill',
+    message: 'The bill (PDF or image) is shared with the buyer, transporter and admin. The delivery challan needs it.',
+    confirmWithFiles: 'Upload',
+    confirmWithout: null,
+  ));
 }
 
 class DispatchBillsDialog extends StatefulWidget {
-  const DispatchBillsDialog({super.key, this.picker});
+  const DispatchBillsDialog({
+    super.key,
+    this.picker,
+    this.title = 'Upload Bill',
+    this.message = 'Attach the bill (PDF or image)? It is shared with the buyer, transporter and admin.',
+    this.confirmWithFiles = 'Confirm',
+    this.confirmWithout,
+  });
 
   /// How files are chosen (the system file picker by default; replaced in tests).
   final Future<List<String>> Function()? picker;
+  final String title;
+  final String message;
+  final String confirmWithFiles;
+
+  /// Label of the "continue without a file" button; null = a file is required.
+  final String? confirmWithout;
 
   @override
   State<DispatchBillsDialog> createState() => _DispatchBillsDialogState();
@@ -44,13 +89,13 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
   Widget build(BuildContext context) {
     final hasFiles = _paths.isNotEmpty;
     return AlertDialog(
-      title: const Text('Dispatch Shipment'),
+      title: Text(widget.title),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Attach the bill (PDF or image)? It is shared with the buyer, transporter and admin.'),
+            Text(widget.message),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: _choose,
@@ -102,16 +147,16 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Confirm Dispatch (${_paths.length} file${_paths.length == 1 ? '' : 's'})'),
+                child: Text('${widget.confirmWithFiles} (${_paths.length} file${_paths.length == 1 ? '' : 's'})'),
               )
-            else
+            else if (widget.confirmWithout != null)
               OutlinedButton(
                 onPressed: () => Get.back(result: const <String>[]),
                 style: _outlined().copyWith(
                   foregroundColor: const WidgetStatePropertyAll(Color(0xFFF05A28)),
                   side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFF05A28))),
                 ),
-                child: const Text('Dispatch without bill'),
+                child: Text(widget.confirmWithout!),
               ),
             const SizedBox(height: 10),
             OutlinedButton(
