@@ -2,6 +2,8 @@ import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:daalsetu/modules/profile/model/profile_model.dart';
 import 'package:daalsetu/utils/company_location.dart';
 import 'package:daalsetu/widgets/branch_join_gate.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:daalsetu/modules/nav_bar/view/nav_page.dart';
 import 'package:flutter/material.dart';
@@ -179,6 +181,27 @@ void main() {
     controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false});
     expect(KycLock.active, isFalse);
     expect(KycLock.locks('offers'), isFalse);
+  });
+
+  testWidgets('KYC approved without a company: the dashboard asks to complete the company registration',
+      (tester) async {
+    final controller = Get.put<ProfileController>(_OfflineProfile());
+    controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false, 'lock_reason': 'company'});
+    var opened = 0;
+    KycStatusGate.openCompany = () async => opened++;
+    final approved = MyKycModel.fromJson({'status': 'approved', 'status_label': 'Approved', 'is_subject': true});
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(load: () async => approved, child: const Scaffold(body: Text('dashboard'))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Your company registration is incomplete. Please complete it.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('company-message-open')));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+
+    controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false});
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-message-card')), findsNothing);
   });
 
   testWidgets('opening a business screen while KYC is pending closes it and explains why', (tester) async {

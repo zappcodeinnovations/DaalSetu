@@ -18,10 +18,11 @@ import 'kyc_document_tile.dart';
 /// Opens the company registration screen of the user's panel (after KYC approval).
 Future<void> openCompanyRegistration() async {
   final role = (await AppPreferences.getRole() ?? '').toLowerCase();
+  // Waits until the company screen closes, so callers can refresh afterwards.
   if (role == 'transporter') {
-    Get.toNamed(AppRoutes.transporterCompany);
+    await Get.toNamed(AppRoutes.transporterCompany);
   } else {
-    Get.to(() => const SellerCompanyView());
+    await Get.to(() => const SellerCompanyView());
   }
 }
 

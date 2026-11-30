@@ -30,6 +30,9 @@ class KycStatusGate extends StatefulWidget {
     await Get.to(() => const MyKycView());
   };
 
+  /// Test hook: opens company registration (defaults to the screen of the user's panel).
+  static Future<void> Function() openCompany = openCompanyRegistration;
+
   /// Test hook: logs out and returns to the login screen.
   static Future<void> Function() logout = () async {
     await AuthService.logout();
@@ -114,15 +117,74 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     if (mounted) _check(); // the status may have changed (submitted)
   }
 
+  /// KYC approved but no company yet: company registration, then the profile is read again.
+  Future<void> _openCompany() async {
+    await KycStatusGate.openCompany();
+    if (Get.isRegistered<ProfileController>()) await Get.find<ProfileController>().fetchProfile(silent: true);
+  }
+
+  Widget _withCard(BuildContext context, Widget card) => Column(
+        children: [
+          SafeArea(bottom: false, child: card),
+          Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child)),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final kyc = _kyc;
-    if (kyc == null) return widget.child;
-    return Column(
-      children: [
-        SafeArea(bottom: false, child: KycMessageCard(kyc: kyc, onOpen: _openKyc)),
-        Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child)),
-      ],
+    if (kyc != null) return _withCard(context, KycMessageCard(kyc: kyc, onOpen: _openKyc));
+    if (!Get.isRegistered<ProfileController>()) return widget.child;
+    return Obx(() {
+      final companyMissing = Get.find<ProfileController>().profile.value?.lockReason == 'company';
+      if (!companyMissing) return widget.child;
+      return _withCard(context, CompanyMessageCard(onOpen: _openCompany));
+    });
+  }
+}
+
+/// KYC approved, company not registered yet: the only section that opens is company registration.
+class CompanyMessageCard extends StatelessWidget {
+  const CompanyMessageCard({super.key, required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    const color = Color(0xFFD97706);
+    return Container(
+      key: const Key('company-message-card'),
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.apartment_rounded, color: color),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Your company registration is incomplete. Please complete it.',
+              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            key: const Key('company-message-open'),
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: onOpen,
+            child: const Text('Register'),
+          ),
+        ],
+      ),
     );
   }
 }
