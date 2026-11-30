@@ -142,9 +142,7 @@ class BuyerDashboardView extends StatelessWidget {
                         "Recent Requirements & Negotiations",
                         "View All",
                         onTap: () {
-                          Get.to(
-                            () => const BuyerOffersView(initialIndex: 2),
-                          );
+                          Get.to(() => const BuyerOffersView(initialIndex: 2));
                         },
                       ),
                       const SizedBox(height: 10),
@@ -1518,7 +1516,10 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
     }
 
     if (widget.offers.length == 1) {
-      return _buildOfferCard(context, widget.offers.first, 0, 1);
+      return SizedBox(
+        height: 148,
+        child: _buildOfferCard(context, widget.offers.first, 0, 1),
+      );
     }
 
     return Column(
@@ -1613,18 +1614,21 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
       }
     }
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: cardRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: Key('buyer_dashboard_offer_card_${offer.id ?? index}'),
+    return SizedBox(
+      height: 148,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: cardRadius,
-        onTap: navigateToDetails,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: Key('buyer_dashboard_offer_card_${offer.id ?? index}'),
+          borderRadius: cardRadius,
+          onTap: navigateToDetails,
+          child: Container(
+            width: double.infinity,
+            height: 148,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
             gradient: isDark
                 ? const LinearGradient(
                     colors: [
@@ -1833,6 +1837,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
