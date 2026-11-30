@@ -800,7 +800,7 @@ class _OfferList extends StatelessWidget {
                             _buildInfoLine(
                               isDark: isDark,
                               icon: IconlyLight.time_circle,
-                              label: isInterestsTab ? "Interest Date: " : "Offer Expires: ",
+                              label: isInterestsTab ? "Interest Date: " : "Posted On: ",
                               value: offer.createdAt!,
                             ),
                             const SizedBox(height: 6),
