@@ -108,6 +108,8 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
           isScrollable: false,
           indicatorColor: Colors.white,
           indicatorWeight: 3,
+          dividerColor: Colors.transparent,
+          dividerHeight: 0,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
           labelStyle: GoogleFonts.poppins(

@@ -185,6 +185,8 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
                   indicatorColor: Colors.white,
+                  dividerColor: Colors.transparent,
+                  dividerHeight: 0,
                   labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14),
                   unselectedLabelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 14),
                 ),
