@@ -1584,14 +1584,12 @@ class _OfferList extends StatelessWidget {
                         decimal: true,
                       ),
                     ),
-                    // Buyers may ask for up to twice the available stock (MoM point 9).
-                    if ((offer.maxQuantity ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        "You can ask for up to ${offer.maxQuantity} (twice the available quantity).",
-                        style: GoogleFonts.inter(fontSize: 11, color: Colors.grey.shade600),
-                      ),
-                    ],
+                    // Any quantity can be asked for; the seller decides how much to agree on (no 2x limit any more).
+                    const SizedBox(height: 4),
+                    Text(
+                      "You can ask for any quantity; the seller decides how much to agree on.",
+                      style: GoogleFonts.inter(fontSize: 11, color: Colors.grey.shade600),
+                    ),
                     const SizedBox(height: 12),
 
                     Text(

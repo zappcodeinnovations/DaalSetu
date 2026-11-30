@@ -287,7 +287,7 @@ class _OfferInterestNegotiationChatViewState
       return;
     }
 
-    // A buyer may ask for up to twice the available quantity: say so before sending.
+    // The 2x limit is off on the server (max_quantity is empty): any quantity can be asked; kept for a limit if one returns.
     final maxQty = double.tryParse('${_thread?['max_quantity'] ?? ''}');
     final askedQty = double.tryParse(quantity);
     if (widget.isBuyer && maxQty != null && maxQty > 0 && askedQty != null && askedQty > maxQty) {
