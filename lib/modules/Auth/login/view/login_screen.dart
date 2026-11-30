@@ -20,24 +20,25 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   late final LoginController controller;
 
+  /// Each login screen owns its controller. After sign-up the app opens a new login screen while the old
+  /// one is being removed; sharing one controller let the old route close it (disposing the text fields)
+  /// under the new screen ("TextEditingController was used after being disposed").
+  late final String _tag = 'login_${identityHashCode(this)}';
+
   @override
   void initState() {
     super.initState();
-    if (Get.isRegistered<LoginController>()) {
-      final existing = Get.find<LoginController>();
-      if (existing.isClosed) {
-        Get.delete<LoginController>(force: true);
-        controller = Get.put(LoginController());
-      } else {
-        controller = existing;
-      }
-    } else {
-      controller = Get.put(LoginController());
-    }
+    controller = Get.put(LoginController(), tag: _tag);
     final arguments = Get.arguments;
     if (arguments is Map && arguments['mobile'] != null) {
       controller.usernameController.text = arguments['mobile'].toString();
     }
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<LoginController>(tag: _tag)) Get.delete<LoginController>(tag: _tag, force: true);
+    super.dispose();
   }
 
   @override

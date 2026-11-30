@@ -22,7 +22,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final controller = Get.find<LoginController>();
+    // Each login screen owns a controller tagged with its state.
+    final controller = Get.find<LoginController>(tag: 'login_${identityHashCode(tester.state(find.byType(LoginScreen)))}');
     expect(controller.isPasswordVisible.value, isFalse);
 
     // Find the toggle button
@@ -69,7 +70,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final controller = Get.find<LoginController>();
+    // Each login screen owns a controller tagged with its state.
+    final controller = Get.find<LoginController>(tag: 'login_${identityHashCode(tester.state(find.byType(LoginScreen)))}');
     final toggleFinder = find.byKey(const Key('login_password_visibility_toggle'));
 
     // Enter password text
