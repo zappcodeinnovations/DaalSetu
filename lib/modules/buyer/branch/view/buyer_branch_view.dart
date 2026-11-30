@@ -215,7 +215,8 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                           controller.searchTextController.clear();
                           controller.setSearchQuery('');
                         },
-                        hintText: "Branch code, location, city, area, admin, user",
+                        hintText:
+                            "Branch code, location, city, area, admin, user",
                       ),
                       const SizedBox(height: 12),
                       Row(
