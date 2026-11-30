@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
 import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -562,6 +563,16 @@ class AdminDrawer extends StatelessWidget {
             _buyerDivider(context),
             _buyerMenuItem(
               context: context,
+              key: 'my_kyc',
+              title: 'My KYC',
+              icon: Icons.badge_outlined,
+              iconColor: const Color(0xFF059669),
+              iconBgColor: const Color(0xFFECFDF5),
+              onTap: () => Get.to(() => const MyKycView()),
+            ),
+            _buyerDivider(context),
+            _buyerMenuItem(
+              context: context,
               key: 'registered_company',
               title: 'Registered Company',
               icon: Icons.apartment_rounded,
@@ -867,6 +878,16 @@ class AdminDrawer extends StatelessWidget {
             _buyerDivider(context),
             _buyerMenuItem(
               context: context,
+              key: 'my_kyc',
+              title: 'My KYC',
+              icon: Icons.badge_outlined,
+              iconColor: const Color(0xFF059669),
+              iconBgColor: const Color(0xFFECFDF5),
+              onTap: () => Get.to(() => const MyKycView()),
+            ),
+            _buyerDivider(context),
+            _buyerMenuItem(
+              context: context,
               key: 'company',
               title: 'Companies',
               icon: Icons.apartment_rounded,
@@ -1124,6 +1145,13 @@ class AdminDrawer extends StatelessWidget {
           onTap: () => Get.toNamed(AppRoutes.transporterVehicles),
         ),
         _sectionLabel(context, 'ACCOUNT'),
+        _customMenuItem(
+          context: context,
+          key: 'my_kyc',
+          title: 'My KYC',
+          icon: Icons.badge_outlined,
+          onTap: () => Get.to(() => const MyKycView()),
+        ),
         _customMenuItem(
           context: context,
           key: 'company',

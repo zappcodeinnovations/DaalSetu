@@ -1,0 +1,467 @@
+import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
+import 'package:daalsetu/modules/seller/company/view/seller_company_view.dart';
+import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/routes/app_routes.dart';
+import 'package:daalsetu/services/my_kyc_service.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+
+import '../model/my_kyc_model.dart';
+import 'kyc_document_tile.dart';
+
+/// Opens the company registration screen of the user's panel (after KYC approval).
+Future<void> openCompanyRegistration() async {
+  final role = (await AppPreferences.getRole() ?? '').toLowerCase();
+  if (role == 'transporter') {
+    Get.toNamed(AppRoutes.transporterCompany);
+  } else {
+    Get.to(() => const SellerCompanyView());
+  }
+}
+
+Color kycStatusColor(String status) {
+  switch (status) {
+    case 'approved':
+      return const Color(0xFF16A34A);
+    case 'rejected':
+      return const Color(0xFFDC2626);
+    case 'resubmission_required':
+      return const Color(0xFFD97706);
+    case 'pending':
+      return const Color(0xFF0284C7);
+    default:
+      return const Color(0xFF64748B);
+  }
+}
+
+/// My KYC: registration details (read-only), PAN number + PAN image (mandatory), Aadhaar and GST images
+/// (optional), submit; then the status, the admin's remarks and the correction / resubmission flow.
+class MyKycView extends StatefulWidget {
+  const MyKycView({super.key});
+
+  @override
+  State<MyKycView> createState() => _MyKycViewState();
+}
+
+class _MyKycViewState extends State<MyKycView> {
+  final _pan = TextEditingController();
+  MyKycModel? _kyc;
+  bool _loading = true;
+  bool _submitting = false;
+  String? _loadError;
+  final Map<String, String> _picked = {};
+  final Set<String> _remove = {};
+  Map<String, String> _errors = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _pan.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+    try {
+      final kyc = await MyKycService.fetch();
+      if (!mounted) return;
+      setState(() {
+        _kyc = kyc;
+        _pan.text = kyc.submission?.panNumber ?? '';
+        _picked.clear();
+        _remove.clear();
+        _errors = {};
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _pick(String field) async {
+    final source = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(sheet, 'camera'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(sheet, 'gallery'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_outlined),
+              title: const Text('Choose a PDF'),
+              onTap: () => Navigator.pop(sheet, 'pdf'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    String? path;
+    if (source == 'pdf') {
+      final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf']);
+      path = result?.files.single.path;
+    } else {
+      final image = await ImagePicker().pickImage(
+        source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 2000,
+      );
+      path = image?.path;
+    }
+    if (path == null || !mounted) return;
+    setState(() {
+      _picked[field] = path!;
+      _remove.remove(field);
+      _errors.remove(field);
+    });
+  }
+
+  Future<void> _submit() async {
+    final kyc = _kyc;
+    if (kyc == null) return;
+    final errors = <String, String>{};
+    final panError = MyKycModel.panError(_pan.text);
+    if (panError != null) errors['pan_number'] = panError;
+    final storedPan = kyc.submission?.document('pan_document')?.uploaded == true;
+    if (!_picked.containsKey('pan_document') && !storedPan) errors['pan_document'] = 'PAN card image is required.';
+    if (errors.isNotEmpty) {
+      setState(() => _errors = errors);
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errors = {};
+    });
+    try {
+      await MyKycService.submit(panNumber: _pan.text, files: Map.of(_picked), remove: Set.of(_remove));
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          key: const Key('kyc-submitted-dialog'),
+          icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 48),
+          title: const Text('KYC Submitted Successfully'),
+          content: const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Your KYC documents have been submitted successfully and are waiting for Admin verification.\n\n'
+                'Please wait until your KYC is approved.',
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 12),
+              Chip(label: Text('Verification Pending')),
+            ],
+          ),
+          actions: [FilledButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK'))],
+        ),
+      );
+      if (Get.isRegistered<ProfileController>()) Get.find<ProfileController>().fetchProfile(silent: true);
+      await _load();
+    } on ApiRequestException catch (e) {
+      if (!mounted) return;
+      setState(() => _errors = {...?e.fieldErrors, if ((e.fieldErrors ?? {}).isEmpty) 'non_field': e.message});
+    } catch (e) {
+      if (mounted) setState(() => _errors = {'non_field': e.toString()});
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  String _date(dynamic value, {bool time = false}) {
+    final parsed = value is DateTime ? value : DateTime.tryParse('${value ?? ''}')?.toLocal();
+    if (parsed == null) return '-';
+    return DateFormat(time ? 'dd MMM yyyy, hh:mm a' : 'dd MMM yyyy').format(parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: HeroHeader(
+        title: 'My KYC',
+        subtitle: 'Verification before company registration',
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          onPressed: () => goBackOrHome(context),
+        ),
+        trailing: IconButton(
+          tooltip: 'Refresh',
+          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+          onPressed: _load,
+        ),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _kyc == null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_loadError ?? 'KYC could not be loaded', textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton(onPressed: _load, child: const Text('Retry')),
+                      ],
+                    ),
+                  ),
+                )
+              : RefreshIndicator(onRefresh: _load, child: _content(context, _kyc!)),
+    );
+  }
+
+  Widget _content(BuildContext context, MyKycModel kyc) {
+    final theme = Theme.of(context);
+    final editable = kyc.canSubmit;
+    final statusColor = kycStatusColor(kyc.status);
+    final registration = kyc.registration;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('KYC Status', style: theme.textTheme.titleMedium)),
+            Container(
+              key: const Key('kyc-status-badge'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(kyc.statusLabel, style: TextStyle(color: statusColor, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _statusNote(context, kyc),
+        if (kyc.adminRemarks.isNotEmpty) _remarks(context, kyc),
+        _section(context, 'A', 'Registration Details', [
+          _readOnly('Full Name', '${registration['full_name'] ?? '-'}'),
+          _readOnly('Email Address', '${registration['email'] ?? '-'}'),
+          _readOnly('Mobile Number', '${registration['mobile'] ?? '-'}'),
+          _readOnly('Registration Date', _date(registration['registration_date'])),
+          _readOnly('User ID', '${registration['user_id'] ?? '-'}'),
+          Text('These details come from your registration and cannot be changed here.',
+              style: TextStyle(fontSize: 12, color: theme.disabledColor)),
+        ]),
+        _section(context, 'B', 'Personal PAN Details', [
+          TextField(
+            key: const Key('kyc-pan-number'),
+            controller: _pan,
+            readOnly: !editable,
+            maxLength: 10,
+            textCapitalization: TextCapitalization.characters,
+            onChanged: (_) {
+              if (_errors.containsKey('pan_number')) setState(() => _errors.remove('pan_number'));
+            },
+            decoration: InputDecoration(
+              labelText: 'PAN Number *',
+              hintText: 'ABCDE1234F',
+              helperText: '5 letters, 4 digits, 1 letter',
+              errorText: _errors['pan_number'],
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              enabledBorder: kyc.correctionFields.contains('pan_number')
+                  ? OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFF59E0B), width: 1.5),
+                    )
+                  : null,
+            ),
+          ),
+        ]),
+        _section(context, 'C', 'Documents', [
+          for (final field in MyKycModel.documentFields)
+            KycDocumentTile(
+              key: Key('kyc-doc-$field'),
+              label: MyKycModel.documentLabels[field]!,
+              required: field == 'pan_document',
+              stored: kyc.submission?.document(field),
+              pickedPath: _picked[field],
+              flagged: kyc.correctionFields.contains(field),
+              removed: _remove.contains(field),
+              editable: editable,
+              error: _errors[field],
+              onPick: () => _pick(field),
+              onClearPicked: () => setState(() => _picked.remove(field)),
+              onToggleRemove: () => setState(() => _remove.contains(field) ? _remove.remove(field) : _remove.add(field)),
+            ),
+        ]),
+        if (_errors['non_field'] != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(_errors['non_field']!, style: TextStyle(color: theme.colorScheme.error)),
+          ),
+        if (editable)
+          SizedBox(
+            height: 50,
+            child: FilledButton.icon(
+              key: const Key('kyc-submit'),
+              onPressed: _submitting ? null : _submit,
+              icon: _submitting
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.send_rounded),
+              label: Text(kyc.status == 'incomplete' ? 'Submit KYC' : 'Resubmit KYC'),
+            ),
+          ),
+        if (kyc.isApproved)
+          SizedBox(
+            height: 50,
+            child: FilledButton.icon(
+              key: const Key('kyc-register-company'),
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
+              onPressed: openCompanyRegistration,
+              icon: const Icon(Icons.apartment_rounded),
+              label: const Text('Register Your Company'),
+            ),
+          ),
+        if (kyc.history.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text('KYC History', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          for (final entry in kyc.history)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.circle, size: 10, color: theme.colorScheme.primary),
+              title: Text('${entry.actionLabel} · ${entry.toStatusLabel}'),
+              subtitle: Text([
+                _date(entry.createdAt, time: true),
+                if (entry.actor.isNotEmpty) 'by ${entry.actor}',
+                if (entry.remarks.isNotEmpty) entry.remarks,
+              ].join('\n')),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _statusNote(BuildContext context, MyKycModel kyc) {
+    final (String text, Color color) = switch (kyc.status) {
+      'pending' => (
+          'Your KYC was submitted${kyc.submission?.submittedAt != null ? ' on ${_date(kyc.submission!.submittedAt, time: true)}' : ''} '
+              'and is waiting for Admin verification. Company registration opens after approval.',
+          const Color(0xFF0284C7)
+        ),
+      'approved' => ('Your KYC is approved. You can now register your company.', const Color(0xFF16A34A)),
+      'rejected' => ('Your KYC was rejected. Correct your details and resubmit.', const Color(0xFFDC2626)),
+      'resubmission_required' => ('The Admin asked for corrections. Update the marked items and resubmit.', const Color(0xFFD97706)),
+      _ => (
+          'Complete your KYC: enter your PAN number and upload your PAN card image. Aadhaar and GST images are optional.',
+          const Color(0xFF64748B)
+        ),
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+      child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  Widget _remarks(BuildContext context, MyKycModel kyc) {
+    final rejected = kyc.status == 'rejected';
+    final color = rejected ? const Color(0xFFDC2626) : const Color(0xFFD97706);
+    return Container(
+      key: const Key('kyc-admin-remarks'),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border(left: BorderSide(color: color, width: 4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(rejected ? 'Reason provided by Admin' : "Admin's Remarks",
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(kyc.adminRemarks),
+          if (kyc.correctionLabels.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [for (final label in kyc.correctionLabels) Chip(label: Text(label), visualDensity: VisualDensity.compact)],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _section(BuildContext context, String step, String title, List<Widget> children) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 13,
+                backgroundColor: const Color(0xFFFFF3E0),
+                child: Text(step, style: const TextStyle(color: Color(0xFFE65100), fontSize: 12, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 8),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _readOnly(String label, String value) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: TextEditingController(text: value),
+          readOnly: true,
+          enableInteractiveSelection: true,
+          decoration: InputDecoration(
+            labelText: label,
+            isDense: true,
+            filled: true,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            suffixIcon: const Icon(Icons.lock_outline_rounded, size: 16),
+          ),
+        ),
+      );
+}

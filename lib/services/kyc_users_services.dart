@@ -3,6 +3,9 @@ import '../network/api_client.dart';
 import '../comman/api_url.dart';
 
 class KycService {
+  /// Status counts of the last list call (Pending, Approved, Rejected, Resubmission Required, Incomplete).
+  static Map<String, int> lastSummary = {};
+
   /// Fetch KYC Users
   static Future<List<KycUserModel>> fetchKycUsers({
     String? search,
@@ -30,9 +33,12 @@ class KycService {
       requireAuth: true,
     );
 
-    print("=== KYC USERS API RESPONSE ===");
-    print(response);
-    print("==============================");
+    final summary = response is Map ? response['summary'] : null;
+    lastSummary = {
+      if (summary is List)
+        for (final item in summary)
+          if (item is Map) '${item['status']}': (item['count'] as num?)?.toInt() ?? 0,
+    };
 
     final List results = response['results'] ?? [];
 

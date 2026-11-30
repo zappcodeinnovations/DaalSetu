@@ -1,21 +1,21 @@
+import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
 import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// KYC not approved (server flag `kyc_locked`, same rule as the web sidebar): only Dashboard, Company and
-/// Branch stay open; Masters, Offers, Deals ... show a lock and explain why instead of opening.
+/// KYC not approved (server flag `kyc_locked`, same rule as the web sidebar): only Dashboard, My KYC and
+/// Settings stay open; Company registration, Branches, Masters, Offers, Deals ... show a lock and explain
+/// why instead of opening (KYC -> admin approval -> company registration).
 class KycLock {
   KycLock._();
 
   static const String message =
-      'This section unlocks after your KYC is approved. Until then you can update your company and branch details.';
+      'This section unlocks after your KYC is approved. Complete or check your KYC on the My KYC page.';
 
   /// Menu keys that stay open while KYC is pending.
   static const Set<String> openKeys = {
     'dashboard',
-    'company',
-    'registered_company',
-    'branches',
+    'my_kyc',
     'settings',
     'downloads',
     'switch_panel',
@@ -44,10 +44,12 @@ class KycLock {
     'product', 'offer', 'contract', 'deal', 'consignment', 'challan', 'rfq', 'requirement', 'interest',
     'bid', 'driver', 'vehicle', 'categor', 'brand', 'master', 'analytic', 'logistic', 'media', 'shipment',
     'transport', 'order', 'negotiation', 'tag', 'quotation', 'salesman', 'stock', '/admin/',
+    // Company registration and branches open after KYC approval too.
+    'company', 'branch',
   ];
 
   static const List<String> _openWords = [
-    'dashboard', 'company', 'branch', 'kyc', 'profile', 'setting', 'notification', 'support', 'about',
+    'dashboard', 'kyc', 'profile', 'setting', 'notification', 'support', 'about',
     'document', 'download', 'login', 'register', 'password', 'otp', 'splash', 'onboarding', 'legal',
     'policy', 'terms', 'privacy', 'choose-panel', 'main-nav', 'home',
   ];
@@ -70,7 +72,15 @@ class KycLock {
         title: const Text('KYC approval pending'),
         content: const Text(message),
         actions: [
-          ElevatedButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('OK')),
+          ElevatedButton(
+            key: const Key('kyc-lock-go-to-kyc'),
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              Get.to(() => const MyKycView());
+            },
+            child: const Text('Go to My KYC'),
+          ),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close')),
         ],
       ),
     );

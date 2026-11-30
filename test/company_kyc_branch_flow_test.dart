@@ -120,14 +120,15 @@ void main() {
     expect(find.byKey(const Key('branch-join-banner')), findsNothing);
   });
 
-  test('KYC pending locks business menus and tabs; Company and Branch stay open', () {
+  test('KYC pending locks business menus, company and branches; My KYC stays open', () {
     final controller = Get.put<ProfileController>(_OfflineProfile());
     controller.profile.value = _profile({'kyc_status': 'pending', 'kyc_locked': true});
     expect(KycLock.active, isTrue);
-    for (final key in ['offers', 'create_offer', 'masters', 'deals', 'contracts', 'buyer_requirements', 'drivers']) {
+    for (final key in ['offers', 'create_offer', 'masters', 'deals', 'contracts', 'buyer_requirements', 'drivers',
+        'company', 'registered_company', 'branches']) {
       expect(KycLock.locks(key), isTrue, reason: key);
     }
-    for (final key in ['dashboard', 'company', 'registered_company', 'branches', 'settings', 'logout']) {
+    for (final key in ['dashboard', 'my_kyc', 'settings', 'logout']) {
       expect(KycLock.locks(key), isFalse, reason: key);
     }
     expect(MainNavigationScreen.tabLocked('seller', 0), isFalse); // Dashboard
@@ -142,15 +143,16 @@ void main() {
     expect(MainNavigationScreen.tabLocked('seller', 1), isFalse);
   });
 
-  test('screens opened from KPI cards / buttons are locked by name; company, branch, KYC stay open', () {
+  test('screens opened from KPI cards / buttons are locked by name; KYC stays open, company and branch wait', () {
     final controller = Get.put<ProfileController>(_OfflineProfile());
     controller.profile.value = _profile({'kyc_status': 'pending', 'kyc_locked': true});
     for (final name in ['/SellerProductView', '/seller/contracts', '/buyer/offers/today', '/SellerConsignmentsView',
-        '/transporter/bidding', '/TransporterDriversView', '/admin/deals/contracts', '/BuyerOrdersView']) {
+        '/transporter/bidding', '/TransporterDriversView', '/admin/deals/contracts', '/BuyerOrdersView',
+        '/AddCompanyView', '/seller/branches', '/BuyerBranchView', '/TransporterCompanyForm', '/SellerCompanyView']) {
       expect(KycLock.screenLocked(name), isTrue, reason: name);
     }
-    for (final name in ['/AddCompanyView', '/seller/branches', '/transporter/kyc', '/transporter/dashboard',
-        '/profile', '/notifications', '/settings', '/BuyerBranchView', '/TransporterCompanyForm']) {
+    for (final name in ['/MyKycView', '/transporter/kyc', '/transporter/dashboard',
+        '/profile', '/notifications', '/settings']) {
       expect(KycLock.screenLocked(name), isFalse, reason: name);
     }
     controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false});

@@ -1,0 +1,167 @@
+import 'dart:convert';
+
+import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
+import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+Map<String, dynamic> _payload(String status, {Map<String, dynamic>? extra}) => {
+      'status': status,
+      'status_label': {
+        'incomplete': 'Incomplete',
+        'pending': 'Pending',
+        'resubmission_required': 'Resubmission Required',
+        'approved': 'Approved',
+      }[status],
+      'is_subject': true,
+      'can_submit': status == 'incomplete' || status == 'resubmission_required',
+      'company_unlocked': status == 'approved',
+      'registration': {
+        'user_id': 42,
+        'username': '9700000002',
+        'full_name': 'Ravi Kumar',
+        'email': 'ravi@example.com',
+        'mobile': '9700000002',
+        'registration_date': '2026-11-01T10:00:00+05:30',
+      },
+      'history': [],
+      'correction_choices': [
+        {'field': 'pan_number', 'label': 'PAN Number'},
+        {'field': 'pan_document', 'label': 'PAN Card Image'},
+      ],
+      ...?extra,
+    };
+
+void main() {
+  setUp(() {
+    Get.testMode = true;
+    FlutterSecureStorage.setMockInitialValues({'access_token': 'test'});
+    KycStatusGate.shownThisSession.clear();
+  });
+  tearDown(Get.reset);
+
+  void tall(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1080, 4200);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+  }
+
+  test('PAN format check', () {
+    expect(MyKycModel.panError(''), 'PAN number is required.');
+    expect(MyKycModel.panError('ABC123'), isNotNull);
+    expect(MyKycModel.panError('abcde1234f'), isNull);
+  });
+
+  testWidgets('My KYC: read-only registration details, PAN and PAN image required, Aadhaar / GST optional',
+      (tester) async {
+    tall(tester);
+    var submitted = false;
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(const GetMaterialApp(home: MyKycView()));
+        await tester.pumpAndSettle();
+        for (final text in ['Registration Details', 'Personal PAN Details', 'Documents', 'Ravi Kumar',
+            'ravi@example.com', 'PAN Card Image', 'Aadhaar Card Image', 'GST Certificate Image', 'Submit KYC']) {
+          expect(find.text(text), findsWidgets, reason: text);
+        }
+        expect(find.text('Optional'), findsNWidgets(2));
+        await tester.tap(find.byKey(const Key('kyc-submit')));
+        await tester.pumpAndSettle();
+        expect(find.text('PAN number is required.'), findsOneWidget);
+        expect(find.text('PAN card image is required.'), findsOneWidget);
+        expect(submitted, isFalse); // checked before sending
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      () => MockClient((request) async {
+        if (request.url.path == '/api/kyc/me/submit/') submitted = true;
+        return http.Response(jsonEncode({'success': true, 'data': _payload('incomplete')}), 200);
+      }),
+    );
+  });
+
+  testWidgets('a resubmission shows the admin remarks and the item to correct', (tester) async {
+    tall(tester);
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(const GetMaterialApp(home: MyKycView()));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('kyc-admin-remarks')), findsOneWidget);
+        expect(find.text('The PAN image is not readable.'), findsOneWidget);
+        expect(find.text('The admin asked for a new document here.'), findsOneWidget);
+        expect(find.text('Resubmit KYC'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      () => MockClient((request) async => http.Response(
+            jsonEncode({
+              'success': true,
+              'data': _payload('resubmission_required', extra: {
+                'admin_remarks': 'The PAN image is not readable.',
+                'correction_fields': ['pan_document'],
+                'correction_labels': ['PAN Card Image'],
+              }),
+            }),
+            200,
+          )),
+    );
+  });
+
+  testWidgets('after login the pending popup shows once per session', (tester) async {
+    final pending = MyKycModel.fromJson(_payload('pending', extra: {
+      'popup': {
+        'type': 'pending',
+        'title': 'KYC Verification Pending',
+        'badge': 'Pending Admin Approval',
+        'tone': 'info',
+        'message': 'Your KYC verification is currently under review by our Admin team.',
+        'button': 'View KYC Status',
+        'target': 'kyc',
+      },
+    }));
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard'))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
+    expect(find.text('Pending Admin Approval'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard again'))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-popup-pending')), findsNothing);
+  });
+
+  testWidgets('the approved popup offers company registration', (tester) async {
+    final approved = MyKycModel.fromJson(_payload('approved', extra: {
+      'popup': {
+        'type': 'approved',
+        'title': 'KYC Approved Successfully',
+        'badge': 'Approved',
+        'tone': 'success',
+        'message': 'Congratulations! Your KYC verification has been completed successfully.',
+        'button': 'Register Your Company',
+        'target': 'company',
+      },
+    }));
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(GetMaterialApp(
+          home: KycStatusGate(load: () async => approved, child: const Scaffold(body: Text('dashboard'))),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text('KYC Approved Successfully'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Register Your Company'), findsOneWidget);
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+      },
+      () => MockClient((request) async => http.Response(jsonEncode({'success': true}), 200)),
+    );
+  });
+}

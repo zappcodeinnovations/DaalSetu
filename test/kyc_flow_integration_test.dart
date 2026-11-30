@@ -47,7 +47,7 @@ void main() {
       expect(find.byType(AdminDrawer), findsOneWidget);
     });
 
-    testWidgets('Scenario 2: KYC user card action buttons (Review, Approve, Reject, History) are all rendered', (tester) async {
+    testWidgets('Scenario 2: KYC user card action buttons (Review, Approve, Reject, Resubmit) are rendered for a pending KYC', (tester) async {
       tester.view.physicalSize = const Size(450, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -80,7 +80,8 @@ void main() {
       expect(find.text('Review'), findsOneWidget);
       expect(find.text('Approve'), findsOneWidget);
       expect(find.text('Reject'), findsOneWidget);
-      expect(find.text('History'), findsOneWidget);
+      // A pending KYC also gets "Resubmit"; History (on the details screen) shows for reviewed ones.
+      expect(find.text('Resubmit'), findsWidgets); // card action + status tab
 
       // Tap Reject button to open Rejection Reason modal
       await tester.tap(find.text('Reject'));

@@ -1,4 +1,5 @@
 import '../../../services/kyc_users_services.dart';
+import '../../../services/my_kyc_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../model/kyc_user_model.dart';
@@ -12,10 +13,17 @@ class KycController extends GetxController {
   final searchQuery = "".obs;
   final searchController = TextEditingController();
 
-  int get pendingCount => kycUsers.where((u) => u.kycStatus.toLowerCase() == 'pending').length;
-  int get approvedCount => kycUsers.where((u) => u.kycStatus.toLowerCase() == 'approved').length;
-  int get rejectedCount => kycUsers.where((u) => u.kycStatus.toLowerCase() == 'rejected').length;
-  int get totalCount => kycUsers.length;
+  /// Status counts from the server (the whole list, not just the open tab).
+  final summary = <String, int>{}.obs;
+
+  int _count(String status) =>
+      summary[status] ?? kycUsers.where((u) => u.kycStatus.toLowerCase() == status).length;
+  int get pendingCount => _count('pending');
+  int get approvedCount => _count('approved');
+  int get rejectedCount => _count('rejected');
+  int get resubmissionCount => _count('resubmission_required');
+  int get incompleteCount => _count('incomplete');
+  int get totalCount => summary.isEmpty ? kycUsers.length : summary.values.fold(0, (a, b) => a + b);
 
   List<KycUserModel> get filteredUsers {
     return kycUsers.where((user) {
@@ -96,6 +104,7 @@ class KycController extends GetxController {
         status: status ?? selectedFilter.value,
       );
       kycUsers.value = data;
+      summary.assignAll(KycService.lastSummary);
     } catch (e) {
       if (Get.context != null) {
         AppSnackbar.snackbar("Error", e.toString());
@@ -112,6 +121,19 @@ class KycController extends GetxController {
       AppSnackbar.snackbar("Success", "KYC Approved");
     } catch (e) {
       AppSnackbar.snackbar("Error", e.toString());
+    }
+  }
+
+  Future<void> requestResubmission(int userId, String remarks, List<String> fields) async {
+    try {
+      isLoading(true);
+      await MyKycService.requestResubmission(userId, remarks, fields);
+      AppSnackbar.snackbar("Success", "Resubmission requested. The user has been notified.");
+      fetchUsers();
+    } catch (e) {
+      AppSnackbar.snackbar("Error", e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isLoading(false);
     }
   }
 

@@ -1,3 +1,4 @@
+import 'kyc_review_screen.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:iconly/iconly.dart';
@@ -26,6 +27,8 @@ class KycUsersScreen extends StatelessWidget {
   Color get colorApproved => AppTheme.successGreen; 
   Color get colorRejected => AppTheme.errorRed; 
   Color get colorTotal => AppTheme.secondaryOrange; 
+  Color get colorResubmission => const Color(0xFFD97706);
+  Color get colorIncomplete => const Color(0xFF64748B);
 
   final Color colorRoleBuyer = const Color(0xFF3B82F6);
   final Color colorRoleTransporter = const Color(0xFFA855F7);
@@ -132,11 +135,11 @@ class KycUsersScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildSummaryCard(
-                  "Total Users",
-                  controller.totalCount.toString(),
-                  "All KYC Users",
-                  colorTotal,
-                  Icons.people,
+                  "Resubmission",
+                  controller.resubmissionCount.toString(),
+                  "Corrections Asked",
+                  colorResubmission,
+                  Icons.assignment_return_rounded,
                 ),
               ),
             ],
@@ -388,6 +391,8 @@ class KycUsersScreen extends StatelessWidget {
                   _buildFilterChoiceChip('Pending', 'pending', tempStatus.value, (val) => tempStatus.value = val, color: colorPending),
                   _buildFilterChoiceChip('Approved', 'approved', tempStatus.value, (val) => tempStatus.value = val, color: colorApproved),
                   _buildFilterChoiceChip('Rejected', 'rejected', tempStatus.value, (val) => tempStatus.value = val, color: colorRejected),
+                  _buildFilterChoiceChip('Resubmission Required', 'resubmission_required', tempStatus.value, (val) => tempStatus.value = val, color: colorResubmission),
+                  _buildFilterChoiceChip('Incomplete', 'incomplete', tempStatus.value, (val) => tempStatus.value = val, color: colorIncomplete),
                 ],
               ),
               const SizedBox(height: 24),
@@ -474,6 +479,7 @@ class KycUsersScreen extends StatelessWidget {
           _buildTabItem("Pending", "pending", controller.pendingCount.toString(), colorPending),
           _buildTabItem("Approved", "approved", controller.approvedCount.toString(), colorApproved),
           _buildTabItem("Rejected", "rejected", controller.rejectedCount.toString(), colorRejected),
+          _buildTabItem("Resubmit", "resubmission_required", controller.resubmissionCount.toString(), colorResubmission),
         ],
       )),
     );
@@ -513,9 +519,12 @@ class KycUsersScreen extends StatelessWidget {
     final isApproved = user.kycStatus.toLowerCase() == "approved";
     final isRejected = user.kycStatus.toLowerCase() == "rejected";
 
+    final isPending = user.kycStatus.toLowerCase() == "pending";
     Color statusColor = colorPending;
     if (isApproved) statusColor = colorApproved;
     if (isRejected) statusColor = colorRejected;
+    if (user.kycStatus.toLowerCase() == 'resubmission_required') statusColor = colorResubmission;
+    if (user.kycStatus.toLowerCase() == 'incomplete') statusColor = colorIncomplete;
 
     Color roleColor = colorRoleBuyer;
     if (user.role.toLowerCase() == 'transporter') roleColor = colorRoleTransporter;
@@ -631,7 +640,7 @@ class KycUsersScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        user.kycStatus.toUpperCase(),
+                        user.kycStatus.replaceAll('_', ' ').toUpperCase(),
                         style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -789,21 +798,31 @@ class KycUsersScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Expanded(child: _buildActionButton(IconlyLight.show, "Review", colorTotal, () => _showViewDialog(context, user))),
-                // Like the web KYC Review page: Approve and Reject stay available whatever the status is
-                // (an approved user can be rejected, a rejected one approved), for admins and super admins.
-                const SizedBox(width: 6),
-                Expanded(child: _buildActionButton(IconlyLight.tick_square, "Approve", colorApproved, () => _confirmApprove(user))),
-                const SizedBox(width: 6),
-                Expanded(child: _buildActionButton(IconlyLight.close_square, "Reject", colorRejected, () => _showRejectDialog(context, user.id))),
-                const SizedBox(width: 6),
-                Expanded(child: _buildActionButton(IconlyLight.time_circle, "History", colorRoleTransporter, () => _showHistoryDialog(context, user))),
+                Expanded(child: _buildActionButton(IconlyLight.show, "Review", colorTotal, () => _openReview(user))),
+                // A submitted (Pending) KYC is approved, rejected (with a reason) or sent back for corrections;
+                // the server refuses the other statuses. Details, documents and history are on Review.
+                if (isPending) ...[
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildActionButton(IconlyLight.tick_square, "Approve", colorApproved, () => _confirmApprove(user))),
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildActionButton(IconlyLight.close_square, "Reject", colorRejected, () => _showRejectDialog(context, user.id))),
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildActionButton(Icons.assignment_return_outlined, "Resubmit", colorResubmission, () => _openReview(user))),
+                ] else ...[
+                  const SizedBox(width: 6),
+                  Expanded(child: _buildActionButton(IconlyLight.time_circle, "History", colorRoleTransporter, () => _openReview(user))),
+                ],
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _openReview(KycUserModel user) async {
+    final changed = await Get.to(() => KycReviewScreen(userId: user.id));
+    if (changed == true) controller.fetchUsers();
   }
 
   Widget _buildActionButton(IconData icon, String label, Color color, VoidCallback onTap) {
@@ -833,6 +852,8 @@ class KycUsersScreen extends StatelessWidget {
     );
   }
 
+  // Replaced by the KYC details screen (kept for reference).
+  // ignore: unused_element
   void _showViewDialog(BuildContext context, KycUserModel user) {
     String formatTimestamp(String? iso) {
       return AppDate.dateTime(iso, empty: "-");
@@ -929,6 +950,8 @@ class KycUsersScreen extends StatelessWidget {
     );
   }
 
+  // Replaced by the KYC details screen (kept for reference).
+  // ignore: unused_element
   void _showHistoryDialog(BuildContext context, KycUserModel user) {
     Get.dialog(
       AlertDialog(

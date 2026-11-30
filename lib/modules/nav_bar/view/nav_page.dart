@@ -1,4 +1,5 @@
 import 'package:daalsetu/utils/kyc_lock.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/widgets/branch_join_gate.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class MainNavigationScreen extends StatelessWidget {
   static const _tradingRoles = {'seller', 'buyer', 'both_sellerandbuyer', 'buyer_seller', 'both', 'transporter'};
 
   Widget _withBranchGate(String role, Widget pages) =>
-      _tradingRoles.contains(role) ? BranchJoinGate(child: pages) : pages;
+      _tradingRoles.contains(role) ? BranchJoinGate(child: KycStatusGate(child: pages)) : pages;
 
   static const _sellerMenuTab = 2;
 

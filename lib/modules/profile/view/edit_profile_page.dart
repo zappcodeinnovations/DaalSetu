@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -737,6 +738,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  // KYC documents (PAN, Aadhaar, GST) are submitted and replaced on My KYC, which keeps the
+                  // admin review and history; the profile no longer uploads them.
+                  OutlinedButton.icon(
+                    key: const Key('profile-open-my-kyc'),
+                    onPressed: () => Get.to(() => const MyKycView()),
+                    icon: const Icon(Icons.badge_outlined),
+                    label: const Text('Upload / update on My KYC'),
+                  ),
+                  /*
                   _documentPicker(
                     "PAN Document",
                     'pan',
@@ -757,6 +767,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _aadhaarDocument,
                     controller.profile.value?.aadhaarImage ?? '',
                   ),
+
+                  */
 
                   const SizedBox(height: 40),
 
@@ -799,6 +811,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  // Kept for when the profile uploads documents again (KYC documents are on My KYC now).
+  // ignore: unused_element
   Widget _documentPicker(
     String title,
     String type,

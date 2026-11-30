@@ -56,7 +56,7 @@ void main() {
     expect(find.text('Pending'), findsWidgets);
     expect(find.text('Approved'), findsWidgets);
     expect(find.text('Rejected'), findsWidgets);
-    expect(find.text('Total Users'), findsOneWidget);
+    expect(find.text('Resubmission'), findsOneWidget); // fourth KYC status card
   });
 
   testWidgets('ProductScreen renders HeroHeader, Create Offer gradient CTA and empty state', (tester) async {
