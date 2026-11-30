@@ -21,7 +21,6 @@ import '../../transporter/vehicles/view/transporter_vehicles_view.dart';
 import '../../transporter/bidding/view/transporter_bidding_view.dart';
 import '../../buyer/dashboard/view/buyer_dashboard_view.dart';
 import '../../buyer/offers/view/buyer_offers_view.dart';
-import '../../buyer/offers/view/buyer_activity_view.dart';
 import '../../buyer/delivery_challan/view/buyer_delivery_challan_view.dart';
 import '../../buyer/branch/view/buyer_branch_view.dart';
 import '../../settings/view/settings_page.dart';
@@ -43,12 +42,11 @@ class MainNavigationScreen extends StatelessWidget {
     }
     if (role == 'transporter') {
       return [
-            TransporterDashboardView(),
-            const TransporterBiddingView(),
-            TransporterDriversView(),
-            const TransporterVehiclesView(),
-          ] +
-          [SettingsScreen()];
+        TransporterDashboardView(),
+        const TransporterBiddingView(),
+        TransporterDriversView(),
+        const TransporterVehiclesView(),
+      ];
     }
     if (role == 'buyer' ||
         role == 'both_sellerandbuyer' ||
@@ -197,11 +195,6 @@ class GlassNavBar extends StatelessWidget {
           icon: IconlyLight.discovery,
           activeIcon: IconlyBold.discovery,
           label: 'Vehicles',
-        ),
-        _NavItem(
-          icon: IconlyLight.setting,
-          activeIcon: IconlyBold.setting,
-          label: 'Settings',
         ),
       ];
     }
