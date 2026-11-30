@@ -586,11 +586,13 @@ class AdminDrawer extends StatelessWidget {
             children: [
               Material(
                 color: Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
                 child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
                   onTap: controller.toggleOffers,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
+                        horizontal: 10, vertical: 8),
                     child: Row(
                       children: [
                         Container(
@@ -1314,25 +1316,8 @@ class AdminDrawer extends StatelessWidget {
   // ── BUYER REDESIGNED HELPERS ───────────────────────────────────────────────
   Widget _buyerCardGroup(BuildContext context,
       {required List<Widget> children}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2D3B55) : const Color(0xFFE2E8F0),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,
@@ -1344,7 +1329,7 @@ class AdminDrawer extends StatelessWidget {
       BuildContext context, String text, IconData icon) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.only(left: 6, bottom: 6, top: 4),
+      padding: const EdgeInsets.only(left: 6, bottom: 6, top: 12),
       child: Row(
         children: [
           Icon(
@@ -1372,8 +1357,9 @@ class AdminDrawer extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Divider(
       height: 1,
-      thickness: 1,
-      color: isDark ? const Color(0xFF2D3B55) : const Color(0xFFF1F5F9),
+      thickness: 0.8,
+      indent: 58,
+      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
     );
   }
 
@@ -1401,7 +1387,9 @@ class AdminDrawer extends StatelessWidget {
               ? AppTheme.secondaryOrange.withValues(alpha: 0.18)
               : const Color(0xFFFFF7ED))
           : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
+        borderRadius: BorderRadius.circular(10),
         onTap: () {
           if (locked) {
             KycLock.explain(context);
@@ -1413,14 +1401,14 @@ class AdminDrawer extends StatelessWidget {
         splashColor: AppTheme.secondaryOrange.withValues(alpha: 0.12),
         highlightColor: AppTheme.secondaryOrange.withValues(alpha: 0.06),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
             children: [
               if (active)
                 Container(
                   width: 3.5,
                   height: 22,
-                  margin: const EdgeInsets.only(right: 10),
+                  margin: const EdgeInsets.only(right: 8),
                   decoration: BoxDecoration(
                     color: AppTheme.secondaryOrange,
                     borderRadius: BorderRadius.circular(3),
@@ -1464,14 +1452,7 @@ class AdminDrawer extends StatelessWidget {
                   child: trailingBadge,
                 ),
               if (locked)
-                const Icon(Icons.lock_outline_rounded, size: 18, color: Color(0xFFB45309))
-              else if (!active)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color:
-                      isDark ? const Color(0xFF64748B) : const Color(0xFFCBD5E1),
-                ),
+                const Icon(Icons.lock_outline_rounded, size: 18, color: Color(0xFFB45309)),
             ],
           ),
         ),

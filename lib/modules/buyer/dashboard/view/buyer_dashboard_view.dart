@@ -101,12 +101,6 @@ class BuyerDashboardView extends StatelessWidget {
               children: [
                 _buildHeroHeader(context),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-                  child: DashboardPeriodBar(
-                    onChanged: () => controller.fetchDashboardData(),
-                  ),
-                ),
-                Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
@@ -126,6 +120,10 @@ class BuyerDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _buildCategoriesList(context, controller.categories),
+                      const SizedBox(height: 16),
+                      DashboardPeriodBar(
+                        onChanged: () => controller.fetchDashboardData(),
+                      ),
                       const SizedBox(height: 16),
                       _buildKPIGrid(context, data.kpis),
                       const SizedBox(height: 20),
@@ -1388,7 +1386,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
     if (widget.offers.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -1398,7 +1396,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: theme.colorScheme.primary.withValues(alpha: 0.2),
           ),
@@ -1410,7 +1408,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
               children: [
                 Icon(
                   IconlyBold.discount,
-                  size: 14,
+                  size: 13,
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 6),
@@ -1421,7 +1419,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.primary,
-                      letterSpacing: 1.0,
+                      letterSpacing: 0.8,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1429,25 +1427,25 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Text(
               "Looking for Bulk Commodities?",
               style: GoogleFonts.poppins(
-                fontSize: 18,
+                fontSize: 15,
                 fontWeight: FontWeight.bold,
                 color: theme.textTheme.bodyLarge?.color,
                 height: 1.2,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               "Explore live offers or post your requirement to get quotes from verified sellers instantly.",
               style: GoogleFonts.inter(
-                fontSize: 12,
+                fontSize: 11,
                 color: theme.textTheme.bodyMedium?.color,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             // Both buttons share one row, equal width; labels shrink on very narrow phones.
             Row(
               children: [
@@ -1456,12 +1454,12 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     onPressed:
                         widget.onPostRequirementTap ??
                         () => Get.to(() => const AddBuyerOfferScreen()),
-                    icon: const Icon(IconlyLight.plus, size: 16),
+                    icon: const Icon(IconlyLight.plus, size: 14),
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         "Post Requirement",
-                        style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -1469,16 +1467,16 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                        horizontal: 10,
+                        vertical: 8,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
                     onPressed:
@@ -1490,18 +1488,18 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       foregroundColor: theme.colorScheme.primary,
                       side: BorderSide(color: theme.colorScheme.primary),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                        horizontal: 10,
+                        vertical: 8,
                       ),
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         "Browse Offers",
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                        style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 12),
                       ),
                     ),
                   ),
@@ -1521,7 +1519,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 196,
+          height: 148,
           // Pause auto-slide while the user is touching the carousel.
           child: Listener(
             onPointerDown: (_) => _autoSlideTimer?.cancel(),
@@ -1546,16 +1544,16 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(widget.offers.length, (index) {
             final isCurrent = index == _currentPage;
             return AnimatedContainer(
               duration: const Duration(milliseconds: 250),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: isCurrent ? 20 : 6,
-              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 2.5),
+              width: isCurrent ? 18 : 5,
+              height: 5,
               decoration: BoxDecoration(
                 color: isCurrent
                     ? theme.colorScheme.primary
@@ -1584,7 +1582,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
     final qty = (offer.displayQuantity ?? offer.availableQuantity ?? '').trim();
     final isRfq = offer.isRfq;
     final badgeLabel = isRfq ? "ACTIVE REQUIREMENT" : "ACTIVE OFFER";
-    final cardRadius = BorderRadius.circular(24);
+    final cardRadius = BorderRadius.circular(18);
 
     void navigateToDetails() {
       if (isRfq) {
@@ -1619,7 +1617,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
         onTap: navigateToDetails,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             gradient: isDark
                 ? const LinearGradient(
@@ -1642,16 +1640,16 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             border: isDark
                 ? Border.all(
                     color: const Color(0xFFEA580C).withValues(alpha: 0.45),
-                    width: 1.5,
+                    width: 1.2,
                   )
                 : null,
             boxShadow: [
               BoxShadow(
                 color: isDark
                     ? const Color(0xFFEA580C).withValues(alpha: 0.12)
-                    : const Color(0xFFE65100).withValues(alpha: 0.28),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+                    : const Color(0xFFE65100).withValues(alpha: 0.22),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -1664,14 +1662,14 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: 8,
+                      vertical: 3,
                     ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFFEA580C).withValues(alpha: 0.15)
                           : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(16),
                       border: isDark
                           ? Border.all(
                               color: const Color(
@@ -1685,21 +1683,21 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       children: [
                         Icon(
                           isRfq ? IconlyBold.document : IconlyBold.discount,
-                          size: 13,
+                          size: 11,
                           color: isDark
                               ? const Color(0xFFFB923C)
                               : const Color(0xFFE65100),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 4),
                         Text(
                           badgeLabel,
                           style: GoogleFonts.inter(
-                            fontSize: 10,
+                            fontSize: 9,
                             fontWeight: FontWeight.w800,
                             color: isDark
                                 ? const Color(0xFFFB923C)
                                 : const Color(0xFFE65100),
-                            letterSpacing: 0.8,
+                            letterSpacing: 0.6,
                           ),
                         ),
                       ],
@@ -1708,19 +1706,19 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                   if (totalCount > 1)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
+                        horizontal: 7,
+                        vertical: 2,
                       ),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF334155)
                             : Colors.white.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         "${index + 1} / $totalCount",
                         style: GoogleFonts.inter(
-                          fontSize: 11,
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: isDark
                               ? const Color(0xFFCBD5E1)
@@ -1730,11 +1728,10 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
               Text(
                 title,
                 style: GoogleFonts.poppins(
-                  fontSize: 19,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                   height: 1.2,
@@ -1742,80 +1739,91 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (price.isNotEmpty)
-                    Text(
-                      price.startsWith('₹') ? price : '₹$price',
-                      style: GoogleFonts.poppins(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: isDark ? const Color(0xFFFB923C) : Colors.white,
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
+                      children: [
+                        if (price.isNotEmpty)
+                          Text(
+                            price.startsWith('₹') ? price : '₹$price',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: isDark
+                                  ? const Color(0xFFFB923C)
+                                  : Colors.white,
+                            ),
+                          ),
+                        if (qty.isNotEmpty)
+                          Text(
+                            isRfq ? "Needed: $qty" : "Available: $qty",
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : Colors.white.withValues(alpha: 0.9),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: navigateToDetails,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFFEA580C)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "View Details",
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFFE65100),
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          Icon(
+                            IconlyLight.arrow_right_2,
+                            size: 11,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFFE65100),
+                          ),
+                        ],
                       ),
                     ),
-                  if (qty.isNotEmpty) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        isRfq ? "Needed: $qty" : "Available: $qty",
-                        style: GoogleFonts.inter(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : Colors.white.withValues(alpha: 0.9),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
-              ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: navigateToDetails,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark
-                      ? const Color(0xFFEA580C)
-                      : Colors.white,
-                  foregroundColor: isDark
-                      ? Colors.white
-                      : const Color(0xFFE65100),
-                  elevation: isDark ? 2 : 4,
-                  shadowColor: isDark
-                      ? const Color(0xFFEA580C).withValues(alpha: 0.3)
-                      : Colors.black.withValues(alpha: 0.15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      "View Details",
-                      style: GoogleFonts.inter(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        color: isDark ? Colors.white : const Color(0xFFE65100),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(
-                      IconlyLight.arrow_right_2,
-                      size: 14,
-                      color: isDark ? Colors.white : const Color(0xFFE65100),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
