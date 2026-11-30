@@ -3,14 +3,18 @@ import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// KYC not approved (server flag `kyc_locked`, same rule as the web sidebar): only Dashboard, My KYC and
-/// Settings stay open; Company registration, Branches, Masters, Offers, Deals ... show a lock and explain
-/// why instead of opening (KYC -> admin approval -> company registration).
+/// Same rules as the web sidebar (server `kyc_locked` / `lock_reason`):
+///   KYC not approved            -> only Dashboard, My KYC and Settings stay open;
+///   KYC approved, no company yet -> Company registration opens too; Branches, Masters, Offers, Deals ...
+///                                  stay locked until the company is registered.
+/// A locked item shows a lock and explains why (with a button to My KYC or to company registration).
 class KycLock {
   KycLock._();
 
   static const String message =
       'This section unlocks after your KYC is approved. Complete or check your KYC on the My KYC page.';
+  static const String companyMessage =
+      'Your KYC is approved. Register your company to unlock this section.';
 
   /// Menu keys that stay open while KYC is pending.
   static const Set<String> openKeys = {
@@ -22,12 +26,24 @@ class KycLock {
     'logout',
   };
 
+  /// Company menu keys, open once the KYC is approved.
+  static const Set<String> companyKeys = {'company', 'registered_company'};
+
   static bool get active {
     if (!Get.isRegistered<ProfileController>()) return false;
-    return Get.find<ProfileController>().profile.value?.kycLocked ?? false;
+    final profile = Get.find<ProfileController>().profile.value;
+    return (profile?.kycLocked ?? false) || profile?.lockReason == 'company';
   }
 
-  static bool locks(String key) => active && !openKeys.contains(key);
+  /// KYC approved but no company yet.
+  static bool get companyStage {
+    if (!Get.isRegistered<ProfileController>()) return false;
+    final profile = Get.find<ProfileController>().profile.value;
+    return profile != null && !profile.kycLocked && profile.lockReason == 'company';
+  }
+
+  static bool locks(String key) =>
+      active && !openKeys.contains(key) && !(companyStage && companyKeys.contains(key));
 
   /// Bottom tabs: Dashboard and the buyer's Branch tab stay open.
   static bool tabLocked(String role, int index) {
@@ -57,8 +73,9 @@ class KycLock {
   static bool screenLocked(String? routeName) {
     if (!active || routeName == null) return false;
     final name = routeName.toLowerCase();
-    // Always open (the role dashboards, company, branch, KYC ... even when the name has "transport" etc.).
+    // Always open (the role dashboards, KYC ... even when the name has "transport" etc.).
     if (_openWords.any(name.contains)) return false;
+    if (companyStage && name.contains('company')) return false; // company registration opens after approval
     return _lockedWords.any(name.contains);
   }
 
@@ -69,16 +86,20 @@ class KycLock {
         key: const Key('kyc-lock-dialog'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         icon: const Icon(Icons.lock_outline_rounded, color: Color(0xFFE65100)),
-        title: const Text('KYC approval pending'),
-        content: const Text(message),
+        title: Text(companyStage ? 'Register your company' : 'KYC approval pending'),
+        content: Text(companyStage ? companyMessage : message),
         actions: [
           ElevatedButton(
             key: const Key('kyc-lock-go-to-kyc'),
             onPressed: () {
               Navigator.of(dialogContext).pop();
-              Get.to(() => const MyKycView());
+              if (companyStage) {
+                openCompanyRegistration();
+              } else {
+                Get.to(() => const MyKycView());
+              }
             },
-            child: const Text('Go to My KYC'),
+            child: Text(companyStage ? 'Register Company' : 'Go to My KYC'),
           ),
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close')),
         ],

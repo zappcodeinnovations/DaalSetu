@@ -159,6 +159,28 @@ void main() {
     expect(KycLock.screenLocked('/SellerProductView'), isFalse);
   });
 
+  test('KYC approved without a company: only company registration opens, the rest stays locked', () {
+    final controller = Get.put<ProfileController>(_OfflineProfile());
+    controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false, 'lock_reason': 'company'});
+    expect(KycLock.active, isTrue);
+    expect(KycLock.companyStage, isTrue);
+    for (final key in ['company', 'registered_company', 'dashboard', 'my_kyc']) {
+      expect(KycLock.locks(key), isFalse, reason: key);
+    }
+    for (final key in ['offers', 'deals', 'masters', 'branches', 'contracts']) {
+      expect(KycLock.locks(key), isTrue, reason: key);
+    }
+    expect(KycLock.screenLocked('/SellerCompanyView'), isFalse);
+    expect(KycLock.screenLocked('/transporter/company'), isFalse);
+    expect(KycLock.screenLocked('/SellerProductView'), isTrue);
+    expect(KycLock.screenLocked('/seller/branches'), isTrue);
+    expect(MainNavigationScreen.tabLocked('seller', 1), isTrue);
+
+    controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false});
+    expect(KycLock.active, isFalse);
+    expect(KycLock.locks('offers'), isFalse);
+  });
+
   testWidgets('opening a business screen while KYC is pending closes it and explains why', (tester) async {
     final controller = Get.put<ProfileController>(_OfflineProfile());
     controller.profile.value = _profile({'kyc_status': 'pending', 'kyc_locked': true});

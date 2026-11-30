@@ -35,8 +35,12 @@ class ProfileModel {
   /// Why trading is still closed after KYC approval (null once the branch is approved).
   final String? branchMessage;
 
-  /// KYC not approved: only Dashboard, Company and Branch stay open; business sections are locked.
+  /// KYC not approved: only Dashboard and My KYC stay open; business sections are locked.
   final bool kycLocked;
+
+  /// Server `lock_reason`: 'kyc', 'company' (KYC approved, no company yet: only company registration
+  /// opens) or null.
+  final String? lockReason;
 
   ProfileModel({
     required this.id,
@@ -67,6 +71,7 @@ class ProfileModel {
     this.branchReviewNote = '',
     this.branchMessage,
     this.kycLocked = false,
+    this.lockReason,
   });
 
   ProfileModel copyWith({
@@ -119,6 +124,7 @@ class ProfileModel {
       branchReviewNote: branchReviewNote,
       branchMessage: branchMessage,
       kycLocked: kycLocked,
+      lockReason: lockReason,
     );
   }
 
@@ -250,6 +256,7 @@ class ProfileModel {
       branchName: (branch['branch_name'] ?? '').toString(),
       branchReviewNote: (branch['review_note'] ?? '').toString(),
       kycLocked: data['kyc_locked'] == true,
+      lockReason: (data['lock_reason'] ?? '').toString().trim().isEmpty ? null : data['lock_reason'].toString(),
       branchMessage: (data['branch_message'] ?? '').toString().trim().isEmpty
           ? null
           : data['branch_message'].toString(),
