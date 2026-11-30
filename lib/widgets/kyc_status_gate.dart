@@ -1,16 +1,19 @@
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
 import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
+import 'package:daalsetu/routes/app_routes.dart';
+import 'package:daalsetu/services/auth_services.dart';
 import 'package:daalsetu/services/my_kyc_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// After login: the KYC popup (same rules as the web).
 ///
-/// KYC Incomplete / Pending / Rejected / Resubmission Required show once per app session; "KYC Approved"
-/// shows until the user taps it (the server remembers). The button opens My KYC, or the company
-/// registration after approval. The status is read again when the app returns to the foreground, so an
-/// approval made meanwhile shows its popup. The server enforces the access rules either way.
+/// Until the KYC is approved the dashboard is covered by the KYC popup (Incomplete / Pending / Rejected /
+/// Resubmission Required), which cannot be dismissed: its button opens My KYC (or Logout), and it comes back
+/// when the user returns from My KYC, so the dashboard works only after approval. "KYC Approved" shows once,
+/// until tapped (the server remembers), and offers company registration. The status is read again when the
+/// app returns to the foreground. The server enforces the access rules either way.
 class KycStatusGate extends StatefulWidget {
   const KycStatusGate({super.key, required this.child, this.load});
 
@@ -19,8 +22,19 @@ class KycStatusGate extends StatefulWidget {
   /// Test hook; defaults to [MyKycService.fetch].
   final Future<MyKycModel> Function()? load;
 
-  /// Popups already shown in this app run (per user and status).
+  /// Popups already shown in this app run (per user and status); only the approved popup uses it.
   static final Set<String> shownThisSession = {};
+
+  /// Test hook: opens My KYC (defaults to pushing the KYC screen and waiting until it closes).
+  static Future<void> Function() openKyc = () async {
+    await Get.to(() => const MyKycView());
+  };
+
+  /// Test hook: logs out and returns to the login screen.
+  static Future<void> Function() logout = () async {
+    await AuthService.logout();
+    Get.offAllNamed(AppRoutes.login);
+  };
 
   @override
   State<KycStatusGate> createState() => _KycStatusGateState();
@@ -28,6 +42,9 @@ class KycStatusGate extends StatefulWidget {
 
 class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserver {
   bool _dialogOpen = false;
+
+  /// My KYC is open (opened from the popup): no popup on top of it.
+  bool _inKyc = false;
   String? _lastStatus;
 
   @override
@@ -49,7 +66,7 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   }
 
   Future<void> _check() async {
-    if (_dialogOpen || !mounted) return;
+    if (_dialogOpen || _inKyc || !mounted) return;
     MyKycModel kyc;
     try {
       kyc = await (widget.load ?? () => MyKycService.fetch(silent: true))();
@@ -63,27 +80,36 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     _lastStatus = kyc.status;
     final popup = kyc.popup;
     if (popup == null) return;
+    final blocking = popup.type != 'approved';
     final userId = '${kyc.registration['user_id'] ?? ''}';
     final key = '$userId|${popup.type}';
-    if (popup.type != 'approved' && KycStatusGate.shownThisSession.contains(key)) return;
+    if (!blocking && KycStatusGate.shownThisSession.contains(key)) return;
     KycStatusGate.shownThisSession.add(key);
     _dialogOpen = true;
-    final go = await showDialog<bool>(
+    final choice = await showDialog<String>(
       context: context,
-      barrierDismissible: popup.type == 'pending',
-      builder: (_) => KycPopupDialog(popup: popup),
+      barrierDismissible: !blocking,
+      builder: (_) => PopScope(canPop: !blocking, child: KycPopupDialog(popup: popup, blocking: blocking)),
     );
     _dialogOpen = false;
-    if (popup.type == 'approved') await MyKycService.markApprovalPopupSeen();
-    if (go != true || !mounted) return;
-    switch (popup.target) {
-      case 'kyc':
-        Get.to(() => const MyKycView());
-        break;
-      case 'company':
-        openCompanyRegistration();
-        break;
+    if (!mounted) return;
+    if (choice == 'logout') {
+      await KycStatusGate.logout();
+      return;
     }
+    if (!blocking) {
+      await MyKycService.markApprovalPopupSeen();
+      if (choice == 'go' && popup.target == 'company') openCompanyRegistration();
+      return;
+    }
+    // Blocking: open My KYC, then check again (the popup returns until the KYC is approved).
+    _inKyc = true;
+    try {
+      await KycStatusGate.openKyc();
+    } finally {
+      _inKyc = false;
+    }
+    if (mounted) _check();
   }
 
   @override
@@ -91,9 +117,12 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
 }
 
 class KycPopupDialog extends StatelessWidget {
-  const KycPopupDialog({super.key, required this.popup});
+  const KycPopupDialog({super.key, required this.popup, this.blocking = false});
 
   final KycPopup popup;
+
+  /// Before approval: no Close, only the KYC button (and Logout).
+  final bool blocking;
 
   @override
   Widget build(BuildContext context) {
@@ -154,11 +183,17 @@ class KycPopupDialog extends StatelessWidget {
         FilledButton(
           key: const Key('kyc-popup-action'),
           style: FilledButton.styleFrom(backgroundColor: color),
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: () => Navigator.of(context).pop('go'),
           child: Text(popup.button),
         ),
-        if (popup.type == 'pending' || popup.type == 'approved')
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Close')),
+        if (blocking)
+          TextButton(
+            key: const Key('kyc-popup-logout'),
+            onPressed: () => Navigator.of(context).pop('logout'),
+            child: const Text('Logout'),
+          )
+        else
+          TextButton(onPressed: () => Navigator.of(context).pop('close'), child: const Text('Close')),
       ],
     );
   }

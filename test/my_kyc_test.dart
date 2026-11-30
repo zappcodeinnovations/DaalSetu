@@ -110,7 +110,7 @@ void main() {
     );
   });
 
-  testWidgets('after login the pending popup shows once per session', (tester) async {
+  testWidgets('before approval the popup blocks the dashboard and comes back after My KYC', (tester) async {
     final pending = MyKycModel.fromJson(_payload('pending', extra: {
       'popup': {
         'type': 'pending',
@@ -122,20 +122,28 @@ void main() {
         'target': 'kyc',
       },
     }));
+    var opened = 0;
+    var loggedOut = false;
+    KycStatusGate.openKyc = () async => opened++;
+    KycStatusGate.logout = () async => loggedOut = true;
     await tester.pumpWidget(GetMaterialApp(
       home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard'))),
     ));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
-    expect(find.text('Pending Admin Approval'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    expect(find.text('Close'), findsNothing); // cannot be dismissed
+    await tester.tapAt(const Offset(5, 5)); // tapping outside does nothing
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
 
-    await tester.pumpWidget(GetMaterialApp(
-      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard again'))),
-    ));
+    await tester.tap(find.byKey(const Key('kyc-popup-action')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('kyc-popup-pending')), findsNothing);
+    expect(opened, 1);
+    expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget); // back from My KYC: still pending
+
+    await tester.tap(find.byKey(const Key('kyc-popup-logout')));
+    await tester.pumpAndSettle();
+    expect(loggedOut, isTrue);
   });
 
   testWidgets('the approved popup offers company registration', (tester) async {

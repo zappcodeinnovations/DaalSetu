@@ -100,10 +100,13 @@ class _BranchJoinGateState extends State<BranchJoinGate> with WidgetsBindingObse
       final user = _profile.profile.value;
       // Branch status after KYC approval, otherwise the server's reason trading is closed (KYC pending,
       // KYC rejected, no company yet): the app shows the same restriction the server enforces.
-      final message = user?.branchMessage ??
-          ((user != null && !user.canPerformActions && user.actionBlockMessage.trim().isNotEmpty)
-              ? user.actionBlockMessage
-              : null);
+      // Before KYC approval the KYC popup covers the screen and says why; no second banner on top.
+      final message = user?.kycLocked == true
+          ? null
+          : user?.branchMessage ??
+              ((user != null && !user.canPerformActions && user.actionBlockMessage.trim().isNotEmpty)
+                  ? user.actionBlockMessage
+                  : null);
       if (user == null || message == null) return widget.child;
       return Column(
         children: [
