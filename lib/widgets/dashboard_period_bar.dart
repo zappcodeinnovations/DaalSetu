@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/dashboard_filter.dart';
+import 'package:daalsetu/widgets/app_calendar_picker.dart';
 
 /// The date filter bar at the top of every dashboard (admin, seller, buyer, transporter): the active period,
 /// a "Change" button (quick ranges, a month, or a custom range) and a clear (x). [onChanged] reloads the dashboard.
@@ -153,11 +154,12 @@ class _PeriodSheet extends StatelessWidget {
 
   Future<void> _pickRange(BuildContext context) async {
     final now = DateTime.now();
-    final range = await showDateRangePicker(
+    final range = await showAppDateRangePicker(
       context: context,
       firstDate: DateTime(now.year - 5),
       lastDate: now,
-      initialDateRange: DateTimeRange(start: now.subtract(const Duration(days: 7)), end: now),
+      initialStartDate: now.subtract(const Duration(days: 7)),
+      initialEndDate: now,
     );
     if (range != null && context.mounted) {
       Navigator.pop(context, DashboardFilterValue(from: range.start, to: range.end));
