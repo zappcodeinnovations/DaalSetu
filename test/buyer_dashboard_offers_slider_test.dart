@@ -496,6 +496,18 @@ void main() {
   });
 
   group('BuyerDashboardController offers loading integration', () {
+    test('a live offer stays in the slider when the buyer’s own interest on it was rejected or confirmed', () {
+      // The live list (source_type product) of Rajesh Kumar: 4 open offers, his interest rejected on one and
+      // seller confirmed on another - all 4 can take a new offer, as in the Offers tab.
+      final rows = [
+        {'id': 2249, 'title': 'Daal 2', 'status': 'seller_confirmed', 'is_active': true, 'available_quantity': '45', 'source_type': 'product'},
+        {'id': 2248, 'title': 'daal', 'status': 'rejected', 'is_active': true, 'available_quantity': '50', 'source_type': 'product'},
+        {'id': 220, 'title': 'Shakti Agro Moong Dal', 'status': 'active', 'is_active': true, 'available_quantity': '45', 'source_type': 'product'},
+        {'id': 219, 'title': 'Rajdhani Polish Toor Dal', 'status': 'active', 'is_active': true, 'available_quantity': '60', 'source_type': 'product'},
+      ];
+      expect(BuyerDashboardController.filterValidOffers(rows).length, 4);
+    });
+
     test('never shows the buyer requirements when there are no offers', () async {
       final controller = BuyerDashboardController(
         dashboardLoader: ({range}) async => {

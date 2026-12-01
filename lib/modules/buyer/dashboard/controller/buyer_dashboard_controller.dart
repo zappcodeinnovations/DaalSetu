@@ -82,10 +82,12 @@ class BuyerDashboardController extends GetxController with RealtimeRefresh {
     for (final raw in rawItems) {
       if (raw == null) continue;
       final BuyerOfferModel offer;
+      var sellerOffer = false;
       if (raw is BuyerOfferModel) {
         offer = raw;
       } else if (raw is Map) {
         offer = BuyerOfferModel.fromJson(Map<String, dynamic>.from(raw));
+        sellerOffer = raw['source_type'] == 'product';
       } else {
         continue;
       }
@@ -99,8 +101,10 @@ class BuyerDashboardController extends GetxController with RealtimeRefresh {
       // 3. Exclude inactive or hidden items
       if (!offer.isActive) continue;
 
-      // 4. Exclude confirmed or rejected items
-      if (offer.isRejected || offer.isConfirmed) continue;
+      // 4. Exclude confirmed or rejected items. Not for a seller's offer from the live list: there the
+      // status can be this buyer's own interest (rejected / seller confirmed), yet the offer is still open and
+      // the buyer can make a new offer on it (MoM point 11) - the server already sent only live offers.
+      if (!sellerOffer && (offer.isRejected || offer.isConfirmed)) continue;
 
       final title = (offer.displayTitle ?? offer.title ?? '').trim();
       if (title.isEmpty) continue;
