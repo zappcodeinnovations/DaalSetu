@@ -496,6 +496,23 @@ void main() {
   });
 
   group('BuyerDashboardController offers loading integration', () {
+    test('never shows the buyer requirements when there are no offers', () async {
+      final controller = BuyerDashboardController(
+        dashboardLoader: ({range}) async => {
+          'kpis': {},
+          'charts': {},
+          'recent_rfqs': [
+            {'id': 77, 'title': 'My own requirement', 'status': 'requested', 'is_active': true, 'available_quantity': '10'},
+          ],
+          'recent_orders': [],
+        },
+        categoryLoader: () async => [],
+        offersLoader: () async => [],
+      );
+      await controller.fetchDashboardData();
+      expect(controller.activeOffers, isEmpty);
+    });
+
     test(
       'populates activeOffers from offersLoader while filtering out invalid deals',
       () async {

@@ -3,6 +3,7 @@ import '../../../../services/buyer_services.dart';
 import 'package:get/get.dart';
 
 import '../../../../network/api_client.dart';
+import '../../../../comman/api_url.dart';
 import '../../../../services/category_services.dart';
 import '../../../category/model/category_model.dart';
 import '../../offers/model/buyer_offer_model.dart';
@@ -54,20 +55,22 @@ class BuyerDashboardController extends GetxController with RealtimeRefresh {
     await fetchDashboardData(range: range);
   }
 
+  /// The slider shows only sellers' offers this buyer can still make an offer on: the server matches
+  /// branch, category and User Tag with the seller and, with `live=1`, keeps only active, open, unexpired
+  /// offers with stock left. Buyer requirements (RFQs) never appear in it.
   static Future<List<dynamic>> _defaultOffersLoader() async {
-    try {
-      final all = await BuyerServices.getAllOffers();
-      if (all.isNotEmpty) return all;
-    } catch (_) {}
-    try {
-      final today = await BuyerServices.getTodayOffers();
-      if (today.isNotEmpty) return today;
-    } catch (_) {}
-    try {
-      final pending = await BuyerServices.getPendingOffers();
-      if (pending.isNotEmpty) return pending;
-    } catch (_) {}
-    return [];
+    final response = await ApiClient.get(
+      endpoint: '${ApiUrls.products}?live=1',
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    final rows = response is Map
+        ? (response['results'] ?? response['data'] ?? const [])
+        : response;
+    return [
+      for (final row in (rows is List ? rows : const []))
+        if (row is Map) {...row, 'source_type': 'product'},
+    ];
   }
 
   /// Filters a list of raw items or models to return only valid, in-stock,
@@ -161,20 +164,10 @@ class BuyerDashboardController extends GetxController with RealtimeRefresh {
     try {
       isOffersLoading(true);
       final rawOffers = await _offersLoader();
-      var filtered = filterValidOffers(rawOffers);
-
-      // If marketplace offers are empty, fallback to valid RFQs from dashboardData
-      if (filtered.isEmpty && dashboardData.value != null) {
-        filtered = filterValidOffers(dashboardData.value!.recentRfqs);
-      }
-      activeOffers.assignAll(filtered);
+      // Only offers (never the buyer's own requirements as a stand-in when there are none).
+      activeOffers.assignAll(filterValidOffers(rawOffers));
     } catch (_) {
-      // Fallback on transient error
-      if (dashboardData.value != null) {
-        activeOffers.assignAll(
-          filterValidOffers(dashboardData.value!.recentRfqs),
-        );
-      }
+      // Keep the current slider on a transient error.
     } finally {
       isOffersLoading(false);
     }
