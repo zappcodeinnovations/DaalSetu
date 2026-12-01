@@ -195,8 +195,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('mix daal'), findsOneWidget);
       expect(find.text('nagpur, Nagpur, Maharashtra, India -> test address, Nagpur'), findsOneWidget);
-      expect(find.text('0 Bags'), findsOneWidget);
-      expect(find.text('50.0kg'), findsOneWidget);
+      // No bags yet: the card shows only the packing.
+      expect(find.text('50.0 KG'), findsOneWidget);
     });
 
     testWidgets('Tapping anywhere on the product card triggers ProductDetailScreen navigation',

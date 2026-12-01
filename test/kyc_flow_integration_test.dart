@@ -18,7 +18,7 @@ class _OfflineKycController extends KycController {
 void main() {
   setUp(() {
     Get.testMode = true;
-    FlutterSecureStorage.setMockInitialValues({'user_role': 'admin'});
+    FlutterSecureStorage.setMockInitialValues({'user_role': 'admin', 'access_token': 'test-token'});
   });
 
   tearDown(Get.reset);

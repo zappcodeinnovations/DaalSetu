@@ -42,7 +42,7 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('TransporterDriversView renders HeroHeader, search, filters and register FAB', (tester) async {
+  testWidgets('TransporterDriversView renders HeroHeader, search, filters and the Register button in the header', (tester) async {
     Get.put<TransporterDriverController>(_OfflineDriverController());
     tester.view.physicalSize = const Size(450, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -54,7 +54,8 @@ void main() {
     expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.text('My Drivers'), findsOneWidget);
     expect(find.text('Register drivers and assign vehicles'), findsOneWidget);
-    expect(find.text('Register Driver'), findsOneWidget);
+    // Register Driver moved from a floating button to the header's top-right Register button (24b4ebd).
+    expect(find.text('Register'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.textContaining('All'), findsOneWidget);
   });

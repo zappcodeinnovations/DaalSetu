@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   Future<String> routeFor(WidgetTester tester, String role, AppNotificationModel notification) async {
     SharedPreferences.setMockInitialValues({'role': role});
-    FlutterSecureStorage.setMockInitialValues({'user_role': role});
+    FlutterSecureStorage.setMockInitialValues({'user_role': role, 'access_token': 'test-token'});
     Get.testMode = true;
     await tester.pumpWidget(const GetMaterialApp(home: Scaffold(body: Text('home'))));
     await tester.runAsync(() => RealtimeNotificationService.navigateToTarget(notification));

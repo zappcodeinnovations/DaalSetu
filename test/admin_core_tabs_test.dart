@@ -24,7 +24,7 @@ class _OfflineContractController extends ContractController {
 void main() {
   setUp(() {
     Get.testMode = true;
-    FlutterSecureStorage.setMockInitialValues({
+    FlutterSecureStorage.setMockInitialValues({'access_token': 'test-token', 
       'user_role': 'admin',
     });
   });

@@ -25,7 +25,7 @@ class _OfflineBiddingController extends TransporterBiddingController {
 void main() {
   setUp(() {
     Get.testMode = true;
-    FlutterSecureStorage.setMockInitialValues({'user_role': 'transporter'});
+    FlutterSecureStorage.setMockInitialValues({'user_role': 'transporter', 'access_token': 'test-token'});
   });
 
   tearDown(() {

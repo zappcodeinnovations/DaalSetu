@@ -48,21 +48,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Find the top-anchored back button
-      final backButtonFinder = find.byWidgetPredicate(
-        (widget) =>
+      // The navigation header was simplified (d144116): no floating back arrow in the middle of the
+      // screen (the original bug) and no top arrow either; the way back is "Back to Sign In".
+      expect(
+        find.byWidgetPredicate((widget) =>
             widget is IconButton &&
             widget.icon is Icon &&
-            (widget.icon as Icon).icon == Icons.arrow_back_ios_new_rounded,
+            (widget.icon as Icon).icon == Icons.arrow_back_ios_new_rounded),
+        findsNothing,
       );
-      expect(backButtonFinder, findsOneWidget);
-
-      // Verify that the back arrow is anchored at the top (< 60px from the top)
-      final topLeftOffset = tester.getTopLeft(backButtonFinder);
-      expect(topLeftOffset.dy, lessThan(60.0),
-          reason: 'Back arrow must be anchored at the top and not float midway down the screen');
-      expect(topLeftOffset.dx, lessThan(20.0),
-          reason: 'Back arrow must be aligned to the top-left');
 
       // Verify the bottom link "Back to Sign In" still exists inside the scrollable form
       expect(find.text('Back to Sign In'), findsOneWidget);

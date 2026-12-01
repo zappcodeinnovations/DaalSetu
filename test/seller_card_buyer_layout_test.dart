@@ -49,14 +49,13 @@ void main() {
 
   testWidgets('shows the quantity | price box, the heart count and the metadata chips', (tester) async {
     await pump(tester, offer);
-    expect(find.text('Available Quantity'), findsOneWidget);
+    expect(find.text('Available:'), findsOneWidget);
     expect(find.text('16.700 QTL'), findsOneWidget);
-    expect(find.text('Offer Price'), findsOneWidget);
+    expect(find.text('Offer Price:'), findsOneWidget);
     expect(find.text('₹25.00 / qtl'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsOneWidget);
     expect(find.text('3'), findsWidgets);
-    expect(find.text('167 Bags'), findsOneWidget);
-    expect(find.text('10.0kg'), findsOneWidget);
+    expect(find.text('167 Bags × 10.0 KG'), findsOneWidget);
     expect(find.text('17 Nov 2026'), findsOneWidget);
     // Seller actions stay.
     expect(find.text('View Details'), findsOneWidget);

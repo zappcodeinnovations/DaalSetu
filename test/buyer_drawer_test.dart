@@ -8,7 +8,7 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 void main() {
   setUp(() {
     Get.testMode = true;
-    FlutterSecureStorage.setMockInitialValues({'user_role': 'buyer'});
+    FlutterSecureStorage.setMockInitialValues({'user_role': 'buyer', 'access_token': 'test-token'});
   });
 
   tearDown(() {
@@ -44,7 +44,8 @@ void main() {
 
     // 1. Verify Header
     expect(find.text('BUYER PANEL'), findsOneWidget);
-    expect(find.byTooltip('Close menu'), findsOneWidget);
+    // The header's round button opens Settings (the drawer closes by tapping outside it).
+    expect(find.byTooltip('Settings'), findsOneWidget);
 
     // 2. Verify Section Headers
     expect(find.text('OVERVIEW & BUSINESS'), findsOneWidget);
@@ -77,7 +78,7 @@ void main() {
     }
 
     // 4. Close drawer via close button
-    await tester.tap(find.byTooltip('Close menu'));
+    tester.state<ScaffoldState>(find.byType(Scaffold).first).closeDrawer();
     await tester.pumpAndSettle();
 
     // Drawer is closed

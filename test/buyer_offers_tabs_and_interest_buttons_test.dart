@@ -17,7 +17,7 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('BuyerOffersView TabBar has isScrollable: false and renders all 4 tabs without clipping', (tester) async {
+  testWidgets('BuyerOffersView TabBar has isScrollable: false and renders all 3 tabs without clipping', (tester) async {
     await tester.pumpWidget(
       GetMaterialApp(
         theme: AppTheme.lightTheme,
@@ -32,11 +32,10 @@ void main() {
     final tabBar = tester.widget<TabBar>(tabBarFinder);
     expect(tabBar.isScrollable, isFalse);
 
-    // Verify all 4 Tab widgets exist
+    // The buyer's Offers & Requests screen: Offers, My Interests, My Requirements.
     expect(find.widgetWithText(Tab, 'Offers'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Today'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Pending'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'Previous'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'My Interests'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'My Requirements'), findsOneWidget);
   });
 
   testWidgets('BuyerMyInterestsView renders consistent action buttons with 36px height and 10px radius', (tester) async {

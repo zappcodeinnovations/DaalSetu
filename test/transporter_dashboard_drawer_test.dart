@@ -14,7 +14,7 @@ class _OfflineCompanyController extends TransporterCompanyController {
 void main() {
   testWidgets('transporter dashboard has no shortcut grid; its links are in the drawer', (tester) async {
     Get.testMode = true;
-    FlutterSecureStorage.setMockInitialValues({'user_role': 'transporter'});
+    FlutterSecureStorage.setMockInitialValues({'user_role': 'transporter', 'access_token': 'test-token'});
     Get.put<TransporterCompanyController>(_OfflineCompanyController());
     tester.view.physicalSize = const Size(450, 1600);
     tester.view.devicePixelRatio = 1.0;

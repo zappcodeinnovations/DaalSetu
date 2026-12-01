@@ -28,13 +28,12 @@ void main() {
       );
 
       // Verify the screen title
-      expect(find.descendant(of: find.byType(AppBar), matching: find.text("Offers")), findsNWidgets(2));
+      expect(find.text("Offers & Requests"), findsOneWidget);
 
       // Verify the tab names
       expect(find.widgetWithText(Tab, "Offers"), findsOneWidget);
-      expect(find.widgetWithText(Tab, "Today"), findsOneWidget);
-      expect(find.widgetWithText(Tab, "Pending"), findsOneWidget);
-      expect(find.widgetWithText(Tab, "Previous"), findsOneWidget);
+      expect(find.widgetWithText(Tab, "My Interests"), findsOneWidget);
+      expect(find.widgetWithText(Tab, "My Requirements"), findsOneWidget);
 
       // Verify that "All" tab does not exist
       expect(find.widgetWithText(Tab, "All"), findsNothing);

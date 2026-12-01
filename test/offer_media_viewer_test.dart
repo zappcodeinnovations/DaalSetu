@@ -50,7 +50,7 @@ void main() {
     Get.reset();
     original = VideoPlayerPlatform.instance;
     VideoPlayerPlatform.instance = _VideoPlatform();
-    FlutterSecureStorage.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({'access_token': 'test-token'});
   });
   tearDown(() {
     VideoPlayerPlatform.instance = original;
