@@ -14,6 +14,7 @@ import 'package:daalsetu/utils/global_error_handler.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 /// One live chat for a ProductInterest.  It intentionally powers both the
 /// buyer's My Interests route and the seller's Buyer Interests route so the
@@ -105,6 +106,8 @@ class _OfferInterestNegotiationChatViewState
 
   Map<String, dynamic>? _thread;
   Timer? _pollTimer;
+  int _pollTicks = 0;
+  RealtimeListener? _live;
   bool _loading = true;
   bool _sending = false;
   bool _loadingInBackground = false;
@@ -147,14 +150,27 @@ class _OfferInterestNegotiationChatViewState
       };
     }
     _load();
+    // Live: the other side's counter / accept / reject arrives over the socket and reloads at once.
+    // The 5 s poll stays as a fallback while the socket is down (every 30 s while it is up).
+    RealtimeSocket.instance.subscribe('negotiation', widget.interestId);
+    _live = RealtimeSocket.instance.listen(
+      {RealtimeSocket.negotiationUpdated},
+      () { if (mounted) _load(silent: true); },
+      where: (event) => event['entity_id']?.toString() == '${widget.interestId}',
+      debounce: const Duration(milliseconds: 250),
+    );
     _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (AppForeground.isActive) _load(silent: true);
+      _pollTicks++;
+      final socketUp = RealtimeSocket.instance.connected.value;
+      if (AppForeground.isActive && (!socketUp || _pollTicks % 6 == 0)) _load(silent: true);
     });
   }
 
   @override
   void dispose() {
     _pollTimer?.cancel();
+    _live?.cancel();
+    RealtimeSocket.instance.unsubscribe('negotiation', widget.interestId);
     _priceController.dispose();
     _quantityController.dispose();
     _bagsController.dispose();
@@ -546,7 +562,15 @@ class _OfferInterestNegotiationChatViewState
                     !canReject &&
                     !canReply &&
                     thread['deal_expired'] != true)
-                  _waitingBar(),
+                  // MoM point 2: the sender waits up to 120 s for an answer, then may revise the offer.
+                  thread['waiting_for_response'] == true
+                      ? ReviseCountdownBar(
+                          key: ValueKey('revise-${thread['revise_wait_seconds']}'),
+                          seconds: int.tryParse('${thread['revise_wait_seconds'] ?? 0}') ?? 0,
+                          windowSeconds: int.tryParse('${thread['response_window_seconds'] ?? 120}') ?? 120,
+                          onDone: () => _load(silent: true),
+                        )
+                      : _waitingBar(),
               ],
             ),
     );
@@ -2180,6 +2204,76 @@ class _OfferInterestNegotiationChatViewState
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// "Waiting for the other party to respond ... You can revise your offer in N s" with a live countdown; when
+/// it ends, [onDone] reloads the negotiation so the counter box opens (MoM point 2).
+class ReviseCountdownBar extends StatefulWidget {
+  const ReviseCountdownBar({super.key, required this.seconds, required this.windowSeconds, required this.onDone});
+
+  final int seconds;
+  final int windowSeconds;
+  final VoidCallback onDone;
+
+  @override
+  State<ReviseCountdownBar> createState() => _ReviseCountdownBarState();
+}
+
+class _ReviseCountdownBarState extends State<ReviseCountdownBar> {
+  late int _left = widget.seconds;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _left -= 1);
+      if (_left <= 0) {
+        _timer?.cancel();
+        widget.onDone();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left = _left < 0 ? 0 : _left;
+    return SafeArea(
+      top: false,
+      child: Container(
+        key: const Key('revise-countdown'),
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0284C7).withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.hourglass_top_rounded, color: Color(0xFF0284C7)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Waiting for the other party to respond (${widget.windowSeconds} s). '
+                'You can revise your offer in $left s.',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF075985)),
               ),
             ),
           ],

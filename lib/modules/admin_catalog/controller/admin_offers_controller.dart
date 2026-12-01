@@ -7,8 +7,9 @@ import 'package:daalsetu/services/product_services.dart';
 import 'package:daalsetu/services/seller_services.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class AdminOffersController extends GetxController {
+class AdminOffersController extends GetxController with RealtimeRefresh {
   var isLoading = true.obs;
   var hasError = false.obs;
   var errorMessage = ''.obs;
@@ -21,6 +22,8 @@ class AdminOffersController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.offerCreated, RealtimeSocket.offerUpdated, RealtimeSocket.negotiationUpdated}, () => fetchOffers(silent: true));
     fetchOffers();
     // Keep interest counts (heart badge) live without a manual refresh.
     _liveTimer = startLiveRefresh(() => fetchOffers(silent: true));

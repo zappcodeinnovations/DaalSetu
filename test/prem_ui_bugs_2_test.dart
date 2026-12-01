@@ -23,7 +23,7 @@ class _FakeChallans extends SellerChallanController {
   }
 
   @override
-  Future<void> fetchChallans() async {}
+  Future<void> fetchChallans({bool silent = false}) async {}
 }
 
 class _FakeConsignments extends SellerConsignmentController {
@@ -52,7 +52,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('My Products: the back arrow of a bottom-bar tab goes to the dashboard tab', (tester) async {
+  testWidgets('My Products: a bottom-bar tab has no back arrow (the bottom bar switches tabs)', (tester) async {
     final nav = Get.put(BottomNavController());
     nav.selectedIndex.value = 1; // My Products tab
     final products = _FakeProducts();
@@ -61,9 +61,9 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: SellerProductView()));
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-    await tester.pumpAndSettle();
-    expect(nav.selectedIndex.value, 0);
+    // The back button was removed from Seller Products (a37fec3).
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsNothing);
+    expect(nav.selectedIndex.value, 1);
   });
 
   testWidgets('a pushed screen still just goes back', (tester) async {
@@ -118,9 +118,10 @@ void main() {
     expect(label, findsOneWidget);
     expect(tester.getSize(label).height, lessThan(24), reason: 'one line, not "Interests" over "(12)"');
     // the two buttons sit side by side in one row; media is managed in Edit Offer now
-    final stock = tester.getRect(find.widgetWithText(OutlinedButton, 'Stock')).top;
-    expect(tester.getRect(find.widgetWithText(OutlinedButton, 'Interests (12)')).top, stock);
-    expect(find.widgetWithText(OutlinedButton, 'Media'), findsNothing);
+    // (the card's buttons are pills now, not OutlinedButtons)
+    final stock = tester.getCenter(find.text('Stock')).dy;
+    expect(tester.getCenter(label).dy, closeTo(stock, 2));
+    expect(find.text('Media'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

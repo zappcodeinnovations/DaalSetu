@@ -5,8 +5,9 @@ import '../../../services/contract_services.dart';
 import '../model/contract_model.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../utils/app_preferences.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class ContractController extends GetxController {
+class ContractController extends GetxController with RealtimeRefresh {
   var isLoading = false.obs;
   bool _fetchingContracts = false;
 
@@ -28,6 +29,8 @@ class ContractController extends GetxController {
     _loadUserRole();
     fetchContracts();
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.negotiationUpdated, RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchContracts(silent: true));
   }
 
   Future<void> _loadUserRole() async {

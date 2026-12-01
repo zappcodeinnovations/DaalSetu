@@ -20,7 +20,7 @@ class _OfflineBuyerOffersController extends BuyerOffersController {
 
 class _OfflineSellerRfqController extends SellerRfqController {
   @override
-  Future<void> fetchRFQs() async {}
+  Future<void> fetchRFQs({bool silent = false}) async {}
 }
 
 void main() {

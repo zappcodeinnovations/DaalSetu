@@ -17,6 +17,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../../services/realtime_notification_service.dart';
 import '../../../nav_bar/controller/nav_controller.dart';
 import 'package:daalsetu/widgets/offer_image_picker.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 /// Every branch the seller belongs to: the API lists the primary branch apart from `my_branches` (the others),
 /// so an offer form needs both - with only `my_branches` the primary branch was missing from the choice.
@@ -32,7 +33,7 @@ List<SellerBranchModel> allSellerBranches(Map<String, dynamic> data) {
       .toList();
 }
 
-class SellerProductController extends GetxController {
+class SellerProductController extends GetxController with RealtimeRefresh {
   var isLoading = true.obs;
   var isSaving = false.obs;
   var products = <SellerProductModel>[].obs;
@@ -356,6 +357,8 @@ class SellerProductController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.offerCreated, RealtimeSocket.offerUpdated, RealtimeSocket.negotiationUpdated}, () => fetchProducts(silent: true));
     attachCalculationListeners();
 
     fetchProducts();

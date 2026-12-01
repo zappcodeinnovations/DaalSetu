@@ -21,7 +21,7 @@ class _FakeChallanController extends SellerChallanController {
   }
 
   @override
-  Future<void> fetchChallans() async {}
+  Future<void> fetchChallans({bool silent = false}) async {}
 }
 
 class _FakeContractController extends SellerContractController {

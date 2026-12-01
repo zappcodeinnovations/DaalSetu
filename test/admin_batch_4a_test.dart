@@ -15,7 +15,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 
 class _OfflineDashboardController extends DashboardController {
   @override
-  Future<void> fetchDashboard() async {}
+  Future<void> fetchDashboard({bool silent = false}) async {}
 }
 
 class _OfflineProfileController extends ProfileController {

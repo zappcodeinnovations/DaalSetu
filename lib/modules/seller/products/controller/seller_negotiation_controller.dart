@@ -7,8 +7,9 @@ import '../model/offer_interest_model.dart';
 import '../../contracts/view/seller_contract_detail_view.dart';
 import '../../../../services/seller_services.dart';
 import '../../common/seller_ui.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class SellerNegotiationController extends GetxController {
+class SellerNegotiationController extends GetxController with RealtimeRefresh {
   final int productId;
   SellerNegotiationController({required this.productId});
 
@@ -21,6 +22,8 @@ class SellerNegotiationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.negotiationUpdated}, () => fetchInterests(silent: true));
     fetchInterests();
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (AppForeground.isActive) fetchInterests(silent: true);

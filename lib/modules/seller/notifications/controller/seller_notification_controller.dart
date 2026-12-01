@@ -4,8 +4,9 @@ import '../model/notification_model.dart';
 import '../../../../services/notification_services.dart';
 import '../../../../services/realtime_notification_service.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class SellerNotificationController extends GetxController {
+class SellerNotificationController extends GetxController with RealtimeRefresh {
   var isLoading = true.obs;
   var notificationsList = <AppNotificationModel>[].obs;
   var unreadCount = 0.obs;
@@ -13,13 +14,15 @@ class SellerNotificationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.notificationCreated}, () => fetchNotifications(silent: true));
     fetchNotifications();
     fetchUnreadCount();
   }
 
-  Future<void> fetchNotifications() async {
+  Future<void> fetchNotifications({bool silent = false}) async {
     try {
-      isLoading(true);
+      if (!silent) isLoading(true);
       final res = await NotificationServices.getNotifications();
       final rawList = (res['results'] is List)
           ? res['results'] as List

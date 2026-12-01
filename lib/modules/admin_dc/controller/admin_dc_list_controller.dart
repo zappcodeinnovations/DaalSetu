@@ -3,8 +3,9 @@ import 'package:get/get.dart';
 import '../model/admin_challan_model.dart';
 import '../service/admin_dc_service.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class AdminDCListController extends GetxController {
+class AdminDCListController extends GetxController with RealtimeRefresh {
   final isLoading = false.obs;
   final isRefreshing = false.obs;
   final errorMessage = ''.obs;
@@ -20,6 +21,8 @@ class AdminDCListController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchChallans(isRefresh: true));
     fetchChallans();
   }
 

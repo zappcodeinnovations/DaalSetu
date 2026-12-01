@@ -4,6 +4,7 @@ import '../../../../network/api_client.dart';
 import '../../../../services/seller_services.dart';
 import '../../../../utils/app_preferences.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 /// One labelled series for the dashboard charts.
 class ChartSeries {
@@ -28,7 +29,7 @@ class ChartSeries {
 }
 
 /// Same data as the web transporter dashboard (GET /api/transporter/dashboard/overview/).
-class TransporterDashboardController extends GetxController {
+class TransporterDashboardController extends GetxController with RealtimeRefresh {
   var isLoading = false.obs;
   var errorMessage = ''.obs;
 
@@ -48,6 +49,8 @@ class TransporterDashboardController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.dashboardUpdated, RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchDashboardOverview(silent: true));
     _loadUserInfo();
     fetchDashboardOverview();
   }
@@ -59,9 +62,9 @@ class TransporterDashboardController extends GetxController {
   Map<String, ChartSeries> get currentRange =>
       ranges[selectedRange.value] ?? const {};
 
-  Future<void> fetchDashboardOverview() async {
+  Future<void> fetchDashboardOverview({bool silent = false}) async {
     try {
-      isLoading(true);
+      if (!silent) isLoading(true);
       errorMessage('');
       final response = await ApiClient.get(
         endpoint: DashboardFilter.apply(ApiUrls.transporterDashboardOverview),

@@ -3,8 +3,9 @@ import '../../../../services/seller_services.dart';
 import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/dispatch_bills_section.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class SellerDeliveryController extends GetxController {
+class SellerDeliveryController extends GetxController with RealtimeRefresh {
   var isLoading = true.obs;
   var isDetailLoading = false.obs;
   var challans = <SellerChallanModel>[].obs;
@@ -13,12 +14,14 @@ class SellerDeliveryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchChallans(silent: true));
     fetchChallans();
   }
 
-  Future<void> fetchChallans() async {
+  Future<void> fetchChallans({bool silent = false}) async {
     try {
-      isLoading(true);
+      if (!silent) isLoading(true);
       final data = await SellerServices.getDeliveryChallans();
       challans.assignAll(data.map((e) => SellerChallanModel.fromJson(e)).toList());
     } catch (e) {

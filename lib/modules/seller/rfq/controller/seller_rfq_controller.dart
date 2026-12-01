@@ -5,9 +5,10 @@ import '../../../../services/seller_services.dart';
 import '../../common/seller_ui.dart';
 import '../model/seller_rfq_model.dart';
 import 'package:daalsetu/utils/global_error_handler.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 /// Incoming buyer requirements list (single API: /api/buyer-requirements/?tab=incoming).
-class SellerRfqController extends GetxController {
+class SellerRfqController extends GetxController with RealtimeRefresh {
   var isLoading = false.obs;
   var rfqList = <SellerRfqModel>[].obs;
   var searchQuery = ''.obs;
@@ -16,14 +17,16 @@ class SellerRfqController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.rfqCreated, RealtimeSocket.rfqUpdated, RealtimeSocket.notificationCreated}, () => fetchRFQs(silent: true));
     fetchRFQs();
     // Search only after the user stops typing for a moment.
     debounce(searchQuery, (_) => fetchRFQs(), time: const Duration(milliseconds: 400));
   }
 
-  Future<void> fetchRFQs() async {
+  Future<void> fetchRFQs({bool silent = false}) async {
     try {
-      isLoading.value = true;
+      if (!silent) isLoading.value = true;
       final data = await SellerServices.getBuyerRequirements(
         tab: 'incoming',
         search: searchQuery.value,
@@ -47,7 +50,7 @@ class SellerRfqController extends GetxController {
 }
 
 /// One requirement + the seller's own negotiation thread.
-class SellerRfqDetailController extends GetxController {
+class SellerRfqDetailController extends GetxController with RealtimeRefresh {
   final String rfqId;
   SellerRfqDetailController(this.rfqId);
 
@@ -60,6 +63,8 @@ class SellerRfqDetailController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.rfqUpdated}, () => load(silent: true));
     load();
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (AppForeground.isActive) load(silent: true);

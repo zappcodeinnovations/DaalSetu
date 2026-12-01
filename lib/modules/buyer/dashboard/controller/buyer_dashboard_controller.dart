@@ -6,13 +6,14 @@ import '../../../../network/api_client.dart';
 import '../../../../services/category_services.dart';
 import '../../../category/model/category_model.dart';
 import '../../offers/model/buyer_offer_model.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 typedef BuyerDashboardLoader =
     Future<Map<String, dynamic>> Function({String? range});
 typedef BuyerCategoryLoader = Future<List<CategoryModel>> Function();
 typedef BuyerOffersLoader = Future<List<dynamic>> Function();
 
-class BuyerDashboardController extends GetxController {
+class BuyerDashboardController extends GetxController with RealtimeRefresh {
   BuyerDashboardController({
     BuyerDashboardLoader? dashboardLoader,
     BuyerCategoryLoader? categoryLoader,
@@ -42,6 +43,8 @@ class BuyerDashboardController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.dashboardUpdated, RealtimeSocket.notificationCreated}, () => fetchDashboardData());
     fetchDashboardData();
   }
 

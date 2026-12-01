@@ -6,8 +6,9 @@ import '../../admin_catalog/view/offer_interests_dialog.dart';
 import '../../kyc_users/view/kyc_user_view.dart';
 import '../model/admin_notification_model.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class AdminNotificationController extends GetxController {
+class AdminNotificationController extends GetxController with RealtimeRefresh {
   // ── Observables ──────────────────────────────────────────────────────────
   final isLoading = true.obs;
   final isRefreshing = false.obs;
@@ -30,6 +31,8 @@ class AdminNotificationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.notificationCreated}, () => fetchNotifications(isRefresh: true));
     debugPrint("🔔 [ADMIN NOTIFICATIONS] Initializing Controller...");
     fetchNotifications();
     fetchUnreadCount();

@@ -2,8 +2,9 @@ import 'package:get/get.dart';
 import '../../../../services/seller_services.dart';
 import '../model/seller_contract_model.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class SellerContractController extends GetxController {
+class SellerContractController extends GetxController with RealtimeRefresh {
   var isLoading = false.obs;
   var contractsList = <SellerContractModel>[].obs;
   bool _fetchingContracts = false;
@@ -12,6 +13,8 @@ class SellerContractController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.negotiationUpdated, RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchContracts(silent: true));
     fetchContracts();
   }
 

@@ -21,6 +21,7 @@ import '../modules/seller/contracts/view/seller_contracts_view.dart';
 import '../services/product_services.dart';
 import '../utils/app_preferences.dart';
 import 'notification_services.dart';
+import 'realtime_socket.dart';
 import 'package:daalsetu/utils/global_error_handler.dart';
 import 'package:daalsetu/services/push_notification_service.dart';
 import '../modules/buyer/branch/controller/buyer_branch_controller.dart';
@@ -34,6 +35,7 @@ class RealtimeNotificationService extends GetxService {
   static RealtimeNotificationService get to => Get.find<RealtimeNotificationService>();
 
   Timer? _pollingTimer;
+  RealtimeListener? _liveListener;
   final Set<int> _knownNotificationIds = {};
   final Set<int> _dismissedNotificationIds = {};
   bool _isFirstCheck = true;
@@ -79,10 +81,21 @@ class RealtimeNotificationService extends GetxService {
     // Signed in: make sure this phone receives push notifications even when the app is closed.
     PushNotificationService.registerForCurrentUser();
     isPolling.value = true;
+    // Live updates (WebSocket): a new notification is checked at once; the screens listen too.
+    RealtimeSocket.instance.connect();
+    _liveListener ??= RealtimeSocket.instance.listen(
+      {RealtimeSocket.notificationCreated},
+      () => _checkNotifications(),
+      debounce: const Duration(milliseconds: 300),
+    );
     _checkNotifications(); // Immediate initial check
+    var ticks = 0;
     _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      // Screen off: Android blocks background network, so skip instead of failing.
-      if (AppForeground.isActive) {
+      ticks++;
+      // Screen off: Android blocks background network, so skip instead of failing. While the socket
+      // is up it brings new notifications at once; the poll is then only a 30 s safety net.
+      final socketUp = RealtimeSocket.instance.connected.value;
+      if (AppForeground.isActive && (!socketUp || ticks % 6 == 0)) {
         _checkNotifications();
       }
     });
@@ -104,6 +117,9 @@ class RealtimeNotificationService extends GetxService {
   /// Reset state on logout
   void clearOnLogout() {
     stopPolling();
+    _liveListener?.cancel();
+    _liveListener = null;
+    RealtimeSocket.instance.disconnect();
     activeBannerNotification.value = null;
     _bannerQueue.clear();
     _knownNotificationIds.clear();

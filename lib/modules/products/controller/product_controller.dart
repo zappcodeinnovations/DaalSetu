@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../services/product_services.dart';
 import '../model/product_model.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class ProductController extends GetxController {
+class ProductController extends GetxController with RealtimeRefresh {
   /// ===============================
   /// STATE VARIABLES
   /// ===============================
@@ -27,6 +28,8 @@ class ProductController extends GetxController {
   void onInit() {
     fetchProducts();
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.offerCreated, RealtimeSocket.offerUpdated, RealtimeSocket.notificationCreated}, () => fetchProducts(silent: true));
   }
 
   /// ===============================

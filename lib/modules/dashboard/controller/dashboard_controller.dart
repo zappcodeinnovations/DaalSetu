@@ -3,8 +3,9 @@ import '../../../services/dashboard_service.dart';
 import 'package:get/get.dart';
 import '../model/dashboard_model.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
-class DashboardController extends GetxController {
+class DashboardController extends GetxController with RealtimeRefresh {
   final isLoading = false.obs;
   final isError = false.obs;
   final errorMessage = ''.obs;
@@ -18,6 +19,8 @@ class DashboardController extends GetxController {
   void onInit() {
     fetchDashboard();
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.dashboardUpdated, RealtimeSocket.notificationCreated}, () => fetchDashboard(silent: true));
   }
 
   void toggleKpi() {
@@ -46,12 +49,15 @@ class DashboardController extends GetxController {
     }
   }
 
-  Future<void> fetchDashboard() async {
+  Future<void> fetchDashboard({bool silent = false}) async {
     try {
-      isLoading.value = true;
+      // A live update reloads quietly: no spinner, the KPI panel stays as the user left it.
+      if (!silent) {
+        isLoading.value = true;
+        isKpiExpanded.value = false;
+      }
       isError.value = false;
       errorMessage.value = '';
-      isKpiExpanded.value = false;
 
       if (kDebugMode) {
         debugPrint("🚀 Fetching Dashboard Data...");

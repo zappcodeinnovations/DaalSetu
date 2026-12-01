@@ -539,15 +539,18 @@ class SellerProductView extends StatelessWidget {
                         children: [
                           const Icon(IconlyLight.chat, size: 14, color: Color(0xFFEA580C)),
                           const SizedBox(width: 5),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Interests (${product.interestCount})',
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFFEA580C),
+                          // Flexible: on a narrow card the label scales down instead of overflowing.
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Interests (${product.interestCount})',
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFEA580C),
+                                ),
                               ),
                             ),
                           ),
@@ -587,14 +590,17 @@ class SellerProductView extends StatelessWidget {
                             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                           ),
                           const SizedBox(width: 5),
-                          Text(
+                          Flexible(
+                            child: Text(
                             "Stock",
                             maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: isDark ? Colors.white : const Color(0xFF0F172A),
                             ),
+                          ),
                           ),
                         ],
                       ),

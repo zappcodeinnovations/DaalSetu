@@ -4,9 +4,10 @@ import '../../../../comman/api_url.dart';
 import '../../../../network/api_client.dart';
 import '../model/transporter_bid_model.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 /// Web "Active Shipment Offer's" + "My Deals" over the single API /api/transport-bids/.
-class TransporterBiddingController extends GetxController {
+class TransporterBiddingController extends GetxController with RealtimeRefresh {
   var isLoadingOffers = false.obs;
   var isLoadingBids = false.obs;
   var offers = <ShipmentOfferModel>[].obs;
@@ -20,6 +21,8 @@ class TransporterBiddingController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Live updates: reload quietly when the server says this data changed.
+    refreshOnRealtime({RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => Future.wait([fetchOffers(silent: true), fetchMyBids(silent: true)]));
     fetchAllData();
     debounce(offerSearch, (_) => fetchOffers(), time: const Duration(milliseconds: 400));
   }
