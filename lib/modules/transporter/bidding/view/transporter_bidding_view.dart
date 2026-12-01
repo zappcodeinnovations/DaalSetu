@@ -1187,13 +1187,92 @@ class _MyDealsTab extends StatelessWidget {
     );
   }
 
+  /// One fleet row: name and its status (Available / Busy - contract / Assigned here).
+  Widget _fleetRow(String label, String status) {
+    final free = status == 'Available' || status == 'Free' || status == 'Assigned here';
+    return Row(
+      children: [
+        Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+        if (status.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(left: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: (free ? Colors.green : Colors.orange).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              status,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: free ? Colors.green.shade800 : Colors.orange.shade900),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The vehicles that cannot be picked now, and why (busy on another contract, maintenance).
+  Widget _busyNote(Iterable<FleetOption> busy, String what) {
+    final list = busy.toList();
+    if (list.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        'Not available: ${list.map((o) => '${o.label} (${o.status})').join(', ')}',
+        style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+      ),
+    );
+  }
+
+  /// No free vehicle / driver: say so and offer to create one.
+  void _showNoFleetDialog({required bool noVehicle, required bool noDriver}) {
+    final what = noVehicle && noDriver ? 'vehicle or driver' : (noVehicle ? 'vehicle' : 'driver');
+    Get.dialog(
+      AlertDialog(
+        key: const Key('no-fleet-dialog'),
+        title: Text('No $what available', style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
+        content: Text(
+          'Every $what of yours is on another running contract (or under maintenance). '
+          'One vehicle and one driver serve one contract at a time. Create a new one to assign it here.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Close')),
+          if (noDriver)
+            OutlinedButton.icon(
+              key: const Key('no-fleet-create-driver'),
+              onPressed: () async {
+                Get.back();
+                await Get.toNamed(AppRoutes.transporterDrivers);
+                controller.fetchMyBids(silent: true);
+              },
+              icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+              label: const Text('Create Driver'),
+            ),
+          if (noVehicle)
+            ElevatedButton.icon(
+              key: const Key('no-fleet-create-vehicle'),
+              style: ElevatedButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.white),
+              onPressed: () async {
+                Get.back();
+                await Get.toNamed(AppRoutes.transporterVehicles);
+                controller.fetchMyBids(silent: true);
+              },
+              icon: const Icon(Icons.local_shipping_outlined, size: 18),
+              label: const Text('Create Vehicle'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Free vehicles / drivers, plus the ones already on this contract (so they can stay).
+  List<FleetOption> _usable(List<FleetOption> options, int? current) =>
+      options.where((o) => o.available || o.id == current).toList();
+
   void _showAssignDialog(BuildContext context, MyBidModel bid) {
-    if (controller.vehicles.isEmpty || controller.drivers.isEmpty) {
-      AppSnackbar.snackbar(
-        "Fleet needed",
-        "Add an active vehicle and driver first.",
-        snackPosition: SnackPosition.BOTTOM,
-      );
+    final freeVehicles = _usable(controller.vehicles, bid.assignedVehicleId);
+    final freeDrivers = _usable(controller.drivers, bid.assignedDriverId);
+    if (freeVehicles.isEmpty || freeDrivers.isEmpty) {
+      _showNoFleetDialog(noVehicle: freeVehicles.isEmpty, noDriver: freeDrivers.isEmpty);
       return;
     }
     int? vehicleId = bid.assignedVehicleId;
@@ -1236,7 +1315,7 @@ class _MyDealsTab extends StatelessWidget {
                       }
                       driverId = matches.first.id;
                       final linked = matches.first.linkedVehicleId;
-                      if (linked != null && controller.vehicles.any((v) => v.id == linked)) vehicleId = linked;
+                      if (linked != null && freeVehicles.any((v) => v.id == linked)) vehicleId = linked;
                       searchMessage = matches.length > 1
                           ? "${matches.length} drivers match; the first is selected."
                           : "Driver found and selected.";
@@ -1271,26 +1350,26 @@ class _MyDealsTab extends StatelessWidget {
                   ),
                 );
               }),
+              // Only vehicles free for a new contract (one vehicle serves one contract at a time).
               DropdownButtonFormField<int>(
                 key: ValueKey('vehicle-$vehicleId'),
-                initialValue: controller.vehicles.any((v) => v.id == vehicleId)
-                    ? vehicleId
-                    : null,
+                initialValue: freeVehicles.any((v) => v.id == vehicleId) ? vehicleId : null,
                 isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: "Vehicle",
+                  labelText: "Vehicle (available)",
                   border: OutlineInputBorder(),
                 ),
-                items: controller.vehicles
+                items: freeVehicles
                     .map(
                       (v) => DropdownMenuItem(
                         value: v.id,
-                        child: Text(v.label, overflow: TextOverflow.ellipsis),
+                        child: _fleetRow(v.label, v.id == bid.assignedVehicleId ? 'Assigned here' : v.status),
                       ),
                     )
                     .toList(),
                 onChanged: (v) => setState(() => vehicleId = v),
               ),
+              _busyNote(controller.vehicles.where((v) => !v.available && v.id != bid.assignedVehicleId), 'vehicle'),
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
                 key: ValueKey('driver-$driverId'),
@@ -1302,11 +1381,12 @@ class _MyDealsTab extends StatelessWidget {
                   labelText: "Driver",
                   border: OutlineInputBorder(),
                 ),
-                items: controller.drivers
+                // Only drivers free for a new contract (one driver drives one vehicle at a time).
+                items: freeDrivers
                     .map(
                       (d) => DropdownMenuItem(
                         value: d.id,
-                        child: Text(d.label, overflow: TextOverflow.ellipsis),
+                        child: _fleetRow(d.label, d.id == bid.assignedDriverId ? 'Assigned here' : d.status),
                       ),
                     )
                     .toList(),
@@ -1316,8 +1396,7 @@ class _MyDealsTab extends StatelessWidget {
                   final linked = controller.drivers
                       .firstWhereOrNull((x) => x.id == d)
                       ?.linkedVehicleId;
-                  if (linked != null &&
-                      controller.vehicles.any((v) => v.id == linked)) {
+                  if (linked != null && freeVehicles.any((v) => v.id == linked)) {
                     vehicleId = linked;
                   }
                 }),

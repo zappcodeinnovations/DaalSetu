@@ -77,13 +77,22 @@ class TransporterBiddingController extends GetxController with RealtimeRefresh {
       myBids.value = parsedBids;
       vehicles.value = (data['vehicles'] as List? ?? [])
           .whereType<Map>()
-          .map((v) => FleetOption(v['id'] as int, "${v['vehicle_number']} (${v['vehicle_status'] ?? ''})"))
+          .map((v) => FleetOption(
+                v['id'] as int,
+                '${v['vehicle_number']}',
+                available: v['available'] != false,
+                status: '${v['status_label'] ?? v['vehicle_status'] ?? ''}',
+              ))
           .toList();
       drivers.value = (data['drivers'] as List? ?? [])
           .whereType<Map>()
           .map((d) => FleetOption(d['id'] as int, "${d['driver_name']} • ${d['phone_number'] ?? ''}",
               linkedVehicleId: d['assigned_vehicle_id'] is int ? d['assigned_vehicle_id'] as int : null,
               phone: '${d['phone_number'] ?? ''}',
+              available: d['available'] != false,
+              status: d['available'] == false && '${d['busy_contract'] ?? ''}'.isNotEmpty
+                  ? 'Busy - ${d['busy_contract']}'
+                  : 'Free',
               details: {
                 'Name': '${d['driver_name'] ?? ''}',
                 'Phone': '${d['phone_number'] ?? ''}',

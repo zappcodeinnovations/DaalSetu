@@ -8,7 +8,6 @@ import 'package:iconly/iconly.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../controller/transporter_dashboard_controller.dart';
-import '../../company/view/transporter_company_form.dart';
 import '../../company/controller/transporter_company_controller.dart';
 import '../../bidding/view/transporter_bidding_view.dart';
 import '../../../../services/notification_services.dart';

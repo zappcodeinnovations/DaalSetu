@@ -174,7 +174,22 @@ class FleetOption {
   /// Driver phone + details, used by the phone search (MoM 22).
   final String phone;
   final Map<String, String> details;
-  const FleetOption(this.id, this.label, {this.linkedVehicleId, this.phone = '', this.details = const {}});
+
+  /// Free for a new contract (server: not on a running contract, not in maintenance). One vehicle and one
+  /// driver serve one contract at a time.
+  final bool available;
+
+  /// "Available", "Busy - JBC123...", "Maintenance" ...
+  final String status;
+  const FleetOption(
+    this.id,
+    this.label, {
+    this.linkedVehicleId,
+    this.phone = '',
+    this.details = const {},
+    this.available = true,
+    this.status = '',
+  });
 
   /// Drivers whose phone number contains the typed digits (MoM 22). Spaces,
   /// "+91" and dashes are ignored; fewer than 4 digits match nothing.
