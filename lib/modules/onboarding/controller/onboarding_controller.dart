@@ -16,7 +16,7 @@ class OnboardingController extends GetxController {
       image: "assets/images/onboard1.png",
     ),
     OnboardingModel(
-      title: "Secure Business",
+      title: "Secure Businesses",
       description: "Effortlessly track contracts and secure businesses.",
       image: "assets/images/onboard2.png",
     ),

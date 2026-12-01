@@ -433,52 +433,49 @@ class BuyerDashboardView extends StatelessWidget {
       child: Row(
         children: displayCategories.map((cat) {
           return Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 12),
             child: SizedBox(
-              width: 76,
+              width: 78,
               child: Column(
                 children: [
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 72,
+                    height: 72,
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF202B3D)
-                          : const Color(0xFFFFF3E0),
-                      shape: BoxShape.circle,
+                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFF2C394F)
-                            : const Color(0xFFFFE0B2),
-                        width: 1.5,
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFE2E8F0),
+                        width: 1,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(
-                            0xFFF57C00,
-                          ).withValues(alpha: isDark ? 0.08 : 0.12),
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.25 : 0.05,
+                          ),
                           blurRadius: 10,
-                          offset: const Offset(0, 3),
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
                     child: ClipOval(
                       child: Image.asset(
                         _categoryAssetFor(cat.categoryName),
-                        width: 60,
-                        height: 60,
                         fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     cat.categoryName,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      fontSize: 11,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: Theme.of(context).textTheme.bodyMedium?.color,
                     ),
