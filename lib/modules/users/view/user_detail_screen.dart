@@ -9,6 +9,7 @@ import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'role_management_card.dart';
+import 'edit_user_screen.dart';
 
 class UserDetailScreen extends StatefulWidget {
   final UserModel? initialUser;
@@ -90,10 +91,25 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                 height: 22,
                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
               )
-            : IconButton(
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                onPressed: _fetchDetailedData,
-                tooltip: "Refresh Details",
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: const Key('user-detail-edit'),
+                    icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                    tooltip: "Edit User",
+                    onPressed: user.id == 0
+                        ? null
+                        : () async {
+                            if (await EditUserScreen.open(user.id)) _fetchDetailedData();
+                          },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                    onPressed: _fetchDetailedData,
+                    tooltip: "Refresh Details",
+                  ),
+                ],
               ),
       ),
       body: SingleChildScrollView(

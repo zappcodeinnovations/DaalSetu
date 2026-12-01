@@ -3,6 +3,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:iconly/iconly.dart';
 import '../model/user_model.dart';
 import './add_user_screen.dart';
+import './edit_user_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controller/user_controller.dart';
@@ -552,6 +553,15 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     ]),
                   ),
                   const PopupMenuItem(
+                    key: Key('user-menu-edit'),
+                    value: 'edit',
+                    child: Row(children: [
+                      Icon(Icons.edit_outlined, size: 18, color: Colors.orange),
+                      SizedBox(width: 10),
+                      Text('Edit User'),
+                    ]),
+                  ),
+                  const PopupMenuItem(
                     value: 'activate',
                     child: Row(children: [
                       Icon(Icons.check_circle_outline,
@@ -621,6 +631,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     switch (action) {
       case 'view':
         Get.toNamed('/users-details', arguments: user);
+        break;
+      case 'edit':
+        EditUserScreen.open(user.id);
         break;
       case 'activate':
         _showStatusDialog(user, 'active');
