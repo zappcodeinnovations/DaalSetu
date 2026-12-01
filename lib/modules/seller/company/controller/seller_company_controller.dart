@@ -8,6 +8,7 @@ import 'package:daalsetu/utils/tax_id_formatters.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../utils/app_snackbar.dart';
 import '../../../../network/api_client.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 class SellerCompanyController extends GetxController {
   var isLoading = true.obs;
@@ -184,6 +185,8 @@ class SellerCompanyController extends GetxController {
           route.isFirst);
       AppSnackbar.showSuccess(message: "Company created successfully");
       fetchCompanies();
+      // The company opens the next step (branch / trading): read the locks again, no restart needed.
+      KycStatusGate.refreshAccount();
     } catch (e) {
       if (e is ApiRequestException && e.fieldErrors != null) {
         _applyServerFieldErrors(e.fieldErrors!);

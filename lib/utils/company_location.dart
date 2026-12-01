@@ -39,9 +39,10 @@ class CompanyLocation {
   static Future<List<String>> countries() async {
     if (_countries != null) return _countries!;
     final list = await _load('/api/locations/?countries=1', 'countries');
-    if (list.isEmpty) return const [india];
-    _countries = list.contains(india) ? list : [india, ...list];
-    return _countries!;
+    final all = list.contains(india) ? list : [india, ...list];
+    // A short list (no network / the server's fallback) is not kept: the next time asks the server again.
+    if (all.length > 20) _countries = all;
+    return all;
   }
 
   static Future<List<String>> states(String country) async {

@@ -3,6 +3,7 @@ import '../model/company_model.dart';
 import '../../../../network/api_client.dart';
 import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 class TransporterCompanyController extends GetxController {
   var companies = <CompanyModel>[].obs;
@@ -82,6 +83,8 @@ class TransporterCompanyController extends GetxController {
           snackPosition: SnackPosition.BOTTOM,
         );
         await fetchCompanies();
+        // The company opens the next step (branch / trading): read the locks again, no restart needed.
+        KycStatusGate.refreshAccount();
         return true;
       }
     } catch (e) {
@@ -110,6 +113,8 @@ class TransporterCompanyController extends GetxController {
           snackPosition: SnackPosition.BOTTOM,
         );
         await fetchCompanies();
+        // The company opens the next step (branch / trading): read the locks again, no restart needed.
+        KycStatusGate.refreshAccount();
         return true;
       }
     } catch (e) {
