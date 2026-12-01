@@ -9,6 +9,7 @@ import 'package:daalsetu/modules/nav_bar/view/nav_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/widgets/account_status_card.dart';
 
 /// A profile controller that never calls the server.
 class _OfflineProfile extends ProfileController {
@@ -31,7 +32,7 @@ Future<void> _pumpGate(WidgetTester tester, ProfileModel profile) async {
   final controller = Get.put<ProfileController>(_OfflineProfile());
   controller.profile.value = profile;
   await tester.pumpWidget(GetMaterialApp(
-    home: Scaffold(body: BranchJoinGate(child: const Center(child: Text('dashboard')))),
+    home: Scaffold(body: BranchJoinGate(child: const Column(children: [AccountStatusCard(), Center(child: Text('dashboard'))]))),
   ));
   await tester.pumpAndSettle();
 }
@@ -191,7 +192,7 @@ void main() {
     KycStatusGate.openCompany = () async => opened++;
     final approved = MyKycModel.fromJson({'status': 'approved', 'status_label': 'Approved', 'is_subject': true});
     await tester.pumpWidget(GetMaterialApp(
-      home: KycStatusGate(load: () async => approved, child: const Scaffold(body: Text('dashboard'))),
+      home: KycStatusGate(load: () async => approved, child: const Scaffold(body: Column(children: [AccountStatusCard(), Text('dashboard')]))),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Your company registration is incomplete. Please complete it.'), findsOneWidget);

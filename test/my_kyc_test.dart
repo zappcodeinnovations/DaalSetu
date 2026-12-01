@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:daalsetu/widgets/account_status_card.dart';
 
 Map<String, dynamic> _payload(String status, {Map<String, dynamic>? extra}) => {
       'status': status,
@@ -125,7 +126,7 @@ void main() {
     var opened = 0;
     KycStatusGate.openKyc = () async => opened++;
     await tester.pumpWidget(GetMaterialApp(
-      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard'))),
+      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Column(children: [AccountStatusCard(), Text('dashboard')]))),
     ));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
@@ -153,7 +154,7 @@ void main() {
     MyKycView.openCount = 1;
     addTearDown(() => MyKycView.openCount = 0);
     await tester.pumpWidget(GetMaterialApp(
-      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard'))),
+      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Column(children: [AccountStatusCard(), Text('dashboard')]))),
     ));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('kyc-popup-pending')), findsNothing);
@@ -165,7 +166,7 @@ void main() {
       'admin_remarks': 'PAN image is unclear.',
     }));
     await tester.pumpWidget(GetMaterialApp(
-      home: KycStatusGate(load: () async => rejected, child: const Scaffold(body: Text('dashboard'))),
+      home: KycStatusGate(load: () async => rejected, child: const Scaffold(body: Column(children: [AccountStatusCard(), Text('dashboard')]))),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Your KYC has been rejected. Reason: PAN image is unclear.'), findsOneWidget);
@@ -187,7 +188,7 @@ void main() {
     await http.runWithClient(
       () async {
         await tester.pumpWidget(GetMaterialApp(
-          home: KycStatusGate(load: () async => approved, child: const Scaffold(body: Text('dashboard'))),
+          home: KycStatusGate(load: () async => approved, child: const Scaffold(body: Column(children: [AccountStatusCard(), Text('dashboard')]))),
         ));
         await tester.pumpAndSettle();
         expect(find.text('KYC Approved Successfully'), findsOneWidget);

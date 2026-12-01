@@ -18,6 +18,17 @@ class BranchJoinGate extends StatefulWidget {
 
   final Widget child;
 
+  /// The branch / trading message for the dashboards' status card (null: nothing to say). Before KYC
+  /// approval the KYC card says why instead.
+  static String? messageFor(ProfileModel? user) {
+    if (user == null || user.kycLocked) return null;
+    return user.branchMessage ??
+        ((!user.canPerformActions && user.actionBlockMessage.trim().isNotEmpty) ? user.actionBlockMessage : null);
+  }
+
+  /// The status card's "Enter code" button.
+  static void Function(ProfileModel user) askForCode = (_) {};
+
   @override
   State<BranchJoinGate> createState() => _BranchJoinGateState();
 }
@@ -38,6 +49,7 @@ class _BranchJoinGateState extends State<BranchJoinGate> with WidgetsBindingObse
     WidgetsBinding.instance.addObserver(this);
     _profile = Get.isRegistered<ProfileController>() ? Get.find<ProfileController>() : Get.put(ProfileController());
     _profileWorker = ever<ProfileModel?>(_profile.profile, _onProfile);
+    BranchJoinGate.askForCode = _askForBranchCode;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_profile.profile.value != null) _onProfile(_profile.profile.value);
     });
@@ -48,6 +60,7 @@ class _BranchJoinGateState extends State<BranchJoinGate> with WidgetsBindingObse
     WidgetsBinding.instance.removeObserver(this);
     _pendingPoll?.cancel();
     _profileWorker?.dispose();
+    BranchJoinGate.askForCode = (_) {};
     super.dispose();
   }
 
@@ -94,61 +107,60 @@ class _BranchJoinGateState extends State<BranchJoinGate> with WidgetsBindingObse
     _dialogOpen = false;
   }
 
+  // The branch / trading message is shown inside the dashboards under their header (AccountStatusCard),
+  // not as a banner above every screen.
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// The branch status / trading restriction on the dashboards: pending, rejected with the admin's remark,
+/// or enter a branch code.
+class BranchMessageCard extends StatelessWidget {
+  const BranchMessageCard({super.key, required this.user, required this.message, this.margin = EdgeInsets.zero});
+
+  final ProfileModel user;
+  final String message;
+  final EdgeInsetsGeometry margin;
+
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final user = _profile.profile.value;
-      // Branch status after KYC approval, otherwise the server's reason trading is closed (KYC pending,
-      // KYC rejected, no company yet): the app shows the same restriction the server enforces.
-      // Before KYC approval the KYC popup covers the screen and says why; no second banner on top.
-      final message = user?.kycLocked == true
-          ? null
-          : user?.branchMessage ??
-              ((user != null && !user.canPerformActions && user.actionBlockMessage.trim().isNotEmpty)
-                  ? user.actionBlockMessage
-                  : null);
-      if (user == null || message == null) return widget.child;
-      return Column(
-        children: [
-          SafeArea(bottom: false, child: _banner(context, user, message)),
-          Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child)),
-        ],
-      );
-    });
-  }
-
-  Widget _banner(BuildContext context, ProfileModel user, String message) {
     final theme = Theme.of(context);
     final rejected = user.branchStatus == 'rejected';
     final color = rejected ? theme.colorScheme.error : const Color(0xFFE65100);
-    return Material(
+    return Container(
       key: const Key('branch-join-banner'),
-      color: color.withValues(alpha: 0.1),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
-        child: Row(
-          children: [
-            Icon(rejected ? Icons.error_outline : Icons.account_tree_outlined, color: color, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: theme.textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600),
-              ),
+      width: double.infinity,
+      margin: margin,
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(rejected ? Icons.error_outline : Icons.account_tree_outlined, color: color, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600, fontSize: 13),
             ),
-            if (user.needsBranchCode)
-              TextButton(
-                onPressed: () => _askForBranchCode(user),
-                child: const Text('Enter code'),
-              )
-            else
-              IconButton(
-                tooltip: 'Check status',
-                icon: Icon(Icons.refresh_rounded, color: color),
-                onPressed: () => _profile.fetchProfile(silent: true),
-              ),
-          ],
-        ),
+          ),
+          if (user.needsBranchCode)
+            TextButton(
+              onPressed: () => BranchJoinGate.askForCode(user),
+              child: const Text('Enter code'),
+            )
+          else
+            IconButton(
+              tooltip: 'Check status',
+              icon: Icon(Icons.refresh_rounded, color: color),
+              onPressed: () {
+                if (Get.isRegistered<ProfileController>()) Get.find<ProfileController>().fetchProfile(silent: true);
+              },
+            ),
+        ],
       ),
     );
   }

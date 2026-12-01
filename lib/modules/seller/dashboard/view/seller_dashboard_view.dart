@@ -18,6 +18,7 @@ import '../../products/controller/seller_product_controller.dart';
 import '../../products/view/add_product_view.dart';
 import '../../../../services/notification_services.dart';
 import '../../../../routes/app_routes.dart';
+import 'package:daalsetu/widgets/account_status_card.dart';
 
 class SellerDashboardView extends StatelessWidget {
   SellerDashboardView({super.key});
@@ -56,6 +57,8 @@ class SellerDashboardView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // KYC / company / branch message: inside the dashboard, under the header.
+                const AccountStatusCard(padding: EdgeInsets.only(top: 4, bottom: 12)),
                 _buildHeroSection(context, data.header),
                 DashboardPeriodBar(onChanged: controller.fetchDashboardData),
                 const SizedBox(height: 2),

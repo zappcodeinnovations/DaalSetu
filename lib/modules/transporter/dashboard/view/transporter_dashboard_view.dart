@@ -16,6 +16,7 @@ import '../../../../theme/glass_widgets.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/account_status_card.dart';
 
 /// Mirrors the web transporter dashboard: KPIs, trend, delivery status and routes.
 /// The web menu items (shipment offers, my deals, drivers, vehicles, company,
@@ -51,6 +52,8 @@ class TransporterDashboardView extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
             children: [
+              // KYC / company / branch message: inside the dashboard, under the header.
+              const AccountStatusCard(padding: EdgeInsets.only(top: 4, bottom: 12)),
               _buildHero(context),
               const SizedBox(height: 12),
               DashboardPeriodBar(onChanged: controller.fetchDashboardOverview),
@@ -60,11 +63,6 @@ class TransporterDashboardView extends StatelessWidget {
                   controller.errorMessage.value,
                   style: const TextStyle(color: Colors.red),
                 ),
-              ],
-              if (!companyController.isLoading.value &&
-                  companyController.companies.isEmpty) ...[
-                _buildRegisterBanner(context),
-                const SizedBox(height: 10),
               ],
               _sectionTitle(context, "Overview KPIs"),
               const SizedBox(height: 12),
@@ -311,51 +309,6 @@ class TransporterDashboardView extends StatelessWidget {
                   ),
                 ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRegisterBanner(BuildContext context) {
-    final theme = Theme.of(context);
-    return GlassCard(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          const Icon(IconlyBold.work, color: _gold, size: 30),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Register your Company",
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                Text(
-                  "Needed before you can bid on shipments.",
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    color: theme.textTheme.bodyMedium?.color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Get.to(
-              () => const TransporterCompanyForm(),
-            )?.then((_) => companyController.fetchCompanies()),
-            style: ElevatedButton.styleFrom(backgroundColor: _gold),
-            child: const Text(
-              "Register",
-              style: TextStyle(color: Colors.white, fontSize: 12),
-            ),
           ),
         ],
       ),

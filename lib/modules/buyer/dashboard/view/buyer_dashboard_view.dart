@@ -26,6 +26,7 @@ import '../../offers/model/buyer_offer_model.dart';
 import '../../offers/view/add_buyer_offer_view.dart';
 import '../../offers/view/buyer_offer_details_view.dart';
 import '../../../products/view/product_detail.dart';
+import 'package:daalsetu/widgets/account_status_card.dart';
 
 class BuyerDashboardView extends StatelessWidget {
   BuyerDashboardView({super.key});
@@ -108,6 +109,8 @@ class BuyerDashboardView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // KYC / company / branch message: inside the dashboard, under the header.
+                      const AccountStatusCard(),
                       _buildBannerSlider(context, data.recentRfqs),
                       const SizedBox(height: 16),
                       _buildSectionHeader(

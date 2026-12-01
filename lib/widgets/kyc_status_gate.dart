@@ -25,6 +25,14 @@ class KycStatusGate extends StatefulWidget {
   /// Popups already shown in this app run (per user and status); only the approved popup uses it.
   static final Set<String> shownThisSession = {};
 
+  /// The KYC the dashboards' status card shows (null: approved / not loaded / not a KYC user). The message
+  /// is shown inside each dashboard under its header (AccountStatusCard), not above the screen.
+  static final ValueNotifier<MyKycModel?> dashboardKyc = ValueNotifier<MyKycModel?>(null);
+
+  /// The status card's buttons: open My KYC / company registration and read the status again afterwards.
+  static Future<void> Function() openKycFromCard = () async {};
+  static Future<void> Function() openCompanyFromCard = () async {};
+
   /// Test hook: opens My KYC (defaults to pushing the KYC screen and waiting until it closes).
   static Future<void> Function() openKyc = () async {
     await Get.to(() => const MyKycView());
@@ -57,12 +65,15 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    KycStatusGate.openKycFromCard = _openKyc;
+    KycStatusGate.openCompanyFromCard = _openCompany;
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    KycStatusGate.dashboardKyc.value = null; // logout: the next user starts without the old message
     super.dispose();
   }
 
@@ -87,6 +98,7 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     }
     _lastStatus = kyc.status;
     setState(() => _kyc = kyc.isApproved ? null : kyc);
+    KycStatusGate.dashboardKyc.value = _kyc;
     final popup = kyc.popup;
     if (popup == null) return;
     final userId = '${kyc.registration['user_id'] ?? ''}';
@@ -125,31 +137,18 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     if (Get.isRegistered<ProfileController>()) await Get.find<ProfileController>().fetchProfile(silent: true);
   }
 
-  Widget _withCard(BuildContext context, Widget card) => Column(
-        children: [
-          SafeArea(bottom: false, child: card),
-          Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child)),
-        ],
-      );
-
+  // The KYC / company message is shown inside the dashboards under their header (AccountStatusCard),
+  // not as a banner above every screen.
   @override
-  Widget build(BuildContext context) {
-    final kyc = _kyc;
-    if (kyc != null) return _withCard(context, KycMessageCard(kyc: kyc, onOpen: _openKyc));
-    if (!Get.isRegistered<ProfileController>()) return widget.child;
-    return Obx(() {
-      final companyMissing = Get.find<ProfileController>().profile.value?.lockReason == 'company';
-      if (!companyMissing) return widget.child;
-      return _withCard(context, CompanyMessageCard(onOpen: _openCompany));
-    });
-  }
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// KYC approved, company not registered yet: the only section that opens is company registration.
 class CompanyMessageCard extends StatelessWidget {
-  const CompanyMessageCard({super.key, required this.onOpen});
+  const CompanyMessageCard({super.key, required this.onOpen, this.margin = const EdgeInsets.fromLTRB(12, 8, 12, 4)});
 
   final VoidCallback onOpen;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +156,7 @@ class CompanyMessageCard extends StatelessWidget {
     return Container(
       key: const Key('company-message-card'),
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      margin: margin,
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
@@ -193,16 +192,22 @@ class CompanyMessageCard extends StatelessWidget {
 
 /// The short KYC message on the dashboard before approval, with a button to My KYC.
 class KycMessageCard extends StatelessWidget {
-  const KycMessageCard({super.key, required this.kyc, required this.onOpen});
+  const KycMessageCard({
+    super.key,
+    required this.kyc,
+    required this.onOpen,
+    this.margin = const EdgeInsets.fromLTRB(12, 8, 12, 4),
+  });
 
   final MyKycModel kyc;
   final VoidCallback onOpen;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
     final remarks = kyc.adminRemarks.trim();
     final (String text, String button, Color color) = switch (kyc.status) {
-      'pending' => ('Your KYC is pending. The admin is verifying your documents.', 'View KYC', const Color(0xFF0284C7)),
+      'pending' => ('Your KYC is pending. The admin is verifying your documents.', 'View KYC', const Color(0xFFD97706)),
       'rejected' => (
           'Your KYC has been rejected.${remarks.isNotEmpty ? ' Reason: $remarks' : ''}',
           'Resubmit',
@@ -218,7 +223,7 @@ class KycMessageCard extends StatelessWidget {
     return Container(
       key: const Key('kyc-message-card'),
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      margin: margin,
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
