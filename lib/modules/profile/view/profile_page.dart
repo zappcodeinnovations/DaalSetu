@@ -1109,7 +1109,9 @@ class ProfileScreen extends StatelessWidget {
         return;
       }
 
-      var fileName = uri.pathSegments.isEmpty ? 'profile_document' : uri.pathSegments.last;
+      // KYC document links end with "/" (.../pan_document/): name the file after the last non-empty part.
+      final segments = uri.pathSegments.where((part) => part.isNotEmpty).toList();
+      var fileName = segments.isEmpty ? 'profile_document' : segments.last;
       fileName = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
       final lowerName = fileName.toLowerCase();
       if (!fileName.contains('.')) {
