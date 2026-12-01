@@ -1648,7 +1648,6 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             height: 148,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-            color: isDark ? null : Colors.white,
             gradient: isDark
                 ? const LinearGradient(
                     colors: [
@@ -1658,21 +1657,31 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   )
-                : null,
+                : const LinearGradient(
+                    colors: [
+                      Color(0xFFE65100), // Deep rich saffron
+                      Color(0xFFF57C00), // Vibrant amber orange
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
             borderRadius: cardRadius,
-            border: Border.all(
-              color: isDark
-                  ? const Color(0xFFEA580C).withValues(alpha: 0.45)
-                  : const Color(0xFFE2E8F0),
-              width: isDark ? 1.2 : 1.0,
-            ),
+            border: isDark
+                ? Border.all(
+                    color: const Color(0xFFEA580C).withValues(alpha: 0.45),
+                    width: 1.2,
+                  )
+                : Border.all(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    width: 1.5,
+                  ),
             boxShadow: [
               BoxShadow(
                 color: isDark
                     ? const Color(0xFFEA580C).withValues(alpha: 0.12)
-                    : Colors.black.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
+                    : const Color(0xFFE65100).withValues(alpha: 0.25),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
@@ -1751,53 +1760,55 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     ),
                 ],
               ),
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  height: 1.2,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (price.isNotEmpty) ...[
+                    const SizedBox(width: 10),
+                    Text(
+                      price.startsWith('₹') ? price : '₹$price',
+                      style: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: isDark ? const Color(0xFFFB923C) : Colors.white,
+                      ),
+                    ),
+                  ],
+                ],
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      runSpacing: 2,
-                      children: [
-                        if (price.isNotEmpty)
-                          Text(
-                            price.startsWith('₹') ? price : '₹$price',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: isDark
-                                  ? const Color(0xFFFB923C)
-                                  : Colors.white,
-                            ),
-                          ),
-                        if (qty.isNotEmpty)
-                          Text(
+                    child: qty.isNotEmpty
+                        ? Text(
                             isRfq ? "Needed: $qty" : "Available: $qty",
                             style: GoogleFonts.inter(
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: isDark
                                   ? const Color(0xFF94A3B8)
-                                  : Colors.white.withValues(alpha: 0.9),
+                                  : Colors.white.withValues(alpha: 0.92),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
+                          )
+                        : const SizedBox.shrink(),
                   ),
                   const SizedBox(width: 8),
                   InkWell(
