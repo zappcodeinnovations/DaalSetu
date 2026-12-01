@@ -33,6 +33,16 @@ void main() {
     expect(find.text('Visible in Branches'), findsOneWidget);
   });
 
+  testWidgets('a seller with no category is told to create one first, with a Create Category button', (tester) async {
+    final controller = await _open(tester, branches: []);
+    expect(find.byKey(const Key('no-category-card')), findsNothing); // not while the list is loading
+    controller.categoriesLoaded.value = true; // read, and empty
+    await tester.pump();
+    expect(find.byKey(const Key('no-category-card')), findsOneWidget);
+    expect(find.text("You don't have a category yet"), findsOneWidget);
+    expect(find.byKey(const Key('no-category-create')), findsOneWidget);
+  });
+
   testWidgets('a seller with no registered company is told so, with a Register company button', (tester) async {
     final controller = await _open(tester, branches: []);
     controller.companiesLoaded.value = true; // the list was read and is empty

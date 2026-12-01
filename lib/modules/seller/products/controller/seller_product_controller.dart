@@ -40,6 +40,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   // For Add Product (same fields as the web "Create Offer" form)
   var categories = <CategoryTreeModel>[].obs;
+
+  /// True once the seller's categories were read (so "no category yet" is not shown while loading).
+  final categoriesLoaded = false.obs;
   var categoryLabels = <int, String>{}.obs;
   var brands = <BrandModel>[].obs;
   var isBrandsLoading = false.obs;
@@ -454,6 +457,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       addNodes(roots, '');
       categories.assignAll(flat);
       categoryLabels.assignAll(labels);
+      categoriesLoaded.value = true;
     } catch (e) {
       debugPrint("Error fetching support data: $e");
     }

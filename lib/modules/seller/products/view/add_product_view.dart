@@ -88,6 +88,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               const SizedBox(height: 8),
               sectionTitle("Category & Brand"),
               const SizedBox(height: 16),
+              // No approved category yet: an offer needs one, so say so and lead to Categories.
+              if (controller.categoriesLoaded.value && controller.categories.isEmpty)
+                _noCategoryCard(context, controller),
               buildDropdown<int>(
                 hint: "Select Category *",
                 // Only a category from the list (the seller's own approved ones) can be the selected value.
@@ -775,6 +778,58 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           ),
         );
       },
+    );
+  }
+
+  /// The seller has no approved category: an offer cannot be made yet.
+  Widget _noCategoryCard(BuildContext context, SellerProductController controller) {
+    const color = Color(0xFFE65100);
+    return Container(
+      key: const Key('no-category-card'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.category_outlined, color: color),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  "You don't have a category yet",
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Every offer needs a category. Create one first; it can carry offers once the admin approves it.',
+            style: TextStyle(fontSize: 13),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const Key('no-category-create'),
+              style: FilledButton.styleFrom(backgroundColor: color),
+              onPressed: () async {
+                await Get.toNamed(AppRoutes.sellerCategory);
+                await controller.fetchSupportData(); // back with a category? it shows in the list
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Create Category'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
