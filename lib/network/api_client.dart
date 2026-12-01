@@ -362,6 +362,10 @@ class ApiClient {
 
       if (token != null) {
         headers["Authorization"] = "Bearer $token";
+        // Buyer & Seller account: this phone's own panel, so it can be the Seller here while the web
+        // (or another phone) is the Buyer at the same time. The server ignores it for other roles.
+        final panel = await AppPreferences.getActivePanel();
+        if (panel == 'buyer' || panel == 'seller') headers["X-Active-Panel"] = panel!;
       } else {
         _triggerSessionExpiryRedirect();
         throw const ApiRequestException("Please sign in again to continue.");
