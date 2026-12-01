@@ -160,6 +160,29 @@ void main() {
     expect(find.byKey(const Key('kyc-popup-pending')), findsNothing);
   });
 
+  testWidgets('an approval shows without restarting: a notification / pull-to-refresh reads the KYC again',
+      (tester) async {
+    KycStatusGate.shownThisSession.clear();
+    var current = MyKycModel.fromJson(_payload('pending'));
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(
+        load: () async => current,
+        child: const Scaffold(body: Column(children: [AccountStatusCard(), Text('dashboard')])),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+      await tester.tap(find.text('Close').last);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const Key('kyc-message-card')), findsOneWidget);
+
+    current = MyKycModel.fromJson(_payload('approved'));  // the admin approved it
+    await KycStatusGate.refreshAccount();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-message-card')), findsNothing);
+  });
+
   testWidgets('the dashboard message follows the status (rejected shows the reason)', (tester) async {
     final rejected = MyKycModel.fromJson(_payload('incomplete', extra: {
       'status': 'rejected',

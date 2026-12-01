@@ -27,6 +27,7 @@ import '../../offers/view/add_buyer_offer_view.dart';
 import '../../offers/view/buyer_offer_details_view.dart';
 import '../../../products/view/product_detail.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 class BuyerDashboardView extends StatelessWidget {
   BuyerDashboardView({super.key});
@@ -93,7 +94,7 @@ class BuyerDashboardView extends StatelessWidget {
         }
 
         return RefreshIndicator(
-          onRefresh: controller.fetchDashboardData,
+          onRefresh: () => Future.wait([controller.fetchDashboardData(), KycStatusGate.refreshAccount()]),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,

@@ -30,6 +30,7 @@ import '../modules/branches/controller/branch_controller.dart';
 import '../modules/buyer/delivery_challan/view/buyer_delivery_challan_detail_view.dart';
 import '../modules/seller/delivery/view/seller_challan_details_view.dart';
 import '../routes/app_routes.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 class RealtimeNotificationService extends GetxService {
   static RealtimeNotificationService get to => Get.find<RealtimeNotificationService>();
@@ -280,6 +281,8 @@ class RealtimeNotificationService extends GetxService {
 
       if (newNotifications.isNotEmpty) {
         await _saveSeenIdsToStorage();
+        // e.g. "KYC Approved": the locks and the dashboard message change at once, no restart needed.
+        if (!_isFirstCheck) KycStatusGate.refreshAccount();
         // Check if any new notification is branch-related and notify branch controllers immediately
         for (var newNotif in newNotifications) {
           if (isBranchNotification(newNotif)) {

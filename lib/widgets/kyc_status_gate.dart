@@ -6,6 +6,7 @@ import 'package:daalsetu/services/auth_services.dart';
 import 'package:daalsetu/services/my_kyc_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 /// After login: the KYC popup (same rules as the web).
 ///
@@ -32,6 +33,12 @@ class KycStatusGate extends StatefulWidget {
   /// The status card's buttons: open My KYC / company registration and read the status again afterwards.
   static Future<void> Function() openKycFromCard = () async {};
   static Future<void> Function() openCompanyFromCard = () async {};
+
+  /// Reads the account again - profile (KYC / company / branch locks) and the KYC status - so an approval
+  /// shows at once: called when a notification arrives (live or by the poll) and on pull-to-refresh.
+  static Future<void> Function() refreshAccount = () async {
+    if (Get.isRegistered<ProfileController>()) await Get.find<ProfileController>().fetchProfile(silent: true);
+  };
 
   /// Test hook: opens My KYC (defaults to pushing the KYC screen and waiting until it closes).
   static Future<void> Function() openKyc = () async {
@@ -67,6 +74,12 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     WidgetsBinding.instance.addObserver(this);
     KycStatusGate.openKycFromCard = _openKyc;
     KycStatusGate.openCompanyFromCard = _openCompany;
+    KycStatusGate.refreshAccount = _refreshAccount;
+    // A KYC / company / branch decision comes with a notification (and a dashboard event): read again.
+    _live = RealtimeSocket.instance.listen(
+      {RealtimeSocket.notificationCreated, RealtimeSocket.dashboardUpdated},
+      _refreshAccount,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
@@ -74,6 +87,10 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     KycStatusGate.dashboardKyc.value = null; // logout: the next user starts without the old message
+    _live?.cancel();
+    KycStatusGate.refreshAccount = () async {
+      if (Get.isRegistered<ProfileController>()) await Get.find<ProfileController>().fetchProfile(silent: true);
+    };
     super.dispose();
   }
 
@@ -119,6 +136,15 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
       return;
     }
     if (choice == 'go') await _openKyc();
+  }
+
+  RealtimeListener? _live;
+
+  Future<void> _refreshAccount() async {
+    if (Get.isRegistered<ProfileController>()) {
+      await Get.find<ProfileController>().fetchProfile(silent: true); // locks follow the server at once
+    }
+    if (mounted) await _check();
   }
 
   Future<void> _openKyc() async {

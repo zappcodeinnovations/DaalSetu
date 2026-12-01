@@ -19,6 +19,7 @@ import '../../products/view/add_product_view.dart';
 import '../../../../services/notification_services.dart';
 import '../../../../routes/app_routes.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 class SellerDashboardView extends StatelessWidget {
   SellerDashboardView({super.key});
@@ -50,7 +51,7 @@ class SellerDashboardView extends StatelessWidget {
         if (data == null) return const Center(child: Text("No Data Found"));
 
         return RefreshIndicator(
-          onRefresh: controller.fetchDashboardData,
+          onRefresh: () => Future.wait([controller.fetchDashboardData(), KycStatusGate.refreshAccount()]),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

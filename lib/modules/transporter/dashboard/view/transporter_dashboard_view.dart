@@ -17,6 +17,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../../widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 /// Mirrors the web transporter dashboard: KPIs, trend, delivery status and routes.
 /// The web menu items (shipment offers, my deals, drivers, vehicles, company,
@@ -46,8 +47,11 @@ class TransporterDashboardView extends StatelessWidget {
         return RefreshIndicator(
           color: _gold,
           onRefresh: () async {
-            await controller.fetchDashboardOverview();
-            await companyController.fetchCompanies();
+            await Future.wait([
+              controller.fetchDashboardOverview(),
+              companyController.fetchCompanies(),
+              KycStatusGate.refreshAccount(),
+            ]);
           },
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
