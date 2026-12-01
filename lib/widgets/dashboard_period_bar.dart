@@ -32,7 +32,7 @@ class DashboardPeriodBar extends StatelessWidget {
         final isDark = theme.brightness == Brightness.dark;
         return Container(
           margin: margin ?? const EdgeInsets.only(bottom: 14),
-          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          padding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
           decoration: BoxDecoration(
             color: theme.cardColor,
             borderRadius: BorderRadius.circular(16),
@@ -88,7 +88,15 @@ class DashboardPeriodBar extends StatelessWidget {
                     onChanged();
                   },
                 ),
-              TextButton(onPressed: () => _open(context), child: const Text('Change')),
+              TextButton(
+                onPressed: () => _open(context),
+                style: TextButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                ),
+                child: const Text('Change'),
+              ),
             ],
           ),
         );
