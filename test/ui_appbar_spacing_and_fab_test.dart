@@ -8,6 +8,8 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_activity_view.dart';
 import 'package:daalsetu/modules/settings/view/settings_page.dart';
 import 'package:daalsetu/modules/category/view/category_page.dart';
+import 'package:daalsetu/modules/category/controller/category_controller.dart';
+import 'package:daalsetu/modules/category/model/category_model.dart';
 
 void main() {
   setUp(() {
@@ -212,6 +214,11 @@ void main() {
   group('Category Page Bottom Button Insets Tests', () {
     testWidgets('CategoryPage Send for Approval button has SafeArea wrapping to avoid mobile navigation button overlap',
         (WidgetTester tester) async {
+      // The button shows only when a category is left to request.
+      final categories = Get.put<CategoryController>(_OfflineCategories());
+      categories.systemCategories.assignAll([
+        CategoryModel.fromJson({'id': 1, 'category_name': 'Chana', 'status': 'active'}),
+      ]);
       await tester.pumpWidget(
         GetMaterialApp(
           theme: AppTheme.lightTheme,
@@ -234,4 +241,10 @@ void main() {
       expect(safeArea.bottom, isTrue);
     });
   });
+}
+
+
+class _OfflineCategories extends CategoryController {
+  @override
+  Future<void> fetchCategories() async {}
 }
