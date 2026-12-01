@@ -126,6 +126,7 @@ class BuyerDashboardView extends StatelessWidget {
                       _buildCategoriesList(context, controller.categories),
                       const SizedBox(height: 16),
                       DashboardPeriodBar(
+                        margin: EdgeInsets.zero,
                         onChanged: () => controller.fetchDashboardData(),
                       ),
                       const SizedBox(height: 16),

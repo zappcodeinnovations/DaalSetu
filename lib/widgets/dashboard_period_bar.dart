@@ -29,13 +29,27 @@ class DashboardPeriodBar extends StatelessWidget {
       valueListenable: DashboardFilter.current,
       builder: (context, value, _) {
         final color = theme.colorScheme.primary;
+        final isDark = theme.brightness == Brightness.dark;
         return Container(
           margin: margin ?? const EdgeInsets.only(bottom: 14),
-          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
           decoration: BoxDecoration(
             color: theme.cardColor,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: value.isActive ? color.withValues(alpha: 0.6) : theme.dividerColor.withValues(alpha: 0.5)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: value.isActive
+                  ? color.withValues(alpha: 0.6)
+                  : (isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0)),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
           child: Row(
             children: [
