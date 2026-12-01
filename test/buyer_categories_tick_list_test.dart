@@ -53,4 +53,23 @@ void main() {
     expect(controller.sent.toSet(), {1, 2});
     expect(controller.selectedRequestIds, isEmpty);
   });
+
+  testWidgets('the header Send for Approval button is hidden when no category is left to request', (tester) async {
+    final controller = _Fake();
+    Get.put<CategoryController>(controller);
+    controller.systemCategories.assignAll([
+      CategoryModel.fromJson({'id': 1, 'category_name': 'Chana', 'status': 'active'}),
+    ]);
+    controller.allCategories.assignAll([
+      CategoryModel.fromJson({'id': 1, 'category_name': 'Chana', 'status': 'Approved'}),
+    ]);
+    await tester.pumpWidget(const GetMaterialApp(home: CategoryPageView()));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('category_send_for_approval')), findsNothing);
+
+    // A new category to ask for: the button comes back.
+    controller.systemCategories.add(CategoryModel.fromJson({'id': 2, 'category_name': 'Moong Dal', 'status': 'active'}));
+    await tester.pump();
+    expect(find.byKey(const Key('category_send_for_approval')), findsOneWidget);
+  });
 }

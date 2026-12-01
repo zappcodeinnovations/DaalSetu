@@ -32,11 +32,15 @@ class CategoryPageView extends StatelessWidget {
                 : null,
           ),
           title: "Commodity Categories",
-          trailing: IconButton(
-            tooltip: "Send for Approval",
-            icon: const Icon(IconlyLight.send, color: Colors.white, size: 21),
-            onPressed: controller.sendSelectedForApproval,
-          ),
+          // Only when there is a category left to ask for; otherwise the button is hidden.
+          trailing: Obx(() => controller.requestableCategories.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  key: const Key('category_send_for_approval'),
+                  tooltip: "Send for Approval",
+                  icon: const Icon(IconlyLight.send, color: Colors.white, size: 21),
+                  onPressed: controller.sendSelectedForApproval,
+                )),
           bottom: TabBar(
             onTap: (_) => controller.fetchCategories(),
             indicatorColor: Colors.white,

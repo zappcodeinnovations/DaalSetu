@@ -184,11 +184,17 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
 
   Future<void> pickDate(bool isFrom) async {
     final now = DateTime.now();
+    // A range that ends before it starts would show nothing: "To" starts at "From", "From" ends at "To".
+    final first = isFrom || dateFrom == null ? DateTime(2020) : dateFrom!;
+    final last = !isFrom || dateTo == null ? DateTime(now.year + 1) : dateTo!;
+    var initial = (isFrom ? dateFrom : dateTo) ?? now;
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final selected = await showDatePicker(
       context: context,
-      initialDate: (isFrom ? dateFrom : dateTo) ?? now,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(now.year + 1),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (selected != null && mounted) {
       setState(() {
