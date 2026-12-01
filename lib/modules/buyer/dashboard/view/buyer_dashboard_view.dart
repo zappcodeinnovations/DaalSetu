@@ -389,6 +389,22 @@ class BuyerDashboardView extends StatelessWidget {
     );
   }
 
+  String _categoryAssetFor(String categoryName) {
+    final name = categoryName.toLowerCase();
+    if (name.contains('chana')) return 'assets/images/cat_chana_dal.jpg';
+    if (name.contains('masoor')) return 'assets/images/cat_masoor_dal.jpg';
+    if (name.contains('moong') || name.contains('mung')) {
+      return 'assets/images/cat_moong_dal.jpg';
+    }
+    if (name.contains('toor') ||
+        name.contains('arhar') ||
+        name.contains('tuar')) {
+      return 'assets/images/cat_toor_dal.jpg';
+    }
+    if (name.contains('urad')) return 'assets/images/cat_urad_dal.jpg';
+    return 'assets/images/cat_default_dal.jpg';
+  }
+
   Widget _buildCategoriesList(
     BuildContext context,
     List<CategoryModel> categories,
@@ -446,11 +462,12 @@ class BuyerDashboardView extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: Icon(
-                        IconlyBold.category,
-                        size: 26,
-                        color: Color(0xFFE65100),
+                    child: ClipOval(
+                      child: Image.asset(
+                        _categoryAssetFor(cat.categoryName),
+                        width: 60,
+                        height: 60,
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
