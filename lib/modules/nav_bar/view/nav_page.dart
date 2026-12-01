@@ -90,8 +90,8 @@ class MainNavigationScreen extends StatelessWidget {
 
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        // Pages end above the floating bar (not behind it), so their last item can always be reached.
-        extendBody: false,
+        // Let pages extend behind the floating GlassNavBar so the frosted glass effect is visible.
+        extendBody: true,
         resizeToAvoidBottomInset: false,
         body: Container(
           color: Theme.of(context).scaffoldBackgroundColor,
