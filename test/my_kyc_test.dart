@@ -141,6 +141,24 @@ void main() {
     expect(find.text('dashboard'), findsOneWidget);
   });
 
+  testWidgets('no KYC popup on top of an open My KYC screen (e.g. back from the camera after submitting)',
+      (tester) async {
+    KycStatusGate.shownThisSession.clear();
+    final pending = MyKycModel.fromJson(_payload('pending', extra: {
+      'popup': {
+        'type': 'pending', 'title': 'KYC Verification Pending', 'badge': 'Pending Admin Approval', 'tone': 'info',
+        'message': 'Under review.', 'button': 'View KYC Status', 'target': 'kyc',
+      },
+    }));
+    MyKycView.openCount = 1;
+    addTearDown(() => MyKycView.openCount = 0);
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(load: () async => pending, child: const Scaffold(body: Text('dashboard'))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-popup-pending')), findsNothing);
+  });
+
   testWidgets('the dashboard message follows the status (rejected shows the reason)', (tester) async {
     final rejected = MyKycModel.fromJson(_payload('incomplete', extra: {
       'status': 'rejected',

@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 
 import '../model/my_kyc_model.dart';
 import 'kyc_document_tile.dart';
+import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 /// Opens the company registration screen of the user's panel (after KYC approval).
 Future<void> openCompanyRegistration() async {
@@ -44,6 +45,9 @@ Color kycStatusColor(String status) {
 /// My KYC: registration details (read-only), PAN number + PAN image (mandatory), Aadhaar and GST images
 /// (optional), submit; then the status, the admin's remarks and the correction / resubmission flow.
 class MyKycView extends StatefulWidget {
+  /// How many My KYC screens are open: the KYC popup waits while one is.
+  static int openCount = 0;
+
   const MyKycView({super.key});
 
   @override
@@ -63,11 +67,13 @@ class _MyKycViewState extends State<MyKycView> {
   @override
   void initState() {
     super.initState();
+    MyKycView.openCount++; // no KYC popup on top of this screen (or its dialogs)
     _load();
   }
 
   @override
   void dispose() {
+    MyKycView.openCount--;
     _pan.dispose();
     super.dispose();
   }
@@ -164,6 +170,10 @@ class _MyKycViewState extends State<MyKycView> {
     try {
       await MyKycService.submit(panNumber: _pan.text, files: Map.of(_picked), remove: Set.of(_remove));
       if (!mounted) return;
+      // The success dialog already says "pending": the "KYC Verification Pending" popup is not shown again
+      // this session, and the Submit button stops spinning behind the dialog.
+      KycStatusGate.shownThisSession.add('${_kyc?.registration['user_id'] ?? ''}|pending');
+      setState(() => _submitting = false);
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -179,10 +189,37 @@ class _MyKycViewState extends State<MyKycView> {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 12),
-              Chip(label: Text('Verification Pending')),
+              // A status, not a button: a soft amber badge with a clock.
+              DecoratedBox(
+                key: Key('kyc-submitted-status'),
+                decoration: BoxDecoration(
+                  color: Color(0x1FD97706),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.schedule_rounded, size: 15, color: Color(0xFFB45309)),
+                      SizedBox(width: 6),
+                      Text(
+                        'Verification Pending',
+                        style: TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.w700, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-          actions: [FilledButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK'))],
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK')),
+            ),
+          ],
         ),
       );
       if (Get.isRegistered<ProfileController>()) Get.find<ProfileController>().fetchProfile(silent: true);

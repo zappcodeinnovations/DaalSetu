@@ -72,7 +72,9 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   }
 
   Future<void> _check() async {
-    if (_dialogOpen || _inKyc || !mounted) return;
+    // Also when My KYC was opened from the menu: coming back from the camera / file picker there must not
+    // stack the popup on top of the KYC screen or its "submitted" dialog.
+    if (_dialogOpen || _inKyc || MyKycView.openCount > 0 || !mounted) return;
     MyKycModel kyc;
     try {
       kyc = await (widget.load ?? () => MyKycService.fetch(silent: true))();
@@ -262,7 +264,7 @@ class KycPopupDialog extends StatelessWidget {
     final color = switch (popup.tone) {
       'success' => const Color(0xFF16A34A),
       'danger' => const Color(0xFFDC2626),
-      'info' => const Color(0xFF0284C7),
+      'info' => const Color(0xFFD97706), // brand amber (was blue)
       _ => const Color(0xFFD97706),
     };
     final icon = switch (popup.type) {
@@ -313,13 +315,28 @@ class KycPopupDialog extends StatelessWidget {
       ),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
-        FilledButton(
-          key: const Key('kyc-popup-action'),
-          style: FilledButton.styleFrom(backgroundColor: color),
-          onPressed: () => Navigator.of(context).pop('go'),
-          child: Text(popup.button),
+        // Two balanced buttons: Close (secondary) and the action (primary).
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                key: const Key('kyc-popup-close'),
+                style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color)),
+                onPressed: () => Navigator.of(context).pop('close'),
+                child: const Text('Close'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                key: const Key('kyc-popup-action'),
+                style: FilledButton.styleFrom(backgroundColor: color),
+                onPressed: () => Navigator.of(context).pop('go'),
+                child: Text(popup.button, textAlign: TextAlign.center),
+              ),
+            ),
+          ],
         ),
-        TextButton(onPressed: () => Navigator.of(context).pop('close'), child: const Text('Close')),
       ],
     );
   }
