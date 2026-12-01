@@ -788,8 +788,28 @@ class AdminCreateChallanView extends StatelessWidget {
     ContractModel c,
     bool isDark,
   ) {
+    final vehicleMissing = controller.vehicleMissingMessage(c.id);
     return InkWell(
       onTap: () {
+        if (vehicleMissing != null) {
+          // No challan without a vehicle: say whom to contact instead of selecting the contract.
+          showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              key: const Key('vehicle-missing-dialog'),
+              icon: const Icon(Icons.local_shipping_outlined, color: Color(0xFFD97706), size: 40),
+              title: const Text('Vehicle not assigned yet'),
+              content: Text(vehicleMissing, textAlign: TextAlign.center),
+              actions: [
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK')),
+                ),
+              ],
+            ),
+          );
+          return;
+        }
         controller.selectContract(c);
         Navigator.pop(context);
       },
@@ -838,7 +858,10 @@ class AdminCreateChallanView extends StatelessWidget {
             ),
             if (c.bagCount != null && c.bagCount! > 0) ...[
               const SizedBox(height: 4),
-              Row(
+              // Wrap: the bags, the vehicle status and the truck number fit on a narrow phone.
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 4,
                 children: [
                   Icon(Icons.inventory_2_outlined, size: 12, color: isDark ? Colors.white60 : Colors.black54),
                   const SizedBox(width: 4),
@@ -846,6 +869,20 @@ class AdminCreateChallanView extends StatelessWidget {
                     "${c.bagCount} Bags",
                     style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : Colors.black54),
                   ),
+                  if (vehicleMissing != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Vehicle not assigned',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
+                      ),
+                    ),
+                  ],
                   if (c.truckNumber != null && c.truckNumber!.isNotEmpty) ...[
                     const SizedBox(width: 12),
                     Icon(Icons.local_shipping_outlined, size: 12, color: isDark ? Colors.white60 : Colors.black54),

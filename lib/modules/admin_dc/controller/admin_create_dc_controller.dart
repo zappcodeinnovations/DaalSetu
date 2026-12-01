@@ -83,6 +83,17 @@ class AdminCreateDCController extends GetxController {
   }
 
   // ── Fetch Active Contracts ───────────────────────────────────────────────
+  /// No challan without a vehicle: the message to show (whom to contact) when the transporter has not
+  /// assigned one to this contract yet; null when it is assigned.
+  String? vehicleMissingMessage(int contractId) {
+    final accepted = _acceptedByContract[contractId];
+    if (accepted == null || accepted['vehicle_assigned'] != false) return null;
+    final message = '${accepted['vehicle_missing_message'] ?? ''}'.trim();
+    return message.isNotEmpty
+        ? message
+        : 'The transporter has not assigned a vehicle to this contract yet. Please contact the transporter.';
+  }
+
   Future<void> fetchContracts({bool isRefresh = false}) async {
     try {
       isLoadingContracts.value = true;
