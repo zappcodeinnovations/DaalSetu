@@ -1754,9 +1754,9 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
               Text(
                 title,
                 style: GoogleFonts.poppins(
-                  fontSize: 15.5,
+                  fontSize: 16.5,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: isDark ? Colors.white : const Color(0xFF0F172A),
                   height: 1.2,
                 ),
                 maxLines: 1,
