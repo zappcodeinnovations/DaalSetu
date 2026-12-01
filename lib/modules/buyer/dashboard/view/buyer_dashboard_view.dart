@@ -1634,7 +1634,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
     }
 
     return SizedBox(
-      height: 148,
+      height: 124,
       child: Material(
         color: Colors.transparent,
         borderRadius: cardRadius,
@@ -1645,8 +1645,8 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
           onTap: navigateToDetails,
           child: Container(
             width: double.infinity,
-            height: 148,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            height: 124,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
             gradient: isDark
                 ? const LinearGradient(
