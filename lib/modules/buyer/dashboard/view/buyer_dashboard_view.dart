@@ -94,7 +94,10 @@ class BuyerDashboardView extends StatelessWidget {
         }
 
         return RefreshIndicator(
-          onRefresh: () => Future.wait([controller.fetchDashboardData(), KycStatusGate.refreshAccount()]),
+          onRefresh: () => Future.wait([
+            controller.fetchDashboardData(),
+            KycStatusGate.refreshAccount(),
+          ]),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
@@ -1545,7 +1548,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 148,
+          height: 108,
           // Pause auto-slide while the user is touching the carousel.
           child: Listener(
             onPointerDown: (_) => _autoSlideTimer?.cancel(),
@@ -1634,7 +1637,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
     }
 
     return SizedBox(
-      height: 124,
+      height: 100,
       child: Material(
         color: Colors.transparent,
         borderRadius: cardRadius,
@@ -1645,223 +1648,227 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
           onTap: navigateToDetails,
           child: Container(
             width: double.infinity,
-            height: 124,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            height: 100,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-            gradient: isDark
-                ? const LinearGradient(
-                    colors: [
-                      Color(0xFF1E293B), // Sleek Dark Slate surface
-                      Color(0xFF161F2E), // Deep Dark Navy
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : const LinearGradient(
-                    colors: [
-                      Color(0xFFE65100), // Deep rich saffron
-                      Color(0xFFF57C00), // Vibrant amber orange
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-            borderRadius: cardRadius,
-            border: isDark
-                ? Border.all(
-                    color: const Color(0xFFEA580C).withValues(alpha: 0.45),
-                    width: 1.2,
-                  )
-                : Border.all(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    width: 1.5,
-                  ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? const Color(0xFFEA580C).withValues(alpha: 0.12)
-                    : const Color(0xFFE65100).withValues(alpha: 0.25),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFFEA580C).withValues(alpha: 0.15)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: isDark
-                          ? Border.all(
-                              color: const Color(
-                                0xFFEA580C,
-                              ).withValues(alpha: 0.4),
-                            )
-                          : null,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isRfq ? IconlyBold.document : IconlyBold.discount,
-                          size: 11,
-                          color: isDark
-                              ? const Color(0xFFFB923C)
-                              : const Color(0xFFE65100),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          badgeLabel,
-                          style: GoogleFonts.inter(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: isDark
-                                ? const Color(0xFFFB923C)
-                                : const Color(0xFFE65100),
-                            letterSpacing: 0.6,
-                          ),
-                        ),
+              gradient: isDark
+                  ? const LinearGradient(
+                      colors: [
+                        Color(0xFF1E293B), // Sleek Dark Slate surface
+                        Color(0xFF161F2E), // Deep Dark Navy
                       ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [
+                        Color(0xFFE65100), // Deep rich saffron
+                        Color(0xFFF57C00), // Vibrant amber orange
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                  ),
-                  if (totalCount > 1)
+              borderRadius: cardRadius,
+              border: isDark
+                  ? Border.all(
+                      color: const Color(0xFFEA580C).withValues(alpha: 0.45),
+                      width: 1.2,
+                    )
+                  : Border.all(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      width: 1.5,
+                    ),
+              boxShadow: [
+                BoxShadow(
+                  color: isDark
+                      ? const Color(0xFFEA580C).withValues(alpha: 0.12)
+                      : const Color(0xFFE65100).withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
+                        horizontal: 8,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF334155)
-                            : Colors.white.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "${index + 1} / $totalCount",
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? const Color(0xFFCBD5E1)
-                              : Colors.white,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: GoogleFonts.poppins(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        height: 1.2,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (price.isNotEmpty) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      price.startsWith('₹') ? price : '₹$price',
-                      style: GoogleFonts.poppins(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: isDark ? const Color(0xFFFB923C) : Colors.white,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: qty.isNotEmpty
-                        ? Text(
-                            isRfq ? "Needed: $qty" : "Available: $qty",
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : Colors.white.withValues(alpha: 0.92),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    onTap: navigateToDetails,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFFEA580C) : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                            ? const Color(0xFFEA580C).withValues(alpha: 0.15)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: isDark
+                            ? Border.all(
+                                color: const Color(
+                                  0xFFEA580C,
+                                ).withValues(alpha: 0.4),
+                              )
+                            : null,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            "View Details",
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFFE65100),
-                            ),
-                          ),
-                          const SizedBox(width: 3),
                           Icon(
-                            IconlyLight.arrow_right_2,
+                            isRfq ? IconlyBold.document : IconlyBold.discount,
                             size: 11,
                             color: isDark
-                                ? Colors.white
+                                ? const Color(0xFFFB923C)
                                 : const Color(0xFFE65100),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            badgeLabel,
+                            style: GoogleFonts.inter(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              color: isDark
+                                  ? const Color(0xFFFB923C)
+                                  : const Color(0xFFE65100),
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    if (totalCount > 1)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : Colors.white.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          "${index + 1} / $totalCount",
+                          style: GoogleFonts.inter(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? const Color(0xFFCBD5E1)
+                                : Colors.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          height: 1.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (price.isNotEmpty) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        price.startsWith('₹') ? price : '₹$price',
+                        style: GoogleFonts.poppins(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: isDark
+                              ? const Color(0xFFFB923C)
+                              : Colors.white,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: qty.isNotEmpty
+                          ? Text(
+                              isRfq ? "Needed: $qty" : "Available: $qty",
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: isDark
+                                    ? const Color(0xFF94A3B8)
+                                    : Colors.white.withValues(alpha: 0.92),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: navigateToDetails,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFFEA580C)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              "View Details",
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFFE65100),
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            Icon(
+                              IconlyLight.arrow_right_2,
+                              size: 11,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFFE65100),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
