@@ -9,6 +9,7 @@ import 'package:daalsetu/modules/admin_catalog/config/admin_detail_config.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_actions.dart';
 import 'package:daalsetu/modules/admin_catalog/model/admin_record.dart';
 import 'package:daalsetu/network/api_client.dart';
+import '../view/tag_users_sheet.dart';
 
 enum AdminRequestMethod { post, patch }
 
@@ -320,8 +321,20 @@ class AdminModules {
         icon: Icons.sell_outlined,
         listEndpoint: '/api/tags/',
         titleKeys: const ['tag_name', 'name'],
-        subtitleKeys: const ['owner_label', 'branch_code', 'is_active', 'created_at'],
+        subtitleKeys: tagType == 'user'
+            ? const ['assigned_users_count', 'owner_label', 'branch_code', 'is_active', 'created_at']
+            : const ['owner_label', 'branch_code', 'is_active', 'created_at'],
         staticQuery: {'tag_type': tagType},
+        // User Tags: see who has the tag and assign / remove it (Admin and Super Admin).
+        customActions: tagType == 'user'
+            ? [
+                AdminCustomAction(
+                  title: 'Assigned Users',
+                  icon: Icons.group_outlined,
+                  onPressed: (context, record) => TagUsersSheet.show(context, record),
+                ),
+              ]
+            : const [],
         createEndpoint: '/api/tags/',
         updateEndpoint: (id) => '/api/tags/$id/',
         deleteEndpoint: (id) => '/api/tags/$id/',
@@ -347,6 +360,7 @@ class AdminModules {
               AdminDetailField('branch_code', 'Branch'),
               AdminDetailField('created_by_name', 'Created By'),
               AdminDetailField('is_active', 'Active Status', type: AdminDetailFieldType.boolean),
+              AdminDetailField('assigned_users_count', 'Assigned Users'),
             ],
           ),
         ],

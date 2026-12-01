@@ -7,32 +7,39 @@ class TagService {
   /// ===============================
   /// FETCH TAG LIST
   /// ===============================
+  /// User Tags for the create / edit user form (Product Tags are for offers and brands), every page.
   static Future<List<Tag>> fetchTags() async {
     try {
-      final dynamic response = await ApiClient.get(
-        endpoint: ApiUrls.tagsList,
-        requireAuth: true,
-      );
+      final rows = <dynamic>[];
+      for (var page = 1; page <= 50; page++) {
+        final dynamic response = await ApiClient.get(
+          endpoint: '${ApiUrls.tagsList}?tag_type=user&page=$page',
+          requireAuth: true,
+        );
 
-      if (response == null) {
-        throw Exception("Invalid Tag List response");
-      }
+        if (response == null) {
+          throw Exception("Invalid Tag List response");
+        }
 
-      // The API wraps the list as {success, message, data: {results|list}}.
-      final body = Map<String, dynamic>.from(response);
-      final data = body['data'];
-      final List<dynamic> rows;
-      if (data is List) {
-        rows = data;
-      } else if (data is Map && data['results'] is List) {
-        rows = data['results'] as List;
-      } else if (body['results'] is List) {
-        rows = body['results'] as List;
-      } else {
-        rows = const [];
+        // The API wraps the list as {success, message, data: {results|list}}.
+        final body = Map<String, dynamic>.from(response);
+        final data = body['data'];
+        if (data is List) {
+          rows.addAll(data);
+          break;
+        } else if (data is Map && data['results'] is List) {
+          rows.addAll(data['results'] as List);
+          if (data['next'] == null) break;
+        } else if (body['results'] is List) {
+          rows.addAll(body['results'] as List);
+          break;
+        } else {
+          break;
+        }
       }
       return rows
           .whereType<Map>()
+          .where((e) => '${e['tag_type'] ?? 'user'}' == 'user')
           .map((e) => Tag.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
