@@ -26,27 +26,50 @@ class CategoryPageView extends StatelessWidget {
           leading: AppBarLeading(
             child: Navigator.canPop(context)
                 ? IconButton(
-                    icon: const Icon(IconlyLight.arrow_left_2, color: Colors.white, size: 20),
+                    icon: const Icon(
+                      IconlyLight.arrow_left_2,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                     onPressed: () => Get.back(),
                   )
                 : null,
           ),
           title: "Commodity Categories",
           // Only when there is a category left to ask for; otherwise the button is hidden.
-          trailing: Obx(() => controller.requestableCategories.isEmpty
-              ? const SizedBox.shrink()
-              : IconButton(
-                  key: const Key('category_send_for_approval'),
-                  tooltip: "Send for Approval",
-                  icon: const Icon(IconlyLight.send, color: Colors.white, size: 21),
-                  onPressed: controller.sendSelectedForApproval,
-                )),
+          trailing: Builder(
+            builder: (tabContext) {
+              final tabs = DefaultTabController.of(tabContext);
+              return AnimatedBuilder(
+                animation: tabs,
+                builder: (_, __) => Obx(
+                  () =>
+                      tabs.index != 0 ||
+                          controller.requestableCategories.isEmpty
+                      ? const SizedBox.shrink()
+                      : IconButton(
+                          key: const Key('category_send_for_approval'),
+                          tooltip: "Send for Approval",
+                          icon: const Icon(
+                            IconlyLight.send,
+                            color: Colors.white,
+                            size: 21,
+                          ),
+                          onPressed: controller.sendSelectedForApproval,
+                        ),
+                ),
+              );
+            },
+          ),
           bottom: TabBar(
             onTap: (_) => controller.fetchCategories(),
             indicatorColor: Colors.white,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            labelStyle: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
             tabs: [
               const Tab(text: "My Categories"),
               Obx(() {
@@ -59,7 +82,10 @@ class CategoryPageView extends StatelessWidget {
                       if (count > 0) ...[
                         const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(10),
@@ -81,40 +107,67 @@ class CategoryPageView extends StatelessWidget {
             ],
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
-            child: SizedBox(
-              height: 52,
-              child: Obx(() => ElevatedButton.icon(
-                onPressed: controller.sendSelectedForApproval,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                icon: const Icon(IconlyLight.send, color: Colors.white, size: 20),
-                label: Text(
-                  controller.selectedRequestIds.isEmpty
-                      ? "SEND FOR APPROVAL"
-                      : "SEND FOR APPROVAL (${controller.selectedRequestIds.length})",
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, letterSpacing: 0.5),
-                ),
-              )),
-            ),
-          ),
+        // Send for Approval: only on My Categories, and only when a category is left to request.
+        bottomNavigationBar: Builder(
+          builder: (tabContext) {
+            final tabs = DefaultTabController.of(tabContext);
+            return AnimatedBuilder(
+              animation: tabs,
+              builder: (_, __) => Obx(() {
+                if (tabs.index != 0 ||
+                    controller.requestableCategories.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return SafeArea(
+                  top: false,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                    decoration: BoxDecoration(
+                      color: theme.scaffoldBackgroundColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
+                    ),
+                    child: SizedBox(
+                      height: 52,
+                      child: Obx(
+                        () => ElevatedButton.icon(
+                          onPressed: controller.sendSelectedForApproval,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          icon: const Icon(
+                            IconlyLight.send,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          label: Text(
+                            controller.selectedRequestIds.isEmpty
+                                ? "SEND FOR APPROVAL"
+                                : "SEND FOR APPROVAL (${controller.selectedRequestIds.length})",
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            );
+          },
         ),
         body: TabBarView(
           children: [
@@ -126,7 +179,10 @@ class CategoryPageView extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoriesTab(BuildContext context, CategoryController controller) {
+  Widget _buildCategoriesTab(
+    BuildContext context,
+    CategoryController controller,
+  ) {
     final theme = Theme.of(context);
     return Column(
       children: [
@@ -138,7 +194,8 @@ class CategoryPageView extends StatelessWidget {
 
         Expanded(
           child: Obx(() {
-            if (controller.isLoading.value && controller.allCategories.isEmpty) {
+            if (controller.isLoading.value &&
+                controller.allCategories.isEmpty) {
               return Center(
                 child: CircularProgressIndicator(
                   color: theme.colorScheme.primary,
@@ -169,12 +226,19 @@ class CategoryPageView extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
                         "Your Categories",
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     for (var i = 0; i < controller.categories.length; i++) ...[
                       if (i > 0) const SizedBox(height: 14),
-                      _buildCategoryCard(context, controller, controller.categories[i]),
+                      _buildCategoryCard(
+                        context,
+                        controller,
+                        controller.categories[i],
+                      ),
                     ],
                   ],
                 ],
@@ -197,39 +261,48 @@ class CategoryPageView extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.35)),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.35),
+        ),
       ),
       // A Material under the tick boxes so their ink shows above the card's background colour.
       child: Material(
         color: Colors.transparent,
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Text(
-              "Available Categories - tick and send for approval",
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
-            ),
-          ),
-          for (final cat in requestable)
-            CheckboxListTile(
-              value: controller.selectedRequestIds.contains(cat.id),
-              dense: true,
-              controlAffinity: ListTileControlAffinity.leading,
-              activeColor: theme.colorScheme.primary,
-              title: Text(
-                cat.categoryName,
-                style: TextStyle(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Text(
+                "Available Categories - tick and send for approval",
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  fontWeight: controller.selectedRequestIds.contains(cat.id) ? FontWeight.bold : FontWeight.w500,
                 ),
               ),
-              onChanged: (selected) => controller.toggleRequest(cat.id, selected == true),
             ),
-          const SizedBox(height: 6),
-        ],
-      )),
+            for (final cat in requestable)
+              CheckboxListTile(
+                value: controller.selectedRequestIds.contains(cat.id),
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: theme.colorScheme.primary,
+                title: Text(
+                  cat.categoryName,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: controller.selectedRequestIds.contains(cat.id)
+                        ? FontWeight.bold
+                        : FontWeight.w500,
+                  ),
+                ),
+                onChanged: (selected) =>
+                    controller.toggleRequest(cat.id, selected == true),
+              ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
     );
   }
 
@@ -249,7 +322,7 @@ class CategoryPageView extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: TextField(
@@ -258,12 +331,10 @@ class CategoryPageView extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "Search categories...",
           hintStyle: theme.textTheme.bodySmall,
-          prefixIcon: Icon(
-            IconlyLight.search,
-            color: theme.iconTheme.color,
-          ),
+          prefixIcon: Icon(IconlyLight.search, color: theme.iconTheme.color),
           suffixIcon: Obx(() {
-            if (controller.searchQuery.value.isEmpty) return const SizedBox.shrink();
+            if (controller.searchQuery.value.isEmpty)
+              return const SizedBox.shrink();
             return IconButton(
               icon: const Icon(Icons.clear, size: 18),
               onPressed: () {
@@ -272,7 +343,10 @@ class CategoryPageView extends StatelessWidget {
             );
           }),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 14,
+            horizontal: 16,
+          ),
         ),
       ),
     );
@@ -302,40 +376,24 @@ class CategoryPageView extends StatelessWidget {
             controller.fetchCategoryBrands(category.id);
           },
           child: Padding(
-            padding:
-                const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(18),
             child: Row(
               children: [
-
                 /// ICON BOX
                 Container(
-                  padding:
-                      const EdgeInsets.all(
-                          16),
-                  decoration:
-                      BoxDecoration(
-                    gradient:
-                        LinearGradient(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
                       colors: [
-                        theme
-                            .colorScheme
-                            .primary
-                            .withOpacity(
-                                0.8),
-                        theme
-                            .colorScheme
-                            .primary,
+                        theme.colorScheme.primary.withOpacity(0.8),
+                        theme.colorScheme.primary,
                       ],
                     ),
-                    borderRadius:
-                        BorderRadius
-                            .circular(18),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Icon(
-                    Icons
-                        .grid_view_rounded,
-                    color:
-                        Colors.white,
+                    Icons.grid_view_rounded,
+                    color: Colors.white,
                     size: 24,
                   ),
                 ),
@@ -360,9 +418,17 @@ class CategoryPageView extends StatelessWidget {
                           if (category.status != null) ...[
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
-                                color: (category.status?.toLowerCase() == 'approved' ? Colors.green : Colors.orange).withOpacity(0.12),
+                                color:
+                                    (category.status?.toLowerCase() ==
+                                                'approved'
+                                            ? Colors.green
+                                            : Colors.orange)
+                                        .withOpacity(0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -370,7 +436,11 @@ class CategoryPageView extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: category.status?.toLowerCase() == 'approved' ? Colors.green : Colors.orange,
+                                  color:
+                                      category.status?.toLowerCase() ==
+                                          'approved'
+                                      ? Colors.green
+                                      : Colors.orange,
                                 ),
                               ),
                             ),
@@ -382,12 +452,14 @@ class CategoryPageView extends StatelessWidget {
                         (category.requestedAt ?? category.createdAt) != null
                             ? "Requested on ${_formatDateTime((category.requestedAt ?? category.createdAt)!)}"
                             : (category.status?.toLowerCase() == 'pending'
-                                ? "Waiting for approval"
-                                : (category.status?.toLowerCase() == 'request'
-                                    ? "Click to request approval"
-                                    : "Approved Category")),
+                                  ? "Waiting for approval"
+                                  : (category.status?.toLowerCase() == 'request'
+                                        ? "Click to request approval"
+                                        : "Approved Category")),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+                          color: theme.textTheme.bodySmall?.color?.withOpacity(
+                            0.7,
+                          ),
                         ),
                       ),
                     ],
@@ -412,7 +484,10 @@ class CategoryPageView extends StatelessWidget {
   /// ===============================
   /// RECENT REQUESTS TAB (APPROVAL REQUESTS)
   /// ===============================
-  Widget _buildRecentRequestsTab(BuildContext context, CategoryController controller) {
+  Widget _buildRecentRequestsTab(
+    BuildContext context,
+    CategoryController controller,
+  ) {
     final theme = Theme.of(context);
 
     return Obx(() {
@@ -435,7 +510,9 @@ class CategoryPageView extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 "No Recent Requests",
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -476,7 +553,9 @@ class CategoryPageView extends StatelessWidget {
     // The category name is the card's title, so a newly sent category is recognisable at a glance.
     final title = req.categoryNames.isNotEmpty
         ? req.categoryNames.join(', ')
-        : ((req.requestNote ?? '').trim().isNotEmpty ? req.requestNote!.trim() : "Category Request");
+        : ((req.requestNote ?? '').trim().isNotEmpty
+              ? req.requestNote!.trim()
+              : "Category Request");
 
     return Material(
       color: theme.cardColor,
@@ -500,7 +579,9 @@ class CategoryPageView extends StatelessWidget {
                   child: Icon(
                     isApproved
                         ? Icons.check_circle_outline_rounded
-                        : (isPending ? IconlyLight.time_circle : Icons.cancel_outlined),
+                        : (isPending
+                              ? IconlyLight.time_circle
+                              : Icons.cancel_outlined),
                     color: statusColor,
                     size: 22,
                   ),
@@ -523,12 +604,18 @@ class CategoryPageView extends StatelessWidget {
                       if (req.requestedAt != null)
                         Row(
                           children: [
-                            Icon(IconlyLight.calendar, size: 13, color: theme.textTheme.bodySmall?.color?.withOpacity(0.7)),
+                            Icon(
+                              IconlyLight.calendar,
+                              size: 13,
+                              color: theme.textTheme.bodySmall?.color
+                                  ?.withOpacity(0.7),
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               _formatDateTime(req.requestedAt!),
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.textTheme.bodySmall?.color?.withOpacity(0.75),
+                                color: theme.textTheme.bodySmall?.color
+                                    ?.withOpacity(0.75),
                                 fontSize: 12,
                               ),
                             ),
@@ -539,7 +626,10 @@ class CategoryPageView extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
@@ -555,7 +645,8 @@ class CategoryPageView extends StatelessWidget {
                 ),
               ],
             ),
-            if (req.reviewedAt != null || (req.requestNote != null && req.requestNote!.isNotEmpty)) ...[
+            if (req.reviewedAt != null ||
+                (req.requestNote != null && req.requestNote!.isNotEmpty)) ...[
               const SizedBox(height: 10),
               Divider(height: 1, color: theme.dividerColor.withOpacity(0.4)),
               const SizedBox(height: 8),
@@ -567,7 +658,8 @@ class CategoryPageView extends StatelessWidget {
                     color: theme.textTheme.bodySmall?.color?.withOpacity(0.65),
                   ),
                 ),
-              if (req.adminComment != null && req.adminComment!.trim().isNotEmpty)
+              if (req.adminComment != null &&
+                  req.adminComment!.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
@@ -604,7 +696,9 @@ class CategoryPageView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             isSearching ? "No Matching Categories" : "No Categories Found",
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -629,21 +723,43 @@ class CategoryPageView extends StatelessWidget {
   /// DATE & TIME FORMAT
   /// ===============================
   static const _months = [
-    'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar',
-    'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'
+    'Oct',
+    'Nov',
+    'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
   ];
 
   String _formatDateTime(DateTime date) {
     final local = date.toLocal();
     final day = local.day.toString().padLeft(2, '0');
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final month = months[local.month - 1];
     final year = local.year.toString();
 
-    final hour = local.hour > 12 ? local.hour - 12 : (local.hour == 0 ? 12 : local.hour);
+    final hour = local.hour > 12
+        ? local.hour - 12
+        : (local.hour == 0 ? 12 : local.hour);
     final minute = local.minute.toString().padLeft(2, '0');
     final amPm = local.hour >= 12 ? "PM" : "AM";
     final hourFormatted = hour.toString().padLeft(2, '0');

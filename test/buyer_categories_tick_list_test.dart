@@ -71,5 +71,12 @@ void main() {
     controller.systemCategories.add(CategoryModel.fromJson({'id': 2, 'category_name': 'Moong Dal', 'status': 'active'}));
     await tester.pump();
     expect(find.byKey(const Key('category_send_for_approval')), findsOneWidget);
+    expect(find.textContaining('SEND FOR APPROVAL'), findsOneWidget);
+
+    // Recent Requests tab: neither the header icon nor the bottom button.
+    await tester.tap(find.text('Recent Requests'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('category_send_for_approval')), findsNothing);
+    expect(find.textContaining('SEND FOR APPROVAL'), findsNothing);
   });
 }
