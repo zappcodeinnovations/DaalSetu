@@ -1648,6 +1648,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             height: 148,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
+            color: isDark ? null : Colors.white,
             gradient: isDark
                 ? const LinearGradient(
                     colors: [
@@ -1657,28 +1658,21 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   )
-                : const LinearGradient(
-                    colors: [
-                      Color(0xFFE65100), // Deep rich saffron
-                      Color(0xFFF57C00), // Vibrant amber orange
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-            borderRadius: cardRadius,
-            border: isDark
-                ? Border.all(
-                    color: const Color(0xFFEA580C).withValues(alpha: 0.45),
-                    width: 1.2,
-                  )
                 : null,
+            borderRadius: cardRadius,
+            border: Border.all(
+              color: isDark
+                  ? const Color(0xFFEA580C).withValues(alpha: 0.45)
+                  : const Color(0xFFE2E8F0),
+              width: isDark ? 1.2 : 1.0,
+            ),
             boxShadow: [
               BoxShadow(
                 color: isDark
                     ? const Color(0xFFEA580C).withValues(alpha: 0.12)
-                    : const Color(0xFFE65100).withValues(alpha: 0.22),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                    : Colors.black.withValues(alpha: 0.06),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
