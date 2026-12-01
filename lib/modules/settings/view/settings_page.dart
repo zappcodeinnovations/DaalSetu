@@ -3,6 +3,7 @@ import 'package:iconly/iconly.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../routes/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../theme/glass_widgets.dart';
@@ -64,7 +65,11 @@ class SettingsScreen extends StatelessWidget {
                     icon: IconlyLight.work,
                     title: "Register Company",
                     subtitle: "Add or update your company profile",
-                    onTap: () => Get.toNamed(AppRoutes.sellerCompany),
+                    // Company registration opens once the KYC is approved.
+                    onTap: () {
+                      if (KycLock.guard(context, 'company')) return;
+                      Get.toNamed(AppRoutes.sellerCompany);
+                    },
                   ),
                   _glassDivider(context),
                   _buildTile(
@@ -97,7 +102,8 @@ class SettingsScreen extends StatelessWidget {
                             icon: Icons.admin_panel_settings_outlined,
                             title: "Sub Admins",
                             subtitle: "Create and manage your team accounts",
-                            onTap: () => Navigator.push(
+                            // Locked until KYC approval and company registration (as in the menu).
+                            onTap: () => KycLock.guard(context, 'salesman') ? null : Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) => const AdminModuleListScreen(
@@ -113,7 +119,7 @@ class SettingsScreen extends StatelessWidget {
                             icon: Icons.badge_outlined,
                             title: "Roles",
                             subtitle: "Create and manage Sub Admin roles",
-                            onTap: () => Navigator.push(
+                            onTap: () => KycLock.guard(context, 'roles') ? null : Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) => const AdminRolesScreen(

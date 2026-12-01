@@ -45,13 +45,21 @@ class KycLock {
   static bool locks(String key) =>
       active && !openKeys.contains(key) && !(companyStage && companyKeys.contains(key));
 
-  /// Bottom tabs: Dashboard and the buyer's Branch tab stay open.
+  /// Bottom tabs: only Dashboard stays open. The buyer's Branch tab is locked too - branches come after
+  /// the KYC approval and the company registration (KYC -> company -> branch).
   static bool tabLocked(String role, int index) {
     if (!active) return false;
     if (role == 'seller' || role == 'both_sellerandbuyer') return index == 1 || index == 2;
     if (role == 'transporter') return index >= 1 && index <= 3;
-    if (role == 'buyer' || role == 'buyer_seller' || role == 'both') return index == 1 || index == 2;
+    if (role == 'buyer' || role == 'buyer_seller' || role == 'both') return index >= 1 && index <= 3;
     return false;
+  }
+
+  /// For a button or tile that opens a locked section: explains the lock and returns true (do not open).
+  static bool guard(BuildContext context, String key) {
+    if (!locks(key)) return false;
+    explain(context);
+    return true;
   }
 
   /// Business screens, by route / screen name (named routes and `Get.to(() => SomeView())`, whose route is

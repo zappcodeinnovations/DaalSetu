@@ -136,7 +136,7 @@ void main() {
     expect(MainNavigationScreen.tabLocked('seller', 0), isFalse); // Dashboard
     expect(MainNavigationScreen.tabLocked('seller', 1), isTrue); // Products
     expect(MainNavigationScreen.tabLocked('seller', 2), isTrue); // Deals/Contracts
-    expect(MainNavigationScreen.tabLocked('buyer', 4), isFalse); // Branch
+    expect(MainNavigationScreen.tabLocked('buyer', 3), isTrue); // Branch: after KYC approval and company registration
     expect(MainNavigationScreen.tabLocked('transporter', 2), isTrue); // Drivers
 
     controller.profile.value = _profile({'kyc_status': 'approved', 'kyc_locked': false});
