@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
+import 'package:daalsetu/modules/buyer/offers/model/buyer_offer_model.dart';
 
 /// A profile controller that never calls the server.
 class _OfflineProfile extends ProfileController {
@@ -57,6 +58,16 @@ void main() {
     expect(old.canPerformActions, isTrue);
     expect(old.needsBranchCode, isFalse);
     expect(old.branchMessage, isNull);
+  });
+
+  test("a new offer's Loading To starts with the buyer's company location; a revision keeps the earlier one", () {
+    final controller = Get.put<ProfileController>(_OfflineProfile());
+    controller.profile.value = _profile({'role': 'buyer', 'company_location': 'Shop 4, Itwari, Nagpur, Maharashtra, India'});
+    expect(buyerDeliveryLocationDefault(BuyerOfferModel(id: 1)), 'Shop 4, Itwari, Nagpur, Maharashtra, India');
+    expect(
+      buyerDeliveryLocationDefault(BuyerOfferModel(id: 1, interestId: 5, pickupTo: 'Godown 2, Akola, Maharashtra')),
+      'Godown 2, Akola, Maharashtra',
+    );
   });
 
   test('company address rules follow the country', () {

@@ -1,4 +1,6 @@
 import 'package:intl/intl.dart';
+import 'package:get/get.dart';
+import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 
 class BuyerOfferModel {
   final int? id;
@@ -1347,7 +1349,11 @@ class BuyerOfferModel {
 /// Empty for a new offer (the buyer enters their own destination - never the seller's loading location).
 /// A re-submission keeps the address the buyer gave before; a bare date is not an address and is ignored.
 String buyerDeliveryLocationDefault(BuyerOfferModel offer) {
-  if (offer.interestId == null) return '';
-  final previous = (offer.pickupTo ?? '').trim();
-  return previous.contains(',') ? previous : '';
+  if (offer.interestId != null) {
+    final previous = (offer.pickupTo ?? '').trim();
+    if (previous.contains(',')) return previous;
+  }
+  // A new offer: the buyer's company location (editable).
+  if (!Get.isRegistered<ProfileController>()) return '';
+  return Get.find<ProfileController>().profile.value?.companyLocation ?? '';
 }

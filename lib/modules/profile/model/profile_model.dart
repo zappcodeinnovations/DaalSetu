@@ -8,6 +8,10 @@ class ProfileModel {
   final String role;
   final String panNumber;
   final String gstNumber;
+
+  /// The user's company location (head office / registered company): pre-fills Loading To and the offer's
+  /// loading location.
+  final String companyLocation;
   final String? profileImage;
   final String gender;
   final String dob;
@@ -52,6 +56,7 @@ class ProfileModel {
     required this.role,
     required this.panNumber,
     required this.gstNumber,
+    this.companyLocation = '',
     required this.profileImage,
     required this.gender,
     required this.dob,
@@ -84,6 +89,7 @@ class ProfileModel {
     String? role,
     String? panNumber,
     String? gstNumber,
+    String? companyLocation,
     String? profileImage,
     String? gender,
     String? dob,
@@ -105,6 +111,7 @@ class ProfileModel {
       role: role ?? this.role,
       panNumber: panNumber ?? this.panNumber,
       gstNumber: gstNumber ?? this.gstNumber,
+      companyLocation: companyLocation ?? this.companyLocation,
       profileImage: profileImage ?? this.profileImage,
       gender: gender ?? this.gender,
       dob: dob ?? this.dob,
@@ -212,6 +219,7 @@ class ProfileModel {
       role: data["role"]?.toString() ?? "",
       panNumber: data["pan_number"]?.toString() ?? "",
       gstNumber: data["gst_number"]?.toString() ?? "",
+      companyLocation: data['company_location']?.toString() ?? '',
       profileImage: data["profile_image"]?.toString(),
       gender: data["gender"]?.toString() ?? "",
       dob: parsedDob,

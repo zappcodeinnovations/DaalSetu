@@ -18,6 +18,7 @@ import '../../../../services/realtime_notification_service.dart';
 import '../../../nav_bar/controller/nav_controller.dart';
 import 'package:daalsetu/widgets/offer_image_picker.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
+import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 
 /// Every branch the seller belongs to: the API lists the primary branch apart from `my_branches` (the others),
 /// so an offer form needs both - with only `my_branches` the primary branch was missing from the choice.
@@ -423,6 +424,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   }
 
   Future<void> fetchSupportData() async {
+    applyLocationDefault();
     sellerName.value = await AppPreferences.getUsername() ?? 'Seller';
     try {
       // Sellers get the active product tags (Dhadha, Polish ...).
@@ -791,6 +793,13 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     if (branches.isNotEmpty) {
       selectedBranchIds.addAll(branches.map((b) => b.id!));
     }
+    applyLocationDefault();
+  }
+
+  /// A new offer's loading location starts with the seller's company location (the seller can change it).
+  void applyLocationDefault() {
+    if (locationController.text.trim().isNotEmpty || !Get.isRegistered<ProfileController>()) return;
+    locationController.text = Get.find<ProfileController>().profile.value?.companyLocation ?? '';
   }
 
   @override

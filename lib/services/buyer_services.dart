@@ -1165,7 +1165,7 @@ class BuyerServices {
     final effectiveLoadingTo =
         (loadingTo != null && loadingTo.trim().isNotEmpty)
         ? loadingTo.trim()
-        : "AMR158M, Amalner, Maharashtra, India";
+        : ""; // the server fills in the buyer's company location
 
     final effectiveRemark = (condition != null && condition.trim().isNotEmpty)
         ? condition.trim()
