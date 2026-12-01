@@ -270,7 +270,7 @@ class GlassNavBar extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             height: 72,
             decoration: BoxDecoration(
@@ -279,12 +279,12 @@ class GlassNavBar extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF1E293B).withValues(alpha: 0.78),
-                        const Color(0xFF0F172A).withValues(alpha: 0.85),
+                        const Color(0xFF1E293B).withValues(alpha: 0.45),
+                        const Color(0xFF0F172A).withValues(alpha: 0.55),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.58),
-                        const Color(0xFFFFFDF9).withValues(alpha: 0.65),
+                        Colors.white.withValues(alpha: 0.35),
+                        const Color(0xFFFFFDF9).withValues(alpha: 0.45),
                       ],
               ),
               borderRadius: BorderRadius.circular(24),
