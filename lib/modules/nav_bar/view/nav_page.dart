@@ -283,8 +283,8 @@ class GlassNavBar extends StatelessWidget {
                         const Color(0xFF0F172A).withValues(alpha: 0.85),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.76),
-                        const Color(0xFFFFFDF9).withValues(alpha: 0.82),
+                        Colors.white.withValues(alpha: 0.58),
+                        const Color(0xFFFFFDF9).withValues(alpha: 0.65),
                       ],
               ),
               borderRadius: BorderRadius.circular(24),
