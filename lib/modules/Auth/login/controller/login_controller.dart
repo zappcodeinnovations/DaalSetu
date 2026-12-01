@@ -11,27 +11,14 @@ import '../../../../utils/app_snackbar.dart';
 class LoginController extends GetxController {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  TextEditingController _usernameController = TextEditingController();
-  TextEditingController _passwordController = TextEditingController();
-  bool _isDisposed = false;
+  // The fields' own controllers. They are never swapped for new ones: a new, empty controller here would
+  // not be the one the text field shows, and login would send a blank mobile number / password.
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
-  TextEditingController get usernameController {
-    if (_isDisposed) {
-      _usernameController = TextEditingController();
-      _passwordController = TextEditingController();
-      _isDisposed = false;
-    }
-    return _usernameController;
-  }
+  TextEditingController get usernameController => _usernameController;
 
-  TextEditingController get passwordController {
-    if (_isDisposed) {
-      _usernameController = TextEditingController();
-      _passwordController = TextEditingController();
-      _isDisposed = false;
-    }
-    return _passwordController;
-  }
+  TextEditingController get passwordController => _passwordController;
 
   var isLoading = false.obs;
   final RxBool isPasswordVisible = false.obs;
@@ -230,18 +217,7 @@ class LoginController extends GetxController {
   }
 
   @override
-  void onInit() {
-    super.onInit();
-    if (_isDisposed) {
-      _usernameController = TextEditingController();
-      _passwordController = TextEditingController();
-      _isDisposed = false;
-    }
-  }
-
-  @override
   void onClose() {
-    _isDisposed = true;
     _usernameController.dispose();
     _passwordController.dispose();
     super.onClose();

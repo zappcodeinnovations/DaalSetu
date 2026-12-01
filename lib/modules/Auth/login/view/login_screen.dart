@@ -28,7 +28,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    controller = Get.put(LoginController(), tag: _tag);
+    // permanent: GetX would otherwise tie the controller to the route that is current right now - on a
+    // fresh start that is the splash route - and close it when that route goes, emptying the text fields
+    // behind the screen (the first login then sent a blank mobile number). This screen deletes it in dispose.
+    controller = Get.put(LoginController(), tag: _tag, permanent: true);
     final arguments = Get.arguments;
     if (arguments is Map && arguments['mobile'] != null) {
       controller.usernameController.text = arguments['mobile'].toString();
