@@ -612,11 +612,16 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     final hintColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
     final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
 
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      onChanged: onChanged,
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        minLines: 1,
+        maxLines: maxLines == 1 ? 1 : 5,
+        onChanged: onChanged,
       style: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w500,
