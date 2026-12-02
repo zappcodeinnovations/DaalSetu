@@ -512,13 +512,13 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
 
                   Row(
                     children: [
-                      Expanded(child: _buildTextField(amountController, "Target Price", IconlyLight.wallet, keyboardType: TextInputType.number)),
+                      Expanded(child: _buildTextField(amountController, "Target Price", Icons.currency_rupee_rounded, keyboardType: TextInputType.number)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDropdown<String>(
                           hint: "Per",
                           value: selectedAmountUnit,
-                          items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
+                          items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text("per $u"))).toList(),
                           onChanged: (val) {
                             if (val != null) {
                               // MoM point 7: only the price unit; the price is converted (Rs 4,000 / QTL -> Rs 40,000 / TON).
