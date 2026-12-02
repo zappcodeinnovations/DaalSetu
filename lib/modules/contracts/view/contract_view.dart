@@ -359,20 +359,71 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 children: [
                   Expanded(
                     child: Obx(
-                      () => SegmentedButton<String>(
+                      () => Container(
                         key: const Key('contract-tabs'),
-                        showSelectedIcon: false,
-                        segments: const [
-                          ButtonSegment(value: 'active', label: Text('Active Contracts')),
-                          ButtonSegment(value: 'completed', label: Text('Completed')),
-                          ButtonSegment(value: 'all', label: Text('All')),
-                        ],
-                        selected: {controller.contractTab.value},
-                        onSelectionChanged: (value) {
-                          selectedFilter.value = 'All';
-                          controller.deliveryFilter = null;
-                          controller.selectTab(value.first);
-                        },
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFCBD5E1),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            for (final entry in const [
+                              ('active', 'Active Contracts'),
+                              ('completed', 'Completed'),
+                              ('all', 'All'),
+                            ])
+                              Expanded(
+                                flex: entry.$1 == 'active' ? 4 : (entry.$1 == 'completed' ? 3 : 2),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: () {
+                                    selectedFilter.value = 'All';
+                                    controller.deliveryFilter = null;
+                                    controller.selectTab(entry.$1);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                                    decoration: BoxDecoration(
+                                      color: controller.contractTab.value == entry.$1
+                                          ? Theme.of(context).colorScheme.primary
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Center(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          entry.$2,
+                                          maxLines: 1,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: controller.contractTab.value == entry.$1
+                                                ? Colors.white
+                                                : Theme.of(context).textTheme.bodyMedium?.color,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -394,17 +445,49 @@ class _ContractsScreenState extends State<ContractsScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-              child: TextField(
-                controller: searchController,
-                onChanged: (_) => selectedFilter.refresh(),
-                decoration: InputDecoration(
-                  hintText: 'Search ID, product, seller or buyer',
-                  prefixIcon: const Icon(IconlyLight.search),
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
+              child: Container(
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFCBD5E1),
+                    width: 1.2,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: searchController,
+                        onChanged: (_) => selectedFilter.refresh(),
+                        decoration: const InputDecoration(
+                          hintText: 'Search ID, product, seller or buyer',
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      margin: const EdgeInsets.only(right: 4),
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(IconlyLight.search, color: Colors.white, size: 19),
+                    ),
+                  ],
                 ),
               ),
             ),
