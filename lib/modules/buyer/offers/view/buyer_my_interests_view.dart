@@ -632,7 +632,10 @@ class BuyerMyInterestsView extends StatelessWidget {
                         color: theme.cardColor.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: theme.dividerColor.withValues(alpha: 0.3),
+                          color: isDark
+                              ? const Color(0xFF475569)
+                              : const Color(0xFFCBD5E1),
+                          width: 1.2,
                         ),
                       ),
                       child: Row(
@@ -644,8 +647,9 @@ class BuyerMyInterestsView extends StatelessWidget {
                                 Text(
                                   "Offered Amount",
                                   style: GoogleFonts.inter(
-                                    fontSize: 10,
-                                    color: Colors.grey,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -673,8 +677,9 @@ class BuyerMyInterestsView extends StatelessWidget {
                                 Text(
                                   "Required Qty",
                                   style: GoogleFonts.inter(
-                                    fontSize: 10,
-                                    color: Colors.grey,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -733,17 +738,18 @@ class BuyerMyInterestsView extends StatelessWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             IconlyLight.time_circle,
                             size: 13,
-                            color: Colors.grey,
+                            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             "Interest Date: ${offer.createdAt!}",
                             style: GoogleFonts.inter(
-                              fontSize: 11,
-                              color: Colors.grey,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                             ),
                           ),
                         ],
