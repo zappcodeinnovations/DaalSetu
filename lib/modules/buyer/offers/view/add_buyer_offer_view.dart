@@ -723,7 +723,6 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
           dropdownColor: theme.cardColor,
         ),
       ),
-      ),
     );
   }
 
