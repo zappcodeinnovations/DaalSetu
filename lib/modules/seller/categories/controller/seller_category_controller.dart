@@ -26,6 +26,24 @@ class SellerCategoryController extends GetxController {
   final searchController = TextEditingController();
   final categoryNameController = TextEditingController();
 
+  /// Subcategories typed together with a new main category (one box each).
+  final subcategoryControllers = <TextEditingController>[].obs;
+
+  void addSubcategoryField() => subcategoryControllers.add(TextEditingController());
+
+  void removeSubcategoryField(int index) {
+    if (index < 0 || index >= subcategoryControllers.length) return;
+    subcategoryControllers.removeAt(index).dispose();
+  }
+
+  List<String> get subcategoryNames {
+    final seen = <String>{};
+    return subcategoryControllers
+        .map((c) => c.text.trim())
+        .where((name) => name.isNotEmpty && seen.add(name.toLowerCase()))
+        .toList();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -167,6 +185,10 @@ class SellerCategoryController extends GetxController {
 
   void resetAddForm() {
     categoryNameController.clear();
+    for (final field in subcategoryControllers) {
+      field.dispose();
+    }
+    subcategoryControllers.assignAll([TextEditingController()]);
     selectedBrandIds.clear();
     selectedParentId.value = null;
     pickedImagePath.value = null;
@@ -213,11 +235,18 @@ class SellerCategoryController extends GetxController {
           parentId,
           categoryNameController.text.trim(),
         );
+        // More subcategories under the same existing category.
+        for (final name in subcategoryNames) {
+          if (name.toLowerCase() == categoryNameController.text.trim().toLowerCase()) continue;
+          await SellerServices.createSubCategory(parentId, name);
+        }
       } else {
         result = await SellerServices.createCategory({
           "category_name": categoryNameController.text.trim(),
           "is_active": "true",
           "brand_ids": selectedBrandIds.toList(),
+          // The main category goes for approval together with its subcategories.
+          "subcategory_names": subcategoryNames,
         });
       }
       final imagePath = pickedImagePath.value;
@@ -237,6 +266,20 @@ class SellerCategoryController extends GetxController {
         "Success",
         "${_savedMessage(result, parentId != null ? "Sub-category" : "Category")}${imageNote ?? ''}",
       );
+    } catch (e) {
+      AppSnackbar.snackbar("Error", e.toString());
+    } finally {
+      isLoading(false);
+    }
+  }
+
+  /// A rejected category, corrected, goes back to the admin; the earlier rejection stays in the history.
+  Future<void> resubmitCategory(int id) async {
+    try {
+      isLoading(true);
+      final result = await SellerServices.resubmitCategory(id);
+      await fetchAllData();
+      AppSnackbar.snackbar("Success", '${result['message'] ?? 'Sent for approval again.'}');
     } catch (e) {
       AppSnackbar.snackbar("Error", e.toString());
     } finally {

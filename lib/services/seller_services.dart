@@ -61,6 +61,19 @@ class SellerServices {
     return response;
   }
 
+  /// A seller corrects a rejected category and sends it for approval again.
+  static Future<Map<String, dynamic>> resubmitCategory(int id) async {
+    final response = await ApiClient.post(
+      endpoint: '${ApiUrls.categories}$id/resubmit/',
+      body: const {},
+      requireAuth: true,
+    );
+    if (response == null || response is! Map<String, dynamic>) {
+      throw Exception("Invalid response format");
+    }
+    return response;
+  }
+
   /// ============================================================
   /// GET SELLER DASHBOARD
   /// ============================================================

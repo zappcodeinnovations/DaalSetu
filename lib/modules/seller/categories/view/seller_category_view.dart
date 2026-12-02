@@ -494,6 +494,27 @@ class SellerCategoryView extends StatelessWidget {
                 theme,
                 textColor: categoryStatusColor(node.status),
               ),
+              if (node.status.toLowerCase() == 'rejected') ...[
+                if (node.rejectionReason.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      "Reason: ${node.rejectionReason}",
+                      key: Key('category-rejection-${node.id}'),
+                      style: const TextStyle(color: Colors.red, fontSize: 12.5),
+                    ),
+                  ),
+                if (node.isMine)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: Key('category-resubmit-${node.id}'),
+                      onPressed: () => controller.resubmitCategory(node.id),
+                      icon: const Icon(Icons.send_outlined, size: 18),
+                      label: const Text("Resubmit for Approval"),
+                    ),
+                  ),
+              ],
             ],
           ),
           childrenPadding: const EdgeInsets.only(
@@ -654,6 +675,50 @@ class SellerCategoryView extends StatelessWidget {
               onChanged: (v) => controller.selectedParentId.value = v,
             );
           }),
+          const SizedBox(height: 14),
+          // Subcategories sent together with the category (e.g. Kali Toor, Fatak Toor, Khadi Toor).
+          Obx(() => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("Subcategories", style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  for (var i = 0; i < controller.subcategoryControllers.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              key: Key('subcategory-field-$i'),
+                              controller: controller.subcategoryControllers[i],
+                              decoration: InputDecoration(
+                                hintText: "Subcategory name",
+                                isDense: true,
+                                filled: true,
+                                fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: "Remove",
+                            onPressed: () => controller.removeSubcategoryField(i),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ],
+                      ),
+                    ),
+                  TextButton.icon(
+                    key: const Key('add-subcategory-field'),
+                    onPressed: controller.addSubcategoryField,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text("Add Subcategory"),
+                  ),
+                ],
+              )),
           const SizedBox(height: 14),
           InputDecorator(
             decoration: InputDecoration(

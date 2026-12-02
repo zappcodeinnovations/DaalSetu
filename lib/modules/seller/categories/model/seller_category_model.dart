@@ -5,6 +5,12 @@ class CategoryTreeModel {
   final int? parentId;
   final String? image;
   final String status;
+
+  /// Why the admin rejected it (shown to the seller, who can correct and resubmit).
+  final String rejectionReason;
+
+  /// Made by the signed-in seller (only those can be resubmitted).
+  final bool isMine;
   final int childrenCount;
   final bool hasChildren;
   final List<BrandModel> brands;
@@ -17,6 +23,8 @@ class CategoryTreeModel {
     this.parentId,
     this.image,
     required this.status,
+    this.rejectionReason = '',
+    this.isMine = false,
     required this.childrenCount,
     required this.hasChildren,
     required this.brands,
@@ -31,6 +39,8 @@ class CategoryTreeModel {
       parentId: json['parent_id'],
       image: json['image'],
       status: json['status'] ?? "active",
+      rejectionReason: '${json['rejection_reason'] ?? ''}',
+      isMine: json['is_mine'] == true,
       childrenCount: json['children_count'] ?? 0,
       hasChildren: json['has_children'] ?? false,
       brands:
