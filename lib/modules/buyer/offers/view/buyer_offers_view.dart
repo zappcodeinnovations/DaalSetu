@@ -103,29 +103,55 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
               : null,
         ),
         title: "Offers & Requests",
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: false,
-          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          dividerColor: Colors.transparent,
-          dividerHeight: 0,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withValues(alpha: 0.72),
-          labelStyle: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 13.5,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(50),
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.25),
+                width: 1,
+              ),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: false,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              indicatorColor: Colors.white,
+              indicatorWeight: 2.5,
+              dividerColor: Colors.transparent,
+              dividerHeight: 0,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
+              labelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+              unselectedLabelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w500,
+                fontSize: 11.5,
+              ),
+              tabs: [
+                const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers"))),
+                Tab(
+                  child: Row(
+                    children: [
+                      Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
+                      const Expanded(
+                        child: Center(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests")),
+                        ),
+                      ),
+                      Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
+                    ],
+                  ),
+                ),
+                const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements"))),
+              ],
+            ),
           ),
-          unselectedLabelStyle: GoogleFonts.poppins(
-            fontWeight: FontWeight.w500,
-            fontSize: 11.5,
-          ),
-          tabs: const [
-            Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers"))),
-            Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests"))),
-            Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements"))),
-          ],
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
