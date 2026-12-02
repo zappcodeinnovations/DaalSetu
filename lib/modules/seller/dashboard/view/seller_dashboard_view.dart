@@ -4,6 +4,7 @@ import '../../challans/view/seller_delivery_challan_view.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -22,6 +23,9 @@ import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 
 class SellerDashboardView extends StatelessWidget {
+  final RxBool _isKpiHorizontal =
+      (GetStorage().read<bool>('seller_kpi_horizontal') ?? false).obs;
+
   SellerDashboardView({super.key});
 
   final SellerDashboardController controller = Get.put(
@@ -63,11 +67,82 @@ class SellerDashboardView extends StatelessWidget {
                 _buildHeroSection(context, data.header),
                 DashboardPeriodBar(onChanged: controller.fetchDashboardData),
                 const SizedBox(height: 2),
-                _buildSectionHeader(
-                  context,
-                  "Overview KPIs",
-                  trailingText: "View All",
-                  onTrailingTap: () => _showKpiDetails(context, data.kpis),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildSectionHeader(
+                        context,
+                        "Overview KPIs",
+                        trailingText: "View All",
+                        onTrailingTap: () => _showKpiDetails(context, data.kpis),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Obx(() {
+                      final isHoriz = _isKpiHorizontal.value;
+                      return Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: () {
+                                _isKpiHorizontal.value = true;
+                                GetStorage().write('seller_kpi_horizontal', true);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: isHoriz
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.view_carousel_outlined,
+                                  size: 16,
+                                  color: isHoriz
+                                      ? Colors.white
+                                      : Theme.of(context).iconTheme.color,
+                                ),
+                              ),
+                            ),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: () {
+                                _isKpiHorizontal.value = false;
+                                GetStorage().write('seller_kpi_horizontal', false);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: !isHoriz
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.grid_view_rounded,
+                                  size: 16,
+                                  color: !isHoriz
+                                      ? Colors.white
+                                      : Theme.of(context).iconTheme.color,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 _buildTodaysOverview(context, data.kpis),
@@ -181,8 +256,10 @@ class SellerDashboardView extends StatelessWidget {
         final branch = data?.header.branchName.trim() ?? '';
         final kyc = (data?.header.kycStatus ?? '').trim().toUpperCase();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
@@ -211,7 +288,9 @@ class SellerDashboardView extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            const SizedBox(height: 6),
           ],
+          ),
         );
       }),
     );
@@ -239,26 +318,13 @@ class SellerDashboardView extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Trading Desk Active",
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFFE65100),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  "Post commodity offers, respond to RFQs & manage mill contracts.",
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
-                ),
-              ],
+            child: Text(
+              "Post your offer here",
+              style: GoogleFonts.inter(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -271,7 +337,7 @@ class SellerDashboardView extends StatelessWidget {
             },
             icon: const Icon(Icons.add_circle_outline, size: 16),
             label: const Text(
-              "Post Offer",
+              "Add Offer",
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
             style: FilledButton.styleFrom(
@@ -364,7 +430,27 @@ class SellerDashboardView extends StatelessWidget {
   Widget _buildTodaysOverview(BuildContext context, List<SellerKpi> kpis) {
     if (kpis.isEmpty) return const SizedBox();
 
-    return LayoutBuilder(
+    return Obx(() {
+      if (_isKpiHorizontal.value) {
+        return SizedBox(
+          height: 136,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: kpis.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (_, i) => SizedBox(
+              width: 168,
+              child: _buildDynamicMetricCard(
+                context,
+                kpis[i],
+                _getKpiIcon(kpis[i]),
+              ),
+            ),
+          ),
+        );
+      }
+      return LayoutBuilder(
       builder: (context, constraints) {
         final cardWidth = (constraints.maxWidth - 12) / 2;
         final hasFeaturedFirst = kpis.length.isOdd && kpis.length > 1;
@@ -415,6 +501,7 @@ class SellerDashboardView extends StatelessWidget {
         );
       },
     );
+    });
   }
 
   Widget _buildDynamicMetricCard(
@@ -565,7 +652,7 @@ class SellerDashboardView extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                   ),
                   if (metric.subtitle.isNotEmpty) ...[
@@ -860,32 +947,7 @@ class SellerDashboardView extends StatelessWidget {
                   // Each stage shows its count above the bar and its name below (QA: numbers in the pipeline).
                   titlesData: FlTitlesData(
                     bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 26,
-                        getTitlesWidget: (value, meta) {
-                          final i = value.toInt();
-                          if (i < 0 ||
-                              i >= labels.length ||
-                              value != i.toDouble()) {
-                            return const SizedBox.shrink();
-                          }
-                          return SizedBox(
-                            width: 56,
-                            child: Text(
-                              labels[i].replaceAll('_', ' '),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                height: 1.1,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                      sideTitles: SideTitles(showTitles: false),
                     ),
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
@@ -1275,13 +1337,6 @@ class SellerDashboardView extends StatelessWidget {
         icon: IconlyLight.swap,
         title: "No recent deals",
         subtitle: "Deals will appear here once buyers confirm quotes.",
-        actionLabel: "Post Offer",
-        onAction: () {
-          if (!Get.isRegistered<SellerProductController>()) {
-            Get.put(SellerProductController());
-          }
-          Get.to(() => const AddProductView());
-        },
       );
     }
 

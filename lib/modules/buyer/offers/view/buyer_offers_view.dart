@@ -103,28 +103,55 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
               : null,
         ),
         title: "Offers & Requests",
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: false,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          dividerColor: Colors.transparent,
-          dividerHeight: 0,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
-          labelStyle: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            fontSize: 12.5,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(50),
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.25),
+                width: 1,
+              ),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: false,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              indicatorColor: Colors.white,
+              indicatorWeight: 2.5,
+              dividerColor: Colors.transparent,
+              dividerHeight: 0,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
+              labelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+              unselectedLabelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w500,
+                fontSize: 11.5,
+              ),
+              tabs: [
+                const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers"))),
+                Tab(
+                  child: Row(
+                    children: [
+                      Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
+                      const Expanded(
+                        child: Center(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests")),
+                        ),
+                      ),
+                      Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
+                    ],
+                  ),
+                ),
+                const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements"))),
+              ],
+            ),
           ),
-          unselectedLabelStyle: GoogleFonts.poppins(
-            fontWeight: FontWeight.w600,
-            fontSize: 12.5,
-          ),
-          tabs: const [
-            Tab(text: "Offers"),
-            Tab(text: "My Interests"),
-            Tab(text: "My Requirements"),
-          ],
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -134,10 +161,15 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
               child: FloatingActionButton.extended(
                 key: const Key('buyer_activity_post_requirement_fab'),
                 heroTag: 'buyer_activity_post_requirement_fab',
-                onPressed: () => Get.to(() => const AddBuyerOfferScreen()),
+                onPressed: () async {
+                  final created = await Get.to(() => const AddBuyerOfferScreen());
+                  if (created == true && mounted) {
+                    Get.find<BuyerOffersController>().fetchOffers();
+                  }
+                },
                 icon: const Icon(IconlyLight.plus, color: Colors.white),
                 label: Text(
-                  "Post Requirement",
+                  "Add Requirement",
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -585,19 +617,19 @@ class _OfferList extends StatelessWidget {
                     borderRadius: BorderRadius.circular(18),
                     onTap: () => _openDetails(offer, offerType),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isDark ? theme.cardColor : Colors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0),
-                          width: 1.0,
+                          color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                          width: 1.3,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
+                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
@@ -1648,6 +1680,7 @@ DeliveryPeriodPicker(
                       controller: locationCtrl,
                       hintText:
                           "Enter delivery destination (e.g. City / Warehouse)",
+                      maxLines: 3,
                     ),
                     const SizedBox(height: 12),
 

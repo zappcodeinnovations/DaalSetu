@@ -350,7 +350,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
         }
       } catch (_) {}
 
-      Get.back();
+      Get.back(result: true);
       AppSnackbar.showSuccess(
         title: "Success",
         message: "Requirement posted successfully",
@@ -374,19 +374,25 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        leading: AppBarLeading(
-          child: Navigator.canPop(context)
-              ? IconButton(
-                  icon: const Icon(
-                    IconlyLight.arrow_left_2,
-                    color: Colors.white,
-                  ),
-                  onPressed: () => Get.back(),
-                )
-              : null,
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                icon: const Icon(
+                  IconlyLight.arrow_left_2,
+                  color: Colors.white,
+                ),
+                onPressed: () => Get.back(),
+              )
+            : null,
+        titleWidget: const Text(
+          "Post Requirement",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        title: "Post Requirement",
-        subtitle: "Broadcast commodity demands to verified suppliers",
       ),
       body: isLoading && categories.isEmpty
           ? const Center(child: CircularProgressIndicator(color: primaryColor))
@@ -396,7 +402,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTextField(descriptionController, "Description (Optional)", Icons.description_outlined, maxLines: 3),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   _buildDropdown<int>(
                     hint: "Select Category",
@@ -413,7 +419,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                         style: TextStyle(color: Colors.redAccent, fontSize: 12),
                       ),
                     ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   _buildDropdown<int>(
                     hint: brands.isEmpty ? "Select Brand (Optional)" : "Select Brand",
@@ -422,7 +428,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                     onChanged: brands.isEmpty ? null : (val) => setState(() => selectedBrandId = val),
                     icon: IconlyLight.info_square,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   if (availableBranches.isNotEmpty) ...[
                     Text(
@@ -472,7 +478,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                   ],
 
                   Row(
@@ -503,17 +509,17 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   Row(
                     children: [
-                      Expanded(child: _buildTextField(amountController, "Target Price", IconlyLight.wallet, keyboardType: TextInputType.number)),
+                      Expanded(child: _buildTextField(amountController, "Price", Icons.currency_rupee_rounded, keyboardType: TextInputType.number)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDropdown<String>(
                           hint: "Per",
                           value: selectedAmountUnit,
-                          items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
+                          items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text("per $u"))).toList(),
                           onChanged: (val) {
                             if (val != null) {
                               // MoM point 7: only the price unit; the price is converted (Rs 4,000 / QTL -> Rs 40,000 / TON).
@@ -549,7 +555,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   Row(
                     children: [
@@ -559,11 +565,11 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   _buildTextField(deliveryTermsController, "Delivery Terms (Optional)", Icons.local_shipping_outlined, maxLines: 3),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   _buildTextField(remarkController, "Remark (Optional)", Icons.notes_outlined, maxLines: 3),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Text("Validity from today", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   _buildDropdown<int>(
@@ -607,11 +613,12 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     final hintColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
     final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
 
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      onChanged: onChanged,
+    final field = TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        minLines: 1,
+        maxLines: maxLines == 1 ? 1 : 5,
+        onChanged: onChanged,
       style: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w500,
@@ -624,10 +631,14 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
           fontWeight: FontWeight.w500,
           color: hintColor,
         ),
-        prefixIcon: Icon(icon, size: 20, color: iconColor),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 8),
+          child: Icon(icon, size: 19, color: iconColor),
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         filled: true,
         fillColor: theme.cardColor,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
@@ -651,6 +662,15 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
         ),
       ),
     );
+    if (maxLines == 1) {
+      return SizedBox(height: 48, child: field);
+    }
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: field,
+    );
   }
 
   Widget _buildDropdown<T>({
@@ -665,7 +685,9 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     final textColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
     final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
 
-    return Container(
+    return SizedBox(
+      height: 48,
+      child: Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -708,6 +730,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
           dropdownColor: theme.cardColor,
         ),
       ),
+    ),
     );
   }
 

@@ -43,6 +43,24 @@ class BuyerDashboardView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 84),
+        child: FloatingActionButton.extended(
+          heroTag: 'buyer_dashboard_add_requirement_fab',
+          onPressed: () => Get.to(() => const AddBuyerOfferScreen()),
+          icon: const Icon(IconlyLight.plus, color: Colors.white, size: 18),
+          label: Text(
+            "Add Requirement",
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              fontSize: 13,
+            ),
+          ),
+          backgroundColor: theme.colorScheme.primary,
+          elevation: 4,
+        ),
+      ),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -94,7 +112,10 @@ class BuyerDashboardView extends StatelessWidget {
         }
 
         return RefreshIndicator(
-          onRefresh: () => Future.wait([controller.fetchDashboardData(), KycStatusGate.refreshAccount()]),
+          onRefresh: () => Future.wait([
+            controller.fetchDashboardData(),
+            KycStatusGate.refreshAccount(),
+          ]),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
@@ -103,10 +124,7 @@ class BuyerDashboardView extends StatelessWidget {
               children: [
                 _buildHeroHeader(context),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -126,6 +144,7 @@ class BuyerDashboardView extends StatelessWidget {
                       _buildCategoriesList(context, controller.categories),
                       const SizedBox(height: 16),
                       DashboardPeriodBar(
+                        margin: EdgeInsets.zero,
                         onChanged: () => controller.fetchDashboardData(),
                       ),
                       const SizedBox(height: 16),
@@ -162,7 +181,7 @@ class BuyerDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _buildRecentOrdersList(context, data.recentOrders),
-                      const SizedBox(height: 60),
+                      const SizedBox(height: 115),
                     ],
                   ),
                 ),
@@ -389,6 +408,22 @@ class BuyerDashboardView extends StatelessWidget {
     );
   }
 
+  String _categoryAssetFor(String categoryName) {
+    final name = categoryName.toLowerCase();
+    if (name.contains('chana')) return 'assets/images/cat_chana_dal.jpg';
+    if (name.contains('masoor')) return 'assets/images/cat_masoor_dal.jpg';
+    if (name.contains('moong') || name.contains('mung')) {
+      return 'assets/images/cat_moong_dal.jpg';
+    }
+    if (name.contains('toor') ||
+        name.contains('arhar') ||
+        name.contains('tuar')) {
+      return 'assets/images/cat_toor_dal.jpg';
+    }
+    if (name.contains('urad')) return 'assets/images/cat_urad_dal.jpg';
+    return 'assets/images/cat_default_dal.jpg';
+  }
+
   Widget _buildCategoriesList(
     BuildContext context,
     List<CategoryModel> categories,
@@ -417,51 +452,49 @@ class BuyerDashboardView extends StatelessWidget {
       child: Row(
         children: displayCategories.map((cat) {
           return Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 12),
             child: SizedBox(
-              width: 76,
+              width: 78,
               child: Column(
                 children: [
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 72,
+                    height: 72,
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF202B3D)
-                          : const Color(0xFFFFF3E0),
-                      shape: BoxShape.circle,
+                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFF2C394F)
-                            : const Color(0xFFFFE0B2),
-                        width: 1.5,
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFE2E8F0),
+                        width: 1,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(
-                            0xFFF57C00,
-                          ).withValues(alpha: isDark ? 0.08 : 0.12),
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.25 : 0.05,
+                          ),
                           blurRadius: 10,
-                          offset: const Offset(0, 3),
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: Icon(
-                        IconlyBold.category,
-                        size: 26,
-                        color: Color(0xFFE65100),
+                    child: ClipOval(
+                      child: Image.asset(
+                        _categoryAssetFor(cat.categoryName),
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     cat.categoryName,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      fontSize: 11,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: Theme.of(context).textTheme.bodyMedium?.color,
                     ),
@@ -1530,7 +1563,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 148,
+          height: 108,
           // Pause auto-slide while the user is touching the carousel.
           child: Listener(
             onPointerDown: (_) => _autoSlideTimer?.cancel(),
@@ -1619,7 +1652,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
     }
 
     return SizedBox(
-      height: 148,
+      height: 100,
       child: Material(
         color: Colors.transparent,
         borderRadius: cardRadius,
@@ -1630,218 +1663,227 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
           onTap: navigateToDetails,
           child: Container(
             width: double.infinity,
-            height: 148,
+            height: 100,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-            gradient: isDark
-                ? const LinearGradient(
-                    colors: [
-                      Color(0xFF1E293B), // Sleek Dark Slate surface
-                      Color(0xFF161F2E), // Deep Dark Navy
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : const LinearGradient(
-                    colors: [
-                      Color(0xFFE65100), // Deep rich saffron
-                      Color(0xFFF57C00), // Vibrant amber orange
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-            borderRadius: cardRadius,
-            border: isDark
-                ? Border.all(
-                    color: const Color(0xFFEA580C).withValues(alpha: 0.45),
-                    width: 1.2,
-                  )
-                : null,
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? const Color(0xFFEA580C).withValues(alpha: 0.12)
-                    : const Color(0xFFE65100).withValues(alpha: 0.22),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFFEA580C).withValues(alpha: 0.15)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: isDark
-                          ? Border.all(
-                              color: const Color(
-                                0xFFEA580C,
-                              ).withValues(alpha: 0.4),
-                            )
-                          : null,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isRfq ? IconlyBold.document : IconlyBold.discount,
-                          size: 11,
-                          color: isDark
-                              ? const Color(0xFFFB923C)
-                              : const Color(0xFFE65100),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          badgeLabel,
-                          style: GoogleFonts.inter(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: isDark
-                                ? const Color(0xFFFB923C)
-                                : const Color(0xFFE65100),
-                            letterSpacing: 0.6,
-                          ),
-                        ),
+              gradient: isDark
+                  ? const LinearGradient(
+                      colors: [
+                        Color(0xFF1E293B), // Sleek Dark Slate surface
+                        Color(0xFF161F2E), // Deep Dark Navy
                       ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [
+                        Color(0xFFE65100), // Deep rich saffron
+                        Color(0xFFF57C00), // Vibrant amber orange
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                  ),
-                  if (totalCount > 1)
+              borderRadius: cardRadius,
+              border: isDark
+                  ? Border.all(
+                      color: const Color(0xFFEA580C).withValues(alpha: 0.45),
+                      width: 1.2,
+                    )
+                  : Border.all(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      width: 1.5,
+                    ),
+              boxShadow: [
+                BoxShadow(
+                  color: isDark
+                      ? const Color(0xFFEA580C).withValues(alpha: 0.12)
+                      : const Color(0xFFE65100).withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
+                        horizontal: 8,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF334155)
-                            : Colors.white.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "${index + 1} / $totalCount",
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? const Color(0xFFCBD5E1)
-                              : Colors.white,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  height: 1.2,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      runSpacing: 2,
-                      children: [
-                        if (price.isNotEmpty)
-                          Text(
-                            price.startsWith('₹') ? price : '₹$price',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: isDark
-                                  ? const Color(0xFFFB923C)
-                                  : Colors.white,
-                            ),
-                          ),
-                        if (qty.isNotEmpty)
-                          Text(
-                            isRfq ? "Needed: $qty" : "Available: $qty",
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : Colors.white.withValues(alpha: 0.9),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    onTap: navigateToDetails,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFFEA580C) : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                            ? const Color(0xFFEA580C).withValues(alpha: 0.15)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: isDark
+                            ? Border.all(
+                                color: const Color(
+                                  0xFFEA580C,
+                                ).withValues(alpha: 0.4),
+                              )
+                            : null,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            "View Details",
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFFE65100),
-                            ),
-                          ),
-                          const SizedBox(width: 3),
                           Icon(
-                            IconlyLight.arrow_right_2,
+                            isRfq ? IconlyBold.document : IconlyBold.discount,
                             size: 11,
                             color: isDark
-                                ? Colors.white
+                                ? const Color(0xFFFB923C)
                                 : const Color(0xFFE65100),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            badgeLabel,
+                            style: GoogleFonts.inter(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              color: isDark
+                                  ? const Color(0xFFFB923C)
+                                  : const Color(0xFFE65100),
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    if (totalCount > 1)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : Colors.white.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          "${index + 1} / $totalCount",
+                          style: GoogleFonts.inter(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? const Color(0xFFCBD5E1)
+                                : Colors.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          height: 1.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (price.isNotEmpty) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        price.startsWith('₹') ? price : '₹$price',
+                        style: GoogleFonts.poppins(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: isDark
+                              ? const Color(0xFFFB923C)
+                              : Colors.white,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: qty.isNotEmpty
+                          ? Text(
+                              isRfq ? "Needed: $qty" : "Available: $qty",
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: isDark
+                                    ? const Color(0xFF94A3B8)
+                                    : Colors.white.withValues(alpha: 0.92),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: navigateToDetails,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFFEA580C)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              "View Details",
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFFE65100),
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            Icon(
+                              IconlyLight.arrow_right_2,
+                              size: 11,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFFE65100),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

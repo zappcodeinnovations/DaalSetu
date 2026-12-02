@@ -88,10 +88,17 @@ class MainNavigationScreen extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
 
-      return Scaffold(
+      return PopScope(
+        canPop: navController.selectedIndex.value == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && navController.selectedIndex.value != 0) {
+            navController.changeIndex(0);
+          }
+        },
+        child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        // Pages end above the floating bar (not behind it), so their last item can always be reached.
-        extendBody: false,
+        // Let pages extend behind the floating GlassNavBar so the frosted glass effect is visible.
+        extendBody: true,
         resizeToAvoidBottomInset: false,
         body: Container(
           color: Theme.of(context).scaffoldBackgroundColor,
@@ -117,6 +124,7 @@ class MainNavigationScreen extends StatelessWidget {
           role: navController.userRole.value,
           onTap: _onTap,
         ),
+      ),
       );
     });
   }
@@ -270,7 +278,7 @@ class GlassNavBar extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             height: 72,
             decoration: BoxDecoration(
@@ -279,28 +287,28 @@ class GlassNavBar extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF1A1206),
-                        const Color(0xFF0D1117),
-                        const Color(0xFF0D1117),
+                        const Color(0xFF1E293B).withValues(alpha: 0.45),
+                        const Color(0xFF0F172A).withValues(alpha: 0.55),
                       ]
                     : [
-                        Colors.white,
-                        const Color(0xFFFFFDF9),
-                        Colors.white,
+                        Colors.white.withValues(alpha: 0.35),
+                        const Color(0xFFFFFDF9).withValues(alpha: 0.45),
                       ],
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? theme.dividerColor : const Color(0xFFFFE0B2),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.white.withValues(alpha: 0.75),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
                   color: isDark
-                      ? Colors.black.withValues(alpha: 0.3)
-                      : Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 20,
-                  offset: const Offset(0, 4),
+                      ? Colors.black.withValues(alpha: 0.35)
+                      : Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 24,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
@@ -335,7 +343,7 @@ class GlassNavBar extends StatelessWidget {
             vertical: 6,
           ),
           decoration: BoxDecoration(
-            color: isSelected ? AppTheme.secondaryOrange : Colors.transparent,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -347,8 +355,10 @@ class GlassNavBar extends StatelessWidget {
                 children: [
                   Icon(
                     isSelected ? item.activeIcon : item.icon,
-                    size: 20,
-                    color: isSelected ? Colors.white : theme.iconTheme.color,
+                    size: 22,
+                    color: isSelected
+                        ? AppTheme.secondaryOrange
+                        : theme.iconTheme.color,
                   ),
                   if (MainNavigationScreen.tabLocked(role, index))
                     const Positioned(
@@ -362,10 +372,10 @@ class GlassNavBar extends StatelessWidget {
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 200),
                 style: TextStyle(
-                  fontSize: isSelected ? 9.5 : 9,
+                  fontSize: isSelected ? 10 : 9.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected
-                      ? Colors.white
+                      ? AppTheme.secondaryOrange
                       : theme.textTheme.bodySmall?.color,
                 ),
                 maxLines: 1,

@@ -39,7 +39,8 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
             controller: _nameController,
             decoration: InputDecoration(
               labelText: "Brand Name",
-              hintText: "e.g. Royal Harvest",
+              hintText: "Enter brand name",
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -134,7 +135,7 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
             minimumSize: const Size(0, 44),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: FittedBox(fit: BoxFit.scaleDown, child: const Text("CREATE BRAND", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold))),
+          child: FittedBox(fit: BoxFit.scaleDown, child: const Text("Create", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold))),
         )),
           const SizedBox(width: 10),
           Expanded(child: OutlinedButton(

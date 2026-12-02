@@ -39,7 +39,7 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
         title: "Buyer Interests",
-        subtitle: "Live negotiation • auto-refresh",
+        subtitle: null,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
@@ -370,7 +370,7 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                           status == 'buyer_confirmed')
                         Text(
                           status == 'seller_confirmed'
-                              ? "You approved this interest. Waiting for the buyer to confirm."
+                              ? "You have approved this interest. Now waiting for the buyer to confirm."
                               : "Buyer confirmed. Waiting for admin to confirm the deal.",
                           style: TextStyle(
                             fontSize: 12,

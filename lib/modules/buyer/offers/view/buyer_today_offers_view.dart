@@ -812,6 +812,7 @@ class BuyerTodayOffersView extends StatelessWidget {
                     GlassTextField(
                       controller: locationCtrl,
                       hintText: "Enter delivery destination (e.g. City / Warehouse)",
+                      maxLines: 3,
                     ),
                     const SizedBox(height: 12),
 

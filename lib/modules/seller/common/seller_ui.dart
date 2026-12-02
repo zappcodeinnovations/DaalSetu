@@ -179,30 +179,45 @@ class SellerUi {
     );
 
     final result = await Get.dialog<bool>(
-      AlertDialog(
+      Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide.none,
         ),
-        title: Text(
-          title,
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        content: Text(message),
-        // Compact buttons so both always fit on one row (they only stack on very narrow dialogs).
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        // Both buttons the same size, side by side, with even room between them.
-        actions: [
-          IntrinsicWidth(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(child: primaryFirst ? confirmButton : cancelButton),
-                const SizedBox(width: 10),
-                Expanded(child: primaryFirst ? cancelButton : confirmButton),
-              ],
-            ),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: GoogleFonts.inter(
+                  fontSize: 12.5,
+                  height: 1.4,
+                  color: Get.theme.textTheme.bodyMedium?.color,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(child: primaryFirst ? confirmButton : cancelButton),
+                  const SizedBox(width: 10),
+                  Expanded(child: primaryFirst ? cancelButton : confirmButton),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
     return result == true;

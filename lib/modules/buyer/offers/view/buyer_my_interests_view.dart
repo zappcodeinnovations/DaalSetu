@@ -511,8 +511,25 @@ class BuyerMyInterestsView extends StatelessWidget {
               return InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => _openDetails(offer),
-                child: GlassCard(
-                  padding: const EdgeInsets.all(16),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isDark ? theme.cardColor : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFCBD5E1),
+                      width: 1.3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -615,7 +632,10 @@ class BuyerMyInterestsView extends StatelessWidget {
                         color: theme.cardColor.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: theme.dividerColor.withValues(alpha: 0.3),
+                          color: isDark
+                              ? const Color(0xFF475569)
+                              : const Color(0xFFCBD5E1),
+                          width: 1.2,
                         ),
                       ),
                       child: Row(
@@ -627,8 +647,9 @@ class BuyerMyInterestsView extends StatelessWidget {
                                 Text(
                                   "Offered Amount",
                                   style: GoogleFonts.inter(
-                                    fontSize: 10,
-                                    color: Colors.grey,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -656,8 +677,9 @@ class BuyerMyInterestsView extends StatelessWidget {
                                 Text(
                                   "Required Qty",
                                   style: GoogleFonts.inter(
-                                    fontSize: 10,
-                                    color: Colors.grey,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -713,27 +735,28 @@ class BuyerMyInterestsView extends StatelessWidget {
                     // Date & Timestamp
                     if (offer.createdAt != null &&
                         offer.createdAt!.isNotEmpty) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             IconlyLight.time_circle,
                             size: 13,
-                            color: Colors.grey,
+                            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             "Interest Date: ${offer.createdAt!}",
                             style: GoogleFonts.inter(
-                              fontSize: 11,
-                              color: Colors.grey,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                             ),
                           ),
                         ],
                       ),
                     ],
 
-                    const Divider(height: 20),
+                    const Divider(height: 12),
 
                     Wrap(
                       spacing: 8,

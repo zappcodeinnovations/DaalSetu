@@ -89,6 +89,7 @@ class _BuyerRequestManagementViewState
 
   List<String> get _statuses => _isRequirement
       ? const [
+          'all',
           'open',
           'negotiation_in_progress',
           'fulfilled',
@@ -96,6 +97,7 @@ class _BuyerRequestManagementViewState
           'expired',
         ]
       : const [
+          'all',
           'requested',
           'negotiating',
           'seller_confirmed',
@@ -878,139 +880,254 @@ class _BuyerRequestManagementViewState
               ),
             ),
       child: GlassCard(
-        padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title.toString(),
-                  style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title.toString(),
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-              _statusBadge(status, theme),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            displayIdentifier,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.primary,
+                const SizedBox(width: 8),
+                _statusBadge(status, theme),
+              ],
             ),
-          ),
-          if (categoryStr.isNotEmpty || seller.toString().isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               [
+                displayIdentifier,
                 if (categoryStr.isNotEmpty) categoryStr,
                 if (seller.toString().isNotEmpty) 'Seller: $seller',
               ].join(' • '),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
+                color: theme.brightness == Brightness.dark
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF64748B),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          ],
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 14,
-            runSpacing: 5,
-            children: [
-              Text('Qty: $qty $unit', style: theme.textTheme.bodySmall),
-              if (price != null)
-                Text(
-                  '₹$price / ${item['price_unit'] ?? unit}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              if (bagCount != null && bagCount.toString().trim().isNotEmpty && bagCount.toString() != '0')
-                Text(
-                  '$bagCount Bags',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              if (quoteCount != null)
-                Text(
-                  '$quoteCount quotation(s)',
-                  style: theme.textTheme.bodySmall,
-                ),
-            ],
-          ),
-          if (formattedExpiry != null && formattedExpiry.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(
-                  Icons.schedule,
-                  size: 13,
-                  color: Colors.grey,
+                Expanded(
+                  child: _infoTile(
+                    theme,
+                    label: 'Quantity',
+                    value: '$qty $unit',
+                  ),
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  'Expiry: $formattedExpiry',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.grey,
-                    fontSize: 11,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _infoTile(
+                    theme,
+                    label: 'Target Price',
+                    value: price != null
+                        ? '₹$price / ${item['price_unit'] ?? unit}'
+                        : '—',
                   ),
                 ),
               ],
             ),
-          ],
-          const Divider(height: 22),
-          Wrap(
-            spacing: 4,
-            children: [
-              if (canEdit)
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.edit_outlined, size: 17),
-                  label: const Text('Edit'),
-                  onPressed: () async {
-                    try {
-                      final details = await BuyerServices.getBuyerRequirementDetails(item['id']);
-                      if (!mounted) return;
-                      final saved = await Get.to<bool>(() => EditBuyerRequirementView(requirement: details));
-                      if (saved == true && mounted) await _refreshVisibleRows();
-                    } catch (error) {
-                      AppSnackbar.showError(message: error.toString());
-                    }
-                  },
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _infoTile(
+                    theme,
+                    label: 'Quotations',
+                    value: '${quoteCount ?? 0} received',
+                  ),
                 ),
-              TextButton.icon(
-                onPressed: numericId == null
-                    ? null
-                    : () => Get.to(
-                        () => BuyerOfferDetailsView(
-                          offerId: numericId,
-                          preferBuyerOffer: !_isRequirement,
-                          preferBuyerRequirement: _isRequirement,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _infoTile(
+                    theme,
+                    label: 'Expires',
+                    value: (formattedExpiry != null && formattedExpiry.isNotEmpty)
+                        ? formattedExpiry.split(',').first.trim()
+                        : '—',
+                    icon: Icons.schedule,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                if (canEdit) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () async {
+                        try {
+                          final details = await BuyerServices.getBuyerRequirementDetails(item['id']);
+                          if (!mounted) return;
+                          final saved = await Get.to<bool>(() => EditBuyerRequirementView(requirement: details));
+                          if (saved == true && mounted) await _refreshVisibleRows();
+                        } catch (error) {
+                          AppSnackbar.showError(message: error.toString());
+                        }
+                      },
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        minimumSize: const Size(0, 36),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
                         ),
+                        side: BorderSide(
+                          color: theme.brightness == Brightness.dark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFCBD5E1),
+                        ),
+                        foregroundColor: theme.textTheme.bodyLarge?.color,
                       ),
-                icon: const Icon(Icons.visibility_outlined, size: 17),
-                label: const Text('Details'),
-              ),
-              TextButton.icon(
-                onPressed: () => _showHistory(item),
-                icon: const Icon(Icons.history_rounded, size: 17),
-                label: const Text('History'),
-              ),
-              if (canCancel)
-                OutlinedButton(
-                  onPressed: () => _cancelBuyerOffer(item),
-                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-                  child: const Text('Cancel'),
+                      child: const Text('Edit', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                if (status.toLowerCase().contains('negotiat') ||
+                    (int.tryParse('${quoteCount ?? 0}') ?? 0) > 0) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _showHistory(item),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        minimumSize: const Size(0, 36),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        side: BorderSide(
+                          color: theme.brightness == Brightness.dark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFCBD5E1),
+                        ),
+                        foregroundColor: theme.textTheme.bodyLarge?.color,
+                      ),
+                      child: const Text('History', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  flex: 2,
+                  child: TextButton(
+                    onPressed: numericId == null
+                        ? null
+                        : () => Get.to(
+                            () => BuyerOfferDetailsView(
+                              offerId: numericId,
+                              preferBuyerOffer: !_isRequirement,
+                              preferBuyerRequirement: _isRequirement,
+                            ),
+                          ),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      minimumSize: const Size(0, 36),
+                      backgroundColor: theme.brightness == Brightness.dark
+                          ? const Color(0xFFEA580C).withValues(alpha: 0.2)
+                          : const Color(0xFFFFEDD5),
+                      foregroundColor: theme.brightness == Brightness.dark
+                          ? const Color(0xFFFB923C)
+                          : const Color(0xFFC2410C),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    child: const Text('View Details', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  ),
                 ),
-              if (canClose)
-                TextButton(
-                  onPressed: () => _closeBuyerRequirement(item),
-                  style: TextButton.styleFrom(foregroundColor: Colors.red),
-                  child: const Text('Close'),
+              ],
+            ),
+            if (canCancel || canClose) ...[
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (canCancel)
+                    OutlinedButton(
+                      onPressed: () => _cancelBuyerOffer(item),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.red,
+                        minimumSize: const Size(0, 32),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: const Text('Cancel', style: TextStyle(fontSize: 12)),
+                    ),
+                  if (canClose) ...[
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () => _closeBuyerRequirement(item),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.red,
+                        minimumSize: const Size(0, 32),
+                      ),
+                      child: const Text('Close', style: TextStyle(fontSize: 12)),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+  );
+  }
+
+  Widget _infoTile(
+    ThemeData theme, {
+    required String label,
+    required String value,
+    IconData? icon,
+  }) {
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFFAF5F0),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 11,
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 13, color: theme.textTheme.bodyMedium?.color),
+                const SizedBox(width: 4),
+              ],
+              Expanded(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ),
             ],
           ),
         ],
       ),
-    ),
-  );
+    );
   }
 
   Widget _statusBadge(String status, ThemeData theme) {

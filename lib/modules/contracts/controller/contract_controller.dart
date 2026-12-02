@@ -55,6 +55,8 @@ class ContractController extends GetxController with RealtimeRefresh {
   void selectTab(String tab) {
     if (contractTab.value == tab) return;
     contractTab.value = tab;
+    contracts.clear();
+    isLoading.value = true;
     fetchContracts();
   }
 

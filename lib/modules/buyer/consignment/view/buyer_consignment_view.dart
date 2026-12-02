@@ -331,15 +331,37 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
           const SizedBox(height: 5),
           Text('Contract: $contract', style: theme.textTheme.bodySmall),
           const SizedBox(height: 10),
+          if ((item['buyer_name'] ?? item['buyer'] ?? '').toString().trim().isNotEmpty)
+            _line(
+              Icons.person_outline,
+              'Buyer: ${item['buyer_name'] ?? item['buyer']}',
+            ),
+          if ((item['seller_name'] ?? item['seller'] ?? '').toString().trim().isNotEmpty)
+            _line(
+              Icons.storefront_outlined,
+              'Seller: ${item['seller_name'] ?? item['seller']}',
+            ),
           _line(Icons.route_outlined, route.toString()),
           _line(
             Icons.inventory_2_outlined,
-            '${item['deal_quantity'] ?? '-'} ${item['quantity_unit'] ?? ''}',
+            '${item['deal_quantity'] ?? '-'} ${item['quantity_unit'] ?? ''}'
+            '${(item['bag_count'] ?? item['bags'] ?? item['required_bag_count']) != null ? ' • ${item['bag_count'] ?? item['bags'] ?? item['required_bag_count']} Bags' : ''}'
+            '${(item['packing_weight_kg'] ?? item['packing']) != null ? ' (${item['packing_weight_kg'] ?? item['packing']} kg)' : ''}',
           ),
+          if ((item['rate'] ?? item['deal_amount'] ?? item['price'] ?? '').toString().trim().isNotEmpty)
+            _line(
+              Icons.sell_outlined,
+              'Rate: ₹${item['rate'] ?? item['deal_amount'] ?? item['price']}/${item['quantity_unit'] ?? 'QTL'}',
+            ),
           _line(
             Icons.currency_rupee_rounded,
             'Trade value: ${_formatTradeValue(item['trade_value'])}',
           ),
+          if ((item['delivery_date'] ?? item['expected_delivery_date'] ?? '').toString().trim().isNotEmpty)
+            _line(
+              Icons.calendar_today_outlined,
+              'Delivery Date: ${item['delivery_date'] ?? item['expected_delivery_date']}',
+            ),
           if ((item['assigned_transporter'] ?? '').toString().isNotEmpty)
             _line(
               Icons.local_shipping_outlined,

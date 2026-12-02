@@ -29,30 +29,85 @@ class DashboardPeriodBar extends StatelessWidget {
       valueListenable: DashboardFilter.current,
       builder: (context, value, _) {
         final color = theme.colorScheme.primary;
+        final isDark = theme.brightness == Brightness.dark;
         return Container(
           margin: margin ?? const EdgeInsets.only(bottom: 14),
-          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+          padding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
           decoration: BoxDecoration(
             color: theme.cardColor,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: value.isActive ? color.withValues(alpha: 0.6) : theme.dividerColor.withValues(alpha: 0.5)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: value.isActive
+                  ? color.withValues(alpha: 0.6)
+                  : (isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0)),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
           child: Row(
             children: [
               Icon(Icons.calendar_month_outlined, size: 20, color: color),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Period', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
-                    Text(
-                      value.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ],
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.centerLeft,
+                  child: value.label.length > 14
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Period:',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontSize: 11.5,
+                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                value.label,
+                                maxLines: 1,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Text(
+                              'Period: ',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontSize: 13,
+                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                value.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ),
               if (value.isActive)
@@ -64,7 +119,15 @@ class DashboardPeriodBar extends StatelessWidget {
                     onChanged();
                   },
                 ),
-              TextButton(onPressed: () => _open(context), child: const Text('Change')),
+              TextButton(
+                onPressed: () => _open(context),
+                style: TextButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                ),
+                child: const Text('Change'),
+              ),
             ],
           ),
         );
@@ -190,17 +253,6 @@ class _PeriodSheet extends StatelessWidget {
                 chip('All time', DashboardFilterValue.none, selected: !current.isActive),
                 for (final entry in DashboardFilterValue.quickRanges.entries)
                   chip(entry.value, DashboardFilterValue(period: entry.key), selected: current.period == entry.key),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text('A month', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final month in _recentMonths)
-                  chip(DashboardFilterValue(month: month).label, DashboardFilterValue(month: month), selected: current.month == month),
               ],
             ),
             const SizedBox(height: 18),

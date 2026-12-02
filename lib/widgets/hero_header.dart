@@ -33,9 +33,9 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
     if (preferredHeight != null) {
       return Size.fromHeight(preferredHeight!);
     }
-    double height = kToolbarHeight + 8 + bottomSpacing;
+    double height = kToolbarHeight + (bottom != null ? 0 : 12);
     if (subtitle != null) {
-      height += 84;
+      height += 22;
     }
     if (bottom != null) {
       final bottomH = bottom is PreferredSizeWidget
@@ -50,14 +50,7 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
 
-    return AppBar(
-      automaticallyImplyLeading: false,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      toolbarHeight: preferredSize.height,
-      flexibleSpace: Container(
+    return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -69,10 +62,6 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(28),
-          bottomRight: Radius.circular(28),
-        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFFE65100).withValues(alpha: 0.25),
@@ -82,10 +71,10 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       padding: EdgeInsets.only(
-        top: topPadding + 8,
-        left: 16,
-        right: 16,
-        bottom: bottomSpacing,
+        top: topPadding + 6,
+        left: 4,
+        right: 12,
+        bottom: bottom != null ? 0 : 12,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,6 +94,8 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
                 // A pushed screen that did not bring its own back arrow still gets one (iPhone has no back key).
                 IconButton(
                   tooltip: 'Back',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
@@ -112,7 +103,7 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
                 const SizedBox(width: 40),
               if (titleWidget != null)
                 Expanded(child: titleWidget!)
-              else if (title != null && subtitle == null)
+              else if (title != null)
                 Expanded(
                   child: Align(
                     alignment: centerTitle ? Alignment.center : Alignment.centerLeft,
@@ -143,37 +134,18 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (title != null)
-                    Text(
-                      title!,
-                      style: GoogleFonts.poppins(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        letterSpacing: -0.3,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle!,
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white.withValues(alpha: 0.92),
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              child: Text(
+                subtitle!,
+                style: GoogleFonts.inter(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white.withValues(alpha: 0.92),
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -196,7 +168,6 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
           ],
         ],
       ),
-    ),
-  );
-}
+    );
+  }
 }

@@ -63,7 +63,7 @@ class AdminDrawer extends StatelessWidget {
 
     return Drawer(
       backgroundColor: theme.scaffoldBackgroundColor,
-      width: widthFor(context),
+      width: 265,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(22)),
       ),
@@ -576,71 +576,12 @@ class AdminDrawer extends StatelessWidget {
           ],
         ),
 
-        // ── 2. Marketplace & Offers ─────────────────────────────
+        // ── 2. Offers & Requirements ────────────────────────────
         _buyerSectionHeader(
-            context, 'MARKETPLACE & OFFERS', Icons.storefront_outlined),
-        Obx(() {
-          final isExpanded = controller.offersExpanded.value;
-          return _buyerCardGroup(
-            context,
-            children: [
-              Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: controller.toggleOffers,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 8),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF7ED),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.layers_rounded,
-                            size: 19,
-                            color: Color(0xFFEA580C),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Offers & Requirements',
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? const Color(0xFFF1F5F9)
-                                  : const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          isExpanded
-                              ? Icons.expand_less_rounded
-                              : Icons.expand_more_rounded,
-                          color: Theme.of(context).iconTheme.color,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              AnimatedCrossFade(
-                duration: const Duration(milliseconds: 180),
-                crossFadeState: isExpanded
-                    ? CrossFadeState.showFirst
-                    : CrossFadeState.showSecond,
-                firstChild: Column(
-                  children: [
-                    _buyerDivider(context),
+            context, 'OFFERS & REQUIREMENTS', Icons.storefront_outlined),
+        _buyerCardGroup(
+          context,
+          children: [
                     _buyerMenuItem(
                       context: context,
                       key: 'offers',
@@ -675,7 +616,7 @@ class AdminDrawer extends StatelessWidget {
                     _buyerMenuItem(
                       context: context,
                       key: 'buyer_requirements',
-                      title: 'Buyer Requirements',
+                      title: 'My Requirements',
                       icon: Icons.assignment_outlined,
                       iconColor: const Color(0xFF4F46E5),
                       iconBgColor: const Color(0xFFEEF2FF),
@@ -684,13 +625,8 @@ class AdminDrawer extends StatelessWidget {
                             wrapInScaffold: true,
                           )),
                     ),
-                  ],
-                ),
-                secondChild: const SizedBox(width: double.infinity),
-              ),
-            ],
-          );
-        }),
+          ],
+        ),
 
         // ── 3. Deals & Logistics ────────────────────────────────
         _buyerSectionHeader(
@@ -820,21 +756,116 @@ class AdminDrawer extends StatelessWidget {
   }
 
   Future<void> _logout() async {
-    Get.defaultDialog(
-      title: "Log Out",
-      middleText: "Do you want to log out?",
-      actions: confirmActions(
-        confirmText: "OK",
-        cancelText: "NO",
-        color: Get.theme.colorScheme.error,
-        onConfirm: () async {
-          Get.back();
-          await AppPreferences.logout();
-          if (Get.isRegistered<RealtimeNotificationService>()) {
-            RealtimeNotificationService.to.clearOnLogout();
-          }
-          Get.offAllNamed(AppRoutes.login);
-        },
+    final theme = Get.theme;
+    final isDark = theme.brightness == Brightness.dark;
+    Get.dialog(
+      Dialog(
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide.none,
+        ),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.logout_rounded,
+                  color: Color(0xFFEF4444),
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                "Log Out",
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                "Are you sure you want to log out of your account?",
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Get.back(),
+                      style: TextButton.styleFrom(
+                        backgroundColor: isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFF1F5F9),
+                        foregroundColor:
+                            isDark ? Colors.white : const Color(0xFF0F172A),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          "Stay Logged In",
+                          style: GoogleFonts.inter(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        Get.back();
+                        await AppPreferences.logout();
+                        if (Get.isRegistered<RealtimeNotificationService>()) {
+                          RealtimeNotificationService.to.clearOnLogout();
+                        }
+                        Get.offAllNamed(AppRoutes.login);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFF4D3D),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
+                      child: Text(
+                        "Log Out",
+                        style: GoogleFonts.inter(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

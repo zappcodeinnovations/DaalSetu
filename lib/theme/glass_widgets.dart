@@ -292,6 +292,7 @@ class GlassTextField extends StatelessWidget {
     final borderCol = isDark ? AppTheme.borderColor : AppTheme.borderLight;
     final isTenDigitNumberField =
         keyboardType == TextInputType.number || keyboardType == TextInputType.phone;
+    final radius = (maxLines == 1 && (minLines == null || minLines == 1)) ? 50.0 : 16.0;
 
     return TextFormField(
       controller: controller,
@@ -321,7 +322,8 @@ class GlassTextField extends StatelessWidget {
             : null,
         suffixIcon: suffixIcon,
         counterText: isTenDigitNumberField ? '' : null,
-        contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 11, horizontal: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: borderCol),

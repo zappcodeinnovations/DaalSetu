@@ -382,12 +382,6 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                     runSpacing: 10,
                     children: controller.statusOptions.map((status) {
                       final isSelected = tempStatus == status;
-                      Color statusColor = theme.colorScheme.primary;
-                      if (status == "Delivered") statusColor = Colors.green;
-                      if (status == "Dispatched") statusColor = Colors.blue;
-                      if (status == "Cancelled") statusColor = Colors.red;
-                      if (status == "Draft") statusColor = Colors.grey;
-
                       return InkWell(
                         onTap: () {
                           setState(() {
@@ -400,7 +394,7 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? (status == "All Statuses" ? theme.colorScheme.primary : statusColor)
+                                ? theme.colorScheme.primary
                                 : theme.cardColor,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
@@ -409,22 +403,13 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                                   : theme.dividerColor.withValues(alpha: 0.6),
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isSelected) ...[
-                                const Icon(Icons.check, size: 14, color: Colors.white),
-                                const SizedBox(width: 6),
-                              ],
-                              Text(
-                                status,
-                                style: GoogleFonts.inter(
-                                  fontSize: 13,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                  color: isSelected ? Colors.white : theme.textTheme.bodyMedium?.color,
-                                ),
-                              ),
-                            ],
+                          child: Text(
+                            status,
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              color: isSelected ? Colors.white : theme.textTheme.bodyMedium?.color,
+                            ),
                           ),
                         ),
                       );
@@ -434,7 +419,6 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        flex: 2,
                         child: ElevatedButton(
                           onPressed: () {
                             Navigator.pop(ctx);
