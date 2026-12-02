@@ -398,7 +398,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTextField(titleController, "Requirement Title (e.g. Need Toor Dal)", IconlyLight.edit),
+                  _buildTextField(titleController, "Need 500 bags of Chana Dal", IconlyLight.edit),
                   const SizedBox(height: 16),
                   _buildTextField(descriptionController, "Description (Optional)", Icons.description_outlined, maxLines: 3),
                   const SizedBox(height: 16),
