@@ -50,14 +50,7 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
 
-    return AppBar(
-      automaticallyImplyLeading: false,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      toolbarHeight: preferredSize.height,
-      flexibleSpace: Container(
+    return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
