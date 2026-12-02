@@ -100,34 +100,41 @@ class SellerCounterOfferDialog {
         confirmText: "SEND COUNTER",
         color: Colors.amber.shade700,
         onConfirm: () {
-        final priceText = priceCtrl.text.trim();
-        final qtyText = qtyCtrl.text.trim();
-        final bagText = bagCtrl.text.trim();
-        final weightText = weightCtrl.text.trim();
-        if (priceText.isEmpty && qtyText.isEmpty && bagText.isEmpty && deliveryFrom == null) {
-          SellerUi.error(
-            "Please enter a Counter Price, Quantity, Packing details or Delivery Period.",
+          final priceText = priceCtrl.text.trim();
+          final qtyText = qtyCtrl.text.trim();
+          final bagText = bagCtrl.text.trim();
+          final weightText = weightCtrl.text.trim();
+          if (priceText.isEmpty &&
+              qtyText.isEmpty &&
+              bagText.isEmpty &&
+              deliveryFrom == null) {
+            SellerUi.error(
+              "Please enter a Counter Price, Quantity, Packing details or Delivery Period.",
+            );
+            return;
+          }
+          if ((bagText.isNotEmpty && weightText.isEmpty) ||
+              (weightText.isNotEmpty && bagText.isEmpty)) {
+            SellerUi.error(
+              "Seller packing changes require both Bags and Packing Weight.",
+            );
+            return;
+          }
+          Get.back();
+          controller.sendCounterOffer(
+            interestId: interest.id!,
+            counterPrice: priceText,
+            counterQuantity: qtyText,
+            counterBagCount: int.tryParse(bagText),
+            counterPackingWeightKg: weightText.isNotEmpty ? weightText : null,
+            counterDeliveryFrom: deliveryFrom == null
+                ? null
+                : DeliveryPeriodPicker.apiDate(deliveryFrom!),
+            counterDeliveryTo: deliveryFrom == null
+                ? null
+                : DeliveryPeriodPicker.apiDate(deliveryTo ?? deliveryFrom!),
           );
-          return;
-        }
-        if ((bagText.isNotEmpty && weightText.isEmpty) ||
-            (weightText.isNotEmpty && bagText.isEmpty)) {
-          SellerUi.error(
-            "Seller packing changes require both Bags and Packing Weight.",
-          );
-          return;
-        }
-        Get.back();
-        controller.sendCounterOffer(
-          interestId: interest.id!,
-          counterPrice: priceText,
-          counterQuantity: qtyText,
-          counterBagCount: int.tryParse(bagText),
-          counterPackingWeightKg: weightText.isNotEmpty ? weightText : null,
-          counterDeliveryFrom: deliveryFrom == null ? null : DeliveryPeriodPicker.apiDate(deliveryFrom!),
-          counterDeliveryTo: deliveryFrom == null ? null : DeliveryPeriodPicker.apiDate(deliveryTo ?? deliveryFrom!),
-        );
-      },
+        },
         cancelText: "CANCEL",
       ),
     );

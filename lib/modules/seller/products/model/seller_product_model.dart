@@ -129,7 +129,8 @@ class SellerProductModel {
     }
     final desc = (json['description'] ?? '').toString();
     final lowerDesc = desc.toLowerCase();
-    final isBuyerOfferFlag = json['is_buyer_offer'] == true ||
+    final isBuyerOfferFlag =
+        json['is_buyer_offer'] == true ||
         json['is_buyer_requirement'] == true ||
         json['offer_type']?.toString().toLowerCase() == 'buyer' ||
         lowerDesc.startsWith('created from buyer request') ||
@@ -166,11 +167,14 @@ class SellerProductModel {
       isActive: json['is_active'] is bool
           ? json['is_active'] as bool
           : (json['is_active'] == 1 ||
-             json['is_active'] == '1' ||
-             json['is_active'] == 'true' ||
-             json['is_active'] == true ||
-             ((json['is_active'] == null) && (json['status'] ?? 'active') == 'active')),
-      isExpired: json['is_expired'] == true || _expiryPassed(json['deal_expiry_datetime']),
+                json['is_active'] == '1' ||
+                json['is_active'] == 'true' ||
+                json['is_active'] == true ||
+                ((json['is_active'] == null) &&
+                    (json['status'] ?? 'active') == 'active')),
+      isExpired:
+          json['is_expired'] == true ||
+          _expiryPassed(json['deal_expiry_datetime']),
       interestCount:
           int.tryParse(
             '${json['interested_count'] ?? json['interest_count'] ?? 0}',
@@ -190,8 +194,12 @@ class SellerProductModel {
           DateTime.tryParse(json['created_at']?.toString() ?? '') ??
           DateTime.now(),
       isBuyerOffer: isBuyerOfferFlag,
-      quantity: (json['remaining_quantity'] ?? json['available_quantity'] ?? json['original_quantity'] ?? '')
-          .toString(),
+      quantity:
+          (json['remaining_quantity'] ??
+                  json['available_quantity'] ??
+                  json['original_quantity'] ??
+                  '')
+              .toString(),
       quantityUnit: (json['quantity_unit'] ?? 'qtl').toString(),
     );
   }

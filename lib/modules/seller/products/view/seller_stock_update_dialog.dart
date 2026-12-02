@@ -54,11 +54,11 @@ class SellerStockUpdateDialog {
 
     const fieldGap = SizedBox(height: 14);
     InputDecoration field(String label) => InputDecoration(
-          labelText: label,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        );
+      labelText: label,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+    );
 
     // Own Dialog instead of Get.defaultDialog: even padding around the title,
     // full-width fields and two equal action buttons (QA spacing/alignment).
@@ -85,7 +85,10 @@ class SellerStockUpdateDialog {
                       "Current stock: $currentStock",
                       key: const Key('stock-current'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 20),
@@ -95,9 +98,18 @@ class SellerStockUpdateDialog {
                     isExpanded: true,
                     decoration: field("Operation"),
                     items: const [
-                      DropdownMenuItem(value: 'add', child: Text("Increase Stock")),
-                      DropdownMenuItem(value: 'subtract', child: Text("Decrease Stock")),
-                      DropdownMenuItem(value: 'set', child: Text("Replace Quantity & Unit")),
+                      DropdownMenuItem(
+                        value: 'add',
+                        child: Text("Increase Stock"),
+                      ),
+                      DropdownMenuItem(
+                        value: 'subtract',
+                        child: Text("Decrease Stock"),
+                      ),
+                      DropdownMenuItem(
+                        value: 'set',
+                        child: Text("Replace Quantity & Unit"),
+                      ),
                     ],
                     onChanged: (val) => setState(() => selectedOp = val!),
                   ),
@@ -108,7 +120,10 @@ class SellerStockUpdateDialog {
                     isExpanded: true,
                     decoration: field("Enter As"),
                     items: const [
-                      DropdownMenuItem(value: 'quantity', child: Text("Quantity")),
+                      DropdownMenuItem(
+                        value: 'quantity',
+                        child: Text("Quantity"),
+                      ),
                       DropdownMenuItem(value: 'bag_count', child: Text("Bags")),
                     ],
                     onChanged: (val) => setState(() => selectedMode = val!),
@@ -121,10 +136,20 @@ class SellerStockUpdateDialog {
                         child: TextField(
                           key: const Key('stock-value'),
                           controller: qtyCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           maxLength: 12,
-                          buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-                          decoration: field(selectedMode == 'bag_count' ? "Bags" : "Quantity"),
+                          buildCounter:
+                              (
+                                _, {
+                                required currentLength,
+                                required isFocused,
+                                maxLength,
+                              }) => null,
+                          decoration: field(
+                            selectedMode == 'bag_count' ? "Bags" : "Quantity",
+                          ),
                         ),
                       ),
                       if (selectedMode == 'quantity') ...[
@@ -137,11 +162,18 @@ class SellerStockUpdateDialog {
                             isExpanded: true,
                             decoration: field("Unit"),
                             items: const [
-                              DropdownMenuItem(value: 'qtl', child: Text("QTL")),
+                              DropdownMenuItem(
+                                value: 'qtl',
+                                child: Text("QTL"),
+                              ),
                               DropdownMenuItem(value: 'kg', child: Text("KG")),
-                              DropdownMenuItem(value: 'ton', child: Text("TON")),
+                              DropdownMenuItem(
+                                value: 'ton',
+                                child: Text("TON"),
+                              ),
                             ],
-                            onChanged: (val) => setState(() => selectedUnit = val!),
+                            onChanged: (val) =>
+                                setState(() => selectedUnit = val!),
                           ),
                         ),
                       ],
@@ -152,8 +184,8 @@ class SellerStockUpdateDialog {
                     selectedOp == 'set'
                         ? "The quantity and unit you enter replace the current stock (nothing is added)."
                         : selectedOp == 'add'
-                            ? "Added to the current stock (another unit is converted)."
-                            : "Taken from the current stock (another unit is converted).",
+                        ? "Added to the current stock (another unit is converted)."
+                        : "Taken from the current stock (another unit is converted).",
                     key: const Key('stock-hint'),
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
@@ -169,11 +201,15 @@ class SellerStockUpdateDialog {
                           child: ElevatedButton(
                             onPressed: submit,
                             style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               backgroundColor: Colors.amber.shade700,
                               foregroundColor: Colors.white,
                               elevation: 0,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             child: const _OneLine("UPDATE STOCK"),
                           ),
@@ -183,10 +219,14 @@ class SellerStockUpdateDialog {
                           child: OutlinedButton(
                             onPressed: Get.back,
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               foregroundColor: Colors.amber.shade800,
                               side: BorderSide(color: Colors.amber.shade700),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             child: const _OneLine("CANCEL"),
                           ),

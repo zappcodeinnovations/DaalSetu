@@ -68,7 +68,11 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(mediaType == 'Image' ? 'Image limit reached' : '$mediaType already uploaded'),
+        title: Text(
+          mediaType == 'Image'
+              ? 'Image limit reached'
+              : '$mediaType already uploaded',
+        ),
         content: Text(
           mediaType == 'Image'
               ? 'You can upload up to $maxOfferImages images per offer. Delete an image first to add another.'
@@ -115,7 +119,10 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                       Expanded(
                         child: Text(
                           'Product Image',
-                          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       IconButton(
@@ -169,7 +176,11 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
           title: "Media Gallery",
           subtitle: "Product images & videos gallery",
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
             onPressed: () => goBackOrHome(context),
           ),
           bottom: TabBar(
@@ -177,7 +188,10 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
             indicatorWeight: 3,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
-            labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13),
+            labelStyle: GoogleFonts.poppins(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
             tabs: const [
               Tab(icon: Icon(IconlyLight.image), text: "Images"),
               Tab(icon: Icon(IconlyLight.video), text: "Videos"),
@@ -224,7 +238,9 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                                       decoration: BoxDecoration(
                                         color: theme.cardColor,
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: theme.dividerColor),
+                                        border: Border.all(
+                                          color: theme.dividerColor,
+                                        ),
                                       ),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(11),
@@ -255,7 +271,8 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                                     child: InkWell(
                                       key: Key('media-delete-image-${item.id}'),
                                       customBorder: const CircleBorder(),
-                                      onTap: () => controller.deleteImage(item.id!),
+                                      onTap: () =>
+                                          controller.deleteImage(item.id!),
                                       child: const Padding(
                                         padding: EdgeInsets.all(7),
                                         child: Icon(
@@ -304,13 +321,20 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                           gradient: controller.isUploading.value
                               ? null
                               : const LinearGradient(
-                                  colors: [Color(0xFFFF9800), Color(0xFFF57C00)],
+                                  colors: [
+                                    Color(0xFFFF9800),
+                                    Color(0xFFF57C00),
+                                  ],
                                 ),
-                          color: controller.isUploading.value ? Colors.grey : null,
+                          color: controller.isUploading.value
+                              ? Colors.grey
+                              : null,
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF9800).withValues(alpha: 0.35),
+                              color: const Color(
+                                0xFFFF9800,
+                              ).withValues(alpha: 0.35),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -324,13 +348,17 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                           onPressed: controller.isUploading.value
                               ? null
                               : () async {
-                                  final room = maxOfferImages - controller.imagesList.length;
+                                  final room =
+                                      maxOfferImages -
+                                      controller.imagesList.length;
                                   if (room <= 0) {
                                     _showLimitMessage(context, 'Image');
                                     return;
                                   }
                                   // Multi-select, up to 10 images per offer.
-                                  final picked = await pickOfferImages(room: room);
+                                  final picked = await pickOfferImages(
+                                    room: room,
+                                  );
                                   if (picked.isNotEmpty) {
                                     controller.uploadImages(picked);
                                   }
@@ -344,12 +372,18 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Icon(Icons.add_a_photo, color: Colors.white),
+                              : const Icon(
+                                  Icons.add_a_photo,
+                                  color: Colors.white,
+                                ),
                           label: Text(
                             controller.isUploading.value
                                 ? "Uploading..."
                                 : "Upload Image",
-                            style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -402,13 +436,20 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                           gradient: controller.isUploading.value
                               ? null
                               : const LinearGradient(
-                                  colors: [Color(0xFFFF9800), Color(0xFFF57C00)],
+                                  colors: [
+                                    Color(0xFFFF9800),
+                                    Color(0xFFF57C00),
+                                  ],
                                 ),
-                          color: controller.isUploading.value ? Colors.grey : null,
+                          color: controller.isUploading.value
+                              ? Colors.grey
+                              : null,
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF9800).withValues(alpha: 0.35),
+                              color: const Color(
+                                0xFFFF9800,
+                              ).withValues(alpha: 0.35),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -450,7 +491,10 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                             controller.isUploading.value
                                 ? "Uploading..."
                                 : "Upload Video",
-                            style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),

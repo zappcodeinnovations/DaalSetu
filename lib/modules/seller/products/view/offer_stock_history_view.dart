@@ -9,7 +9,11 @@ import 'package:daalsetu/widgets/back_navigation.dart';
 class OfferStockHistoryView extends StatefulWidget {
   final int productId;
   final String title;
-  const OfferStockHistoryView({super.key, required this.productId, required this.title});
+  const OfferStockHistoryView({
+    super.key,
+    required this.productId,
+    required this.title,
+  });
 
   @override
   State<OfferStockHistoryView> createState() => _OfferStockHistoryViewState();
@@ -32,12 +36,18 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
     if (reset) _page = 1;
     setState(() => _loading = true);
     try {
-      final data = await SellerServices.getOfferStockHistory(widget.productId, page: _page);
-      final results = (data['results'] as List? ?? []).whereType<Map<String, dynamic>>();
+      final data = await SellerServices.getOfferStockHistory(
+        widget.productId,
+        page: _page,
+      );
+      final results = (data['results'] as List? ?? [])
+          .whereType<Map<String, dynamic>>();
       setState(() {
         if (reset) _rows.clear();
         _rows.addAll(results);
-        _product = data['product'] is Map<String, dynamic> ? data['product'] : _product;
+        _product = data['product'] is Map<String, dynamic>
+            ? data['product']
+            : _product;
         _hasNext = data['pagination']?['has_next'] == true;
       });
     } catch (e) {
@@ -59,7 +69,11 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
         title: "Stock History",
         subtitle: "Inventory movement & bag ledger",
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => goBackOrHome(context),
         ),
         trailing: IconButton(
@@ -72,9 +86,14 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
         color: SellerUi.primary,
         onRefresh: () => _load(reset: true),
         child: _loading && _rows.isEmpty
-            ? const Center(child: CircularProgressIndicator(color: SellerUi.primary))
+            ? const Center(
+                child: CircularProgressIndicator(color: SellerUi.primary),
+              )
             : ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 children: [
                   Container(
                     margin: const EdgeInsets.only(bottom: 16),
@@ -82,12 +101,16 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                       color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: isDark ? const Color(0xFF333333) : const Color(0xFFFFE0B2),
+                        color: isDark
+                            ? const Color(0xFF333333)
+                            : const Color(0xFFFFE0B2),
                         width: 1.2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: isDark ? Colors.black26 : Colors.black.withValues(alpha: 0.04),
+                          color: isDark
+                              ? Colors.black26
+                              : Colors.black.withValues(alpha: 0.04),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -112,7 +135,10 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                               Expanded(
                                 child: Text(
                                   widget.title,
-                                  style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -122,12 +148,19 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                           const Divider(height: 20),
                           SellerUi.infoRow(
                             "Current Stock",
-                            product == null ? null : "${product['current_stock']} ${product['quantity_unit'] ?? ''}",
+                            product == null
+                                ? null
+                                : "${product['current_stock']} ${product['quantity_unit'] ?? ''}",
                           ),
-                          SellerUi.infoRow("Remaining Bags", product?['remaining_bag_count']?.toString()),
+                          SellerUi.infoRow(
+                            "Remaining Bags",
+                            product?['remaining_bag_count']?.toString(),
+                          ),
                           SellerUi.infoRow(
                             "Packing Weight",
-                            product?['packing_weight_kg'] == null ? null : "${product!['packing_weight_kg']} kg",
+                            product?['packing_weight_kg'] == null
+                                ? null
+                                : "${product!['packing_weight_kg']} kg",
                           ),
                         ],
                       ),
@@ -137,7 +170,12 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                     Padding(
                       padding: const EdgeInsets.only(top: 40),
                       child: Center(
-                        child: Text("No stock changes recorded yet", style: GoogleFonts.poppins(color: Colors.grey.shade600)),
+                        child: Text(
+                          "No stock changes recorded yet",
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
                       ),
                     ),
                   ..._rows.map(_historyCard),
@@ -153,7 +191,10 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                                   _load();
                                 },
                           icon: const Icon(Icons.expand_more_rounded),
-                          label: const Text("Load More Logs", style: TextStyle(fontWeight: FontWeight.bold)),
+                          label: const Text(
+                            "Load More Logs",
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
                     ),
@@ -166,9 +207,14 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
   Widget _historyCard(Map<String, dynamic> row) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final change = row['quantity_change_display']?.toString() ?? row['quantity_change']?.toString() ?? '';
+    final change =
+        row['quantity_change_display']?.toString() ??
+        row['quantity_change']?.toString() ??
+        '';
     final isIncrease = !change.trim().startsWith('-');
-    final badgeColor = isIncrease ? const Color(0xFF2E7D32) : const Color(0xFFD32F2F);
+    final badgeColor = isIncrease
+        ? const Color(0xFF2E7D32)
+        : const Color(0xFFD32F2F);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -181,7 +227,9 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
         ),
         boxShadow: [
           BoxShadow(
-            color: isDark ? Colors.black26 : Colors.black.withValues(alpha: 0.03),
+            color: isDark
+                ? Colors.black26
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -209,30 +257,55 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    row['action_label']?.toString() ?? row['action_type']?.toString() ?? '-',
-                    style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14),
+                    row['action_label']?.toString() ??
+                        row['action_type']?.toString() ??
+                        '-',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: badgeColor.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     change,
-                    style: TextStyle(fontWeight: FontWeight.bold, color: badgeColor, fontSize: 13),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: badgeColor,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            SellerUi.infoRow("Stock", "${row['previous_stock']} → ${row['updated_stock']} ${row['quantity_unit'] ?? ''}"),
-            if (row['previous_bag_count'] != null || row['updated_bag_count'] != null)
-              SellerUi.infoRow("Bags", "${row['previous_bag_count'] ?? '-'} → ${row['updated_bag_count'] ?? '-'}"),
+            SellerUi.infoRow(
+              "Stock",
+              "${row['previous_stock']} → ${row['updated_stock']} ${row['quantity_unit'] ?? ''}",
+            ),
+            if (row['previous_bag_count'] != null ||
+                row['updated_bag_count'] != null)
+              SellerUi.infoRow(
+                "Bags",
+                "${row['previous_bag_count'] ?? '-'} → ${row['updated_bag_count'] ?? '-'}",
+              ),
             SellerUi.infoRow("By", row['performed_by']?['name']?.toString()),
-            SellerUi.infoRow("When", row['created_at_display']?.toString() ?? SellerUi.date(row['created_at'])),
+            SellerUi.infoRow(
+              "When",
+              row['created_at_display']?.toString() ??
+                  SellerUi.date(row['created_at']),
+            ),
           ],
         ),
       ),

@@ -24,7 +24,8 @@ class SellerProductView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
-    onRefresh: () => Get.find<SellerProductController>().fetchProducts(silent: true),
+    onRefresh: () =>
+        Get.find<SellerProductController>().fetchProducts(silent: true),
     child: _buildPageContent(context),
   );
 
@@ -50,17 +51,29 @@ class SellerProductView extends StatelessWidget {
             IconButton(
               tooltip: 'Notifications',
               onPressed: () => Get.toNamed(AppRoutes.sellerNotifications),
-              icon: const Icon(IconlyLight.notification, color: Colors.white, size: 22),
+              icon: const Icon(
+                IconlyLight.notification,
+                color: Colors.white,
+                size: 22,
+              ),
             ),
             IconButton(
               tooltip: 'Share offers',
               onPressed: controller.shareProducts,
-              icon: const Icon(Icons.share_outlined, color: Colors.white, size: 20),
+              icon: const Icon(
+                Icons.share_outlined,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
             IconButton(
               tooltip: 'Download offers',
               onPressed: controller.exportProducts,
-              icon: const Icon(IconlyLight.download, color: Colors.white, size: 20),
+              icon: const Icon(
+                IconlyLight.download,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
           ],
         ),
@@ -107,11 +120,7 @@ class SellerProductView extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [
-                Color(0xFFE65100),
-                Color(0xFFF57C00),
-                Color(0xFFFFA000),
-              ],
+              colors: [Color(0xFFE65100), Color(0xFFF57C00), Color(0xFFFFA000)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -161,7 +170,8 @@ class SellerProductView extends StatelessWidget {
     final status = _statusPresentation(product);
     final cardRadius = BorderRadius.circular(18);
     final categoryBrand = _categoryBrandLabel(product);
-    final created = '${product.createdAt.day.toString().padLeft(2, '0')} '
+    final created =
+        '${product.createdAt.day.toString().padLeft(2, '0')} '
         '${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][product.createdAt.month - 1]} '
         '${product.createdAt.year}';
 
@@ -219,10 +229,14 @@ class SellerProductView extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : const Color(0xFFF8FAFC),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0),
                         ),
                       ),
                       child: Stack(
@@ -236,17 +250,26 @@ class SellerProductView extends StatelessWidget {
                                     fit: BoxFit.cover,
                                     fallback: product.videoUrls.isNotEmpty
                                         ? const Center(
-                                            child: Icon(IconlyLight.video, color: primaryColor, size: 24),
+                                            child: Icon(
+                                              IconlyLight.video,
+                                              color: primaryColor,
+                                              size: 24,
+                                            ),
                                           )
                                         : const OfferNoMedia(),
                                   )
                                 : (product.videoUrls.isNotEmpty
                                       ? const Center(
-                                          child: Icon(IconlyLight.video, color: primaryColor, size: 24),
+                                          child: Icon(
+                                            IconlyLight.video,
+                                            color: primaryColor,
+                                            size: 24,
+                                          ),
                                         )
                                       : const OfferNoMedia()),
                           ),
-                          if (product.imageUrls.isNotEmpty && product.videoUrls.isNotEmpty)
+                          if (product.imageUrls.isNotEmpty &&
+                              product.videoUrls.isNotEmpty)
                             Positioned(
                               right: 2,
                               bottom: 2,
@@ -256,7 +279,11 @@ class SellerProductView extends StatelessWidget {
                                   color: Colors.black.withValues(alpha: 0.65),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.play_arrow_rounded, size: 10, color: Colors.white),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: 10,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                         ],
@@ -280,7 +307,9 @@ class SellerProductView extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
                               ),
                             ),
                           ),
@@ -288,15 +317,23 @@ class SellerProductView extends StatelessWidget {
                           OfferHeartBadge(count: '${product.interestCount}'),
                           PopupMenuButton<String>(
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 28, minHeight: 24),
-                            icon: Icon(Icons.more_vert, size: 18, color: theme.iconTheme.color),
+                            constraints: const BoxConstraints(
+                              minWidth: 28,
+                              minHeight: 24,
+                            ),
+                            icon: Icon(
+                              Icons.more_vert,
+                              size: 18,
+                              color: theme.iconTheme.color,
+                            ),
                             onSelected: (value) async {
                               switch (value) {
                                 case 'edit':
                                   final updated = await Get.to(
                                     () => EditOfferView(productId: product.id),
                                   );
-                                  if (updated == true) controller.fetchProducts();
+                                  if (updated == true)
+                                    controller.fetchProducts();
                                   break;
                                 case 'toggle':
                                   controller.toggleOffer(product);
@@ -315,10 +352,15 @@ class SellerProductView extends StatelessWidget {
                               }
                             },
                             itemBuilder: (context) => [
-                              const PopupMenuItem(value: 'edit', child: Text("Edit Offer")),
+                              const PopupMenuItem(
+                                value: 'edit',
+                                child: Text("Edit Offer"),
+                              ),
                               PopupMenuItem(
                                 value: 'toggle',
-                                child: Text(product.isActive ? "Deactivate" : "Activate"),
+                                child: Text(
+                                  product.isActive ? "Deactivate" : "Activate",
+                                ),
                               ),
                               const PopupMenuItem(
                                 value: 'history',
@@ -326,7 +368,10 @@ class SellerProductView extends StatelessWidget {
                               ),
                               const PopupMenuItem(
                                 value: 'delete',
-                                child: Text("Delete", style: TextStyle(color: Colors.red)),
+                                child: Text(
+                                  "Delete",
+                                  style: TextStyle(color: Colors.red),
+                                ),
                               ),
                             ],
                           ),
@@ -335,7 +380,10 @@ class SellerProductView extends StatelessWidget {
                       const SizedBox(height: 3),
                       Row(
                         children: [
-                          OfferStatusBadge(label: status.label, color: status.color),
+                          OfferStatusBadge(
+                            label: status.label,
+                            color: status.color,
+                          ),
                           if (categoryBrand.isNotEmpty) ...[
                             const SizedBox(width: 6),
                             Expanded(
@@ -346,7 +394,9 @@ class SellerProductView extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w500,
-                                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                  color: isDark
+                                      ? const Color(0xFF94A3B8)
+                                      : const Color(0xFF64748B),
                                 ),
                               ),
                             ),
@@ -389,7 +439,9 @@ class SellerProductView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -398,7 +450,9 @@ class SellerProductView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -410,7 +464,9 @@ class SellerProductView extends StatelessWidget {
                   Container(
                     width: 1,
                     height: 36,
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
                   ),
                   const SizedBox(width: 14),
                   // Right: Available Quantity & Bags/Packing
@@ -424,7 +480,9 @@ class SellerProductView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -433,7 +491,9 @@ class SellerProductView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -445,7 +505,9 @@ class SellerProductView extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w500,
-                              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -487,7 +549,9 @@ class SellerProductView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1E293B) : Colors.white,
                   border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
                     width: 1.2,
                   ),
                   borderRadius: BorderRadius.circular(22),
@@ -498,7 +562,9 @@ class SellerProductView extends StatelessWidget {
                     Icon(
                       IconlyLight.show,
                       size: 16,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF475569),
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -537,7 +603,11 @@ class SellerProductView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(IconlyLight.chat, size: 14, color: Color(0xFFEA580C)),
+                          const Icon(
+                            IconlyLight.chat,
+                            size: 14,
+                            color: Color(0xFFEA580C),
+                          ),
                           const SizedBox(width: 5),
                           // Flexible: on a narrow card the label scales down instead of overflowing.
                           Flexible(
@@ -574,9 +644,13 @@ class SellerProductView extends StatelessWidget {
                     child: Container(
                       height: 38,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : const Color(0xFFF8FAFC),
                         border: Border.all(
-                          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0),
                           width: 1.0,
                         ),
                         borderRadius: BorderRadius.circular(20),
@@ -587,20 +661,24 @@ class SellerProductView extends StatelessWidget {
                           Icon(
                             IconlyLight.work,
                             size: 14,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF475569),
                           ),
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
-                            "Stock",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : const Color(0xFF0F172A),
+                              "Stock",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
+                              ),
                             ),
-                          ),
                           ),
                         ],
                       ),
@@ -624,11 +702,7 @@ class SellerProductView extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(
-          icon,
-          size: 15,
-          color: const Color(0xFFC2410C),
-        ),
+        Icon(icon, size: 15, color: const Color(0xFFC2410C)),
         const SizedBox(width: 8),
         Text(
           label,
@@ -655,16 +729,26 @@ class SellerProductView extends StatelessWidget {
   }
 
   /// The seller's own offer page, with "Edit Offer"; the list refreshes after an edit.
-  Future<void> _openDetails(SellerProductController controller, SellerProductModel product) async {
-    final edited = await Get.to(() => ProductDetailScreen(productId: product.id, canEditOffer: true));
+  Future<void> _openDetails(
+    SellerProductController controller,
+    SellerProductModel product,
+  ) async {
+    final edited = await Get.to(
+      () => ProductDetailScreen(productId: product.id, canEditOffer: true),
+    );
     if (edited == true) controller.fetchProducts(silent: true);
   }
 
   /// Stock left, e.g. "16.700 QTL"; falls back to bags x packing when the server sends none.
   String _quantityLabel(SellerProductModel product) {
-    final unit = product.quantityUnit.trim().isEmpty ? 'qtl' : product.quantityUnit.trim();
-    final stock = double.tryParse(product.quantity.replaceAll(RegExp(r'[^0-9.]'), ''));
-    if (stock != null && stock > 0) return '${stock.toStringAsFixed(3)} ${unit.toUpperCase()}';
+    final unit = product.quantityUnit.trim().isEmpty
+        ? 'qtl'
+        : product.quantityUnit.trim();
+    final stock = double.tryParse(
+      product.quantity.replaceAll(RegExp(r'[^0-9.]'), ''),
+    );
+    if (stock != null && stock > 0)
+      return '${stock.toStringAsFixed(3)} ${unit.toUpperCase()}';
     if (product.bagCount > 0 && product.packingWeight > 0) {
       return '${(product.bagCount * product.packingWeight / 100).toStringAsFixed(3)} QTL';
     }
@@ -701,14 +785,20 @@ class SellerProductView extends StatelessWidget {
     if (normalized == 'sold') {
       return const _ProductStatusPresentation('SOLD', Colors.redAccent);
     }
-    if (normalized == 'sold_pending_confirmation' || normalized.contains('pending')) {
-      return const _ProductStatusPresentation('PENDING CONFIRMATION', Colors.orange);
+    if (normalized == 'sold_pending_confirmation' ||
+        normalized.contains('pending')) {
+      return const _ProductStatusPresentation(
+        'PENDING CONFIRMATION',
+        Colors.orange,
+      );
     }
     if (normalized == 'inactive') {
       return const _ProductStatusPresentation('INACTIVE', Colors.blueGrey);
     }
     return _ProductStatusPresentation(
-      normalized.isEmpty ? 'STATUS UNKNOWN' : normalized.replaceAll('_', ' ').toUpperCase(),
+      normalized.isEmpty
+          ? 'STATUS UNKNOWN'
+          : normalized.replaceAll('_', ' ').toUpperCase(),
       Colors.orange,
     );
   }

@@ -32,24 +32,31 @@ class OfferDateDefaults {
     } catch (_) {}
   }
 
-  static DateTime endOfDay(DateTime d) => DateTime(d.year, d.month, d.day, 23, 59, 59);
+  static DateTime endOfDay(DateTime d) =>
+      DateTime(d.year, d.month, d.day, 23, 59, 59);
 
   static bool _sameDay(DateTime? a, DateTime? b) =>
-      a != null && b != null && a.year == b.year && a.month == b.month && a.day == b.day;
+      a != null &&
+      b != null &&
+      a.year == b.year &&
+      a.month == b.month &&
+      a.day == b.day;
 
   /// Which dependent dates are already set by the user. On an edit, a date equal to its source still follows.
   void initFromValues(Map<String, DateTime?> values, {bool edit = false}) {
     _manual.clear();
     mapping.forEach((target, source) {
       final value = values[target];
-      _manual[target] = value != null && !(edit && _sameDay(value, values[source]));
+      _manual[target] =
+          value != null && !(edit && _sameDay(value, values[source]));
     });
   }
 
   void reset() => _manual.clear();
 
   /// The user set (or cleared) a dependent date.
-  void markUserChange(String target, DateTime? value) => _manual[target] = value != null;
+  void markUserChange(String target, DateTime? value) =>
+      _manual[target] = value != null;
 
   bool isManual(String target) => _manual[target] == true;
 

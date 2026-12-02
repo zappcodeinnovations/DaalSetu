@@ -13,10 +13,12 @@ class OfferInterestModel {
   final String? counterPackingWeightKg;
   final String? status;
   final String? createdAt;
+
   /// Per-offer id (INT-…): one buyer can send a new offer after an earlier one moves on.
   final String? transactionId;
   final bool canSellerAction;
   final bool canOpenNegotiation;
+
   /// Another accepted offer already holds the stock this one needs: no accept or
   /// negotiation, only reject (the final deal confirmation rejects it anyway).
   final bool stockBlocked;
@@ -68,28 +70,32 @@ class OfferInterestModel {
     }
 
     String? bName;
-    String? bCompany = (json['buyer_company'] ??
-            json['buyer_company_name'] ??
-            json['company_name'])
-        ?.toString();
+    String? bCompany =
+        (json['buyer_company'] ??
+                json['buyer_company_name'] ??
+                json['company_name'])
+            ?.toString();
 
     final buyerObj = json['buyer'];
     if (buyerObj is Map) {
       final firstLast =
           '${buyerObj['first_name'] ?? ''} ${buyerObj['last_name'] ?? ''}'
               .trim();
-      bName = (buyerObj['full_name'] ??
-              buyerObj['name'] ??
-              (firstLast.isNotEmpty ? firstLast : null) ??
-              buyerObj['username'])
-          ?.toString();
-      bCompany ??= (buyerObj['company_name'] ??
-              buyerObj['legal_name'] ??
-              buyerObj['company'])
-          ?.toString();
+      bName =
+          (buyerObj['full_name'] ??
+                  buyerObj['name'] ??
+                  (firstLast.isNotEmpty ? firstLast : null) ??
+                  buyerObj['username'])
+              ?.toString();
+      bCompany ??=
+          (buyerObj['company_name'] ??
+                  buyerObj['legal_name'] ??
+                  buyerObj['company'])
+              ?.toString();
     }
 
-    bName ??= json['buyer_full_name']?.toString() ??
+    bName ??=
+        json['buyer_full_name']?.toString() ??
         json['buyer_name']?.toString() ??
         json['buyer_display_id']?.toString() ??
         json['buyer_unique_id']?.toString() ??

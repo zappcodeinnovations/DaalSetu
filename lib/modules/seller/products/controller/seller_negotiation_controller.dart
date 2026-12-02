@@ -23,7 +23,9 @@ class SellerNegotiationController extends GetxController with RealtimeRefresh {
   void onInit() {
     super.onInit();
     // Live updates: reload quietly when the server says this data changed.
-    refreshOnRealtime({RealtimeSocket.negotiationUpdated}, () => fetchInterests(silent: true));
+    refreshOnRealtime({
+      RealtimeSocket.negotiationUpdated,
+    }, () => fetchInterests(silent: true));
     fetchInterests();
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (AppForeground.isActive) fetchInterests(silent: true);
@@ -41,9 +43,7 @@ class SellerNegotiationController extends GetxController with RealtimeRefresh {
           productData.value = response['product'];
         }
         final list = (response['interests'] as List?) ?? [];
-        final parsed = list
-            .map((e) => OfferInterestModel.fromJson(e))
-            .toList();
+        final parsed = list.map((e) => OfferInterestModel.fromJson(e)).toList();
         // Auto-elevate active/pending negotiation interests to the top
         parsed.sort((a, b) {
           final statusA = (a.status ?? '').toLowerCase();

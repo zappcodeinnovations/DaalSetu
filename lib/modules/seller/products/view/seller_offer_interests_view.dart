@@ -12,13 +12,15 @@ class SellerOfferInterestsView extends StatefulWidget {
   const SellerOfferInterestsView({super.key});
 
   @override
-  State<SellerOfferInterestsView> createState() => _SellerOfferInterestsViewState();
+  State<SellerOfferInterestsView> createState() =>
+      _SellerOfferInterestsViewState();
 }
 
 class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
   /// Read once when the page opens: Get.arguments belongs to whichever route is
   /// on top, so reading it in build (side menu or a dialog open) gave product 0.
-  late final int productId = int.tryParse(
+  late final int productId =
+      int.tryParse(
         Get.parameters['productId'] ?? (Get.arguments?.toString() ?? '0'),
       ) ??
       0;
@@ -39,7 +41,11 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
         title: "Buyer Interests",
         subtitle: "Live negotiation • auto-refresh",
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => goBackOrHome(context),
         ),
         trailing: IconButton(
@@ -121,7 +127,8 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                                 Text(
                                   [
                                     "Buyer: ${item.displayBuyerInfo}",
-                                    if ((item.createdAt ?? '').isNotEmpty) item.createdAt!,
+                                    if ((item.createdAt ?? '').isNotEmpty)
+                                      item.createdAt!,
                                   ].join(' • '),
                                   style: TextStyle(
                                     fontSize: 12,
@@ -312,14 +319,21 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.lock_outline, size: 16, color: Colors.orange.shade800),
+                              Icon(
+                                Icons.lock_outline,
+                                size: 16,
+                                color: Colors.orange.shade800,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   (item.blockedReason ?? '').isNotEmpty
                                       ? item.blockedReason!
                                       : 'Stock is reserved for another accepted offer.',
-                                  style: TextStyle(fontSize: 12, color: Colors.orange.shade900),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.orange.shade900,
+                                  ),
                                 ),
                               ),
                             ],
@@ -327,26 +341,30 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                         ),
                         if (item.canSellerReject && item.id != null) ...[
                           const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () => controller.rejectInterest(item.id!),
-                            icon: const Icon(Icons.close, size: 16),
-                            label: const Text(
-                              'REJECT',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.red,
-                              side: const BorderSide(color: Colors.red),
-                              minimumSize: const Size(0, 42),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  controller.rejectInterest(item.id!),
+                              icon: const Icon(Icons.close, size: 16),
+                              label: const Text(
+                                'REJECT',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.red,
+                                side: const BorderSide(color: Colors.red),
+                                minimumSize: const Size(0, 42),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
                             ),
                           ),
-                        ),
                         ],
                       ] else if (status == 'seller_confirmed' ||
                           status == 'buyer_confirmed')
@@ -365,7 +383,8 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                             'rejected',
                             'cancelled',
                           }.contains(status)) ...[
-                        if (item.canSellerAction || item.stockBlocked) const SizedBox(height: 10),
+                        if (item.canSellerAction || item.stockBlocked)
+                          const SizedBox(height: 10),
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(

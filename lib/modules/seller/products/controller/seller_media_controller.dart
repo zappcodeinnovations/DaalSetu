@@ -257,10 +257,15 @@ class SellerMediaController extends GetxController {
     if (isUploading.value || filePaths.isEmpty) return;
     final room = maxOfferImages - imagesList.length;
     if (room <= 0) {
-      _showNotification("Limit reached", "You can upload up to $maxOfferImages images.", isError: true);
+      _showNotification(
+        "Limit reached",
+        "You can upload up to $maxOfferImages images.",
+        isError: true,
+      );
       return;
     }
-    if (filePaths.length == 1) return uploadImage(filePaths.first, isPrimary: imagesList.isEmpty);
+    if (filePaths.length == 1)
+      return uploadImage(filePaths.first, isPrimary: imagesList.isEmpty);
     final paths = filePaths.take(room).toList();
     var failed = 0;
     try {
@@ -291,16 +296,27 @@ class SellerMediaController extends GetxController {
       final makeFirstPrimary = imagesList.isEmpty;
       for (var i = 0; i < paths.length; i++) {
         try {
-          await SellerServices.uploadProductImage(productId, paths[i], isPrimary: makeFirstPrimary && i == 0);
+          await SellerServices.uploadProductImage(
+            productId,
+            paths[i],
+            isPrimary: makeFirstPrimary && i == 0,
+          );
         } catch (_) {
           failed++;
         }
       }
       if (Get.isDialogOpen ?? false) Get.back();
       if (failed == 0) {
-        _showNotification("Success", "${paths.length} images uploaded successfully");
+        _showNotification(
+          "Success",
+          "${paths.length} images uploaded successfully",
+        );
       } else {
-        _showNotification("Upload incomplete", "$failed of ${paths.length} images could not be uploaded.", isError: true);
+        _showNotification(
+          "Upload incomplete",
+          "$failed of ${paths.length} images could not be uploaded.",
+          isError: true,
+        );
       }
       await fetchMedia();
       if (Get.isRegistered<SellerProductController>()) {
@@ -410,7 +426,8 @@ class SellerMediaController extends GetxController {
   /// Why a video file cannot be uploaded (missing, over 100 MB, wrong format), or null when it is fine.
   String? videoFileError(String filePath) {
     final file = File(filePath);
-    if (!file.existsSync()) return "The selected video file could not be found.";
+    if (!file.existsSync())
+      return "The selected video file could not be found.";
     final fileSize = file.lengthSync();
     const maxSizeBytes = 100 * 1024 * 1024; // 100MB limit from backend
     if (fileSize > maxSizeBytes) {
@@ -461,7 +478,11 @@ class SellerMediaController extends GetxController {
   Future<void> replaceImage(ProductImageModel old, String filePath) async {
     if (isUploading.value || old.id == null) return;
     if (!File(filePath).existsSync()) {
-      _showNotification("Invalid file", "The selected image file could not be found.", isError: true);
+      _showNotification(
+        "Invalid file",
+        "The selected image file could not be found.",
+        isError: true,
+      );
       return;
     }
     final full = imagesList.length >= maxOfferImages;
@@ -469,13 +490,21 @@ class SellerMediaController extends GetxController {
       isUploading(true);
       _showProgress("Replacing image...");
       if (full) await SellerServices.deleteProductImage(old.id!);
-      await SellerServices.uploadProductImage(productId, filePath, isPrimary: old.isPrimary == true);
+      await SellerServices.uploadProductImage(
+        productId,
+        filePath,
+        isPrimary: old.isPrimary == true,
+      );
       if (!full) await SellerServices.deleteProductImage(old.id!);
       if (Get.isDialogOpen ?? false) Get.back();
       _showNotification("Success", "Image replaced");
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
-      _showNotification("Replace failed", ApiClient.userFriendlyErrorMessage(e.toString()), isError: true);
+      _showNotification(
+        "Replace failed",
+        ApiClient.userFriendlyErrorMessage(e.toString()),
+        isError: true,
+      );
     } finally {
       isUploading(false);
       await _afterChange();
@@ -495,12 +524,21 @@ class SellerMediaController extends GetxController {
       isUploading(true);
       _showProgress("Replacing video...");
       await SellerServices.deleteProductVideo(old.id!);
-      await SellerServices.uploadProductVideo(productId, filePath, old.title ?? "Product Video", isPrimary: true);
+      await SellerServices.uploadProductVideo(
+        productId,
+        filePath,
+        old.title ?? "Product Video",
+        isPrimary: true,
+      );
       if (Get.isDialogOpen ?? false) Get.back();
       _showNotification("Success", "Video replaced");
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
-      _showNotification("Replace failed", ApiClient.userFriendlyErrorMessage(e.toString()), isError: true);
+      _showNotification(
+        "Replace failed",
+        ApiClient.userFriendlyErrorMessage(e.toString()),
+        isError: true,
+      );
     } finally {
       isUploading(false);
       await _afterChange();

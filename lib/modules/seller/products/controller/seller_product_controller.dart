@@ -24,7 +24,8 @@ import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 /// so an offer form needs both - with only `my_branches` the primary branch was missing from the choice.
 List<SellerBranchModel> allSellerBranches(Map<String, dynamic> data) {
   final rows = <Map<String, dynamic>>[
-    if (data['primary_branch'] is Map<String, dynamic>) data['primary_branch'] as Map<String, dynamic>,
+    if (data['primary_branch'] is Map<String, dynamic>)
+      data['primary_branch'] as Map<String, dynamic>,
     ...(data['my_branches'] as List? ?? []).whereType<Map<String, dynamic>>(),
   ];
   final seen = <int>{};
@@ -67,18 +68,23 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   void selectBrand(int? brandId) {
     selectedBrandId.value = brandId;
-    final brandTags = brandId == null ? const <int>[] : (_brandTagIds[brandId] ?? const <int>[]);
-    if (brandTags.isNotEmpty) selectedTagIds.assignAll(brandTags.where(productTags.containsKey));
+    final brandTags = brandId == null
+        ? const <int>[]
+        : (_brandTagIds[brandId] ?? const <int>[]);
+    if (brandTags.isNotEmpty)
+      selectedTagIds.assignAll(brandTags.where(productTags.containsKey));
   }
 
   void toggleTag(int tagId) {
     if (!selectedTagIds.remove(tagId)) selectedTagIds.add(tagId);
   }
+
   var selectedCompanyId = Rxn<int>();
   var selectedBranchIds = <int>{}.obs;
   var amountUnit = 'qtl'.obs;
   var quantityUnit = 'qtl'.obs;
   var selectedImagePath = RxnString();
+
   /// Offer images chosen with multi-select (max 10).
   final selectedImagePaths = <String>[].obs;
   var selectedVideoPath = RxnString();
@@ -137,7 +143,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     dateDefaults.markUserChange('deal_expiry_datetime', value);
   }
 
-  final titleController = TextEditingController();
   final descController = TextEditingController();
   final amountController = TextEditingController();
   final quantityController = TextEditingController();
@@ -147,9 +152,33 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   static const Map<String, double> unitKg = {'kg': 1, 'qtl': 100, 'ton': 1000};
 
+  /// Price and quantity are whole numbers (no decimals, no paise).
+  static bool isWholeNumber(double value) =>
+      (value - value.roundToDouble()).abs() < 1e-9;
+
+  /// Why a unit change was not made (it would have produced a decimal).
+  final wholeNumberHint = ''.obs;
+
+  /// The package weight has its own unit (kg / quintal / ton); it may be a decimal (0.5 quintal).
+  final packingUnit = 'kg'.obs;
+
+  void setPackingUnit(String? value) {
+    final unit = value ?? 'kg';
+    final weight = parseDecimalInput(packingWeightController.text);
+    if (weight != null && weight > 0 && unit != packingUnit.value) {
+      packingWeightController.text = _trim(
+        weight * unitKg[packingUnit.value]! / unitKg[unit]!,
+        6,
+      );
+    }
+    packingUnit.value = unit;
+    updateBags();
+  }
+
   static String _trim(double value, int places) {
     var text = value.toStringAsFixed(places);
-    if (text.contains('.')) text = text.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+    if (text.contains('.'))
+      text = text.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
     return text;
   }
 
@@ -159,8 +188,16 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final unit = value ?? 'qtl';
     final rate = parseDecimalInput(amountController.text);
     if (rate != null && rate > 0 && unit != amountUnit.value) {
-      amountController.text = _trim(rate * unitKg[unit]! / unitKg[amountUnit.value]!, 2);
+      final converted = rate * unitKg[unit]! / unitKg[amountUnit.value]!;
+      if (!isWholeNumber(converted)) {
+        wholeNumberHint.value =
+            'The price must be a whole number of rupees; this unit would give a decimal.';
+        amountUnit.refresh();
+        return;
+      }
+      amountController.text = '${converted.round()}';
     }
+    wholeNumberHint.value = '';
     amountUnit.value = unit;
   }
 
@@ -170,8 +207,16 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final unit = value ?? 'qtl';
     final quantity = parseDecimalInput(quantityController.text);
     if (quantity != null && quantity > 0 && unit != quantityUnit.value) {
-      quantityController.text = _trim(quantity * unitKg[quantityUnit.value]! / unitKg[unit]!, 3);
+      final converted = quantity * unitKg[quantityUnit.value]! / unitKg[unit]!;
+      if (!isWholeNumber(converted)) {
+        wholeNumberHint.value =
+            'The quantity must be a whole number; this unit would give a decimal.';
+        quantityUnit.refresh();
+        return;
+      }
+      quantityController.text = '${converted.round()}';
     }
+    wholeNumberHint.value = '';
     quantityUnit.value = unit;
     updateBags();
   }
@@ -189,11 +234,15 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final money = NumberFormat.decimalPattern('en_IN');
     final parts = <String>[];
     if (rateUnit != quantityUnit) {
-      parts.add('Equivalent: \u20B9${money.format(rate * kgQty / kgRate)} per ${quantityUnit.toUpperCase()}');
+      parts.add(
+        'Equivalent: \u20B9${money.format(rate * kgQty / kgRate)} per ${quantityUnit.toUpperCase()}',
+      );
     }
     final quantity = parseDecimalInput(quantityText);
     if (quantity != null && quantity > 0) {
-      parts.add('Total: \u20B9${money.format(rate * quantity * kgQty / kgRate)}');
+      parts.add(
+        'Total: \u20B9${money.format(rate * quantity * kgQty / kgRate)}',
+      );
     }
     return parts.join('  \u00B7  ');
   }
@@ -214,43 +263,66 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   final totalBags = ''.obs;
   final bagsError = ''.obs;
 
-  static const Map<String, String> _unitNames = {'kg': 'Kg', 'qtl': 'Quintal', 'ton': 'Ton'};
+  static const Map<String, String> _unitNames = {
+    'kg': 'Kg',
+    'qtl': 'Quintal',
+    'ton': 'Ton',
+  };
 
   /// Total Bags = Total Quantity (kg) / Package Weight (kg). Null when the quantity is a whole number of
   /// bags (the count is [wholeBags]); otherwise the message with the nearest valid quantities - the bag
   /// count is never rounded silently.
-  static String? bagsProblem({required double quantity, required String unit, required double packingKg}) {
+  static String? bagsProblem({
+    required double quantity,
+    required String unit,
+    required double packingKg,
+  }) {
     final bags = quantity * (unitKg[unit] ?? 1) / packingKg;
     if ((bags - bags.roundToDouble()).abs() < 1e-6) return null;
     final number = NumberFormat('#,##0.###', 'en_IN');
     final name = _unitNames[unit] ?? unit;
     final whole = bags.floor();
-    String valid(int count) => '${number.format(count * packingKg / (unitKg[unit] ?? 1))} $name ($count bags)';
-    final nearest = whole >= 1 ? '${valid(whole)} or ${valid(whole + 1)}' : valid(whole + 1);
+    String valid(int count) =>
+        '${number.format(count * packingKg / (unitKg[unit] ?? 1))} $name ($count bags)';
+    final nearest = whole >= 1
+        ? '${valid(whole)} or ${valid(whole + 1)}'
+        : valid(whole + 1);
     return '${number.format(quantity * (unitKg[unit] ?? 1))} kg is ${number.format(bags)} bags of '
         '${number.format(packingKg)} kg: not a whole number. Use $nearest.';
   }
 
-  static int? wholeBags({required double quantity, required String unit, required double packingKg}) {
+  static int? wholeBags({
+    required double quantity,
+    required String unit,
+    required double packingKg,
+  }) {
     final bags = quantity * (unitKg[unit] ?? 1) / packingKg;
     return (bags - bags.roundToDouble()).abs() < 1e-6 ? bags.round() : null;
   }
 
   void updateBags() {
     final quantity = parseDecimalInput(quantityController.text);
-    final packing = parseDecimalInput(packingWeightController.text);
+    final packingRaw = parseDecimalInput(packingWeightController.text);
+    final packing = packingRaw == null
+        ? null
+        : packingRaw * (unitKg[packingUnit.value] ?? 1);
     bagsError.value = '';
     if (quantity == null || quantity <= 0 || packing == null || packing <= 0) {
       totalBags.value = '';
       return;
     }
-    final problem = bagsProblem(quantity: quantity, unit: quantityUnit.value, packingKg: packing);
+    final problem = bagsProblem(
+      quantity: quantity,
+      unit: quantityUnit.value,
+      packingKg: packing,
+    );
     if (problem != null) {
       totalBags.value = '';
       bagsError.value = problem;
       return;
     }
-    totalBags.value = '${wholeBags(quantity: quantity, unit: quantityUnit.value, packingKg: packing)}';
+    totalBags.value =
+        '${wholeBags(quantity: quantity, unit: quantityUnit.value, packingKg: packing)}';
   }
 
   void attachCalculationListeners() {
@@ -264,7 +336,11 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   void onInit() {
     super.onInit();
     // Live updates: reload quietly when the server says this data changed.
-    refreshOnRealtime({RealtimeSocket.offerCreated, RealtimeSocket.offerUpdated, RealtimeSocket.negotiationUpdated}, () => fetchProducts(silent: true));
+    refreshOnRealtime({
+      RealtimeSocket.offerCreated,
+      RealtimeSocket.offerUpdated,
+      RealtimeSocket.negotiationUpdated,
+    }, () => fetchProducts(silent: true));
     attachCalculationListeners();
 
     fetchProducts();
@@ -287,7 +363,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       final data = await SellerServices.getProducts(silent: silent);
       if (isClosed) return;
       // Every product: Total Listings counts them all and the web list shows them all.
-      products.assignAll(data.map((e) => SellerProductModel.fromJson(e)).toList());
+      products.assignAll(
+        data.map((e) => SellerProductModel.fromJson(e)).toList(),
+      );
     } catch (e) {
       if (!silent) SellerUi.error(e);
     } finally {
@@ -333,7 +411,8 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       final tags = await SellerServices.getTagsList();
       productTags.assignAll({
         for (final t in tags.whereType<Map>())
-          if (int.tryParse('${t['id']}') != null) int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
+          if (int.tryParse('${t['id']}') != null)
+            int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
       });
     } catch (e) {
       debugPrint("Error fetching product tags: $e");
@@ -359,7 +438,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       }
 
       addNodes(roots, '');
-      categoryRoots.assignAll(roots.where((node) => node.status.toLowerCase() == 'active'));
+      categoryRoots.assignAll(
+        roots.where((node) => node.status.toLowerCase() == 'active'),
+      );
       categories.assignAll(flat);
       categoryLabels.assignAll(labels);
       categoriesLoaded.value = true;
@@ -397,12 +478,15 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   String categoryLabel(CategoryTreeModel category) =>
       categoryLabels[category.id] ?? category.name;
 
-
   // ---- Category -> Subcategory -> Product Quality, one step at a time ----
 
-  static String stepLabel(int level) => const ['Category', 'Subcategory', 'Product Quality'][level.clamp(0, 2)];
+  static String stepLabel(int level) =>
+      const ['Category', 'Subcategory', 'Product Quality'][level.clamp(0, 2)];
 
-  static CategoryTreeModel? _findNode(Iterable<CategoryTreeModel> nodes, int id) {
+  static CategoryTreeModel? _findNode(
+    Iterable<CategoryTreeModel> nodes,
+    int id,
+  ) {
     for (final node in nodes) {
       if (node.id == id) return node;
       final inside = _findNode(node.children, id);
@@ -413,8 +497,12 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   /// The approved children of a step (null: the top-level categories). A step without any is skipped.
   List<CategoryTreeModel> childrenFor(int? parentId) {
-    final nodes = parentId == null ? categoryRoots : (_findNode(categoryRoots, parentId)?.children ?? const <CategoryTreeModel>[]);
-    return nodes.where((node) => node.status.toLowerCase() == 'active').toList()..sort((a, b) => a.name.compareTo(b.name));
+    final nodes = parentId == null
+        ? categoryRoots
+        : (_findNode(categoryRoots, parentId)?.children ??
+              const <CategoryTreeModel>[]);
+    return nodes.where((node) => node.status.toLowerCase() == 'active').toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
   }
 
   /// Picks [categoryId] at [level]; whatever was chosen under it is cleared (a changed parent invalidates
@@ -429,21 +517,36 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   /// "+ Create New Category / Subcategory / Product Quality" under the step's parent. A seller's category
   /// waits for the admin (existing approval rule); it is never usable in an offer until approved.
   Future<String> createCategoryStep(int level, String name) async {
-    final parentId = level == 0 || categoryPath.length < level ? null : categoryPath[level - 1];
+    final parentId = level == 0 || categoryPath.length < level
+        ? null
+        : categoryPath[level - 1];
     final result = parentId == null
-        ? await SellerServices.createCategory({"category_name": name.trim(), "is_active": "true", "brand_ids": <int>[]})
+        ? await SellerServices.createCategory({
+            "category_name": name.trim(),
+            "is_active": "true",
+            "brand_ids": <int>[],
+          })
         : await SellerServices.createSubCategory(parentId, name.trim());
     return '${result['message'] ?? '${stepLabel(level)} "$name" sent for admin approval.'}';
   }
 
   /// "+ Create New Brand" (no admin approval): belongs to the chosen top-level category; selected afterwards.
   Future<void> createBrandFromForm(String name) async {
-    if (categoryPath.isEmpty) throw Exception('Choose a category first. A brand belongs to a category.');
-    final result = await SellerServices.createBrand(name, categoryIds: [categoryPath.first]);
-    final data = result['data'] is Map ? result['data'] as Map : (result['brand'] is Map ? result['brand'] as Map : const {});
+    if (categoryPath.isEmpty)
+      throw Exception(
+        'Choose a category first. A brand belongs to a category.',
+      );
+    final result = await SellerServices.createBrand(
+      name,
+      categoryIds: [categoryPath.first],
+    );
+    final data = result['data'] is Map
+        ? result['data'] as Map
+        : (result['brand'] is Map ? result['brand'] as Map : const {});
     final newId = int.tryParse('${data['id']}');
     await selectCategory(selectedCategoryId.value);
-    if (newId != null && brands.any((brand) => brand.id == newId)) selectBrand(newId);
+    if (newId != null && brands.any((brand) => brand.id == newId))
+      selectBrand(newId);
   }
 
   /// "+ Add Tag": the seller's own product tag, usable at once and ticked on this offer.
@@ -451,7 +554,8 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final result = await SellerServices.createTag(name);
     final data = result['data'] is Map ? result['data'] as Map : const {};
     final newId = int.tryParse('${data['id']}');
-    if (newId == null) throw Exception('${result['message'] ?? 'Could not add the tag.'}');
+    if (newId == null)
+      throw Exception('${result['message'] ?? 'Could not add the tag.'}');
     productTags[newId] = '${data['tag_name'] ?? name.trim()}';
     selectedTagIds.add(newId);
   }
@@ -472,7 +576,8 @@ class SellerProductController extends GetxController with RealtimeRefresh {
         if (id != null && tags is List) {
           _brandTagIds[id] = [
             for (final t in tags)
-              if (t is Map && int.tryParse('${t['id']}') != null) int.parse('${t['id']}'),
+              if (t is Map && int.tryParse('${t['id']}') != null)
+                int.parse('${t['id']}'),
           ];
         }
       }
@@ -505,7 +610,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   void removeOfferImage(String path) {
     selectedImagePaths.remove(path);
-    selectedImagePath.value = selectedImagePaths.isEmpty ? null : selectedImagePaths.first;
+    selectedImagePath.value = selectedImagePaths.isEmpty
+        ? null
+        : selectedImagePaths.first;
   }
 
   Future<void> pickOfferVideo() async {
@@ -522,11 +629,17 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
 
   String? _validate() {
-    if (titleController.text.trim().isEmpty) return "Offer title is required.";
     if (selectedCategoryId.value == null) return "Please select a category.";
     if (amountController.text.trim().isEmpty) return "Price is required.";
     if (quantityController.text.trim().isEmpty) return "Enter the quantity.";
-    if (packingWeightController.text.trim().isEmpty) return "Enter the package weight (kg).";
+    if (packingWeightController.text.trim().isEmpty)
+      return "Enter the package weight.";
+    final price = parseDecimalInput(amountController.text);
+    if (price != null && !isWholeNumber(price))
+      return "The price must be a whole number (no decimals).";
+    final qty = parseDecimalInput(quantityController.text);
+    if (qty != null && !isWholeNumber(qty))
+      return "The quantity must be a whole number (no decimals).";
     updateBags();
     if (bagsError.value.isNotEmpty) return bagsError.value;
     if (loadingFrom.value == null || loadingTo.value == null)
@@ -560,7 +673,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     }
     final expiry = dealExpiry.value!;
     final body = <String, dynamic>{
-      "title": titleController.text.trim(),
+      // No title: the offer is titled by its category (the server does that).
       "description": descController.text.trim(),
       "category_id": selectedCategoryId.value,
       if (selectedBrandId.value != null) "brand_id": selectedBrandId.value,
@@ -572,6 +685,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       // Total Bags are calculated (quantity / package weight), here for the seller and again by the server.
       "quantity": quantityController.text.trim(),
       "packing_weight_kg": packingWeightController.text.trim(),
+      "packing_unit": packingUnit.value,
       "loading_from": _ymd(loadingFrom.value!),
       "loading_to": _ymd(loadingTo.value!),
       "delivery_from": _ymd(deliveryFrom.value!),
@@ -616,7 +730,11 @@ class SellerProductController extends GetxController with RealtimeRefresh {
         if (imagesToUpload.isNotEmpty && existingImages.isEmpty) {
           for (var i = 0; i < imagesToUpload.length; i++) {
             try {
-              await SellerServices.uploadProductImage(productId, imagesToUpload[i], isPrimary: i == 0);
+              await SellerServices.uploadProductImage(
+                productId,
+                imagesToUpload[i],
+                isPrimary: i == 0,
+              );
             } catch (_) {
               mediaFailed = true;
             }
@@ -722,7 +840,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   void clearForm() {
     for (final c in [
-      titleController,
       descController,
       amountController,
       quantityController,
@@ -741,6 +858,8 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     amountUnit.value = 'qtl';
     quantityUnit.value = 'qtl';
     packingWeightController.text = '30';
+    packingUnit.value = 'kg';
+    wholeNumberHint.value = '';
     selectedImagePath.value = null;
     selectedImagePaths.clear();
     selectedVideoPath.value = null;
@@ -759,15 +878,17 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   /// A new offer's loading location starts with the seller's company location (the seller can change it).
   void applyLocationDefault() {
-    if (locationController.text.trim().isNotEmpty || !Get.isRegistered<ProfileController>()) return;
-    locationController.text = Get.find<ProfileController>().profile.value?.companyLocation ?? '';
+    if (locationController.text.trim().isNotEmpty ||
+        !Get.isRegistered<ProfileController>())
+      return;
+    locationController.text =
+        Get.find<ProfileController>().profile.value?.companyLocation ?? '';
   }
 
   @override
   void onClose() {
     _liveTimer?.cancel();
     for (final c in [
-      titleController,
       descController,
       amountController,
       quantityController,

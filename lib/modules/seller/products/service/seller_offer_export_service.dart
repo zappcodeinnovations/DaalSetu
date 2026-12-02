@@ -127,7 +127,9 @@ class SellerOfferExportService {
         TextCellValue(product.brandName ?? ''),
         price == null ? TextCellValue(product.amount) : DoubleCellValue(price),
         TextCellValue(product.unit.toUpperCase()),
-        TextCellValue(product.isExpired ? 'Expired' : _displayStatus(product.status)),
+        TextCellValue(
+          product.isExpired ? 'Expired' : _displayStatus(product.status),
+        ),
         IntCellValue(product.bagCount),
         DoubleCellValue(product.packingWeight),
         TextCellValue(product.loadingLocation),
@@ -168,7 +170,8 @@ class SellerOfferExportService {
     return DownloadsService.saveBytes(
       fileName: 'DaalSetu_Seller_Offers_$stamp.xlsx',
       bytes: bytes,
-      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      mimeType:
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
   }
 
@@ -177,7 +180,10 @@ class SellerOfferExportService {
     required List<SellerProductModel> products,
   }) async {
     final generatedAt = DateTime.now();
-    final bytes = buildWorkbook(products: products, generatedAt: generatedAt).save();
+    final bytes = buildWorkbook(
+      products: products,
+      generatedAt: generatedAt,
+    ).save();
     if (bytes == null) {
       throw StateError('Unable to generate the Excel file.');
     }
@@ -190,7 +196,8 @@ class SellerOfferExportService {
         files: [
           XFile(
             file.path,
-            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            mimeType:
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           ),
         ],
         subject: 'DaalSetu offers',

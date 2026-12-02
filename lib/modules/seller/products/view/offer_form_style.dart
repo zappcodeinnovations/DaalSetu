@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
@@ -36,9 +37,9 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
     int? hintMaxLines,
     TextInputType keyboardType = TextInputType.text,
     Widget? suffixIcon,
+    List<TextInputFormatter>? inputFormatters,
   }) {
-    final bool isMultiLine =
-        maxLines > 1 || (minLines != null && minLines > 1);
+    final bool isMultiLine = maxLines > 1 || (minLines != null && minLines > 1);
     final effectiveKeyboardType =
         isMultiLine && keyboardType == TextInputType.text
         ? TextInputType.multiline
@@ -52,9 +53,11 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
       textInputAction: isMultiLine
           ? TextInputAction.newline
           : TextInputAction.next,
-      textAlignVertical:
-          isMultiLine ? TextAlignVertical.top : TextAlignVertical.center,
+      textAlignVertical: isMultiLine
+          ? TextAlignVertical.top
+          : TextAlignVertical.center,
       keyboardType: effectiveKeyboardType,
+      inputFormatters: inputFormatters,
       maxLength:
           keyboardType == TextInputType.number ||
               keyboardType ==
@@ -152,16 +155,29 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
           ),
           child: Row(
             children: [
-              const Icon(IconlyLight.calendar, size: 20, color: offerFormPrimary),
+              const Icon(
+                IconlyLight.calendar,
+                size: 20,
+                color: offerFormPrimary,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: value.isEmpty
-                    ? Text(label, style: TextStyle(color: Get.theme.disabledColor))
+                    ? Text(
+                        label,
+                        style: TextStyle(color: Get.theme.disabledColor),
+                      )
                     // A picked date keeps its label above it, so each date is clear.
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(label, style: TextStyle(fontSize: 11, color: Get.theme.disabledColor)),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Get.theme.disabledColor,
+                            ),
+                          ),
                           const SizedBox(height: 2),
                           Text(value),
                         ],

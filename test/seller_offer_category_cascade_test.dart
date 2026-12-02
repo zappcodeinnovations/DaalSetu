@@ -129,4 +129,36 @@ void main() {
     expect(find.byKey(const Key('offer-bags-error')), findsOneWidget);
     expect(find.textContaining('10,000 Kg (200 bags)'), findsOneWidget);
   });
+
+  testWidgets('no Title box; package weight has its own unit', (tester) async {
+    final controller = await _open(tester);
+    controller.attachCalculationListeners();
+    expect(find.textContaining('Offer Title'), findsNothing);
+
+    controller.setQuantityUnit('ton');
+    controller.quantityController.text = '10';
+    controller.setPackingUnit('qtl');
+    controller.packingWeightController.text = '0.5'; // 0.5 quintal = 50 kg
+    await tester.pump();
+    expect(find.text('200 bags'), findsOneWidget);
+
+    controller.setPackingUnit('kg'); // 0.5 quintal -> 50 kg: the number follows the unit
+    expect(controller.packingWeightController.text, '50');
+  });
+
+  testWidgets('price and quantity are whole numbers: digits only; a unit change that would give a decimal is refused',
+      (tester) async {
+    final controller = await _open(tester);
+    await tester.enterText(find.descendant(of: find.byKey(const Key('offer-price-field')), matching: find.byType(TextField)), '40.5');
+    await tester.pump();
+    expect(controller.amountController.text, '405'); // the dot cannot be typed
+
+    controller.quantityUnit.value = 'kg';
+    controller.quantityController.text = '10030';
+    controller.setQuantityUnit('ton'); // 10.03 ton: not whole -> stays kg
+    await tester.pump();
+    expect(controller.quantityUnit.value, 'kg');
+    expect(controller.quantityController.text, '10030');
+    expect(find.byKey(const Key('offer-whole-number-hint')), findsOneWidget);
+  });
 }

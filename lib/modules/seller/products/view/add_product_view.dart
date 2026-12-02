@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../../routes/app_routes.dart';
 import 'package:iconly/iconly.dart';
@@ -73,11 +74,6 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             children: [
               sectionTitle("Offer Details"),
               const SizedBox(height: 16),
-              buildTextField(
-                controller.titleController,
-                "Offer Title * (e.g. Premium Toor Dal)",
-                IconlyLight.bag,
-              ),
               buildTextField(
                 controller.descController,
                 "Detailed Description",
@@ -196,13 +192,15 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               Row(
                 children: [
                   Expanded(
-                    child: buildTextField(
+                    child: KeyedSubtree(
+                     key: const Key('offer-price-field'),
+                     child: buildTextField(
                       controller.amountController,
                       "Price *",
                       Icons.currency_rupee,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -238,9 +236,8 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       controller.quantityController,
                       "Quantity *",
                       Icons.inventory_2_outlined,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -263,17 +260,41 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 ],
               ),
               _unitChips(controller, rate: false),
+              Obx(() => controller.wholeNumberHint.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        controller.wholeNumberHint.value,
+                        key: const Key('offer-whole-number-hint'),
+                        style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                      ),
+                    )),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: buildTextField(
                       controller.packingWeightController,
-                      "Package Weight (kg) *",
+                      "Package Weight *",
                       Icons.monitor_weight_outlined,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: buildDropdown<String>(
+                      hint: "Package Unit",
+                      value: controller.packingUnit.value,
+                      items: const [
+                        DropdownMenuItem(value: 'kg', child: Text('Kg')),
+                        DropdownMenuItem(value: 'qtl', child: Text('Quintal')),
+                        DropdownMenuItem(value: 'ton', child: Text('Ton')),
+                      ],
+                      onChanged: controller.setPackingUnit,
+                      icon: Icons.scale_outlined,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -799,7 +820,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             runSpacing: 6,
             children: [
               for (final other in const ['qtl', 'ton', 'kg'])
-                if (other != unit)
+                if (other != unit &&
+                    SellerProductController.isWholeNumber(
+                        rate ? value * kg[other]! / kg[unit]! : value * kg[unit]! / kg[other]!))
                   ActionChip(
                     key: Key('${rate ? 'rate' : 'qty'}-unit-$other'),
                     visualDensity: VisualDensity.compact,

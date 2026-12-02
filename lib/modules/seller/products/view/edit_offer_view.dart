@@ -64,7 +64,10 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
     super.initState();
     _media = Get.isRegistered<SellerMediaController>(tag: _mediaTag)
         ? Get.find<SellerMediaController>(tag: _mediaTag)
-        : Get.put(SellerMediaController(productId: widget.productId), tag: _mediaTag);
+        : Get.put(
+            SellerMediaController(productId: widget.productId),
+            tag: _mediaTag,
+          );
     _dateDefaults.load();
     _load();
   }
@@ -93,11 +96,21 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
         _remark.text = offer['remark']?.toString() ?? '';
         final unit = (offer['amount_unit'] ?? 'qtl').toString().toLowerCase();
         _amountUnit = const ['kg', 'qtl', 'ton'].contains(unit) ? unit : 'qtl';
-        _loadingFrom = DateTime.tryParse(offer['loading_from']?.toString() ?? '');
+        _loadingFrom = DateTime.tryParse(
+          offer['loading_from']?.toString() ?? '',
+        );
         _loadingTo = DateTime.tryParse(offer['loading_to']?.toString() ?? '');
-        _deliveryFrom = DeliveryPeriodPicker.parseUpcoming(offer['delivery_from']?.toString());
-        _deliveryTo = DeliveryPeriodPicker.parseUpcoming(offer['delivery_to']?.toString()) ?? _deliveryFrom;
-        _dealExpiry = DateTime.tryParse(offer['deal_expiry_datetime']?.toString() ?? '')?.toLocal();
+        _deliveryFrom = DeliveryPeriodPicker.parseUpcoming(
+          offer['delivery_from']?.toString(),
+        );
+        _deliveryTo =
+            DeliveryPeriodPicker.parseUpcoming(
+              offer['delivery_to']?.toString(),
+            ) ??
+            _deliveryFrom;
+        _dealExpiry = DateTime.tryParse(
+          offer['deal_expiry_datetime']?.toString() ?? '',
+        )?.toLocal();
         _dateDefaults.initFromValues({
           'loading_from': _loadingFrom,
           'loading_to': _loadingTo,
@@ -117,13 +130,19 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
     await Future.wait([_load(), _media.fetchMedia()]);
   }
 
-  String _ymd(DateTime? d) =>
-      d == null ? '' : "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
+  String _ymd(DateTime? d) => d == null
+      ? ''
+      : "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
 
-  Future<void> _pickDate(DateTime? current, ValueChanged<DateTime> onPicked) async {
+  Future<void> _pickDate(
+    DateTime? current,
+    ValueChanged<DateTime> onPicked,
+  ) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final initial = (current != null && !current.isBefore(today)) ? current : today;
+    final initial = (current != null && !current.isBefore(today))
+        ? current
+        : today;
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -145,13 +164,14 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
     );
     if (date == null || !mounted) return;
     final minimumExpiry = now.add(const Duration(minutes: 2));
-    final initialDateTime = _dealExpiry != null &&
+    final initialDateTime =
+        _dealExpiry != null &&
             DateUtils.isSameDay(_dealExpiry, date) &&
             _dealExpiry!.isAfter(now)
         ? _dealExpiry!
         : DateUtils.isSameDay(date, now)
-            ? minimumExpiry
-            : DateTime(date.year, date.month, date.day, 18);
+        ? minimumExpiry
+        : DateTime(date.year, date.month, date.day, 18);
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(initialDateTime),
@@ -182,7 +202,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
   }
 
   Future<void> _save() async {
-    if (_title.text.trim().isEmpty || _amount.text.trim().isEmpty || _loadingFrom == null) {
+    if (_title.text.trim().isEmpty ||
+        _amount.text.trim().isEmpty ||
+        _loadingFrom == null) {
       SellerUi.error("Title, price and loading from date are required.");
       return;
     }
@@ -206,12 +228,14 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
       "loading_to": _ymd(_loadingTo ?? _loadingFrom),
       // Sent only when set, so an offer without a period keeps working.
       if (_deliveryFrom != null) "delivery_from": _ymd(_deliveryFrom),
-      if (_deliveryFrom != null) "delivery_to": _ymd(_deliveryTo ?? _deliveryFrom),
+      if (_deliveryFrom != null)
+        "delivery_to": _ymd(_deliveryTo ?? _deliveryFrom),
       "loading_location": _location.text.trim(),
       "remark": _remark.text.trim(),
       "is_active": offer['is_active'] ?? true,
       if (_dealExpiry != null)
-        "deal_expiry_datetime": "${_ymd(_dealExpiry)}T${_dealExpiry!.hour.toString().padLeft(2, '0')}:${_dealExpiry!.minute.toString().padLeft(2, '0')}",
+        "deal_expiry_datetime":
+            "${_ymd(_dealExpiry)}T${_dealExpiry!.hour.toString().padLeft(2, '0')}:${_dealExpiry!.minute.toString().padLeft(2, '0')}",
     };
     setState(() => _saving = true);
     try {
@@ -247,8 +271,14 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
         title: Text(title),
         content: Text(message),
         actions: [
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(action)),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(action),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
         ],
       ),
     );
@@ -258,7 +288,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
   Future<void> _addImages() async {
     final room = maxOfferImages - _media.imagesList.length;
     if (room <= 0) {
-      SellerUi.error('You can upload up to $maxOfferImages images. Remove or replace one first.');
+      SellerUi.error(
+        'You can upload up to $maxOfferImages images. Remove or replace one first.',
+      );
       return;
     }
     final picked = await pickOfferImages(room: room);
@@ -276,7 +308,12 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
 
   Future<void> _removeImage(ProductImageModel image) async {
     if (image.id == null) return;
-    if (!await _confirm('Remove image?', 'This image will be removed from the offer.', 'Remove')) return;
+    if (!await _confirm(
+      'Remove image?',
+      'This image will be removed from the offer.',
+      'Remove',
+    ))
+      return;
     await _media.deleteImage(image.id!);
     _markMediaChanged();
   }
@@ -304,7 +341,12 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
 
   Future<void> _removeVideo(ProductVideoModel video) async {
     if (video.id == null) return;
-    if (!await _confirm('Remove video?', 'The video will be removed from the offer.', 'Remove')) return;
+    if (!await _confirm(
+      'Remove video?',
+      'The video will be removed from the offer.',
+      'Remove',
+    ))
+      return;
     await _media.deleteVideo(video.id!);
     _markMediaChanged();
   }
@@ -326,7 +368,11 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                     child: AuthenticatedNetworkImage(
                       url: url,
                       fit: BoxFit.contain,
-                      fallback: const Icon(Icons.broken_image_outlined, size: 56, color: Colors.white70),
+                      fallback: const Icon(
+                        Icons.broken_image_outlined,
+                        size: 56,
+                        color: Colors.white70,
+                      ),
                     ),
                   ),
                 ),
@@ -378,7 +424,10 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+              leading: const Icon(
+                Icons.delete_outline_rounded,
+                color: Colors.red,
+              ),
               title: const Text('Remove', style: TextStyle(color: Colors.red)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -401,7 +450,10 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
         child: Container(
           key: const Key('edit-offer-images'),
           padding: const EdgeInsets.fromLTRB(14, 8, 8, 12),
-          decoration: BoxDecoration(color: theme.cardColor, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -418,7 +470,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                   ),
                   TextButton(
                     key: const Key('edit-offer-add-images'),
-                    onPressed: busy || images.length >= maxOfferImages ? null : _addImages,
+                    onPressed: busy || images.length >= maxOfferImages
+                        ? null
+                        : _addImages,
                     child: Text(images.isEmpty ? "Choose" : "Add more"),
                   ),
                 ],
@@ -426,7 +480,11 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
               if (_media.isLoading.value && images.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(8),
-                  child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
               if (images.isNotEmpty) ...[
                 const SizedBox(height: 4),
@@ -480,10 +538,17 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
             child: IgnorePointer(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(color: offerFormPrimary, borderRadius: BorderRadius.circular(4)),
+                decoration: BoxDecoration(
+                  color: offerFormPrimary,
+                  borderRadius: BorderRadius.circular(4),
+                ),
                 child: const Text(
                   "PRIMARY",
-                  style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -495,7 +560,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
             key: Key('edit-offer-remove-image-${image.id}'),
             visualDensity: VisualDensity.compact,
             tooltip: "Remove",
-            onPressed: _media.isUploading.value ? null : () => _removeImage(image),
+            onPressed: _media.isUploading.value
+                ? null
+                : () => _removeImage(image),
             icon: const CircleAvatar(
               radius: 10,
               backgroundColor: Colors.black54,
@@ -517,7 +584,10 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
         child: Container(
           key: const Key('edit-offer-video'),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(color: theme.cardColor, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Row(
             children: [
               const Icon(IconlyLight.video, color: offerFormPrimary),
@@ -529,19 +599,26 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                         key: const Key('edit-offer-play-video'),
                         onTap: () => showDialog<void>(
                           context: context,
-                          builder: (_) => DynamicVideoPreviewDialog(url: video.videoUrl ?? ''),
+                          builder: (_) => DynamicVideoPreviewDialog(
+                            url: video.videoUrl ?? '',
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              (video.title ?? '').trim().isEmpty ? "Offer Video" : video.title!,
+                              (video.title ?? '').trim().isEmpty
+                                  ? "Offer Video"
+                                  : video.title!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               "Tap to play",
-                              style: TextStyle(fontSize: 12, color: theme.disabledColor),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: theme.disabledColor,
+                              ),
                             ),
                           ],
                         ),
@@ -552,11 +629,16 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                   key: const Key('edit-offer-remove-video'),
                   tooltip: "Remove video",
                   onPressed: busy ? null : () => _removeVideo(video),
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.red,
+                  ),
                 ),
               TextButton(
                 key: const Key('edit-offer-pick-video'),
-                onPressed: busy ? null : (video == null ? _addVideo : () => _replaceVideo(video)),
+                onPressed: busy
+                    ? null
+                    : (video == null ? _addVideo : () => _replaceVideo(video)),
                 child: Text(video == null ? "Choose" : "Replace"),
               ),
             ],
@@ -573,12 +655,20 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         children: [
           Icon(icon, color: offerFormPrimary),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -600,7 +690,11 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
           title: "Edit Offer",
           subtitle: "Commodity pricing, delivery window & terms",
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
             onPressed: _close,
           ),
           trailing: IconButton(
@@ -610,193 +704,251 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
           ),
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: SellerUi.primary))
+            ? const Center(
+                child: CircularProgressIndicator(color: SellerUi.primary),
+              )
             : offer == null
-                ? const Center(child: Text("Offer could not be loaded"))
-                : RefreshIndicator(
-                    color: offerFormPrimary,
-                    onRefresh: _reload,
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            ? const Center(child: Text("Offer could not be loaded"))
+            : RefreshIndicator(
+                color: offerFormPrimary,
+                onRefresh: _reload,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      sectionTitle("Offer Details"),
+                      const SizedBox(height: 16),
+                      buildTextField(_title, "Offer Title *", IconlyLight.bag),
+                      buildTextField(
+                        _description,
+                        "Detailed Description",
+                        IconlyLight.document,
+                        minLines: 3,
+                        maxLines: 3,
+                        keyboardType: TextInputType.multiline,
+                      ),
+                      const SizedBox(height: 8),
+                      sectionTitle("Category & Brand"),
+                      const SizedBox(height: 16),
+                      _readOnlyRow(
+                        IconlyLight.category,
+                        "Category: ${offer['category_name'] ?? '-'}",
+                      ),
+                      if ((offer['brand_name'] ?? '')
+                          .toString()
+                          .trim()
+                          .isNotEmpty)
+                        _readOnlyRow(
+                          IconlyLight.info_square,
+                          "Brand: ${offer['brand_name']}",
+                        ),
+                      const SizedBox(height: 12),
+                      sectionTitle("Pricing"),
+                      const SizedBox(height: 16),
+                      Row(
                         children: [
-                          sectionTitle("Offer Details"),
-                          const SizedBox(height: 16),
-                          buildTextField(_title, "Offer Title *", IconlyLight.bag),
-                          buildTextField(
-                            _description,
-                            "Detailed Description",
-                            IconlyLight.document,
-                            minLines: 3,
-                            maxLines: 3,
-                            keyboardType: TextInputType.multiline,
-                          ),
-                          const SizedBox(height: 8),
-                          sectionTitle("Category & Brand"),
-                          const SizedBox(height: 16),
-                          _readOnlyRow(IconlyLight.category, "Category: ${offer['category_name'] ?? '-'}"),
-                          if ((offer['brand_name'] ?? '').toString().trim().isNotEmpty)
-                            _readOnlyRow(IconlyLight.info_square, "Brand: ${offer['brand_name']}"),
-                          const SizedBox(height: 12),
-                          sectionTitle("Pricing"),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: buildTextField(
-                                  _amount,
-                                  "Price *",
-                                  IconlyLight.wallet,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: buildDropdown<String>(
-                                    hint: "Per",
-                                    value: _amountUnit,
-                                    items: const [
-                                      DropdownMenuItem(value: 'kg', child: Text('per KG')),
-                                      DropdownMenuItem(value: 'qtl', child: Text('per Quintal')),
-                                      DropdownMenuItem(value: 'ton', child: Text('per Ton')),
-                                    ],
-                                    onChanged: (value) => setState(() => _amountUnit = value ?? 'qtl'),
-                                    icon: Icons.scale_outlined,
+                          Expanded(
+                            child: buildTextField(
+                              _amount,
+                              "Price *",
+                              IconlyLight.wallet,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
                                   ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Icon(Icons.info_outline_rounded, size: 14, color: theme.disabledColor),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  "To change bags / quantity use the Stock button on the offer card.",
-                                  style: TextStyle(fontSize: 12, color: theme.disabledColor),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                          sectionTitle("Loading & Validity"),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: pickerBox(
-                                  "Loading From *",
-                                  _loadingFrom == null ? '' : SellerUi.date(_ymd(_loadingFrom)),
-                                  () => _pickDate(_loadingFrom, (d) {
-                                    _loadingFrom = d;
-                                    _followLoading('loading_from', d);
-                                  }),
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: pickerBox(
-                                  "Loading To",
-                                  _loadingTo == null ? '' : SellerUi.date(_ymd(_loadingTo)),
-                                  () => _pickDate(_loadingTo, (d) {
-                                    _loadingTo = d;
-                                    _followLoading('loading_to', d);
-                                  }),
-                                ),
-                              ),
-                            ],
-                          ),
-                          DeliveryPeriodPicker(
-                            from: _deliveryFrom,
-                            to: _deliveryTo,
-                            hint: "This delivery period is visible to buyers, and they can negotiate it",
-                            onChanged: (from, to) => setState(() {
-                              _deliveryFrom = from;
-                              _deliveryTo = to;
-                              _dateDefaults.markUserChange('delivery_from', from);
-                              _dateDefaults.markUserChange('delivery_to', to);
-                            }),
-                          ),
-                          const SizedBox(height: 8),
-                          pickerBox(
-                            "Deal Expiry (date & time) *",
-                            _dealExpiry == null ? '' : SellerUi.date(_dealExpiry!.toIso8601String()),
-                            _pickExpiry,
-                          ),
-                          buildTextField(
-                            _location,
-                            "Enter Loading Location",
-                            IconlyLight.location,
-                            minLines: 1,
-                            maxLines: 2,
-                            hintMaxLines: 2,
-                          ),
-                          buildTextField(_remark, "Add Remark", IconlyLight.edit, maxLines: 2),
-                          const SizedBox(height: 8),
-                          sectionTitle("Offer Media"),
-                          const SizedBox(height: 6),
-                          Text(
-                            "Media changes are saved right away.",
-                            style: TextStyle(fontSize: 12, color: theme.disabledColor),
-                          ),
-                          const SizedBox(height: 12),
-                          _imagesCard(),
-                          _videoCard(),
-                          const SizedBox(height: 24),
-                          Container(
-                            width: double.infinity,
-                            height: 54,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFE65100), Color(0xFFF57C00), Color(0xFFFFA000)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFE65100).withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ElevatedButton(
-                              key: const Key('edit-offer-save'),
-                              onPressed: _saving ? null : _save,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              ),
-                              child: _saving
-                                  ? const SizedBox(
-                                      height: 22,
-                                      width: 22,
-                                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                    )
-                                  : const Text(
-                                      "SAVE CHANGES",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: buildDropdown<String>(
+                                hint: "Per",
+                                value: _amountUnit,
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: 'kg',
+                                    child: Text('per KG'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'qtl',
+                                    child: Text('per Quintal'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'ton',
+                                    child: Text('per Ton'),
+                                  ),
+                                ],
+                                onChanged: (value) => setState(
+                                  () => _amountUnit = value ?? 'qtl',
+                                ),
+                                icon: Icons.scale_outlined,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 14,
+                            color: theme.disabledColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              "To change bags / quantity use the Stock button on the offer card.",
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: theme.disabledColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      sectionTitle("Loading & Validity"),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: pickerBox(
+                              "Loading From *",
+                              _loadingFrom == null
+                                  ? ''
+                                  : SellerUi.date(_ymd(_loadingFrom)),
+                              () => _pickDate(_loadingFrom, (d) {
+                                _loadingFrom = d;
+                                _followLoading('loading_from', d);
+                              }),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: pickerBox(
+                              "Loading To",
+                              _loadingTo == null
+                                  ? ''
+                                  : SellerUi.date(_ymd(_loadingTo)),
+                              () => _pickDate(_loadingTo, (d) {
+                                _loadingTo = d;
+                                _followLoading('loading_to', d);
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
+                      DeliveryPeriodPicker(
+                        from: _deliveryFrom,
+                        to: _deliveryTo,
+                        hint:
+                            "This delivery period is visible to buyers, and they can negotiate it",
+                        onChanged: (from, to) => setState(() {
+                          _deliveryFrom = from;
+                          _deliveryTo = to;
+                          _dateDefaults.markUserChange('delivery_from', from);
+                          _dateDefaults.markUserChange('delivery_to', to);
+                        }),
+                      ),
+                      const SizedBox(height: 8),
+                      pickerBox(
+                        "Deal Expiry (date & time) *",
+                        _dealExpiry == null
+                            ? ''
+                            : SellerUi.date(_dealExpiry!.toIso8601String()),
+                        _pickExpiry,
+                      ),
+                      buildTextField(
+                        _location,
+                        "Enter Loading Location",
+                        IconlyLight.location,
+                        minLines: 1,
+                        maxLines: 2,
+                        hintMaxLines: 2,
+                      ),
+                      buildTextField(
+                        _remark,
+                        "Add Remark",
+                        IconlyLight.edit,
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 8),
+                      sectionTitle("Offer Media"),
+                      const SizedBox(height: 6),
+                      Text(
+                        "Media changes are saved right away.",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.disabledColor,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _imagesCard(),
+                      _videoCard(),
+                      const SizedBox(height: 24),
+                      Container(
+                        width: double.infinity,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFFE65100),
+                              Color(0xFFF57C00),
+                              Color(0xFFFFA000),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFFE65100,
+                              ).withValues(alpha: 0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton(
+                          key: const Key('edit-offer-save'),
+                          onPressed: _saving ? null : _save,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: _saving
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text(
+                                  "SAVE CHANGES",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                    ],
                   ),
+                ),
+              ),
       ),
     );
   }

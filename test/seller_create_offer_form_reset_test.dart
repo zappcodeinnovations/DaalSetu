@@ -10,7 +10,6 @@ void main() {
     final controller = SellerProductController();
 
     // Populate form fields
-    controller.titleController.text = 'Sample Toor Dal';
     controller.descController.text = 'Grade A Quality';
     controller.amountController.text = '7500';
     controller.quantityController.text = '100';
@@ -41,7 +40,6 @@ void main() {
     controller.selectedBranchIds.add(1); // only 1 selected
 
     // Verify populated state
-    expect(controller.titleController.text, 'Sample Toor Dal');
     expect(controller.brands.isNotEmpty, isTrue);
     expect(controller.amountUnit.value, 'ton');
 
@@ -49,7 +47,6 @@ void main() {
     controller.clearForm();
 
     // Assert that text controllers are cleared
-    expect(controller.titleController.text, isEmpty);
     expect(controller.descController.text, isEmpty);
     expect(controller.amountController.text, isEmpty);
     expect(controller.quantityController.text, isEmpty);
