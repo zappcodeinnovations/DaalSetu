@@ -582,34 +582,6 @@ class AdminDrawer extends StatelessWidget {
         _buyerCardGroup(
           context,
           children: [
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? const Color(0xFFF1F5F9)
-                                  : const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          isExpanded
-                              ? Icons.expand_less_rounded
-                              : Icons.expand_more_rounded,
-                          color: Theme.of(context).iconTheme.color,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              AnimatedCrossFade(
-                duration: const Duration(milliseconds: 180),
-                crossFadeState: isExpanded
-                    ? CrossFadeState.showFirst
-                    : CrossFadeState.showSecond,
-                firstChild: Column(
-                  children: [
-                    _buyerDivider(context),
                     _buyerMenuItem(
                       context: context,
                       key: 'offers',
