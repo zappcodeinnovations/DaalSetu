@@ -576,43 +576,12 @@ class AdminDrawer extends StatelessWidget {
           ],
         ),
 
-        // ── 2. Marketplace & Offers ─────────────────────────────
+        // ── 2. Offers & Requirements ────────────────────────────
         _buyerSectionHeader(
-            context, 'MARKETPLACE & OFFERS', Icons.storefront_outlined),
-        Obx(() {
-          final isExpanded = controller.offersExpanded.value;
-          return _buyerCardGroup(
-            context,
-            children: [
-              Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: controller.toggleOffers,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 8),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF7ED),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.layers_rounded,
-                            size: 19,
-                            color: Color(0xFFEA580C),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Offers & Requirements',
-                            style: GoogleFonts.inter(
+            context, 'OFFERS & REQUIREMENTS', Icons.storefront_outlined),
+        _buyerCardGroup(
+          context,
+          children: [
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: Theme.of(context).brightness ==
