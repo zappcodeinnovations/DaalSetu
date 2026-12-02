@@ -32,7 +32,7 @@ class RegisterController {
     'first_name': firstNameController.text.trim(),
     'last_name': lastNameController.text.trim(),
     'company_name': companyNameController.text.trim(),
-    'role': selectedRole,
+    'role': selectedRole ?? '',
     'branch_code': branchCodeController.text.trim().toUpperCase(),
     'gender': selectedGender ?? '',
     'password': passwordController.text,
