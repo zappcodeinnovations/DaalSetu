@@ -42,6 +42,10 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   // For Add Product (same fields as the web "Create Offer" form)
   var categories = <CategoryTreeModel>[].obs;
 
+  /// Category -> Subcategory -> Product Quality: the approved tree, and the id chosen at each step.
+  final categoryRoots = <CategoryTreeModel>[].obs;
+  final categoryPath = <int>[].obs;
+
   /// True once the seller's categories were read (so "no category yet" is not shown while loading).
   final categoriesLoaded = false.obs;
   var categoryLabels = <int, String>{}.obs;
@@ -137,7 +141,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   final descController = TextEditingController();
   final amountController = TextEditingController();
   final quantityController = TextEditingController();
-  final bagCountController = TextEditingController();
   final packingWeightController = TextEditingController(text: '30');
   final locationController = TextEditingController();
   final remarkController = TextEditingController();
@@ -167,11 +170,10 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final unit = value ?? 'qtl';
     final quantity = parseDecimalInput(quantityController.text);
     if (quantity != null && quantity > 0 && unit != quantityUnit.value) {
-      _isCalculating = true;
       quantityController.text = _trim(quantity * unitKg[quantityUnit.value]! / unitKg[unit]!, 3);
-      _isCalculating = false;
     }
     quantityUnit.value = unit;
+    updateBags();
   }
 
   /// "Equivalent: Rs 4,000 per QTL · Total: Rs 4,00,000" for the entered rate and quantity.
@@ -201,161 +203,61 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final unit = value ?? 'qtl';
     amountUnit.value = unit;
     quantityUnit.value = unit;
-
-    if (quantityController.text.isNotEmpty) {
-      _onQuantityChanged();
-    } else if (bagCountController.text.isNotEmpty) {
-      _onBagsChanged();
-    }
+    updateBags();
   }
 
-  double get _unitMultiplier {
-    switch (quantityUnit.value) {
-      case 'ton':
-        return 1000.0;
-      case 'qtl':
-        return 100.0;
-      case 'kg':
-      default:
-        return 1.0;
-    }
-  }
-
-  bool _isCalculating = false;
-
-  /// A typed number. iOS keypads in some regions type "12,5" (comma): that is 12.5, not "not a number",
-  /// which used to stop the Bags / Packing / Quantity auto-calculation.
+  /// A typed number. iOS keypads in some regions type "12,5" (comma): that is 12.5, not "not a number".
   static double? parseDecimalInput(String text) =>
       double.tryParse(text.trim().replaceAll(',', '.'));
 
-  void _onBagsChanged() {
-    if (_isCalculating) return;
-    final bagsStr = bagCountController.text.trim();
-    if (bagsStr.isEmpty) return;
+  /// Total Bags (calculated, never typed) and the reason when the quantity is not a whole number of bags.
+  final totalBags = ''.obs;
+  final bagsError = ''.obs;
 
-    final bags = parseDecimalInput(bagsStr);
-    if (bags == null || bags <= 0) return;
+  static const Map<String, String> _unitNames = {'kg': 'Kg', 'qtl': 'Quintal', 'ton': 'Ton'};
 
-    final qtyStr = quantityController.text.trim();
-    final packingStr = packingWeightController.text.trim();
-
-    if (qtyStr.isNotEmpty) {
-      // Total quantity is already specified; adjust packing weight to keep total quantity intact.
-      final qty = parseDecimalInput(qtyStr);
-      if (qty != null && qty > 0) {
-        final quantityInKg = qty * _unitMultiplier;
-        final packing = quantityInKg / bags;
-        final newPacking = packing
-            .toStringAsFixed(2)
-            .replaceAll(RegExp(r'\.00$'), '');
-        if (packingWeightController.text != newPacking) {
-          _isCalculating = true;
-          packingWeightController.text = newPacking;
-          _isCalculating = false;
-        }
-      }
-    } else if (packingStr.isNotEmpty) {
-      // Quantity is not yet set; calculate total quantity from bags * packing weight.
-      final packing = parseDecimalInput(packingStr);
-      if (packing != null && packing > 0) {
-        final quantityInKg = bags * packing;
-        final quantity = quantityInKg / _unitMultiplier;
-        final newQty = quantity
-            .toStringAsFixed(2)
-            .replaceAll(RegExp(r'\.00$'), '');
-        if (quantityController.text != newQty) {
-          _isCalculating = true;
-          quantityController.text = newQty;
-          _isCalculating = false;
-        }
-      }
-    }
+  /// Total Bags = Total Quantity (kg) / Package Weight (kg). Null when the quantity is a whole number of
+  /// bags (the count is [wholeBags]); otherwise the message with the nearest valid quantities - the bag
+  /// count is never rounded silently.
+  static String? bagsProblem({required double quantity, required String unit, required double packingKg}) {
+    final bags = quantity * (unitKg[unit] ?? 1) / packingKg;
+    if ((bags - bags.roundToDouble()).abs() < 1e-6) return null;
+    final number = NumberFormat('#,##0.###', 'en_IN');
+    final name = _unitNames[unit] ?? unit;
+    final whole = bags.floor();
+    String valid(int count) => '${number.format(count * packingKg / (unitKg[unit] ?? 1))} $name ($count bags)';
+    final nearest = whole >= 1 ? '${valid(whole)} or ${valid(whole + 1)}' : valid(whole + 1);
+    return '${number.format(quantity * (unitKg[unit] ?? 1))} kg is ${number.format(bags)} bags of '
+        '${number.format(packingKg)} kg: not a whole number. Use $nearest.';
   }
 
-  void _onQuantityChanged() {
-    if (_isCalculating) return;
-    final qtyStr = quantityController.text.trim();
-    if (qtyStr.isEmpty) return;
-
-    final qty = parseDecimalInput(qtyStr);
-    if (qty == null || qty <= 0) return;
-
-    final packingStr = packingWeightController.text.trim();
-    final packing = parseDecimalInput(packingStr);
-    if (packing != null && packing > 0) {
-      final quantityInKg = qty * _unitMultiplier;
-      final newBags = (quantityInKg / packing).ceil().toString();
-      if (bagCountController.text != newBags) {
-        _isCalculating = true;
-        bagCountController.text = newBags;
-        _isCalculating = false;
-      }
-    } else {
-      final bagsStr = bagCountController.text.trim();
-      final bags = parseDecimalInput(bagsStr);
-      if (bags != null && bags > 0) {
-        final quantityInKg = qty * _unitMultiplier;
-        final newPacking = (quantityInKg / bags)
-            .toStringAsFixed(2)
-            .replaceAll(RegExp(r'\.00$'), '');
-        if (packingWeightController.text != newPacking) {
-          _isCalculating = true;
-          packingWeightController.text = newPacking;
-          _isCalculating = false;
-        }
-      }
-    }
+  static int? wholeBags({required double quantity, required String unit, required double packingKg}) {
+    final bags = quantity * (unitKg[unit] ?? 1) / packingKg;
+    return (bags - bags.roundToDouble()).abs() < 1e-6 ? bags.round() : null;
   }
 
-  void _onPackingChanged() {
-    if (_isCalculating) return;
-    final packingStr = packingWeightController.text.trim();
-    if (packingStr.isEmpty) return;
-
-    final packing = parseDecimalInput(packingStr);
-    if (packing == null || packing <= 0) return;
-
-    final qtyStr = quantityController.text.trim();
-    final bagsStr = bagCountController.text.trim();
-
-    if (qtyStr.isNotEmpty) {
-      // Updating weight adjusts number of bags, preserving total quintal quantity.
-      final qty = parseDecimalInput(qtyStr);
-      if (qty != null && qty > 0) {
-        final quantityInKg = qty * _unitMultiplier;
-        final newBags = (quantityInKg / packing).ceil().toString();
-        if (bagCountController.text != newBags) {
-          _isCalculating = true;
-          bagCountController.text = newBags;
-          _isCalculating = false;
-        }
-      }
-    } else if (bagsStr.isNotEmpty) {
-      // Quantity is not yet set; calculate total quantity from bags * packing weight.
-      final bags = parseDecimalInput(bagsStr);
-      if (bags != null && bags > 0) {
-        final quantityInKg = bags * packing;
-        final quantity = quantityInKg / _unitMultiplier;
-        final newQty = quantity
-            .toStringAsFixed(2)
-            .replaceAll(RegExp(r'\.00$'), '');
-        if (quantityController.text != newQty) {
-          _isCalculating = true;
-          quantityController.text = newQty;
-          _isCalculating = false;
-        }
-      }
+  void updateBags() {
+    final quantity = parseDecimalInput(quantityController.text);
+    final packing = parseDecimalInput(packingWeightController.text);
+    bagsError.value = '';
+    if (quantity == null || quantity <= 0 || packing == null || packing <= 0) {
+      totalBags.value = '';
+      return;
     }
+    final problem = bagsProblem(quantity: quantity, unit: quantityUnit.value, packingKg: packing);
+    if (problem != null) {
+      totalBags.value = '';
+      bagsError.value = problem;
+      return;
+    }
+    totalBags.value = '${wholeBags(quantity: quantity, unit: quantityUnit.value, packingKg: packing)}';
   }
 
   void attachCalculationListeners() {
-    bagCountController.removeListener(_onBagsChanged);
-    quantityController.removeListener(_onQuantityChanged);
-    packingWeightController.removeListener(_onPackingChanged);
-
-    bagCountController.addListener(_onBagsChanged);
-    quantityController.addListener(_onQuantityChanged);
-    packingWeightController.addListener(_onPackingChanged);
+    quantityController.removeListener(updateBags);
+    packingWeightController.removeListener(updateBags);
+    quantityController.addListener(updateBags);
+    packingWeightController.addListener(updateBags);
   }
 
   @override
@@ -457,6 +359,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       }
 
       addNodes(roots, '');
+      categoryRoots.assignAll(roots.where((node) => node.status.toLowerCase() == 'active'));
       categories.assignAll(flat);
       categoryLabels.assignAll(labels);
       categoriesLoaded.value = true;
@@ -493,6 +396,65 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   String categoryLabel(CategoryTreeModel category) =>
       categoryLabels[category.id] ?? category.name;
+
+
+  // ---- Category -> Subcategory -> Product Quality, one step at a time ----
+
+  static String stepLabel(int level) => const ['Category', 'Subcategory', 'Product Quality'][level.clamp(0, 2)];
+
+  static CategoryTreeModel? _findNode(Iterable<CategoryTreeModel> nodes, int id) {
+    for (final node in nodes) {
+      if (node.id == id) return node;
+      final inside = _findNode(node.children, id);
+      if (inside != null) return inside;
+    }
+    return null;
+  }
+
+  /// The approved children of a step (null: the top-level categories). A step without any is skipped.
+  List<CategoryTreeModel> childrenFor(int? parentId) {
+    final nodes = parentId == null ? categoryRoots : (_findNode(categoryRoots, parentId)?.children ?? const <CategoryTreeModel>[]);
+    return nodes.where((node) => node.status.toLowerCase() == 'active').toList()..sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  /// Picks [categoryId] at [level]; whatever was chosen under it is cleared (a changed parent invalidates
+  /// its children). The offer's category is the last step chosen, and the brands follow it.
+  Future<void> pickCategoryStep(int level, int? categoryId) async {
+    final path = categoryPath.take(level).toList();
+    if (categoryId != null) path.add(categoryId);
+    categoryPath.assignAll(path);
+    await selectCategory(path.isEmpty ? null : path.last);
+  }
+
+  /// "+ Create New Category / Subcategory / Product Quality" under the step's parent. A seller's category
+  /// waits for the admin (existing approval rule); it is never usable in an offer until approved.
+  Future<String> createCategoryStep(int level, String name) async {
+    final parentId = level == 0 || categoryPath.length < level ? null : categoryPath[level - 1];
+    final result = parentId == null
+        ? await SellerServices.createCategory({"category_name": name.trim(), "is_active": "true", "brand_ids": <int>[]})
+        : await SellerServices.createSubCategory(parentId, name.trim());
+    return '${result['message'] ?? '${stepLabel(level)} "$name" sent for admin approval.'}';
+  }
+
+  /// "+ Create New Brand" (no admin approval): belongs to the chosen top-level category; selected afterwards.
+  Future<void> createBrandFromForm(String name) async {
+    if (categoryPath.isEmpty) throw Exception('Choose a category first. A brand belongs to a category.');
+    final result = await SellerServices.createBrand(name, categoryIds: [categoryPath.first]);
+    final data = result['data'] is Map ? result['data'] as Map : (result['brand'] is Map ? result['brand'] as Map : const {});
+    final newId = int.tryParse('${data['id']}');
+    await selectCategory(selectedCategoryId.value);
+    if (newId != null && brands.any((brand) => brand.id == newId)) selectBrand(newId);
+  }
+
+  /// "+ Add Tag": the seller's own product tag, usable at once and ticked on this offer.
+  Future<void> createTagFromForm(String name) async {
+    final result = await SellerServices.createTag(name);
+    final data = result['data'] is Map ? result['data'] as Map : const {};
+    final newId = int.tryParse('${data['id']}');
+    if (newId == null) throw Exception('${result['message'] ?? 'Could not add the tag.'}');
+    productTags[newId] = '${data['tag_name'] ?? name.trim()}';
+    selectedTagIds.add(newId);
+  }
 
   Future<void> selectCategory(int? categoryId) async {
     selectedCategoryId.value = categoryId;
@@ -563,11 +525,10 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     if (titleController.text.trim().isEmpty) return "Offer title is required.";
     if (selectedCategoryId.value == null) return "Please select a category.";
     if (amountController.text.trim().isEmpty) return "Price is required.";
-    final hasBags = bagCountController.text.trim().isNotEmpty;
-    if (hasBags && packingWeightController.text.trim().isEmpty)
-      return "Packing weight is required with bags.";
-    if (!hasBags && quantityController.text.trim().isEmpty)
-      return "Enter bags with packing weight, or the quantity.";
+    if (quantityController.text.trim().isEmpty) return "Enter the quantity.";
+    if (packingWeightController.text.trim().isEmpty) return "Enter the package weight (kg).";
+    updateBags();
+    if (bagsError.value.isNotEmpty) return bagsError.value;
     if (loadingFrom.value == null || loadingTo.value == null)
       return "Loading from and to dates are required.";
     if (loadingTo.value!.isBefore(loadingFrom.value!))
@@ -608,11 +569,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       "amount": amountController.text.trim(),
       "amount_unit": amountUnit.value,
       "quantity_unit": quantityUnit.value,
-      if (bagCountController.text.trim().isNotEmpty) ...{
-        "bag_count": bagCountController.text.trim(),
-        "packing_weight_kg": packingWeightController.text.trim(),
-      } else
-        "quantity": quantityController.text.trim(),
+      // Total Bags are calculated (quantity / package weight), here for the seller and again by the server.
+      "quantity": quantityController.text.trim(),
+      "packing_weight_kg": packingWeightController.text.trim(),
       "loading_from": _ymd(loadingFrom.value!),
       "loading_to": _ymd(loadingTo.value!),
       "delivery_from": _ymd(deliveryFrom.value!),
@@ -767,13 +726,15 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       descController,
       amountController,
       quantityController,
-      bagCountController,
       packingWeightController,
       locationController,
       remarkController,
     ]) {
       c.clear();
     }
+    categoryPath.clear();
+    totalBags.value = '';
+    bagsError.value = '';
     selectedCategoryId.value = null;
     selectedBrandId.value = null;
     brands.clear();
@@ -810,7 +771,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       descController,
       amountController,
       quantityController,
-      bagCountController,
       packingWeightController,
       locationController,
       remarkController,

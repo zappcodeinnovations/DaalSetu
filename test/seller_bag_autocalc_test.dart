@@ -8,15 +8,13 @@ void main() {
     expect(SellerProductController.parseDecimalInput('abc'), isNull);
   });
 
-  test('bags follow the quantity and the packing weight, whichever way it is typed', () {
+  test('bags are calculated from the quantity and the package weight (comma decimals too)', () {
     final controller = SellerProductController();
     controller.attachCalculationListeners();
     controller.packingWeightController.text = '25,5'; // comma decimal
     controller.setOfferUnit('kg');
     controller.quantityController.text = '1020';
-    expect(controller.bagCountController.text, '40'); // 1020 / 25.5
-
-    controller.packingWeightController.text = '50';
-    expect(controller.bagCountController.text, '21'); // ceil(1020 / 50)
+    expect(controller.totalBags.value, '40'); // 1020 / 25.5, a whole number
+    expect(controller.bagsError.value, isEmpty);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
@@ -13,12 +14,13 @@ void main() {
     controller.descController.text = 'Grade A Quality';
     controller.amountController.text = '7500';
     controller.quantityController.text = '100';
-    controller.bagCountController.text = '200';
     controller.packingWeightController.text = '50';
     controller.locationController.text = 'Latur Mandi';
     controller.remarkController.text = 'Immediate dispatch';
 
     controller.selectedCategoryId.value = 12;
+    controller.categoryPath.assignAll([5, 12]);
+    controller.totalBags.value = '200';
     controller.selectedBrandId.value = 34;
     controller.brands.add(BrandModel(id: 34, brandName: 'Sample Brand'));
     controller.amountUnit.value = 'ton';
@@ -51,13 +53,14 @@ void main() {
     expect(controller.descController.text, isEmpty);
     expect(controller.amountController.text, isEmpty);
     expect(controller.quantityController.text, isEmpty);
-    expect(controller.bagCountController.text, isEmpty);
     expect(controller.locationController.text, isEmpty);
     expect(controller.remarkController.text, isEmpty);
     expect(controller.packingWeightController.text, '30'); // default packing weight
 
     // Assert that selections are reset
     expect(controller.selectedCategoryId.value, isNull);
+    expect(controller.categoryPath, isEmpty); // the cascade starts again from Category
+    expect(controller.totalBags.value, isEmpty);
     expect(controller.selectedBrandId.value, isNull);
     expect(controller.brands.isEmpty, isTrue);
     expect(controller.amountUnit.value, 'qtl');

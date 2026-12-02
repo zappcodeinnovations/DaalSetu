@@ -11,6 +11,8 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'dart:io';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'offer_form_style.dart';
+import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/utils/app_snackbar.dart';
 
 class AddProductView extends StatefulWidget {
   const AddProductView({super.key});
@@ -91,51 +93,46 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               // No approved category yet: an offer needs one, so say so and lead to Categories.
               if (controller.categoriesLoaded.value && controller.categories.isEmpty)
                 _noCategoryCard(context, controller),
-              buildDropdown<int>(
-                hint: "Select Category *",
-                // Only a category from the list (the seller's own approved ones) can be the selected value.
-                value: controller.categories.any((c) => c.id == controller.selectedCategoryId.value)
-                    ? controller.selectedCategoryId.value
-                    : null,
-                items: controller.categories
-                    .map(
-                      (cat) => DropdownMenuItem(
-                        value: cat.id,
-                        child: Text(controller.categoryLabel(cat)),
-                      ),
-                    )
-                    .toList(),
-                onChanged: controller.selectCategory,
-                icon: IconlyLight.category,
-              ),
-              const SizedBox(height: 16),
+              _categoryCascade(context, controller),
               buildDropdown<int>(
                 hint: controller.selectedCategoryId.value == null
                     ? "Select category first"
                     : controller.isBrandsLoading.value
                     ? "Loading brands..."
                     : controller.brands.isEmpty
-                    ? "No mapped brands available"
+                    ? "No brand yet - create one"
                     : "Select Brand (optional)",
                 value: controller.selectedBrandId.value,
-                items: controller.brands
-                    .map(
-                      (brand) => DropdownMenuItem(
-                        value: brand.id,
-                        child: Text(brand.brandName),
-                      ),
-                    )
-                    .toList(),
+                items: [
+                  ...controller.brands.map(
+                    (brand) => DropdownMenuItem(
+                      value: brand.id,
+                      child: Text(brand.brandName),
+                    ),
+                  ),
+                  if (controller.selectedCategoryId.value != null && !controller.isBrandsLoading.value)
+                    DropdownMenuItem(value: -1, child: _createNewLabel('Brand')),
+                ],
                 onChanged:
                     controller.selectedCategoryId.value == null ||
                         controller.isBrandsLoading.value
                     ? null
-                    : controller.selectBrand,
+                    : (id) {
+                        if (id == -1) {
+                          _quickCreate(
+                            title: 'Create New Brand',
+                            label: 'Brand name',
+                            note: 'Your brand is ready to use at once; no admin approval is needed.',
+                            save: controller.createBrandFromForm,
+                          );
+                        } else {
+                          controller.selectBrand(id);
+                        }
+                      },
                 icon: IconlyLight.info_square,
               ),
               // Product tags: a picked brand ticks its own; the seller can change them.
               Obx(() {
-                if (controller.productTags.isEmpty) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Column(
@@ -154,6 +151,17 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                               selected: controller.selectedTagIds.contains(entry.key),
                               onSelected: (_) => controller.toggleTag(entry.key),
                             ),
+                          ActionChip(
+                            key: const Key('offer-add-tag'),
+                            avatar: const Icon(Icons.add, size: 18),
+                            label: const Text('Add Tag'),
+                            onPressed: () => _quickCreate(
+                              title: 'Add Product Tag',
+                              label: 'Tag name',
+                              note: 'Your tag is ready to use at once; no admin approval is needed.',
+                              save: controller.createTagFromForm,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -183,7 +191,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ),
 
               const SizedBox(height: 24),
-              sectionTitle("Pricing & Quantity"),
+              sectionTitle("Pricing & Packaging"),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -191,7 +199,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     child: buildTextField(
                       controller.amountController,
                       "Price *",
-                      IconlyLight.wallet,
+                      Icons.currency_rupee,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
@@ -205,7 +213,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                         hint: "Per",
                         value: controller.amountUnit.value,
                         items: const [
-                          DropdownMenuItem(value: 'kg', child: Text('per KG')),
+                          DropdownMenuItem(value: 'kg', child: Text('per Kg')),
                           DropdownMenuItem(
                             value: 'qtl',
                             child: Text('per Quintal'),
@@ -243,9 +251,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                         hint: "Quantity Unit",
                         value: controller.quantityUnit.value,
                         items: const [
-                          DropdownMenuItem(value: 'kg', child: Text('KG')),
-                          DropdownMenuItem(value: 'qtl', child: Text('QTL')),
-                          DropdownMenuItem(value: 'ton', child: Text('TON')),
+                          DropdownMenuItem(value: 'kg', child: Text('Kg')),
+                          DropdownMenuItem(value: 'qtl', child: Text('Quintal')),
+                          DropdownMenuItem(value: 'ton', child: Text('Ton')),
                         ],
                         onChanged: controller.setQuantityUnit,
                         icon: Icons.scale_outlined,
@@ -256,28 +264,54 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ),
               _unitChips(controller, rate: false),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: buildTextField(
-                      controller.bagCountController,
-                      "Bags",
-                      IconlyLight.work,
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: buildTextField(
                       controller.packingWeightController,
-                      "Packing (kg/bag)",
+                      "Package Weight (kg) *",
                       Icons.monitor_weight_outlined,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                     ),
                   ),
+                  const SizedBox(width: 16),
+                  // Total Bags: calculated (quantity / package weight), never typed.
+                  Expanded(
+                    child: Obx(() => Container(
+                          key: const Key('offer-total-bags'),
+                          height: 48,
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            controller.totalBags.value.isEmpty
+                                ? 'Total Bags (auto)'
+                                : '${controller.totalBags.value} bags',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: controller.totalBags.value.isEmpty ? FontWeight.w400 : FontWeight.w700,
+                              color: controller.totalBags.value.isEmpty ? theme.hintColor : null,
+                            ),
+                          ),
+                        )),
+                  ),
                 ],
               ),
+              Obx(() => controller.bagsError.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        controller.bagsError.value,
+                        key: const Key('offer-bags-error'),
+                        style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                      ),
+                    )),
               // Rate per quantity unit and the total (MoM point 7: units are independent).
               AnimatedBuilder(
                 animation: Listenable.merge([controller.amountController, controller.quantityController]),
@@ -300,7 +334,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 },
               ),
               Text(
-                "Updating weight or bags dynamically keeps units in sync with total quantity.",
+                "Total Bags = Total Quantity \u00F7 Package Weight (e.g. 10,000 kg \u00F7 50 kg = 200 bags).",
                 style: TextStyle(fontSize: 12, color: theme.disabledColor),
               ),
 
@@ -778,6 +812,136 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           ),
         );
       },
+    );
+  }
+
+  Widget _createNewLabel(String what) => Text(
+        '+ Create New $what',
+        style: const TextStyle(color: primaryColor, fontWeight: FontWeight.w700),
+      );
+
+  /// Category -> Subcategory -> Product Quality, one step at a time. A category without children skips the
+  /// next step (a new one can still be added); a changed step clears the ones under it.
+  Widget _categoryCascade(BuildContext context, SellerProductController controller) {
+    final steps = <Widget>[];
+    int? parentId;
+    for (var level = 0;; level++) {
+      final options = controller.childrenFor(parentId);
+      final label = SellerProductController.stepLabel(level);
+      if (level > 0 && options.isEmpty) {
+        steps.add(Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: Key('offer-create-step-$level'),
+            onPressed: () => _createCategoryStep(controller, level),
+            icon: const Icon(Icons.add, size: 18),
+            label: Text('Create New $label'),
+          ),
+        ));
+        break;
+      }
+      final selected = level < controller.categoryPath.length ? controller.categoryPath[level] : null;
+      steps.add(KeyedSubtree(
+        key: Key('offer-category-step-$level'),
+        child: buildDropdown<int>(
+          hint: level == 0 ? 'Select $label *' : 'Select $label',
+          value: options.any((node) => node.id == selected) ? selected : null,
+          items: [
+            ...options.map((node) => DropdownMenuItem(value: node.id, child: Text(node.name))),
+            DropdownMenuItem(value: -1, child: _createNewLabel(label)),
+          ],
+          onChanged: (id) {
+            if (id == -1) {
+              _createCategoryStep(controller, level);
+            } else {
+              controller.pickCategoryStep(level, id);
+            }
+          },
+          icon: IconlyLight.category,
+        ),
+      ));
+      steps.add(const SizedBox(height: 16));
+      if (selected == null || !options.any((node) => node.id == selected)) break;
+      parentId = selected;
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: steps);
+  }
+
+  void _createCategoryStep(SellerProductController controller, int level) {
+    final label = SellerProductController.stepLabel(level);
+    _quickCreate(
+      title: 'Create New $label',
+      label: '$label name',
+      note: 'It is sent to the admin for approval. You can use it in an offer once it is approved.',
+      save: (name) async {
+        final message = await controller.createCategoryStep(level, name);
+        AppSnackbar.snackbar('Sent for approval', message, snackPosition: SnackPosition.BOTTOM);
+      },
+    );
+  }
+
+  /// A small "create new ..." popup: one name field; the error stays in the popup until it works.
+  void _quickCreate({
+    required String title,
+    required String label,
+    required String note,
+    required Future<void> Function(String name) save,
+  }) {
+    final name = TextEditingController();
+    var busy = false;
+    String? error;
+    Get.dialog(
+      StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          key: const Key('offer-quick-create'),
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const Key('offer-quick-name'),
+                controller: name,
+                autofocus: true,
+                maxLength: 100,
+                decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), errorText: error),
+              ),
+              Text(note, style: const TextStyle(fontSize: 12)),
+            ],
+          ),
+          actions: [
+            FilledButton(
+              key: const Key('offer-quick-save'),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (name.text.trim().isEmpty) {
+                        setState(() => error = 'Please enter a name.');
+                        return;
+                      }
+                      setState(() {
+                        busy = true;
+                        error = null;
+                      });
+                      try {
+                        await save(name.text.trim());
+                        if (Get.isDialogOpen ?? false) Get.back();
+                      } catch (e) {
+                        setState(() {
+                          busy = false;
+                          error = ApiClient.userFriendlyErrorMessage(e.toString().replaceFirst('Exception: ', ''));
+                        });
+                      }
+                    },
+              child: busy
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Create'),
+            ),
+            // House rule: the primary action first, Cancel second.
+            TextButton(onPressed: busy ? null : () => Get.back(), child: const Text('Cancel')),
+          ],
+        ),
+      ),
     );
   }
 
