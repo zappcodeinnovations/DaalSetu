@@ -47,8 +47,20 @@ List<({Map<String, dynamic> message, String heading, String time})> negotiationL
     final status = clean(m['to_status']).replaceAll('_', ' ');
     final action = clean(m['action']).replaceAll('_', ' ').replaceFirst(RegExp('^status changed to '), '');
     final event = status.isNotEmpty ? status : action;
+    final rawAction = clean(m['action']);
     String heading;
-    if (hasCounter) {
+    if (rawAction == 'proposal_response') {
+      // "Seller accepted the Admin proposal (Round 3)"
+      final responder = title(clean(m['responder_role']).isEmpty ? role : clean(m['responder_role']));
+      final accepted = clean(m['decision']).toLowerCase().startsWith('accept');
+      final subject = m['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
+      final round = clean(m['round']);
+      heading = '${responder.isEmpty ? 'Someone' : responder} ${accepted ? 'accepted' : 'rejected'} $subject'
+          '${round.isEmpty ? '' : ' (Round $round)'}';
+    } else if (rawAction == 'admin_proposal') {
+      final round = clean(m['round']);
+      heading = round.isEmpty ? 'Admin proposal' : 'Admin proposal (Round $round)';
+    } else if (hasCounter) {
       heading = who.isEmpty ? 'Counter offer' : '$who counter offer';
     } else if (event.isNotEmpty && !event.toLowerCase().contains('negotiation message')) {
       heading = title(event);

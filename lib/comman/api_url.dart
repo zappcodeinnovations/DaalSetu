@@ -200,6 +200,15 @@ class ApiUrls {
       "/api/offers/$productId/interests/$interestId/";
   static String offerInterestUpdate(int productId, int interestId) =>
       "/api/offers/$productId/interests/$interestId/update/";
+  // Admin proposal (price, quantity, delivery period) and Seller / Buyer answers to a proposal.
+  static String offerInterestAdminProposal(int productId, int interestId) =>
+      "/api/offers/$productId/interests/$interestId/admin-proposal/";
+  static String offerInterestProposalRespond(
+    int productId,
+    int interestId,
+    String proposalId,
+  ) =>
+      "/api/offers/$productId/interests/$interestId/proposals/${Uri.encodeComponent(proposalId)}/respond/";
 
   // Single APIs: one collection URL + one item URL, item steps are POST {"action": ...}
   static const String buyerRequirements = "/api/buyer-requirements/";

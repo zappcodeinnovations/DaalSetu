@@ -890,6 +890,59 @@ class BuyerServices {
     return response;
   }
 
+  /// The Admin's own proposal: price, quantity and delivery period (yyyy-MM-dd) plus an optional
+  /// message. It is a separate round; Seller and Buyer both have to answer it.
+  static Future<Map<String, dynamic>> sendAdminProposal(
+    int productId,
+    int interestId, {
+    required String price,
+    required String quantity,
+    required String deliveryFrom,
+    required String deliveryTo,
+    String message = '',
+  }) async {
+    final response = await ApiClient.post(
+      endpoint: ApiUrls.offerInterestAdminProposal(productId, interestId),
+      body: <String, dynamic>{
+        'price': price.trim(),
+        'quantity': quantity.trim(),
+        'delivery_from': deliveryFrom.trim(),
+        'delivery_to': deliveryTo.trim(),
+        if (message.trim().isNotEmpty) 'message': message.trim(),
+      },
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    if (response['success'] == false) {
+      throw Exception(response['message'] ?? 'Could not send the proposal');
+    }
+    return response;
+  }
+
+  /// Seller / Buyer answers a proposal. [accept] false rejects it; the negotiation stays open and
+  /// a new counter proposal can follow.
+  static Future<Map<String, dynamic>> respondToOfferProposal(
+    int productId,
+    int interestId, {
+    required String proposalId,
+    required bool accept,
+  }) async {
+    final response = await ApiClient.post(
+      endpoint: ApiUrls.offerInterestProposalRespond(
+        productId,
+        interestId,
+        proposalId,
+      ),
+      body: <String, dynamic>{'decision': accept ? 'accept' : 'reject'},
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    if (response['success'] == false) {
+      throw Exception(response['message'] ?? 'Could not send your response');
+    }
+    return response;
+  }
+
   static Future<Map<String, dynamic>> confirmOfferInterest(
     int productId,
     int interestId, {

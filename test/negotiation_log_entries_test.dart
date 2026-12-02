@@ -24,4 +24,35 @@ void main() {
     expect(entries.map((e) => e.heading), ['Seller counter offer', 'Buyer confirmed']);
     expect(entries.first.time, isNot(contains('T'))); // "18 Nov 18:40", not the raw ISO text
   });
+
+  test('an Admin proposal and the answers to it read as such', () {
+    final entries = negotiationLogEntries([
+      {'actor_role': 'seller', 'action': 'negotiation_message', 'counter_price': '3000', 'timestamp': '2026-11-18T13:10:30+00:00'},
+      {'actor_role': 'admin', 'action': 'admin_proposal', 'counter_price': '2950', 'round': 2, 'timestamp': '2026-11-18T13:12:00+00:00'},
+      {
+        'actor_role': 'seller',
+        'action': 'proposal_response',
+        'responder_role': 'seller',
+        'decision': 'accepted',
+        'is_admin_proposal': true,
+        'round': 2,
+        'timestamp': '2026-11-18T13:13:00+00:00',
+      },
+      {
+        'actor_role': 'buyer',
+        'action': 'proposal_response',
+        'responder_role': 'buyer',
+        'decision': 'rejected',
+        'is_admin_proposal': true,
+        'round': 2,
+        'timestamp': '2026-11-18T13:14:00+00:00',
+      },
+    ]);
+    expect(entries.map((e) => e.heading), [
+      'Seller counter offer',
+      'Admin proposal (Round 2)',
+      'Seller accepted the Admin proposal (Round 2)',
+      'Buyer rejected the Admin proposal (Round 2)',
+    ]);
+  });
 }

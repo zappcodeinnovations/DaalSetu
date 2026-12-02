@@ -10,6 +10,9 @@ import 'package:daalsetu/services/seller_services.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/utils/global_error_handler.dart';
 
+import 'package:daalsetu/modules/shared/view/offer_interest_negotiation_chat_view.dart'
+    show ReviseCountdownBar;
+
 import 'approve_deal_dialog.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
@@ -38,10 +41,11 @@ class NegotiationPage extends StatefulWidget {
 
 class _NegotiationPageState extends State<NegotiationPage> {
   final TextEditingController _negPriceCtrl = TextEditingController();
-  final TextEditingController _negBagsCtrl = TextEditingController();
-  final TextEditingController _negWeightCtrl = TextEditingController();
+  final TextEditingController _negQtyCtrl = TextEditingController();
+  final TextEditingController _negMessageCtrl = TextEditingController();
   DateTime? _negDeliveryFrom;
   DateTime? _negDeliveryTo;
+  bool _proposalPrefilled = false;
   bool _isLoading = false;
   bool _isLoadingThread = false;
   bool _threadRefreshInProgress = false;
@@ -79,6 +83,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
       if (raw is Map && mounted) {
         setState(() {
           _thread = Map<String, dynamic>.from(raw);
+          _prefillProposal();
         });
       }
     } catch (e) {
@@ -89,12 +94,31 @@ class _NegotiationPageState extends State<NegotiationPage> {
     }
   }
 
+  /// The proposal form starts from the current terms (price, quantity, delivery period).
+  void _prefillProposal() {
+    final thread = _thread;
+    if (_proposalPrefilled || thread == null) return;
+    _proposalPrefilled = true;
+    String plain(dynamic v) => v == null || v.toString() == 'null' ? '' : v.toString().trim();
+    _negPriceCtrl.text = plain(thread['offered_amount']);
+    _negQtyCtrl.text = plain(thread['required_quantity']);
+    final today = DateTime.now();
+    final startOfToday = DateTime(today.year, today.month, today.day);
+    final from = DateTime.tryParse(plain(thread['delivery_date']));
+    final to = DateTime.tryParse(plain(thread['delivery_date_to']));
+    // A delivery date already in the past cannot be proposed again.
+    if (from != null && !from.isBefore(startOfToday)) {
+      _negDeliveryFrom = from;
+      _negDeliveryTo = to != null && !to.isBefore(from) ? to : from;
+    }
+  }
+
   @override
   void dispose() {
     _refreshTimer?.cancel();
     _negPriceCtrl.dispose();
-    _negBagsCtrl.dispose();
-    _negWeightCtrl.dispose();
+    _negQtyCtrl.dispose();
+    _negMessageCtrl.dispose();
     super.dispose();
   }
 
@@ -324,26 +348,22 @@ class _NegotiationPageState extends State<NegotiationPage> {
 
   Future<void> _submitNegotiation() async {
     final priceText = _negPriceCtrl.text.trim();
-    final bagsText = _negBagsCtrl.text.trim();
-    final weightText = _negWeightCtrl.text.trim();
+    final qtyText = _negQtyCtrl.text.trim();
     final deliveryFrom = _negDeliveryFrom;
     final deliveryTo = _negDeliveryTo ?? deliveryFrom;
 
-    if (priceText.isEmpty && bagsText.isEmpty && weightText.isEmpty && deliveryFrom == null) {
+    String? problem;
+    if ((double.tryParse(priceText) ?? 0) <= 0) {
+      problem = 'Enter the price for the proposal.';
+    } else if ((double.tryParse(qtyText) ?? 0) <= 0) {
+      problem = 'Enter the quantity for the proposal.';
+    } else if (deliveryFrom == null || deliveryTo == null) {
+      problem = 'Pick the delivery period for the proposal.';
+    }
+    if (problem != null) {
       AppSnackbar.snackbar(
         'Required Fields',
-        'Please enter a Counter Price or Packing details.',
-        backgroundColor: Colors.orange.shade800,
-        colorText: Colors.white,
-      );
-      return;
-    }
-
-    if ((bagsText.isNotEmpty && weightText.isEmpty) ||
-        (weightText.isNotEmpty && bagsText.isEmpty)) {
-      AppSnackbar.snackbar(
-        'Incomplete Packing Details',
-        'Seller packing changes require both Bags and Packing Weight.',
+        problem,
         backgroundColor: Colors.orange.shade800,
         colorText: Colors.white,
       );
@@ -352,40 +372,32 @@ class _NegotiationPageState extends State<NegotiationPage> {
 
     setState(() => _isLoading = true);
     try {
-      final res = await ProductService.sendNegotiationMessage(
-        productId: int.parse(widget.offerId),
-        interestId: widget.interest.interestId,
-        counterPrice: priceText,
-        counterQuantity: '',
-        counterBagCount: bagsText,
-        counterPackingWeightKg: weightText,
-        counterDeliveryFrom: deliveryFrom == null ? null : DeliveryPeriodPicker.apiDate(deliveryFrom),
-        counterDeliveryTo: deliveryTo == null ? null : DeliveryPeriodPicker.apiDate(deliveryTo),
+      final res = await BuyerServices.sendAdminProposal(
+        int.parse(widget.offerId),
+        widget.interest.interestId,
+        price: priceText,
+        quantity: qtyText,
+        deliveryFrom: DeliveryPeriodPicker.apiDate(deliveryFrom!),
+        deliveryTo: DeliveryPeriodPicker.apiDate(deliveryTo!),
+        message: _negMessageCtrl.text,
       );
 
-      if (res['success'] == false) {
-        throw Exception(res['message'] ?? 'Failed to submit counter proposal');
-      }
-
       AppSnackbar.snackbar(
-        'Success',
-        res['message']?.toString() ?? 'Counter proposal submitted successfully',
+        'Proposal sent',
+        res['message']?.toString() ?? 'Admin proposal sent to Seller and Buyer.',
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
 
-      _negPriceCtrl.clear();
-      _negBagsCtrl.clear();
-      _negWeightCtrl.clear();
-      _negDeliveryFrom = null;
-      _negDeliveryTo = null;
-
+      _negMessageCtrl.clear();
+      // The next proposal starts from whatever the terms are after this round.
+      _proposalPrefilled = false;
       await _loadThread();
     } catch (e) {
       final msg = e.toString().replaceFirst('Exception: ', '');
       AppSnackbar.snackbar(
-        'Error',
-        'Failed to submit: $msg',
+        'Could not send proposal',
+        msg,
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
@@ -435,12 +447,48 @@ class _NegotiationPageState extends State<NegotiationPage> {
             ),
           ),
         ),
-        if (!_liveInterest.isFinal &&
-            (_thread?['can_reply'] == true ||
-                (_thread == null && widget.interest.canSellerAction)))
-          _buildBottomForm(),
+        if (!_liveInterest.isFinal) _buildAdminFooter(),
       ],
     );
+  }
+
+  /// The Admin proposal form while the Admin can send one; otherwise the reason to wait.
+  Widget _buildAdminFooter() {
+    final thread = _thread;
+    if (thread == null) return const SizedBox.shrink();
+    if (thread['can_send_admin_proposal'] == true) return _buildBottomForm();
+    if (thread['deal_expired'] == true) return _buildBottomForm();
+    if (thread['pending_admin_proposal'] != true) return const SizedBox.shrink();
+    if (thread['waiting_for_response'] == true) {
+      final seconds = int.tryParse('${thread['revise_wait_seconds'] ?? 0}') ?? 0;
+      return ReviseCountdownBar(
+        key: ValueKey('revise-$seconds'),
+        seconds: seconds,
+        windowSeconds: int.tryParse('${thread['response_window_seconds'] ?? 120}') ?? 120,
+        onDone: () => _loadThread(silent: true),
+      );
+    }
+    final reason = thread['blocked_reason']?.toString() ?? '';
+    return SafeArea(
+      top: false,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        color: const Color(0xFFF57C00).withValues(alpha: 0.08),
+        child: Text(
+          reason.isNotEmpty
+              ? reason
+              : 'Waiting for the Seller and the Buyer to respond to the Admin proposal.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+
+  String get _currentQuantityUnit {
+    final raw = _thread?['quantity_unit']?.toString().toUpperCase();
+    return raw != null && raw.isNotEmpty ? raw : 'QTL';
   }
 
   String get _currentPriceUnit {
@@ -1044,10 +1092,70 @@ class _NegotiationPageState extends State<NegotiationPage> {
     return 'Bags: $bagsText × $kg kg';
   }
 
+  /// "Seller accepted the Admin proposal (Round 3)": a small note between the proposals.
+  Widget _buildProposalResponseNote(Map<String, dynamic> msg) {
+    final role = (msg['responder_role'] ?? msg['actor_role'] ?? '').toString();
+    final who = role.isEmpty ? 'Someone' : role[0].toUpperCase() + role.substring(1);
+    final accepted = (msg['decision'] ?? '').toString().toLowerCase().startsWith('accept');
+    final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
+    final round = msg['round'];
+    final time = _formatTimestamp((msg['timestamp'] ?? msg['created_at'])?.toString());
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = accepted
+        ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
+        : (isDark ? const Color(0xFFE57373) : const Color(0xFFC62828));
+    return Center(
+      child: Text(
+        '$who ${accepted ? 'accepted' : 'rejected'} $subject'
+        '${round != null ? ' (Round $round)' : ''}'
+        '${time.isNotEmpty ? ' \u00b7 $time' : ''}',
+        key: Key('admin-negotiation-response-${msg['proposal_id'] ?? ''}-$role'),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+
+  Widget _buildProposalStatusChip(String status) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color tone = switch (status) {
+      'accepted' || 'completed' => const Color(0xFF2E7D32),
+      'rejected' || 'cancelled' => const Color(0xFFC62828),
+      'countered' => const Color(0xFF546E7A),
+      _ => const Color(0xFFB45309),
+    };
+    return Container(
+      key: Key('admin-negotiation-status-$status'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: isDark ? .28 : .12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tone.withValues(alpha: .5)),
+      ),
+      child: Text(
+        status[0].toUpperCase() + status.substring(1),
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: isDark ? Colors.white : tone,
+        ),
+      ),
+    );
+  }
+
   Widget _buildProposalCard(Map<String, dynamic> msg) {
+    if ((msg['action'] ?? '').toString() == 'proposal_response') {
+      return _buildProposalResponseNote(msg);
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final role = (msg['actor_role'] ?? '').toString().toLowerCase();
-    final isAdminOrSeller = role == 'admin' || role == 'seller' || role.isEmpty;
+    // The server says who wrote it: the Admin's own proposals sit on the right, everyone else's on the left.
+    final mine = msg['is_mine'] is bool ? msg['is_mine'] as bool : role == 'admin';
+    final isAdminProposal = msg['is_admin_proposal'] == true || role == 'admin';
+    final proposalStatus = (msg['proposal_status'] ?? '').toString().toLowerCase();
+    final waitingFor = (msg['waiting_for'] ?? '').toString();
+    final round = msg['round'];
+    final message = (msg['message'] ?? msg['remark'] ?? msg['comment'] ?? '').toString().trim();
 
     String textVal(dynamic v) =>
         v == null || v.toString().trim() == 'null' ? '' : v.toString().trim();
@@ -1077,148 +1185,190 @@ class _NegotiationPageState extends State<NegotiationPage> {
       );
     }
 
-    final cardBg = isAdminOrSeller
+    final cardBg = mine
         ? (isDark ? const Color(0xFF2C1E14) : const Color(0xFFFFF7ED))
         : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC));
-    final cardBorder = isAdminOrSeller
+    final cardBorder = mine
         ? const Color(0xFFFDBA74)
         : textLight.withValues(alpha: 0.2);
-    final roleTitle = isAdminOrSeller
-        ? (role == 'seller'
-              ? 'Seller (Counter-Proposal)'
-              : 'Admin (Counter-Proposal)')
-        : '$_displayBuyerCode (Counter-Proposal)';
-    final titleColor = isAdminOrSeller ? const Color(0xFFEA580C) : textDark;
+    final who = role == 'seller'
+        ? 'Seller'
+        : role == 'admin'
+        ? 'Admin'
+        : _displayBuyerCode;
+    final roleTitle = mine ? 'You \u00b7 $who' : who;
+    final kindTitle =
+        '${isAdminProposal ? 'Admin Proposal' : 'Counter Proposal'}'
+        '${round != null ? ' \u00b7 Round $round' : ''}';
+    final titleColor = mine ? const Color(0xFFEA580C) : textDark;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: cardBorder, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(
-                      isAdminOrSeller
-                          ? Icons.admin_panel_settings_outlined
-                          : Icons.person_outline,
-                      size: 15,
-                      color: titleColor,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        roleTitle,
-                        style: TextStyle(
-                          color: titleColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.82,
+        ),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(14),
+            topRight: const Radius.circular(14),
+            bottomLeft: Radius.circular(mine ? 14 : 4),
+            bottomRight: Radius.circular(mine ? 4 : 14),
+          ),
+          border: Border.all(color: cardBorder, width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        role == 'admin'
+                            ? Icons.admin_panel_settings_outlined
+                            : Icons.person_outline,
+                        size: 15,
+                        color: titleColor,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (formattedTime.isNotEmpty)
-                Text(
-                  formattedTime,
-                  style: TextStyle(
-                    color: textLight,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          roleTitle,
+                          style: TextStyle(
+                            color: titleColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (price.isNotEmpty)
-            Text(
-              "Counter Price: ${_formatPrice(price)}",
-              style: TextStyle(
-                color: textDark,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
+                const SizedBox(width: 8),
+                if (formattedTime.isNotEmpty)
+                  Text(
+                    formattedTime,
+                    style: TextStyle(
+                      color: textLight,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+              ],
             ),
-          if (bags.isNotEmpty || packingKg.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              "Counter Bags: ${bags.isNotEmpty ? '$bags bags' : ''}${packingKg.isNotEmpty ? ' ($packingKg KG)' : ''}",
+              kindTitle,
+              key: const Key('admin-negotiation-proposal-kind'),
               style: TextStyle(
-                color: textDark,
+                color: isDark ? const Color(0xFFFFB366) : const Color(0xFFB45309),
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                fontSize: 11.5,
               ),
             ),
-          ],
-          if (quantity.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              "Calculated Quantity: ${_formatQty(quantity)}",
-              style: TextStyle(
-                color: textDark,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ],
-          if (deliveryText.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              "Delivery Period: $deliveryText",
-              style: TextStyle(
-                color: textDark,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ],
-          if (status.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: isAdminOrSeller
-                    ? const Color(0xFFFED7AA)
-                    : textLight.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                status.toUpperCase(),
+            const SizedBox(height: 8),
+            if (price.isNotEmpty)
+              Text(
+                "Price: ${_formatPrice(price)}",
                 style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: isAdminOrSeller ? const Color(0xFFC2410C) : textDark,
+                  color: textDark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
                 ),
               ),
-            ),
-          ] else if (action.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              action,
-              style: TextStyle(
-                color: textLight,
-                fontSize: 11,
-                fontStyle: FontStyle.italic,
+            if (bags.isNotEmpty || packingKg.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                "Bags: ${bags.isNotEmpty ? '$bags bags' : ''}${packingKg.isNotEmpty ? ' ($packingKg KG)' : ''}",
+                style: TextStyle(
+                  color: textDark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
-            ),
+            ],
+            if (quantity.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                "Quantity: ${_formatQty(quantity)}",
+                style: TextStyle(
+                  color: textDark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+            if (deliveryText.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                "Delivery Period: $deliveryText",
+                style: TextStyle(
+                  color: textDark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+            if (message.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                message,
+                style: TextStyle(color: textDark, fontSize: 13, height: 1.35),
+              ),
+            ],
+            if (proposalStatus.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _buildProposalStatusChip(proposalStatus),
+                  if (proposalStatus == 'pending' && waitingFor.isNotEmpty)
+                    Text(
+                      'Waiting for $waitingFor',
+                      style: TextStyle(color: textLight, fontSize: 11.5, fontWeight: FontWeight.w500),
+                    ),
+                ],
+              ),
+            ] else if (status.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                status.toUpperCase(),
+                style: TextStyle(color: textLight, fontSize: 10, fontWeight: FontWeight.bold),
+              ),
+            ],
+            // An Admin proposal tracks the Seller's and the Buyer's answers separately.
+            if (isAdminProposal) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Seller response: ${_responseLabel(msg['seller_response'])}',
+                key: const Key('admin-negotiation-seller-response'),
+                style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+              Text(
+                'Buyer response: ${_responseLabel(msg['buyer_response'])}',
+                key: const Key('admin-negotiation-buyer-response'),
+                style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
+  }
+
+  String _responseLabel(dynamic raw) {
+    final value = (raw ?? '').toString().trim();
+    return value.isEmpty ? 'Pending' : value[0].toUpperCase() + value.substring(1).toLowerCase();
   }
 
   Widget _buildStatusBanner(
@@ -1367,13 +1517,21 @@ class _NegotiationPageState extends State<NegotiationPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: Counter Price + Counter Bags
+          Text(
+            'Send Admin Proposal',
+            style: TextStyle(
+              color: textDark,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: _buildInput(
-                  label: "Counter Price (₹)",
-                  hint: "Optional",
+                  label: "Price (₹)",
+                  hint: "Price",
                   controller: _negPriceCtrl,
                   suffix: "/$priceUnit",
                 ),
@@ -1381,31 +1539,17 @@ class _NegotiationPageState extends State<NegotiationPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInput(
-                  label: "Counter Bags",
-                  hint: "Optional",
-                  controller: _negBagsCtrl,
-                  suffix: "bags",
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // Row 2: Packing Weight
-          Row(
-            children: [
-              Expanded(
-                child: _buildInput(
-                  label: "Packing Weight",
-                  hint: "KG",
-                  controller: _negWeightCtrl,
-                  suffix: "KG",
+                  label: "Quantity",
+                  hint: "Quantity",
+                  controller: _negQtyCtrl,
+                  suffix: _currentQuantityUnit,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           DeliveryPeriodPicker(
-            label: "Counter Delivery Period (optional)",
+            label: "Delivery Period",
             from: _negDeliveryFrom,
             to: _negDeliveryTo,
             onChanged: (from, to) => setState(() {
@@ -1413,26 +1557,28 @@ class _NegotiationPageState extends State<NegotiationPage> {
               _negDeliveryTo = to;
             }),
           ),
-          const SizedBox(height: 6),
-          // Helper Note
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, size: 14, color: textLight),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    "Seller packing changes require both Bags and Packing Weight; quantity is calculated automatically.",
-                    style: TextStyle(
-                      color: textLight,
-                      fontSize: 11,
-                      height: 1.3,
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 10),
+          TextFormField(
+            controller: _negMessageCtrl,
+            maxLength: 500,
+            maxLines: 2,
+            minLines: 1,
+            style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w600),
+            decoration: InputDecoration(
+              labelText: 'Message (optional)',
+              isDense: true,
+              counterText: '',
+              filled: true,
+              fillColor: bgColor,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: textLight.withValues(alpha: 0.3)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Color(0xFFF58220), width: 1.5),
+                borderRadius: BorderRadius.all(Radius.circular(8)),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -1465,7 +1611,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                       Icon(Icons.send_rounded, size: 18, color: Colors.white),
                       SizedBox(width: 8),
                       Text(
-                        "Submit Negotiation",
+                        "Send Proposal",
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,

@@ -353,14 +353,20 @@ class _OfferInterestNegotiationChatViewState
     }
   }
 
-  Future<bool> _confirmDecision({required bool accept}) async {
+  Future<bool> _confirmDecision({required bool accept, bool proposal = false}) async {
     final approved = await Get.dialog<bool>(
       AlertDialog(
         title: Text(
-          '${accept ? 'Accept' : 'Reject'} ${widget.isBuyer ? 'offer' : 'buyer interest'}?',
+          proposal
+              ? '${accept ? 'Accept' : 'Reject'} this proposal?'
+              : '${accept ? 'Accept' : 'Reject'} ${widget.isBuyer ? 'offer' : 'buyer interest'}?',
         ),
         content: Text(
-          accept
+          proposal
+              ? (accept
+                    ? 'Your response is recorded. The negotiation completes once both Seller and Buyer accept.'
+                    : 'The negotiation stays open. You can send a new counter proposal.')
+              : accept
               ? 'This will move the negotiation to the next confirmation step.'
               : 'This action cannot be undone.',
         ),
@@ -383,6 +389,42 @@ class _OfferInterestNegotiationChatViewState
     return approved == true;
   }
 
+  /// Seller / Buyer answers a proposal. An Admin proposal needs both of them: it is rejected by any
+  /// rejection and completes when both accept.
+  Future<void> _respondToProposal(String proposalId, {required bool accept}) async {
+    if (_sending || proposalId.isEmpty) return;
+    if (!await _confirmDecision(accept: accept, proposal: true)) return;
+    setState(() => _sending = true);
+    try {
+      final result = await BuyerServices.respondToOfferProposal(
+        widget.productId,
+        widget.interestId,
+        proposalId: proposalId,
+        accept: accept,
+      );
+      if (!mounted) return;
+      final data = result['data'];
+      if (data is Map) {
+        setState(() => _thread = {...?_thread, ...Map<String, dynamic>.from(data)});
+      }
+      AppSnackbar.showSuccess(
+        title: accept ? 'Accepted' : 'Rejected',
+        message: result['message']?.toString() ?? 'Your response is recorded.',
+      );
+      await _load(silent: true);
+      _scrollToLatest();
+    } catch (error) {
+      AppSnackbar.showError(
+        title: accept ? 'Could not accept' : 'Could not reject',
+        message: error.toString().replaceFirst('Exception: ', ''),
+      );
+      // The proposal may have changed meanwhile (a counter, or the other party's answer): show the latest.
+      await _load(silent: true);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Future<void> _decide({required bool accept}) async {
     if (_sending) return;
     final verb = accept ? 'accept' : 'reject';
@@ -396,6 +438,15 @@ class _OfferInterestNegotiationChatViewState
       } finally {
         if (mounted) setState(() => _sending = false);
       }
+      return;
+    }
+    // Rejecting a proposal never closes the negotiation: it goes through the proposal response,
+    // so a new counter can follow.
+    if (!accept && (_permission(_thread?['can_reject_proposal']) ?? false)) {
+      await _respondToProposal(
+        _thread?['latest_proposal_id']?.toString() ?? '',
+        accept: false,
+      );
       return;
     }
     if (!await _confirmDecision(accept: accept)) return;
@@ -491,19 +542,29 @@ class _OfferInterestNegotiationChatViewState
                   (_permission(thread?['can_seller_accept']) ??
                       _permission(thread?['can_seller_action']) ??
                       status == 'interested'));
+    // While an Admin proposal is open, Accept / Reject sit on its card (Seller and Buyer answer it
+    // separately); a rejection of any proposal keeps the negotiation open.
+    final adminProposalOpen = _permission(thread?['pending_admin_proposal']) ?? false;
+    final canRejectProposal =
+        !widget.isAdmin &&
+        widget.allowDecisions &&
+        !isReadOnly &&
+        (_permission(thread?['can_reject_proposal']) ?? false);
     final canReject =
         !isFinal &&
-        (widget.isAdmin
-            ? widget.allowDecisions &&
-                  widget.onAdminReject != null &&
-                  adminActions.canRejectForRole(isAdmin: true)
-            : widget.allowDecisions && widget.isBuyer
-            ? (_permission(thread?['can_buyer_reject']) ?? false)
-            : widget.allowDecisions &&
-                  !isReadOnly &&
-                  (_permission(thread?['can_seller_reject']) ??
-                      _permission(thread?['can_seller_action']) ??
-                      status == 'interested'));
+        !(adminProposalOpen && !widget.isAdmin) &&
+        (canRejectProposal ||
+            (widget.isAdmin
+                ? widget.allowDecisions &&
+                      widget.onAdminReject != null &&
+                      adminActions.canRejectForRole(isAdmin: true)
+                : widget.allowDecisions && widget.isBuyer
+                ? (_permission(thread?['can_buyer_reject']) ?? false)
+                : widget.allowDecisions &&
+                      !isReadOnly &&
+                      (_permission(thread?['can_seller_reject']) ??
+                          _permission(thread?['can_seller_action']) ??
+                          status == 'interested')));
 
     return Scaffold(
       appBar: HeroHeader(
@@ -1431,6 +1492,13 @@ class _OfferInterestNegotiationChatViewState
           ? ''
           : value.toString().trim();
 
+      // "Seller accepted the Admin proposal (Round 3)": a small note, not a status banner.
+      if (text(msg['action']) == 'proposal_response') {
+        lastStatusKey = null;
+        widgets.add(_proposalResponseNote(msg));
+        continue;
+      }
+
       final price = text(msg['counter_price']);
       final quantity = text(msg['counter_quantity']);
       final bags = text(msg['counter_bag_count']);
@@ -1670,17 +1738,65 @@ class _OfferInterestNegotiationChatViewState
     return 'Bags: $bagsText × $kg kg';
   }
 
+  static String _plain(dynamic value) =>
+      value == null || value.toString().trim().isEmpty || value.toString() == 'null'
+      ? ''
+      : value.toString().trim();
+
+  Widget _proposalResponseNote(Map<String, dynamic> msg) {
+    final role = (msg['responder_role'] ?? msg['actor_role'] ?? '').toString();
+    final who = role.isEmpty ? 'Someone' : role[0].toUpperCase() + role.substring(1);
+    final accepted = (msg['decision'] ?? '').toString().toLowerCase().startsWith('accept');
+    final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
+    final round = msg['round'];
+    final time = _formatNegotiationDateTime(msg['timestamp'] ?? msg['created_at']);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = accepted
+        ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
+        : (isDark ? const Color(0xFFE57373) : const Color(0xFFC62828));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Center(
+        child: Text(
+          '$who ${accepted ? 'accepted' : 'rejected'} $subject'
+          '${round != null ? ' (Round $round)' : ''}'
+          '${time.isNotEmpty ? ' · $time' : ''}',
+          key: Key('negotiation-response-${msg['proposal_id'] ?? ''}-$role'),
+          textAlign: TextAlign.center,
+          style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
+        ),
+      ),
+    );
+  }
+
   Widget _bubble(BuildContext context, Map<String, dynamic> message) {
     final role =
         (message['actor_role'] ?? message['sender_role'])
             ?.toString()
             .toLowerCase() ??
         '';
-    final mine = widget.isAdmin
+    // The server says who wrote it (own messages on the right); older responses fall back to the role.
+    final mine = message['is_mine'] is bool
+        ? message['is_mine'] as bool
+        : widget.isAdmin
         ? role.contains('admin')
         : widget.isBuyer
         ? role == 'buyer'
         : role == 'seller';
+    final proposalId = _plain(message['proposal_id']);
+    final proposalStatus = _plain(message['proposal_status']).toLowerCase();
+    final isAdminProposal = message['is_admin_proposal'] == true;
+    final round = message['round'];
+    final canRespond =
+        isAdminProposal &&
+        message['is_latest_proposal'] == true &&
+        proposalStatus == 'pending' &&
+        !widget.isAdmin &&
+        widget.allowDecisions &&
+        proposalId.isNotEmpty &&
+        (_permission(_thread?['can_reject_proposal']) ?? false);
+    final canAcceptProposal =
+        canRespond && (_permission(_thread?['can_accept_proposal']) ?? false);
     String text(dynamic value) =>
         value == null || value.toString().trim().isEmpty || value == 'null'
         ? ''
@@ -1736,21 +1852,69 @@ class _OfferInterestNegotiationChatViewState
       );
     }
 
+    final roleLabel = role.isEmpty
+        ? 'System'
+        : role[0].toUpperCase() + role.substring(1);
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: _messageCard(
         context,
         mine: mine,
-        title: mine
-            ? 'You'
-            : role.isEmpty
-            ? 'System'
-            : role[0].toUpperCase() + role.substring(1),
+        title: mine ? 'You \u00b7 $roleLabel' : roleLabel,
+        kindLabel: proposalId.isEmpty
+            ? ''
+            : '${isAdminProposal ? 'Admin Proposal' : 'Counter Proposal'}'
+                  '${round != null ? ' \u00b7 Round $round' : ''}',
         body: body.isEmpty && changes.isEmpty ? action : body,
         changes: changes,
         time:
             message['timestamp']?.toString() ??
             message['created_at']?.toString(),
+        proposalStatus: proposalStatus,
+        waitingFor: _plain(message['waiting_for']),
+        // An Admin proposal tracks the Seller's and the Buyer's answers separately.
+        responses: isAdminProposal
+            ? [
+                MapEntry('Seller response', _plain(message['seller_response'])),
+                MapEntry('Buyer response', _plain(message['buyer_response'])),
+              ]
+            : const [],
+        onAccept: canAcceptProposal
+            ? () => _respondToProposal(proposalId, accept: true)
+            : null,
+        onReject: canRespond
+            ? () => _respondToProposal(proposalId, accept: false)
+            : null,
+      ),
+    );
+  }
+
+  static String _titleCase(String value) =>
+      value.isEmpty ? '' : value[0].toUpperCase() + value.substring(1).toLowerCase();
+
+  Widget _proposalStatusChip(String status) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color tone = switch (status) {
+      'accepted' || 'completed' => const Color(0xFF2E7D32),
+      'rejected' || 'cancelled' => const Color(0xFFC62828),
+      'countered' => const Color(0xFF546E7A),
+      _ => const Color(0xFFB45309),
+    };
+    return Container(
+      key: Key('negotiation-status-$status'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: isDark ? .28 : .12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tone.withValues(alpha: .5)),
+      ),
+      child: Text(
+        _titleCase(status),
+        style: GoogleFonts.inter(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: isDark ? Colors.white : tone,
+        ),
       ),
     );
   }
@@ -1762,6 +1926,12 @@ class _OfferInterestNegotiationChatViewState
     required String body,
     required String? time,
     List<MapEntry<String, String>> changes = const [],
+    String kindLabel = '',
+    String proposalStatus = '',
+    String waitingFor = '',
+    List<MapEntry<String, String>> responses = const [],
+    VoidCallback? onAccept,
+    VoidCallback? onReject,
   }) {
     final formattedTime = _formatNegotiationDateTime(time);
     return Container(
@@ -1796,6 +1966,21 @@ class _OfferInterestNegotiationChatViewState
               fontWeight: FontWeight.w700,
             ),
           ),
+          if (kindLabel.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                kindLabel,
+                key: const Key('negotiation-proposal-kind'),
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFFFFB366)
+                      : const Color(0xFFB45309),
+                ),
+              ),
+            ),
           for (final change in changes) ...[
             const SizedBox(height: 6),
             Container(
@@ -1839,6 +2024,72 @@ class _OfferInterestNegotiationChatViewState
           if (body.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(body, style: GoogleFonts.inter(fontSize: 13, height: 1.35)),
+          ],
+          if (proposalStatus.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _proposalStatusChip(proposalStatus),
+                if (proposalStatus == 'pending' && waitingFor.isNotEmpty)
+                  Text(
+                    'Waiting for $waitingFor',
+                    style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w500),
+                  ),
+              ],
+            ),
+          ],
+          for (final response in responses)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${response.key}: ${_titleCase(response.value.isEmpty ? 'pending' : response.value)}',
+                key: Key('negotiation-${response.key.toLowerCase().replaceAll(' ', '-')}'),
+                style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+          if (onAccept != null || onReject != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onAccept != null)
+                  ElevatedButton.icon(
+                    key: const Key('negotiation-proposal-accept'),
+                    onPressed: _sending ? null : onAccept,
+                    icon: const Icon(Icons.check, size: 16),
+                    label: const Text('Accept'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                if (onAccept != null && onReject != null) const SizedBox(width: 8),
+                if (onReject != null)
+                  OutlinedButton.icon(
+                    key: const Key('negotiation-proposal-reject'),
+                    onPressed: _sending ? null : onReject,
+                    icon: const Icon(Icons.close, size: 16),
+                    label: const Text('Reject'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFC62828),
+                      side: const BorderSide(color: Color(0xFFC62828), width: 1.4),
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
           if (formattedTime.isNotEmpty) ...[
             const SizedBox(height: 4),
