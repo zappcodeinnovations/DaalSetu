@@ -377,19 +377,25 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        leading: AppBarLeading(
-          child: Navigator.canPop(context)
-              ? IconButton(
-                  icon: const Icon(
-                    IconlyLight.arrow_left_2,
-                    color: Colors.white,
-                  ),
-                  onPressed: () => Get.back(),
-                )
-              : null,
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                icon: const Icon(
+                  IconlyLight.arrow_left_2,
+                  color: Colors.white,
+                ),
+                onPressed: () => Get.back(),
+              )
+            : null,
+        titleWidget: const Text(
+          "Post Requirement",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        title: "Post Requirement",
-        subtitle: "Broadcast commodity demands to verified suppliers",
       ),
       body: isLoading && categories.isEmpty
           ? const Center(child: CircularProgressIndicator(color: primaryColor))
