@@ -63,7 +63,7 @@ class AdminDrawer extends StatelessWidget {
 
     return Drawer(
       backgroundColor: theme.scaffoldBackgroundColor,
-      width: widthFor(context),
+      width: 265,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(22)),
       ),
@@ -684,13 +684,8 @@ class AdminDrawer extends StatelessWidget {
                             wrapInScaffold: true,
                           )),
                     ),
-                  ],
-                ),
-                secondChild: const SizedBox(width: double.infinity),
-              ),
-            ],
-          );
-        }),
+          ],
+        ),
 
         // ── 3. Deals & Logistics ────────────────────────────────
         _buyerSectionHeader(
