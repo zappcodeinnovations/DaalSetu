@@ -467,16 +467,19 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextField(
-                        controller: searchController,
-                        onChanged: (_) => selectedFilter.refresh(),
-                        decoration: const InputDecoration(
-                          hintText: 'Search ID, product, seller or buyer',
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      child: Center(
+                        child: TextField(
+                          controller: searchController,
+                          onChanged: (_) => selectedFilter.refresh(),
+                          decoration: const InputDecoration(
+                            hintText: 'Search ID, product, seller or buyer',
+                            isDense: true,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                          ),
                         ),
                       ),
                     ),
