@@ -43,6 +43,24 @@ class BuyerDashboardView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 84),
+        child: FloatingActionButton.extended(
+          heroTag: 'buyer_dashboard_add_requirement_fab',
+          onPressed: () => Get.to(() => const AddBuyerOfferScreen()),
+          icon: const Icon(IconlyLight.plus, color: Colors.white, size: 18),
+          label: Text(
+            "Add Requirement",
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              fontSize: 13,
+            ),
+          ),
+          backgroundColor: theme.colorScheme.primary,
+          elevation: 4,
+        ),
+      ),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
