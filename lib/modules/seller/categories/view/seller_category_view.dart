@@ -786,12 +786,23 @@ class SellerCategoryView extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 )
-              : const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Select Brands",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                  ),
+              : Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        "Select Brands",
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
+                    ),
+                    // Brands are added by sellers (no admin approval); the new one is ticked here.
+                    if (controller.brandsList.isNotEmpty)
+                      TextButton.icon(
+                        key: const Key('category-add-brand'),
+                        onPressed: () => _showCreateBrandDialog(context),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text("Add New Brand"),
+                      ),
+                  ],
                 )),
           const SizedBox(height: 8),
           Obx(() {
@@ -832,16 +843,27 @@ class SellerCategoryView extends StatelessWidget {
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        // Backend links only active brands; seller-added brands stay pending until admin approval.
-                        "Brands you add stay pending until the admin approves them, then they appear here.",
+                        "A brand you create is ready to use at once; no admin approval is needed.",
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ),
-                    TextButton.icon(
-                      onPressed: controller.fetchBrands,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Retry'),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      children: [
+                        TextButton.icon(
+                          key: const Key('category-create-brand'),
+                          onPressed: () => _showCreateBrandDialog(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Create Brand'),
+                        ),
+                        TextButton.icon(
+                          onPressed: controller.fetchBrands,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Retry'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -891,6 +913,32 @@ class SellerCategoryView extends StatelessWidget {
         ],
       ),
       onConfirm: controller.addRootCategory,
+    );
+  }
+
+  void _showCreateBrandDialog(BuildContext context) {
+    final controller = Get.find<SellerCategoryController>();
+    controller.brandNameController.clear();
+    _showGlossyDialog(
+      context: context,
+      title: "Create Brand",
+      content: TextField(
+        key: const Key('category-brand-name'),
+        controller: controller.brandNameController,
+        autofocus: true,
+        maxLength: 120,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          hintText: "Enter Brand Name",
+          filled: true,
+          fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+      onConfirm: controller.createBrand,
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:iconly/iconly.dart';
 import 'package:daalsetu/utils/company_location.dart';
 import 'package:daalsetu/utils/india_location_data.dart';
 import 'package:daalsetu/utils/tax_id_formatters.dart';
+import 'package:daalsetu/widgets/company_type_field.dart';
 import 'package:daalsetu/widgets/searchable_selection_sheet.dart';
 import '../controller/seller_company_controller.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
@@ -198,11 +199,24 @@ class _AddCompanyViewState extends State<AddCompanyView> {
                 IconlyLight.home,
                 required: true,
               ),
-              _buildTextField(
-                controller.companyTypeController,
-                "Company Type",
-                IconlyLight.category,
-                placeholder: "e.g. Private Limited",
+              // A common type from the list, or Other and type it (the saved value stays in the controller).
+              CompanyTypeField(
+                controller: controller.companyTypeController,
+                selectionBuilder: (value, onTap) => _selectionField(
+                  theme: theme,
+                  label: 'Company Type',
+                  hint: 'Select Company Type',
+                  value: value,
+                  icon: IconlyLight.category,
+                  required: false,
+                  onTap: onTap,
+                ),
+                otherFieldBuilder: (otherController) => _buildTextField(
+                  otherController,
+                  'Other Company Type',
+                  Icons.edit_outlined,
+                  placeholder: 'Type the company type',
+                ),
               ),
               _buildTextField(
                 controller.yearController,
@@ -423,6 +437,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
     required IconData icon,
     required VoidCallback onTap,
     String? errorText,
+    bool required = true,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -436,7 +451,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
             decoration: _dropdownDecoration(
               theme: theme,
               label: label,
-              required: true,
+              required: required,
               icon: icon,
               errorText: errorText,
             ),

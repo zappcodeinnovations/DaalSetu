@@ -49,6 +49,11 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   /// True once the seller's categories were read (so "no category yet" is not shown while loading).
   final categoriesLoaded = false.obs;
+
+  /// An Admin creating an offer: a category made here is approved at once and shared with every seller (a
+  /// seller's waits for the admin), and brands are only added by sellers (an admin cannot create one).
+  final approvesCategoriesAtOnce = false.obs;
+  final canCreateBrand = true.obs;
   var categoryLabels = <int, String>{}.obs;
   var brands = <BrandModel>[].obs;
   var isBrandsLoading = false.obs;
@@ -397,20 +402,8 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     }
   }
 
-  Future<void> fetchSupportData() async {
-    applyLocationDefault();
-    sellerName.value = await AppPreferences.getUsername() ?? 'Seller';
-    try {
-      // Sellers get the active product tags (Dhadha, Polish ...).
-      final tags = await SellerServices.getTagsList();
-      productTags.assignAll({
-        for (final t in tags.whereType<Map>())
-          if (int.tryParse('${t['id']}') != null)
-            int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
-      });
-    } catch (e) {
-      debugPrint("Error fetching product tags: $e");
-    }
+  /// Reads the approved categories a new offer can use (the seller's own and the admins' shared ones).
+  Future<void> loadCategoryTree() async {
     try {
       // Create Offer: only the seller's own approved categories (not the admins' or another seller's).
       final catData = await SellerServices.getCategoriesTree(forOffer: true);
@@ -441,6 +434,27 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     } catch (e) {
       debugPrint("Error fetching support data: $e");
     }
+  }
+
+  Future<void> fetchSupportData() async {
+    applyLocationDefault();
+    final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+    final isAdmin = role == 'admin' || role == 'super_admin' || role == 'sub_admin';
+    approvesCategoriesAtOnce.value = role == 'admin' || role == 'super_admin';
+    canCreateBrand.value = !isAdmin;
+    sellerName.value = await AppPreferences.getUsername() ?? 'Seller';
+    try {
+      // Sellers get the active product tags (Dhadha, Polish ...).
+      final tags = await SellerServices.getTagsList();
+      productTags.assignAll({
+        for (final t in tags.whereType<Map>())
+          if (int.tryParse('${t['id']}') != null)
+            int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
+      });
+    } catch (e) {
+      debugPrint("Error fetching product tags: $e");
+    }
+    await loadCategoryTree();
     try {
       companies.assignAll(await SellerServices.getCompanies());
       companiesLoaded.value = true;
@@ -509,7 +523,8 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   }
 
   /// "+ Create New Category / Subcategory / Product Quality" under the step's parent. A seller's category
-  /// waits for the admin (existing approval rule); it is never usable in an offer until approved.
+  /// waits for the admin (it is never usable in an offer until approved); an Admin's is approved at once,
+  /// shared with every seller, and picked straight away.
   Future<String> createCategoryStep(int level, String name) async {
     final parentId = level == 0 || categoryPath.length < level
         ? null
@@ -521,6 +536,13 @@ class SellerProductController extends GetxController with RealtimeRefresh {
             "brand_ids": <int>[],
           })
         : await SellerServices.createSubCategory(parentId, name.trim());
+    final created = result['data'] is Map ? result['data'] as Map : result;
+    final newId = int.tryParse('${created['id']}');
+    if ('${created['status']}'.toLowerCase() == 'active' && newId != null) {
+      await loadCategoryTree();
+      await pickCategoryStep(level, newId);
+      return '${stepLabel(level)} "${name.trim()}" created and selected.';
+    }
     return '${result['message'] ?? '${stepLabel(level)} "$name" sent for admin approval.'}';
   }
 

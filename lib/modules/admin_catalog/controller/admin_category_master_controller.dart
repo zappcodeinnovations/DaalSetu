@@ -12,6 +12,13 @@ class CategoryTreeModel {
   final String status;
   final List<CategoryTreeModel> children;
   final List<Map<String, dynamic>> brands;
+  // Why the admin rejected it (shown to the seller and kept in the history).
+  final String rejectionReason;
+  // The approver sees who sent a seller's category and when.
+  final String seller;
+  final String submittedAt;
+  final bool isMine;
+  final bool canEdit;
 
   CategoryTreeModel({
     required this.id,
@@ -22,6 +29,11 @@ class CategoryTreeModel {
     required this.status,
     required this.children,
     required this.brands,
+    this.rejectionReason = '',
+    this.seller = '',
+    this.submittedAt = '',
+    this.isMine = false,
+    this.canEdit = true,
   });
 
   factory CategoryTreeModel.fromJson(Map<String, dynamic> json) {
@@ -36,7 +48,44 @@ class CategoryTreeModel {
           .map((c) => CategoryTreeModel.fromJson(c as Map<String, dynamic>))
           .toList(),
       brands: List<Map<String, dynamic>>.from(json['brands'] ?? []),
+      rejectionReason: (json['rejection_reason'] ?? '').toString(),
+      seller: (json['seller'] ?? '').toString(),
+      submittedAt: (json['submitted_at'] ?? '').toString(),
+      isMine: json['is_mine'] == true,
+      canEdit: json['can_edit'] != false,
     );
+  }
+
+  CategoryTreeModel withChildren(List<CategoryTreeModel> kids) => CategoryTreeModel(
+        id: id,
+        name: name,
+        level: level,
+        parentId: parentId,
+        image: image,
+        status: status,
+        children: kids,
+        brands: brands,
+        rejectionReason: rejectionReason,
+        seller: seller,
+        submittedAt: submittedAt,
+        isMine: isMine,
+        canEdit: canEdit,
+      );
+
+  /// What the status is called on screen (the web says Approved for an active category).
+  String get statusLabel {
+    switch (status.toLowerCase()) {
+      case 'active':
+        return 'Approved';
+      case 'pending':
+        return 'Pending';
+      case 'rejected':
+        return 'Rejected';
+      case 'inactive':
+        return 'Inactive';
+      default:
+        return status;
+    }
   }
 }
 
@@ -55,6 +104,10 @@ class AdminCategoryMasterController extends GetxController {
   var subCount = 0.obs;
   var activeCount = 0.obs;
   var inactiveCount = 0.obs;
+  var pendingCount = 0.obs;
+  var rejectedCount = 0.obs;
+  // The category an Approve / Reject is running for (its buttons wait).
+  var decidingId = Rxn<int>();
 
   // Search & Filter State
   var searchQuery = ''.obs;
@@ -70,6 +123,8 @@ class AdminCategoryMasterController extends GetxController {
   var selectedBrandIds = <int>[].obs;
   var selectedImagePath = RxnString();
   var editingCategoryId = Rxn<int>();
+  // Rejecting (from the Reject action or the status in the edit form) needs a reason.
+  final rejectionReasonCtrl = TextEditingController();
 
   @override
   void onInit() {
@@ -110,6 +165,8 @@ class AdminCategoryMasterController extends GetxController {
       int total = 0;
       int active = 0;
       int inactive = 0;
+      int pending = 0;
+      int rejected = 0;
       int root = rootCategories.length;
       int sub = 0;
       
@@ -120,8 +177,11 @@ class AdminCategoryMasterController extends GetxController {
           final nodeStatus = node.status.toLowerCase();
           if (nodeStatus == 'active') {
             active++;
-          } else if (nodeStatus != 'pending') {
-            // Inactive and rejected both count here, and the Inactive filter matches the same two.
+          } else if (nodeStatus == 'pending') {
+            pending++;
+          } else if (nodeStatus == 'rejected') {
+            rejected++;
+          } else {
             inactive++;
           }
           countNodes(node.children);
@@ -134,6 +194,8 @@ class AdminCategoryMasterController extends GetxController {
       subCount.value = sub;
       activeCount.value = active;
       inactiveCount.value = inactive;
+      pendingCount.value = pending;
+      rejectedCount.value = rejected;
     }
   }
 
@@ -194,12 +256,7 @@ class AdminCategoryMasterController extends GetxController {
         }
 
         if (filterStatus.value != null && filterStatus.value != 'All') {
-          final nodeStatus = node.status.toLowerCase();
-          final wanted = filterStatus.value!.toLowerCase();
-          final ok = wanted == 'inactive'
-              ? (nodeStatus == 'inactive' || nodeStatus == 'rejected')
-              : nodeStatus == wanted;
-          if (!ok) matches = false;
+          if (node.status.toLowerCase() != filterStatus.value!.toLowerCase()) matches = false;
         }
 
         if (filterHasImage.value != null) {
@@ -209,16 +266,7 @@ class AdminCategoryMasterController extends GetxController {
 
         // Keep node if it matches OR if any of its children match
         if (matches || filteredChildren.isNotEmpty) {
-          result.add(CategoryTreeModel(
-            id: node.id,
-            name: node.name,
-            level: node.level,
-            parentId: node.parentId,
-            image: node.image,
-            status: node.status,
-            children: filteredChildren, // Only show matched children
-            brands: node.brands,
-          ));
+          result.add(node.withChildren(filteredChildren)); // Only show matched children
         }
       }
       return result;
@@ -251,6 +299,7 @@ class AdminCategoryMasterController extends GetxController {
       selectedStatus.value = category.status;
       selectedBrandIds.assignAll(category.brands.map((b) => b['id'] as int).toList());
       selectedImagePath.value = null; // Don't pre-fill path as it requires re-upload if changed
+      rejectionReasonCtrl.text = category.rejectionReason;
     } else {
       // Add Mode
       editingCategoryId.value = null;
@@ -259,6 +308,50 @@ class AdminCategoryMasterController extends GetxController {
       selectedStatus.value = 'active';
       selectedBrandIds.clear();
       selectedImagePath.value = null;
+      rejectionReasonCtrl.clear();
+    }
+  }
+
+  /// Brands belong to the main category: a subcategory shows (read-only) the ones of its main category.
+  List<Map<String, dynamic>> brandsOfMainCategory(int? parentId) {
+    if (parentId == null) return const [];
+    for (final root in rootCategories) {
+      if (root.id == parentId) return root.brands;
+    }
+    return const [];
+  }
+
+  /// Approve, or reject with a reason, a seller's category request (the main category and the
+  /// subcategories sent with it). Returns true when the server accepted the decision.
+  Future<bool> decideCategory(CategoryTreeModel node, {required bool approve, String reason = ''}) async {
+    if (!approve && reason.trim().isEmpty) {
+      AppSnackbar.snackbar('Validation', 'Please give a reason for rejecting the category.',
+          backgroundColor: Colors.orange.shade100);
+      return false;
+    }
+    decidingId.value = node.id;
+    try {
+      final response = await ApiClient.post(
+        endpoint: '/api/categories/${node.id}/decision/',
+        body: {
+          'action': approve ? 'approve' : 'reject',
+          if (!approve) 'reason': reason.trim(),
+        },
+        requireAuth: true,
+      );
+      await _fetchCategoriesTree();
+      AppSnackbar.snackbar(
+        approve ? 'Approved' : 'Rejected',
+        (response['message'] ?? (approve ? 'Category approved.' : 'Category rejected.')).toString(),
+        backgroundColor: approve ? Colors.green.shade600 : Colors.red.shade100,
+        colorText: approve ? Colors.white : null,
+      );
+      return true;
+    } catch (e) {
+      AppSnackbar.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
+      return false;
+    } finally {
+      decidingId.value = null;
     }
   }
 
@@ -282,6 +375,11 @@ class AdminCategoryMasterController extends GetxController {
       AppSnackbar.snackbar('Validation', 'Category Name is required.', backgroundColor: Colors.orange.shade100);
       return;
     }
+    if (selectedStatus.value.toLowerCase() == 'rejected' && rejectionReasonCtrl.text.trim().isEmpty) {
+      AppSnackbar.snackbar('Validation', 'Please give a reason for rejecting the category.',
+          backgroundColor: Colors.orange.shade100);
+      return;
+    }
 
     isSubmitting(true);
     try {
@@ -289,6 +387,7 @@ class AdminCategoryMasterController extends GetxController {
         'category_name': nameCtrl.text.trim(),
         // The server derives is_active from the status (Pending / Inactive / Rejected are not active).
         'status': selectedStatus.value.toLowerCase(),
+        if (selectedStatus.value.toLowerCase() == 'rejected') 'rejection_reason': rejectionReasonCtrl.text.trim(),
         if (selectedParentId.value != null) 'parent': selectedParentId.value,
         // The backend links brand_ids to top-level categories only (same as the web form).
         if (selectedParentId.value == null) 'brand_ids': selectedBrandIds.toList(),

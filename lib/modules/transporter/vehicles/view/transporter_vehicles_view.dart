@@ -6,6 +6,7 @@ import 'package:iconly/iconly.dart';
 import '../../../../routes/app_routes.dart';
 import '../../drivers/model/driver_model.dart';
 import '../controller/transporter_vehicle_controller.dart';
+import './create_driver_sheet.dart';
 import './transporter_vehicle_form.dart';
 import './transporter_vehicle_detail.dart';
 import '../model/vehicle_model.dart';
@@ -704,12 +705,33 @@ class TransporterVehiclesView extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      "Assign Driver - ${vehicle.vehicleNumber}",
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            "Assign Driver - ${vehicle.vehicleNumber}",
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        // A new driver can be made right here and is picked for this vehicle at once.
+                        TextButton.icon(
+                          key: const ValueKey('create-driver'),
+                          onPressed: () async {
+                            final created = await showCreateDriverSheet(
+                              ctx,
+                              onCreate: controller.createDriver,
+                            );
+                            if (created != null && ctx.mounted) {
+                              Navigator.pop(ctx, created.id);
+                            }
+                          },
+                          icon: const Icon(Icons.add, size: 18),
+                          label: const Text('Create Driver'),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 8),

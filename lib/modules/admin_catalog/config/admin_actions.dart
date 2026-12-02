@@ -3,6 +3,7 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
+import '../../transporter/vehicles/view/create_driver_sheet.dart';
 
 /// A choice for a dropdown field: what is sent ([value]) and what is shown ([label]).
 class AdminOption {
@@ -181,6 +182,28 @@ Future<List<AdminOption>> loadTransporterDriverOptions(String transporterId, Str
     if (vehicleId != null && vehicleId.isNotEmpty) 'current_vehicle_id': vehicleId,
   };
   return _load(Uri(path: '/api/drivers/', queryParameters: query).toString(), _driverOption);
+}
+
+/// "Create Driver" in the vehicle form: a new active driver for the chosen transporter. Returns it as a
+/// picker choice (with the phone and licence its read-only fields show), or null when cancelled.
+Future<AdminOption?> createDriverForTransporter(BuildContext context, String transporterId) async {
+  final driver = await showCreateDriverSheet(
+    context,
+    onCreate: ({required name, required phone, required license, expiry}) => createDriverOnServer(
+      transporterId: transporterId,
+      name: name,
+      phone: phone,
+      license: license,
+      expiry: expiry,
+    ),
+  );
+  if (driver == null) return null;
+  return _driverOption({
+    'id': driver.id,
+    'driver_name': driver.driverName,
+    'phone_number': driver.phoneNumber,
+    'license_number': driver.licenseNumber,
+  });
 }
 
 AdminOption _driverOption(Map<String, dynamic> d) {

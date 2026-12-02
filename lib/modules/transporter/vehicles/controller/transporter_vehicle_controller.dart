@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../comman/api_url.dart';
 import '../model/vehicle_model.dart';
+import '../view/create_driver_sheet.dart';
 import '../../drivers/model/driver_model.dart';
 import '../../drivers/controller/transporter_driver_controller.dart';
 import '../../../../network/api_client.dart';
@@ -232,6 +233,26 @@ class TransporterVehicleController extends GetxController {
       _snack('Error', 'Unable to load drivers: ${_message(e)}', Colors.red);
       return [];
     }
+  }
+
+  /// Create Driver inside Assign Driver (the web vehicle form has the same panel): saves an active driver for
+  /// this transporter and returns it so it can be picked straight away. A failed save throws, so the panel
+  /// can show the server's message under the right field.
+  Future<DriverModel> createDriver({
+    required String name,
+    required String phone,
+    required String license,
+    String? expiry,
+  }) async {
+    final driver = await createDriverOnServer(
+      transporterId: await AppPreferences.getUserId(),
+      name: name,
+      phone: phone,
+      license: license,
+      expiry: expiry,
+    );
+    _refreshDrivers();
+    return driver;
   }
 
   /// Same as the web form: PATCH driver_profile_id (null unassigns).

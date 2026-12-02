@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../utils/tax_id_formatters.dart';
 import '../../../../utils/india_location_data.dart';
+import '../../../../widgets/company_type_field.dart';
 import '../../../../widgets/searchable_selection_sheet.dart';
 import '../controller/transporter_company_controller.dart';
 import '../model/company_model.dart';
@@ -246,10 +247,23 @@ class _TransporterCompanyFormState extends State<TransporterCompanyForm> {
                   controller: _legalNameCtrl,
                   isRequired: true,
                 ),
-                _buildTextField(
-                  label: "Company Type",
+                // A common type from the list, or Other and type it (the saved value stays in _typeCtrl).
+                CompanyTypeField(
                   controller: _typeCtrl,
-                  hintText: "e.g. Private Limited",
+                  selectionBuilder: (value, onTap) => _selectionFormField(
+                    key: ValueKey('company_type_$value'),
+                    label: 'Company Type',
+                    hint: 'Select Company Type',
+                    value: value,
+                    icon: Icons.category_outlined,
+                    validator: (_) => null,
+                    onTap: (_) async => onTap(),
+                  ),
+                  otherFieldBuilder: (otherController) => _buildTextField(
+                    label: "Other Company Type",
+                    controller: otherController,
+                    hintText: "Type the company type",
+                  ),
                 ),
                 Row(
                   children: [

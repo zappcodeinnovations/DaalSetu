@@ -26,6 +26,9 @@ class SellerCategoryController extends GetxController {
   final searchController = TextEditingController();
   final categoryNameController = TextEditingController();
 
+  /// "+ Create Brand" on the Create Category form.
+  final brandNameController = TextEditingController();
+
   /// Subcategories typed together with a new main category (one box each).
   final subcategoryControllers = <TextEditingController>[].obs;
 
@@ -78,6 +81,37 @@ class SellerCategoryController extends GetxController {
       );
     } finally {
       isBrandsLoading.value = false;
+    }
+  }
+
+  /// "+ Create Brand" (when there is none) / "+ Add New Brand" (after) on the Create Category form. A seller's
+  /// brand is ready to use at once: it is ticked here and mapped to the main category when that is saved.
+  Future<void> createBrand() async {
+    final name = brandNameController.text.trim();
+    if (name.isEmpty) {
+      AppSnackbar.snackbar("Validation", "Please enter a brand name.");
+      return;
+    }
+    try {
+      final result = await SellerServices.createBrand(name);
+      final data = result['data'] is Map
+          ? result['data'] as Map
+          : (result['brand'] is Map ? result['brand'] as Map : const {});
+      final newId = int.tryParse('${data['id']}');
+      brandNameController.clear();
+      await fetchBrands();
+      if (newId != null &&
+          brandsList.any((brand) => brand.id == newId) &&
+          !selectedBrandIds.contains(newId)) {
+        selectedBrandIds.add(newId);
+      }
+      if (Get.isDialogOpen ?? false) Get.back();
+      AppSnackbar.snackbar(
+        "Success",
+        "Brand \"$name\" is ready to use and selected for this category.",
+      );
+    } catch (e) {
+      AppSnackbar.snackbar("Error", ApiClient.userFriendlyErrorMessage(e.toString().replaceFirst('Exception: ', '')));
     }
   }
 

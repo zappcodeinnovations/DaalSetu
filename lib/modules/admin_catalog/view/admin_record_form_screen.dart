@@ -657,7 +657,51 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
         },
       );
     }
-    return Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
+    final createLink = field.createOption == null ? null : _createOptionLink(field);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: createLink == null
+          ? child
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [child, createLink]),
+    );
+  }
+
+  /// "Create Driver" under the driver picker.
+  Widget _createOptionLink(AdminFieldConfig field) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        key: ValueKey('create-option-${field.key}'),
+        onPressed: () => _createOptionFor(field),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(field.createLabel ?? 'Create'),
+      ),
+    );
+  }
+
+  /// Makes a new choice for [field] (a driver for the chosen transporter), reloads the choices, picks it and
+  /// fills what mirrors it (the driver's phone and licence number).
+  Future<void> _createOptionFor(AdminFieldConfig field) async {
+    final parentKey = field.dependsOn;
+    final parentValue = parentKey == null ? '' : (controllers[parentKey]?.text.trim() ?? '');
+    if (parentKey != null && parentValue.isEmpty) {
+      final parent = widget.config.fields.where((f) => f.key == parentKey);
+      _showError('Select the ${parent.isEmpty ? parentKey : parent.first.label} first.');
+      return;
+    }
+    final created = await field.createOption!(context, parentValue);
+    if (created == null || !mounted) return;
+    setState(() {
+      controllers[field.key]?.text = created.value;
+      for (final other in widget.config.fields) {
+        if (other.derivedFrom == field.key) {
+          controllers[other.key]?.text = created.extras[other.derivedKey] ?? '';
+        }
+      }
+      serverErrors.remove(field.key);
+      if (field.dependentOptionsLoader != null) _loadDependentOptions(field);
+    });
+    AppSnackbar.showSnackBar(context, const SnackBar(content: Text('Driver created and selected.')));
   }
 
   /// The vehicle type must be a kind of vehicle, not the registration number (same rule as the server).

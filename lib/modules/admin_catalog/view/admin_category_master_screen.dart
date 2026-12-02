@@ -45,6 +45,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         children: [
           _buildSearchAndFilter(),
           _buildSummaryCards(),
+          _buildStatusTabs(),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
@@ -218,9 +219,63 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
     );
   }
 
+  /// One row of tabs, as the web Category Master: All / Approved / Pending / Rejected (and Inactive),
+  /// each with its count. Pending is where the seller's requests wait for the admin.
+  Widget _buildStatusTabs() {
+    return Container(
+      color: colorSurface,
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SizedBox(
+        height: 40,
+        child: Obx(() {
+          final selected = controller.filterStatus.value;
+          Widget tab(String label, int count, String? key) {
+            final isSelected = selected == key;
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                key: ValueKey('category-tab-${key ?? 'all'}'),
+                label: Text('$label ($count)'),
+                selected: isSelected,
+                onSelected: (_) => controller.filterStatus.value = key,
+                selectedColor: colorPrimary.withValues(alpha: 0.12),
+                labelStyle: TextStyle(
+                  color: isSelected ? colorPrimary : colorTextDark,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  fontSize: 13,
+                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                side: BorderSide(color: isSelected ? colorPrimary : colorBorder),
+              ),
+            );
+          }
+
+          return ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              tab('All', controller.totalCount.value, null),
+              tab('Approved', controller.activeCount.value, 'active'),
+              tab('Pending', controller.pendingCount.value, 'pending'),
+              tab('Rejected', controller.rejectedCount.value, 'rejected'),
+              tab('Inactive', controller.inactiveCount.value, 'inactive'),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
   Widget _buildCategoryCard(CategoryTreeModel node, int depth) {
     bool hasChildren = node.children.isNotEmpty;
-    bool isActive = node.status.toLowerCase() == 'active';
+    final nodeStatus = node.status.toLowerCase();
+    final statusColor = nodeStatus == 'active'
+        ? AppTheme.successGreen
+        : nodeStatus == 'rejected'
+            ? AppTheme.errorRed
+            : AppTheme.secondaryOrange;
+    // A seller's request is decided on its main category (the subcategories sent with it follow it).
+    final awaitsDecision = nodeStatus == 'pending' && (node.level == 0 || node.parentId == null);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget cardContent = Container(
@@ -284,7 +339,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 runSpacing: 4,
                 children: [
                   _badge('L${node.level}', AppTheme.textMuted),
-                  _badge(isActive ? 'Active' : node.status.capitalizeFirst!, isActive ? AppTheme.successGreen : AppTheme.secondaryOrange),
+                  _badge(node.statusLabel, statusColor),
                   if (node.brands.isNotEmpty)
                     GestureDetector(
                       onTap: () => _showCategoryBrandsSheet(context, node),
@@ -310,15 +365,74 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               },
               itemBuilder: (context) => [
                 const PopupMenuItem(value: 'view_brands', child: Row(children: [Icon(Icons.branding_watermark_outlined, size: 20), SizedBox(width: 12), Text('View Brands')])),
-                const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 20), SizedBox(width: 12), Text('Edit')])),
+                if (node.canEdit)
+                  const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 20), SizedBox(width: 12), Text('Edit')])),
                 const PopupMenuItem(value: 'add_child', child: Row(children: [Icon(Icons.add, size: 20), SizedBox(width: 12), Text('Add Sub Category')])),
-                PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, size: 20, color: AppTheme.errorRed), SizedBox(width: 12), Text('Delete', style: TextStyle(color: AppTheme.errorRed))])),
+                if (node.canEdit)
+                  PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, size: 20, color: AppTheme.errorRed), SizedBox(width: 12), Text('Delete', style: TextStyle(color: AppTheme.errorRed))])),
               ],
             ),
           ),
           ),
+          if (node.seller.isNotEmpty || node.submittedAt.isNotEmpty || (nodeStatus == 'rejected' && node.rejectionReason.isNotEmpty) || awaitsDecision)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (node.seller.isNotEmpty)
+                    Text('Sent by ${node.seller}', style: TextStyle(color: colorTextDark, fontSize: 13, fontWeight: FontWeight.w600)),
+                  if (node.submittedAt.isNotEmpty && (node.seller.isNotEmpty || nodeStatus == 'pending'))
+                    Text('Submitted ${node.submittedAt}', style: TextStyle(color: colorTextLight, fontSize: 12)),
+                  if (nodeStatus == 'rejected' && node.rejectionReason.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text('Rejected: ${node.rejectionReason}', style: TextStyle(color: AppTheme.errorRed, fontSize: 13)),
+                    ),
+                  if (awaitsDecision)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Obx(() {
+                        final busy = controller.decidingId.value == node.id;
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                key: ValueKey('category-approve-${node.id}'),
+                                onPressed: busy ? null : () => _confirmApprove(node),
+                                icon: const Icon(Icons.check_circle_outline, size: 18),
+                                label: const Text('Approve'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppTheme.successGreen,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                key: ValueKey('category-reject-${node.id}'),
+                                onPressed: busy ? null : () => _showRejectDialog(node),
+                                icon: const Icon(Icons.cancel_outlined, size: 18),
+                                label: const Text('Reject'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppTheme.errorRed,
+                                  side: BorderSide(color: AppTheme.errorRed.withValues(alpha: 0.6)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                    ),
+                ],
+              ),
+            ),
           if (hasChildren)
-            Theme(
+            Material(
+              color: Colors.transparent,
+              child: Theme(
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 tilePadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -328,6 +442,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 childrenPadding: const EdgeInsets.only(left: 24, right: 8, bottom: 8),
                 children: node.children.map((c) => _buildCategoryCard(c, depth + 1)).toList(),
               ),
+            ),
             ),
         ],
       ),
@@ -423,6 +538,43 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
     );
   }
 
+  void _confirmApprove(CategoryTreeModel node) {
+    final withSubs = node.children.isNotEmpty;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Approve Category?'),
+        content: Text(withSubs
+            ? '"${node.name}" and the subcategories sent with it become available to every seller.'
+            : '"${node.name}" becomes available to every seller.'),
+        actions: [
+          FilledButton(
+            key: const ValueKey('category-approve-confirm'),
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.successGreen),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              controller.decideCategory(node, approve: true);
+            },
+            child: const Text('Approve'),
+          ),
+          OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+        ],
+      ),
+    );
+  }
+
+  /// Rejecting needs a reason: the seller reads it and corrects the category (the same rule as the web).
+  Future<void> _showRejectDialog(CategoryTreeModel node) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => _RejectReasonDialog(name: node.name, decoration: _inputDecoration('Reason for rejecting')),
+    );
+    if (reason != null) {
+      controller.decideCategory(node, approve: false, reason: reason);
+    }
+  }
+
   void _showDeleteDialog(BuildContext context, CategoryTreeModel node) {
     showDialog(
       context: context,
@@ -475,19 +627,6 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 _filterChip('L0 (Root)', controller.filterLevel.value == 0, () => controller.filterLevel.value = 0),
                 _filterChip('L1', controller.filterLevel.value == 1, () => controller.filterLevel.value = 1),
                 _filterChip('L2', controller.filterLevel.value == 2, () => controller.filterLevel.value = 2),
-              ],
-            )),
-            
-            const SizedBox(height: 20),
-            Text('Status', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colorTextDark)),
-            const SizedBox(height: 8),
-            Obx(() => Wrap(
-              spacing: 8,
-              children: [
-                _filterChip('All', controller.filterStatus.value == null, () => controller.filterStatus.value = null),
-                _filterChip('Active', controller.filterStatus.value == 'active', () => controller.filterStatus.value = 'active'),
-                _filterChip('Inactive', controller.filterStatus.value == 'inactive', () => controller.filterStatus.value = 'inactive'),
-                _filterChip('Pending', controller.filterStatus.value == 'pending', () => controller.filterStatus.value = 'pending'),
               ],
             )),
             
@@ -652,43 +791,59 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         ),
                       ),
                     )),
-
-                    const SizedBox(height: 24),
-                    _buildFormLabel('Mapped Brands'),
-                    Obx(() {
-                      final selectedBrands = controller.allBrands.where((b) => controller.selectedBrandIds.contains(b['id'])).toList();
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (selectedBrands.isNotEmpty)
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: selectedBrands.map((b) => InputChip(
-                                label: Text(b['brand_name'] ?? '', style: TextStyle(fontSize: 12, color: colorPrimary)),
-                                backgroundColor: colorPrimary.withValues(alpha: 0.1),
-                                deleteIconColor: colorPrimary,
-                                onDeleted: () => controller.toggleBrandSelection(b['id']),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: colorPrimary.withValues(alpha: 0.3))),
-                              )).toList(),
-                            )
-                          else
-                            Text('No brands selected.', style: TextStyle(color: colorTextLight, fontSize: 13)),
-                          const SizedBox(height: 12),
-                          OutlinedButton.icon(
-                            onPressed: () => _showBrandPicker(context),
-                            icon: const Icon(Icons.add_circle_outline, size: 18),
-                            label: const Text('Add Brands'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: colorTextDark,
-                              side: BorderSide(color: colorBorder),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    Obx(() => controller.selectedStatus.value.toLowerCase() == 'rejected'
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildFormLabel('Reason for Rejection'),
+                                TextField(
+                                  key: const ValueKey('category-form-reason'),
+                                  controller: controller.rejectionReasonCtrl,
+                                  maxLines: 3,
+                                  maxLength: 300,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  decoration: _inputDecoration('Why is it rejected?'),
+                                ),
+                              ],
                             ),
                           )
+                        : const SizedBox.shrink()),
+
+                    const SizedBox(height: 24),
+                    Obx(() {
+                      // Brands are mapped on the main category only; a subcategory shows them read-only.
+                      if (controller.selectedParentId.value != null) {
+                        final inherited = controller.brandsOfMainCategory(controller.selectedParentId.value);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFormLabel('Brands (from the main category)'),
+                            if (inherited.isEmpty)
+                              Text('The main category has no brands yet.', style: TextStyle(color: colorTextLight, fontSize: 13))
+                            else
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: inherited.map((b) => Chip(
+                                  label: Text((b['brand_name'] ?? '').toString(), style: TextStyle(fontSize: 12, color: colorTextDark)),
+                                  backgroundColor: colorBg,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: colorBorder)),
+                                )).toList(),
+                              ),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildFormLabel('Mapped Brands'),
+                          _mappedBrandsEditor(context),
                         ],
                       );
                     }),
-                    
+
                     const SizedBox(height: 24),
                     _buildFormLabel('Category Image'),
                     InkWell(
@@ -804,6 +959,42 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
     ),
   );
 }
+
+  Widget _mappedBrandsEditor(BuildContext context) {
+    return Obx(() {
+                      final selectedBrands = controller.allBrands.where((b) => controller.selectedBrandIds.contains(b['id'])).toList();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (selectedBrands.isNotEmpty)
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: selectedBrands.map((b) => InputChip(
+                                label: Text(b['brand_name'] ?? '', style: TextStyle(fontSize: 12, color: colorPrimary)),
+                                backgroundColor: colorPrimary.withValues(alpha: 0.1),
+                                deleteIconColor: colorPrimary,
+                                onDeleted: () => controller.toggleBrandSelection(b['id']),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: colorPrimary.withValues(alpha: 0.3))),
+                              )).toList(),
+                            )
+                          else
+                            Text('No brands selected.', style: TextStyle(color: colorTextLight, fontSize: 13)),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () => _showBrandPicker(context),
+                            icon: const Icon(Icons.add_circle_outline, size: 18),
+                            label: const Text('Add Brands'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: colorTextDark,
+                              side: BorderSide(color: colorBorder),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                          )
+                        ],
+                      );
+                    });
+  }
 
   void _showBrandPicker(BuildContext context) {
     controller.brandSearchQuery.value = ''; // Reset search on open
@@ -983,6 +1174,66 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorBorder)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorPrimary, width: 2)),
+    );
+  }
+}
+
+/// Asks why a category is rejected; closes with the reason (never empty) or null when cancelled.
+class _RejectReasonDialog extends StatefulWidget {
+  const _RejectReasonDialog({required this.name, required this.decoration});
+
+  final String name;
+  final InputDecoration decoration;
+
+  @override
+  State<_RejectReasonDialog> createState() => _RejectReasonDialogState();
+}
+
+class _RejectReasonDialogState extends State<_RejectReasonDialog> {
+  final TextEditingController _reasonCtrl = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _reasonCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final reason = _reasonCtrl.text.trim();
+    if (reason.isEmpty) {
+      setState(() => _error = 'Please give a reason for rejecting the category.');
+      return;
+    }
+    Navigator.pop(context, reason);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Text('Reject "${widget.name}"?'),
+      content: TextField(
+        key: const ValueKey('category-reject-reason'),
+        controller: _reasonCtrl,
+        autofocus: true,
+        maxLines: 3,
+        maxLength: 300,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: widget.decoration.copyWith(errorText: _error),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+      ),
+      actions: [
+        FilledButton(
+          key: const ValueKey('category-reject-confirm'),
+          style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
+          onPressed: _submit,
+          child: const Text('Reject'),
+        ),
+        OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      ],
     );
   }
 }

@@ -96,7 +96,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     : controller.isBrandsLoading.value
                     ? "Loading brands..."
                     : controller.brands.isEmpty
-                    ? "No brand yet - create one"
+                    ? (controller.canCreateBrand.value ? "No brand yet - create one" : "No brand for this category")
                     : "Select Brand (optional)",
                 value: controller.selectedBrandId.value,
                 items: [
@@ -106,7 +106,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       child: Text(brand.brandName),
                     ),
                   ),
-                  if (controller.selectedCategoryId.value != null && !controller.isBrandsLoading.value)
+                  if (controller.selectedCategoryId.value != null && !controller.isBrandsLoading.value && controller.canCreateBrand.value)
                     DropdownMenuItem(value: -1, child: _createNewLabel('Brand')),
                 ],
                 onChanged:
@@ -897,10 +897,16 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
     _quickCreate(
       title: 'Create New $label',
       label: '$label name',
-      note: 'It is sent to the admin for approval. You can use it in an offer once it is approved.',
+      note: controller.approvesCategoriesAtOnce.value
+          ? 'It is approved at once and every seller can use it.'
+          : 'It is sent to the admin for approval. You can use it in an offer once it is approved.',
       save: (name) async {
         final message = await controller.createCategoryStep(level, name);
-        AppSnackbar.snackbar('Sent for approval', message, snackPosition: SnackPosition.BOTTOM);
+        AppSnackbar.snackbar(
+          controller.approvesCategoriesAtOnce.value ? 'Category created' : 'Sent for approval',
+          message,
+          snackPosition: SnackPosition.BOTTOM,
+        );
       },
     );
   }

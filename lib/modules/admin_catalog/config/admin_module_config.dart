@@ -55,6 +55,8 @@ class AdminFieldConfig {
     this.dependsOn,
     this.dependentOptionsLoader,
     this.sendEmptyAsNull = false,
+    this.createLabel,
+    this.createOption,
   });
 
   final String key;
@@ -68,6 +70,12 @@ class AdminFieldConfig {
 
   /// An empty choice is sent as null (so the server clears it) instead of being left out.
   final bool sendEmptyAsNull;
+
+  /// A "Create ..." link under the picker that makes a new choice without leaving the form (e.g. a driver
+  /// for the chosen transporter). It gets the value of the field this one depends on and returns the new
+  /// choice, or null when cancelled; the choices then reload and the new one is picked.
+  final String? createLabel;
+  final Future<AdminOption?> Function(BuildContext context, String parentValue)? createOption;
 
   /// A read-only field filled from the option chosen in the field [derivedFrom] (its [AdminOption.extras]
   /// entry [derivedKey]); never sent to the server.
@@ -1733,6 +1741,9 @@ class AdminModules {
           dependentOptionsLoader: loadTransporterDriverOptions,
           initialValue: assignedDriverIdOf,
           sendEmptyAsNull: true,
+          // The web form has "Create Driver" beside Assign Driver: a new driver for the chosen transporter.
+          createLabel: 'Create Driver',
+          createOption: createDriverForTransporter,
         ),
         AdminFieldConfig(
           'driver_phone_number',
