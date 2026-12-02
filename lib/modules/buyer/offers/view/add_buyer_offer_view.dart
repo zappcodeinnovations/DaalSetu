@@ -629,10 +629,14 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
           fontWeight: FontWeight.w500,
           color: hintColor,
         ),
-        prefixIcon: Icon(icon, size: 20, color: iconColor),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 8),
+          child: Icon(icon, size: 19, color: iconColor),
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         filled: true,
         fillColor: theme.cardColor,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
