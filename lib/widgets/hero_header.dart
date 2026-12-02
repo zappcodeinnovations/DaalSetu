@@ -168,7 +168,6 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
           ],
         ],
       ),
-    ),
-  );
-}
+    );
+  }
 }
