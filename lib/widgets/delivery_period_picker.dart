@@ -77,12 +77,12 @@ class DeliveryPeriodPicker extends StatelessWidget {
     Widget tile(String caption, DateTime? value, bool isFrom) => Expanded(
           child: InkWell(
             onTap: () => _pick(context, isFrom: isFrom),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(50),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
               decoration: BoxDecoration(
                 color: theme.cardColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(50),
                 border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
               ),
               child: Row(
