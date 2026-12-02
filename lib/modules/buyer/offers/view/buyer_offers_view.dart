@@ -143,7 +143,7 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
                 },
                 icon: const Icon(IconlyLight.plus, color: Colors.white),
                 label: Text(
-                  "Post Requirement",
+                  "Add Requirement",
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
