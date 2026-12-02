@@ -166,7 +166,7 @@ class BuyerDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _buildRecentOrdersList(context, data.recentOrders),
-                      const SizedBox(height: 60),
+                      const SizedBox(height: 115),
                     ],
                   ),
                 ),
