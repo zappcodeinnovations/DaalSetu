@@ -137,7 +137,7 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
                 onPressed: () async {
                   final created = await Get.to(() => const AddBuyerOfferScreen());
                   if (created == true && mounted) {
-                    controller.fetchOffers();
+                    Get.find<BuyerOffersController>().fetchOffers();
                   }
                 },
                 icon: const Icon(IconlyLight.plus, color: Colors.white),
