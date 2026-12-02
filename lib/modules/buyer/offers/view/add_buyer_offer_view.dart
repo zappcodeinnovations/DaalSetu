@@ -399,9 +399,9 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTextField(titleController, "Need 500 bags of Chana Dal", IconlyLight.edit),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   _buildTextField(descriptionController, "Description (Optional)", Icons.description_outlined, maxLines: 3),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   _buildDropdown<int>(
                     hint: "Select Category",
@@ -418,7 +418,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                         style: TextStyle(color: Colors.redAccent, fontSize: 12),
                       ),
                     ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   _buildDropdown<int>(
                     hint: brands.isEmpty ? "Select Brand (Optional)" : "Select Brand",
@@ -427,7 +427,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                     onChanged: brands.isEmpty ? null : (val) => setState(() => selectedBrandId = val),
                     icon: IconlyLight.info_square,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   if (availableBranches.isNotEmpty) ...[
                     Text(
@@ -477,7 +477,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                   ],
 
                   Row(
@@ -508,7 +508,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   Row(
                     children: [
@@ -554,7 +554,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
                   Row(
                     children: [
@@ -564,11 +564,11 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   _buildTextField(deliveryTermsController, "Delivery Terms (Optional)", Icons.local_shipping_outlined, maxLines: 3),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   _buildTextField(remarkController, "Remark (Optional)", Icons.notes_outlined, maxLines: 3),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Text("Validity from today", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   _buildDropdown<int>(
@@ -636,7 +636,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
         prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         filled: true,
         fillColor: theme.cardColor,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
