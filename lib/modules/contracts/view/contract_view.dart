@@ -382,9 +382,9 @@ class _ContractsScreenState extends State<ContractsScreen> {
                         child: Row(
                           children: [
                             for (final entry in const [
+                              ('all', 'All'),
                               ('active', 'Active Contracts'),
                               ('completed', 'Completed'),
-                              ('all', 'All'),
                             ])
                               Expanded(
                                 flex: entry.$1 == 'active' ? 4 : (entry.$1 == 'completed' ? 3 : 2),
