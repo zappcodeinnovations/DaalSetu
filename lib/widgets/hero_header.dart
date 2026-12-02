@@ -33,9 +33,9 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
     if (preferredHeight != null) {
       return Size.fromHeight(preferredHeight!);
     }
-    double height = kToolbarHeight + 8 + bottomSpacing;
+    double height = kToolbarHeight + (bottom != null ? 4 : 12);
     if (subtitle != null) {
-      height += 84;
+      height += 26;
     }
     if (bottom != null) {
       final bottomH = bottom is PreferredSizeWidget
