@@ -134,7 +134,12 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
               child: FloatingActionButton.extended(
                 key: const Key('buyer_activity_post_requirement_fab'),
                 heroTag: 'buyer_activity_post_requirement_fab',
-                onPressed: () => Get.to(() => const AddBuyerOfferScreen()),
+                onPressed: () async {
+                  final created = await Get.to(() => const AddBuyerOfferScreen());
+                  if (created == true && mounted) {
+                    controller.fetchOffers();
+                  }
+                },
                 icon: const Icon(IconlyLight.plus, color: Colors.white),
                 label: Text(
                   "Post Requirement",

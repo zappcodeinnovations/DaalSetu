@@ -88,7 +88,14 @@ class MainNavigationScreen extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
 
-      return Scaffold(
+      return PopScope(
+        canPop: navController.selectedIndex.value == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && navController.selectedIndex.value != 0) {
+            navController.changeIndex(0);
+          }
+        },
+        child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         // Let pages extend behind the floating GlassNavBar so the frosted glass effect is visible.
         extendBody: true,
@@ -117,6 +124,7 @@ class MainNavigationScreen extends StatelessWidget {
           role: navController.userRole.value,
           onTap: _onTap,
         ),
+      ),
       );
     });
   }

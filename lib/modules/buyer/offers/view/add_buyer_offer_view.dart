@@ -353,7 +353,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
         }
       } catch (_) {}
 
-      Get.back();
+      Get.back(result: true);
       AppSnackbar.showSuccess(
         title: "Success",
         message: "Requirement posted successfully",
