@@ -219,58 +219,129 @@ class SellerMasterManagementView extends StatelessWidget {
                         child: Center(child: Text("No quality tags found", style: TextStyle(color: Colors.grey))),
                       )
                     else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: controller.tagsList.map((tag) {
-                          return ActionChip(
-                            backgroundColor: isDark
-                                ? const Color(0xFF282828)
-                                : primaryColor.withValues(alpha: 0.12),
-                            side: BorderSide(
-                              color: primaryColor.withValues(alpha: 0.35),
-                            ),
-                            avatar: const Icon(IconlyBold.discount, size: 14, color: primaryColor),
-                            label: Text(
-                              tag.name ?? 'Tag',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? const Color(0xFFFFB300) : const Color(0xFFE65100),
-                                fontSize: 12,
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: controller.tagsList.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final tag = controller.tagsList[index];
+                          final isAdminTag = !tag.canEdit;
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: isDark ? theme.cardColor : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            // Admin tags are for every seller of the branch: used, not changed here.
-                            onPressed: () => !tag.canEdit
-                                ? Get.snackbar('Admin tag', 'You can use this tag on offers; only the admin can change it.')
-                                : Get.bottomSheet(
-                              Container(
-                                color: theme.cardColor,
-                                child: SafeArea(
-                                  child: Wrap(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: primaryColor.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(IconlyBold.discount, size: 18, color: primaryColor),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      ListTile(
-                                        leading: const Icon(IconlyLight.edit),
-                                        title: const Text("Edit Quality Tag"),
-                                        onTap: () {
-                                          Get.back();
-                                          controller.editTag(tag);
-                                        },
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              tag.name ?? 'Tag',
+                                              style: GoogleFonts.poppins(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 14,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: const Text(
+                                              'Active',
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: Color(0xFF16A34A),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      ListTile(
-                                        leading: const Icon(IconlyLight.delete, color: Colors.red),
-                                        title: const Text("Delete Quality Tag", style: TextStyle(color: Colors.red)),
-                                        onTap: () {
-                                          Get.back();
-                                          controller.deleteTag(tag);
-                                        },
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Type: Product  •  Owner: ${isAdminTag ? 'Admin' : 'Seller'}',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: Icon(
+                                    isAdminTag ? IconlyLight.show : IconlyLight.more_circle,
+                                    size: 20,
+                                    color: primaryColor,
+                                  ),
+                                  onPressed: () => isAdminTag
+                                      ? Get.snackbar('Admin tag', 'You can use this tag on offers; only the admin can change it.')
+                                      : Get.bottomSheet(
+                                          Container(
+                                            color: theme.cardColor,
+                                            child: SafeArea(
+                                              child: Wrap(
+                                                children: [
+                                                  ListTile(
+                                                    leading: const Icon(IconlyLight.edit),
+                                                    title: const Text("Edit Quality Tag"),
+                                                    onTap: () {
+                                                      Get.back();
+                                                      controller.editTag(tag);
+                                                    },
+                                                  ),
+                                                  ListTile(
+                                                    leading: const Icon(IconlyLight.delete, color: Colors.red),
+                                                    title: const Text("Delete Quality Tag", style: TextStyle(color: Colors.red)),
+                                                    onTap: () {
+                                                      Get.back();
+                                                      controller.deleteTag(tag);
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              ],
                             ),
                           );
-                        }).toList(),
+                        },
                       ),
                   ],
                 ),

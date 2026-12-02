@@ -300,6 +300,20 @@ class _MyKycViewState extends State<MyKycView> {
         ),
         const SizedBox(height: 10),
         _statusNote(context, kyc),
+        if (kyc.isApproved) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 50,
+            child: FilledButton.icon(
+              key: const Key('kyc-register-company'),
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
+              onPressed: openCompanyRegistration,
+              icon: const Icon(Icons.apartment_rounded),
+              label: const Text('Register Your Company'),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (kyc.adminRemarks.isNotEmpty) _remarks(context, kyc),
         _section(context, 'A', 'Registration Details', [
           _readOnly('Full Name', '${registration['full_name'] ?? '-'}'),
@@ -315,6 +329,7 @@ class _MyKycViewState extends State<MyKycView> {
             key: const Key('kyc-pan-number'),
             controller: _pan,
             readOnly: !editable,
+            enabled: editable,
             maxLength: 10,
             textCapitalization: TextCapitalization.characters,
             onChanged: (_) {
@@ -323,9 +338,15 @@ class _MyKycViewState extends State<MyKycView> {
             decoration: InputDecoration(
               labelText: 'PAN Number *',
               hintText: 'ABCDE1234F',
-              helperText: '5 letters, 4 digits, 1 letter',
+              helperText: editable ? '5 letters, 4 digits, 1 letter' : null,
+              counterText: editable ? null : '',
+              suffixIcon: !editable ? const Icon(Icons.lock_outline, size: 18) : null,
               errorText: _errors['pan_number'],
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: theme.dividerColor),
+              ),
               enabledBorder: kyc.correctionFields.contains('pan_number')
                   ? OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -367,17 +388,6 @@ class _MyKycViewState extends State<MyKycView> {
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.send_rounded),
               label: Text(kyc.status == 'incomplete' ? 'Submit KYC' : 'Resubmit KYC'),
-            ),
-          ),
-        if (kyc.isApproved)
-          SizedBox(
-            height: 50,
-            child: FilledButton.icon(
-              key: const Key('kyc-register-company'),
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
-              onPressed: openCompanyRegistration,
-              icon: const Icon(Icons.apartment_rounded),
-              label: const Text('Register Your Company'),
             ),
           ),
         if (kyc.history.isNotEmpty) ...[

@@ -172,16 +172,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
               Text('Filters', style: Theme.of(sheetContext).textTheme.titleMedium),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                initialValue: dateField,
-                decoration: const InputDecoration(labelText: 'Date', border: OutlineInputBorder()),
+                initialValue: category,
+                decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem(value: 'start', child: Text('Start date')),
-                  DropdownMenuItem(
-                    value: 'completion',
-                    child: Text(completedTab ? 'Completion date' : 'Expected completion'),
-                  ),
+                  const DropdownMenuItem(value: '', child: Text('All categories')),
+                  for (final e in categories.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
                 ],
-                onChanged: (v) => setSheet(() => dateField = v ?? 'start'),
+                onChanged: (v) => setSheet(() => category = (v ?? '').isEmpty ? null : v),
               ),
               const SizedBox(height: 10),
               Row(
@@ -208,16 +205,6 @@ class _ContractsScreenState extends State<ContractsScreen> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: category,
-                decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('All categories')),
-                  for (final e in categories.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-                ],
-                onChanged: (v) => setSheet(() => category = (v ?? '').isEmpty ? null : v),
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(

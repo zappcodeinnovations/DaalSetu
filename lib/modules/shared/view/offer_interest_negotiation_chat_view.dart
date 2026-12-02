@@ -508,7 +508,7 @@ class _OfferInterestNegotiationChatViewState
     return Scaffold(
       appBar: HeroHeader(
         title: title,
-        subtitle: 'Live negotiation · auto-refresh',
+        subtitle: null,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -528,7 +528,14 @@ class _OfferInterestNegotiationChatViewState
                 // Compact deal summary (tap to see every detail); the chat keeps all the room.
                 _dealSnapshot(context, thread),
                 Expanded(
-                  child: RefreshIndicator(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () {
+                      if (_snapshotOpen) {
+                        setState(() => _snapshotOpen = false);
+                      }
+                    },
+                    child: RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(
                       controller: _scrollController,
@@ -548,6 +555,7 @@ class _OfferInterestNegotiationChatViewState
                       ],
                     ),
                   ),
+                ),
                 ),
                 if (thread['deal_expired'] == true)
                   _waitingBar(thread['blocked_reason']?.toString()),
@@ -771,7 +779,7 @@ class _OfferInterestNegotiationChatViewState
                 children: [
                   tile(
                     icon: Icons.payments_outlined,
-                    label: agreed ? 'Agreed price / $priceUnit' : 'Offer price / $priceUnit',
+                    label: 'Price / $priceUnit',
                     value: currentPrice,
                     reference: sellerPrice == '-' ? '' : 'Seller $sellerPrice',
                     changed: currentPrice != '-' && sellerPrice != '-' && currentPrice != sellerPrice,
@@ -779,7 +787,7 @@ class _OfferInterestNegotiationChatViewState
                   const SizedBox(width: 8),
                   tile(
                     icon: Icons.inventory_2_outlined,
-                    label: agreed ? 'Agreed quantity' : 'Quantity',
+                    label: 'Quantity',
                     value: currentQty == '-' ? '-' : '$currentQty $qtyUnit',
                     reference: available == '-' ? '' : (hasSellerQty ? 'Seller offered $available' : 'Available $available'),
                     changed: false,
@@ -787,7 +795,7 @@ class _OfferInterestNegotiationChatViewState
                   const SizedBox(width: 8),
                   tile(
                     icon: Icons.event_outlined,
-                    label: agreed ? 'Agreed delivery' : 'Delivery',
+                    label: 'Delivery',
                     value: deliveryValue,
                     reference: sellerDelivery.isNotEmpty && sellerDelivery != deliveryValue ? 'Seller $sellerDelivery' : '',
                     changed: currentDelivery.isNotEmpty && sellerDelivery.isNotEmpty && currentDelivery != sellerDelivery,

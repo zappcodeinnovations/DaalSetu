@@ -285,7 +285,7 @@ class SellerProductView extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          OfferHeartBadge(count: '${product.interestCount}'),
+                          OfferStatusBadge(label: status.label, color: status.color),
                           PopupMenuButton<String>(
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 28, minHeight: 24),
@@ -330,27 +330,6 @@ class SellerProductView extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          OfferStatusBadge(label: status.label, color: status.color),
-                          if (categoryBrand.isNotEmpty) ...[
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                categoryBrand,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ],
@@ -460,64 +439,63 @@ class SellerProductView extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // 3. Clean Key-Value Details Rows (Location, Posted On)
-            if (product.loadingLocation.isNotEmpty) ...[
-              _buildSellerInfoLine(
-                isDark: isDark,
-                icon: IconlyLight.location,
-                label: "Location: ",
-                value: product.loadingLocation,
+            // 3. Category | Brand + Single-line Location • Date Row
+            if (categoryBrand.isNotEmpty) ...[
+              Text(
+                categoryBrand,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                ),
               ),
               const SizedBox(height: 6),
             ],
-            _buildSellerInfoLine(
-              isDark: isDark,
-              icon: IconlyLight.time_circle,
-              label: "Posted On: ",
-              value: created,
-            ),
-            const SizedBox(height: 14),
-
-            // 4. Action Buttons: "View Details" (full-width pill) + "Interests" & "Update Stock" (half-width pills)
-            InkWell(
-              onTap: () => _openDetails(controller, product),
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                    width: 1.2,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      IconlyLight.show,
-                      size: 16,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'View Details',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
             Row(
               children: [
+                if (product.loadingLocation.isNotEmpty) ...[
+                  const Icon(IconlyLight.location, size: 14, color: Color(0xFFEA580C)),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      product.loadingLocation,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Text('•', style: TextStyle(color: Colors.grey.shade400)),
+                  ),
+                ],
+                const Icon(IconlyLight.time_circle, size: 14, color: Color(0xFFEA580C)),
+                const SizedBox(width: 4),
+                Text(
+                  created,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // 4. Action Buttons: "Heart", "Interests", "Stock", and "Details" on one row
+            Row(
+              children: [
+                OfferHeartBadge(count: '${product.interestCount}'),
+                const SizedBox(width: 6),
                 Expanded(
-                  flex: 5,
+                  flex: 4,
                   child: InkWell(
                     onTap: () => Get.to(
                       () => const SellerOfferInterestsView(),
@@ -525,7 +503,8 @@ class SellerProductView extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      height: 38,
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF7ED),
                         border: Border.all(
@@ -537,9 +516,8 @@ class SellerProductView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(IconlyLight.chat, size: 14, color: Color(0xFFEA580C)),
-                          const SizedBox(width: 5),
-                          // Flexible: on a narrow card the label scales down instead of overflowing.
+                          const Icon(IconlyLight.chat, size: 13, color: Color(0xFFEA580C)),
+                          const SizedBox(width: 4),
                           Flexible(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
@@ -547,7 +525,7 @@ class SellerProductView extends StatelessWidget {
                                 'Interests (${product.interestCount})',
                                 maxLines: 1,
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFFEA580C),
                                 ),
@@ -559,9 +537,9 @@ class SellerProductView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Expanded(
-                  flex: 4,
+                  flex: 3,
                   child: InkWell(
                     onTap: () => SellerStockUpdateDialog.show(
                       context,

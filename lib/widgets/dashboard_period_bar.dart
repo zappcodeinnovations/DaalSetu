@@ -56,27 +56,58 @@ class DashboardPeriodBar extends StatelessWidget {
               Icon(Icons.calendar_month_outlined, size: 20, color: color),
               const SizedBox(width: 10),
               Expanded(
-                child: Row(
-                  children: [
-                    Text(
-                      'Period: ',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontSize: 13,
-                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        value.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13.5,
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.centerLeft,
+                  child: value.label.length > 14
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Period:',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontSize: 11.5,
+                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                value.label,
+                                maxLines: 1,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Text(
+                              'Period: ',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontSize: 13,
+                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                value.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
               if (value.isActive)
@@ -222,17 +253,6 @@ class _PeriodSheet extends StatelessWidget {
                 chip('All time', DashboardFilterValue.none, selected: !current.isActive),
                 for (final entry in DashboardFilterValue.quickRanges.entries)
                   chip(entry.value, DashboardFilterValue(period: entry.key), selected: current.period == entry.key),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text('A month', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final month in _recentMonths)
-                  chip(DashboardFilterValue(month: month).label, DashboardFilterValue(month: month), selected: current.month == month),
               ],
             ),
             const SizedBox(height: 18),

@@ -121,37 +121,51 @@ class _EditBuyerRequirementViewState extends State<EditBuyerRequirementView> {
             const SizedBox(height: 18),
             for (final entry in _labels.entries)
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: TextFormField(
-                  controller: _controllers[entry.key],
-                  decoration: InputDecoration(
-                    labelText: entry.value,
-                    filled: true,
-                    fillColor: theme.cardColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFE2E8F0),
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.topCenter,
+                  child: TextFormField(
+                    controller: _controllers[entry.key],
+                    minLines: 1,
+                    maxLines: const ['description', 'delivery_terms', 'remark'].contains(entry.key) ? 5 : 1,
+                    decoration: InputDecoration(
+                      labelText: entry.value,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      filled: true,
+                      fillColor: theme.cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          const ['description', 'delivery_terms', 'remark'].contains(entry.key) ? 16 : 50,
+                        ),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          const ['description', 'delivery_terms', 'remark'].contains(entry.key) ? 16 : 50,
+                        ),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          const ['description', 'delivery_terms', 'remark'].contains(entry.key) ? 16 : 50,
+                        ),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFEA580C),
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFE2E8F0),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
-                        color: Color(0xFFEA580C),
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
                   enabled: !_saving,
                   keyboardType: const [
                     'required_quantity',
@@ -176,28 +190,31 @@ class _EditBuyerRequirementViewState extends State<EditBuyerRequirementView> {
                     }
                     return null;
                   },
+                  ),
                 ),
               ),
             DropdownButtonFormField<int>(
               initialValue: _validity,
               decoration: InputDecoration(
                 labelText: 'Renew validity from today',
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 filled: true,
                 fillColor: theme.cardColor,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(50),
                   borderSide: BorderSide(
                     color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(50),
                   borderSide: BorderSide(
                     color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(50),
                   borderSide: const BorderSide(
                     color: Color(0xFFEA580C),
                     width: 1.5,

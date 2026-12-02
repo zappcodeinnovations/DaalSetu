@@ -89,6 +89,7 @@ class _BuyerRequestManagementViewState
 
   List<String> get _statuses => _isRequirement
       ? const [
+          'all',
           'open',
           'negotiation_in_progress',
           'fulfilled',
@@ -96,6 +97,7 @@ class _BuyerRequestManagementViewState
           'expired',
         ]
       : const [
+          'all',
           'requested',
           'negotiating',
           'seller_confirmed',
@@ -951,7 +953,7 @@ class _BuyerRequestManagementViewState
                     theme,
                     label: 'Expires',
                     value: (formattedExpiry != null && formattedExpiry.isNotEmpty)
-                        ? formattedExpiry
+                        ? formattedExpiry.split(',').first.trim()
                         : '—',
                     icon: Icons.schedule,
                   ),
@@ -992,26 +994,29 @@ class _BuyerRequestManagementViewState
                   ),
                   const SizedBox(width: 8),
                 ],
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _showHistory(item),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      minimumSize: const Size(0, 36),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                if (status.toLowerCase().contains('negotiat') ||
+                    (int.tryParse('${quoteCount ?? 0}') ?? 0) > 0) ...[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _showHistory(item),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        minimumSize: const Size(0, 36),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        side: BorderSide(
+                          color: theme.brightness == Brightness.dark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFCBD5E1),
+                        ),
+                        foregroundColor: theme.textTheme.bodyLarge?.color,
                       ),
-                      side: BorderSide(
-                        color: theme.brightness == Brightness.dark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFCBD5E1),
-                      ),
-                      foregroundColor: theme.textTheme.bodyLarge?.color,
+                      child: const Text('History', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                     ),
-                    child: const Text('History', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                   ),
-                ),
-                const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(
                   flex: 2,
                   child: TextButton(

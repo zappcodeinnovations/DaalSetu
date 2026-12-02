@@ -348,7 +348,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       required: true,
                       child: GlassTextField(
                         controller: _controller.passwordController,
-                        hintText: 'Minimum 8 characters',
+                        hintText: 'Min 8 chars (letters, numbers & symbol)',
                         prefixIcon: IconlyLight.lock,
                         obscureText: !_showPassword,
                         textInputAction: TextInputAction.next,
@@ -359,8 +359,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               setState(() => _showPassword = !_showPassword),
                         ),
                         validator: (value) {
-                          if ((value ?? '').length < 8) {
+                          final v = value ?? '';
+                          if (v.length < 8) {
                             return 'Password must be at least 8 characters';
+                          }
+                          if (!RegExp(r'[A-Za-z]').hasMatch(v)) {
+                            return 'Include at least 1 letter';
+                          }
+                          if (!RegExp(r'[0-9]').hasMatch(v)) {
+                            return 'Include at least 1 number';
+                          }
+                          if (!RegExp(r'[^A-Za-z0-9]').hasMatch(v)) {
+                            return 'Include at least 1 special symbol';
                           }
                           return null;
                         },
@@ -418,9 +428,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(width: 9),
                 Expanded(
-                  child: Text(
-                    'Create a strong password to sign in after registering',
-                    style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Password guidelines:',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.textTheme.bodyLarge?.color,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '• At least 8 characters\n• Include letters & numbers\n• At least 1 special symbol (e.g. @, #, !)',
+                        style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                      ),
+                    ],
                   ),
                 ),
               ],

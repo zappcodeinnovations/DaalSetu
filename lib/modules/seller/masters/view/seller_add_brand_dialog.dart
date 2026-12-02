@@ -39,7 +39,8 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
             controller: _nameController,
             decoration: InputDecoration(
               labelText: "Brand Name",
-              hintText: "e.g. Royal Harvest",
+              hintText: "Enter brand name",
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -55,16 +56,6 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
           // const SizedBox(height: 12),
           // A new brand is live at once (the server always saves it as Approved), so the status is shown,
           // not chosen - the same as the web form.
-          InputDecorator(
-            key: const Key('brand-status-readonly'),
-            decoration: InputDecoration(
-              labelText: "Status",
-              helperText: "New brands are live as soon as they are created.",
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text("Approved", style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF15803D))),
-          ),
-          const SizedBox(height: 12),
           const Align(
             alignment: Alignment.centerLeft,
             child: Text("Mapped Parent Categories", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -135,7 +126,7 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
             minimumSize: const Size(0, 44),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: FittedBox(fit: BoxFit.scaleDown, child: const Text("CREATE BRAND", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold))),
+          child: FittedBox(fit: BoxFit.scaleDown, child: const Text("Create", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold))),
         )),
           const SizedBox(width: 10),
           Expanded(child: OutlinedButton(

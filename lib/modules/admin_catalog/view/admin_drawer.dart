@@ -616,7 +616,7 @@ class AdminDrawer extends StatelessWidget {
                     _buyerMenuItem(
                       context: context,
                       key: 'buyer_requirements',
-                      title: 'Buyer Requirements',
+                      title: 'My Requirements',
                       icon: Icons.assignment_outlined,
                       iconColor: const Color(0xFF4F46E5),
                       iconBgColor: const Color(0xFFEEF2FF),

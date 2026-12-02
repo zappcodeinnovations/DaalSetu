@@ -235,7 +235,15 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
             children: [
               Icon(icon, size: 20, color: Get.theme.disabledColor),
               const SizedBox(width: 12),
-              Text(hint, style: TextStyle(color: Get.theme.disabledColor)),
+              Expanded(
+                child: Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Get.theme.disabledColor),
+                ),
+              ),
+              const SizedBox(width: 6),
             ],
           ),
           isExpanded: true,
