@@ -49,7 +49,7 @@ class SellerRfqListView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
             child: AppSearchBar(
               onChanged: (val) => controller.searchQuery.value = val,
-              hintText: "Search by requirement title or ID...",
+              hintText: "Search by category or ID...",
             ),
           ),
           SizedBox(

@@ -315,6 +315,7 @@ class _MyKycViewState extends State<MyKycView> {
             key: const Key('kyc-pan-number'),
             controller: _pan,
             readOnly: !editable,
+            canRequestFocus: !(!editable),  // a read-only field takes no focus, cursor or Tab
             maxLength: 10,
             textCapitalization: TextCapitalization.characters,
             onChanged: (_) {
@@ -323,7 +324,6 @@ class _MyKycViewState extends State<MyKycView> {
             decoration: InputDecoration(
               labelText: 'PAN Number *',
               hintText: 'ABCDE1234F',
-              helperText: '5 letters, 4 digits, 1 letter',
               errorText: _errors['pan_number'],
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               enabledBorder: kyc.correctionFields.contains('pan_number')
@@ -402,6 +402,8 @@ class _MyKycViewState extends State<MyKycView> {
   }
 
   Widget _statusNote(BuildContext context, MyKycModel kyc) {
+    // Approved and the company is registered: nothing left to tell the user.
+    if (kyc.status == 'approved' && kyc.companyRegistered) return const SizedBox.shrink();
     final (String text, Color color) = switch (kyc.status) {
       'pending' => (
           'Your KYC was submitted${kyc.submission?.submittedAt != null ? ' on ${_date(kyc.submission!.submittedAt, time: true)}' : ''} '

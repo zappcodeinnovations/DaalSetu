@@ -16,6 +16,7 @@ void main() {
   const requirement = {
     'id': 101,
     'title': 'My expired requirement',
+    'description': 'Old description',
     'status': 'expired',
     'required_quantity': '10',
     'quantity_unit': 'qtl',
@@ -34,7 +35,8 @@ void main() {
             home: EditBuyerRequirementView(requirement: requirement),
           ),
         );
-        expect(find.text('My expired requirement'), findsOneWidget);
+        expect(find.text('Old description'), findsOneWidget);
+        expect(find.text('Requirement title'), findsNothing); // no title field any more
         await tester.enterText(
           find.byType(TextFormField).first,
           'Updated requirement',
@@ -47,7 +49,8 @@ void main() {
         await tester.tap(find.text('Save Changes'));
         await tester.pumpAndSettle();
         expect(submitted?['action'], 'update');
-        expect(submitted?['title'], 'Updated requirement');
+        expect(submitted?['description'], 'Updated requirement');
+        expect(submitted!.containsKey('title'), isFalse); // no title: the category names the requirement
         expect(submitted?['expiry_days'], 7);
         expect(submitted?['required_quantity'], '10');
         await tester.pumpWidget(const SizedBox.shrink());

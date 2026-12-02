@@ -347,7 +347,6 @@ class _ContractEditViewState extends State<ContractEditView> {
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: label,
-            helperText: value == null ? 'Leave empty to keep the current date' : null,
             suffixIcon: value == null
                 ? const Icon(Icons.calendar_month)
                 : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _dates[key] = null)),

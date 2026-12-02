@@ -163,15 +163,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   final packingUnit = 'kg'.obs;
 
   void setPackingUnit(String? value) {
-    final unit = value ?? 'kg';
-    final weight = parseDecimalInput(packingWeightController.text);
-    if (weight != null && weight > 0 && unit != packingUnit.value) {
-      packingWeightController.text = _trim(
-        weight * unitKg[packingUnit.value]! / unitKg[unit]!,
-        6,
-      );
-    }
-    packingUnit.value = unit;
+    // The unit says what the typed number means (30 Kg -> 30 Quintal is a bigger package): the number is not
+    // converted, Total Bags are calculated again.
+    packingUnit.value = value ?? 'kg';
     updateBags();
   }
 

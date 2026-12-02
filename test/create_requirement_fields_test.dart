@@ -47,7 +47,6 @@ void main() {
           );
           await tester.tap(find.text('Create'));
           await tester.pumpAndSettle();
-          await fill('Requirement Title (e.g. Need Toor Dal)', 'Need chana');
           await fill('Description (Optional)', 'Detailed requirement');
           await tester.tap(find.text('Select Category'));
           await tester.pumpAndSettle();

@@ -307,6 +307,7 @@ class GlassTextField extends StatelessWidget {
       maxLines: maxLines,
       minLines: minLines,
       readOnly: readOnly,
+      canRequestFocus: !(readOnly),  // a read-only field takes no focus, cursor or Tab
       onTap: onTap,
       cursorColor: AppTheme.secondaryOrange,
       style: style ?? TextStyle(color: textColor, fontSize: 15),

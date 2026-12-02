@@ -28,7 +28,6 @@ class _EditProductScreenState extends State<EditProductScreen> {
   static const _units = {'qtl': 'Quintal', 'kg': 'KG', 'ton': 'Ton'};
 
   final _formKey = GlobalKey<FormState>();
-  final _title = TextEditingController();
   final _description = TextEditingController();
   final _amount = TextEditingController();
   final _location = TextEditingController();
@@ -57,7 +56,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _description, _amount, _location, _remark]) {
+    for (final c in [_description, _amount, _location, _remark]) {
       c.dispose();
     }
     super.dispose();
@@ -66,7 +65,6 @@ class _EditProductScreenState extends State<EditProductScreen> {
   Future<void> _load() async {
     try {
       final offer = await SellerServices.getOfferDetail(widget.product.id);
-      _title.text = (offer['title'] ?? '').toString();
       _description.text = (offer['description'] ?? '').toString();
       _amount.text = (offer['amount'] ?? '').toString();
       _location.text = (offer['loading_location'] ?? '').toString();
@@ -171,7 +169,6 @@ class _EditProductScreenState extends State<EditProductScreen> {
     }
     setState(() => _saving = true);
     final body = <String, dynamic>{
-      'title': _title.text.trim(),
       'description': _description.text.trim(),
       'category_id': int.tryParse(_categoryId ?? ''),
       'brand_id': int.tryParse(_brandId ?? ''),
@@ -191,7 +188,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     try {
       final result = await SellerServices.updateOffer(widget.product.id, body);
       if (Get.isRegistered<ProductController>()) await Get.find<ProductController>().fetchProducts();
-      AppSnackbar.snackbar('Offer updated', (result['message'] ?? '${_title.text.trim()} was updated.').toString(),
+      AppSnackbar.snackbar('Offer updated', (result['message'] ?? 'The offer was updated.').toString(),
           snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.green.shade700, colorText: Colors.white);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -245,7 +242,6 @@ class _EditProductScreenState extends State<EditProductScreen> {
                         ),
                         child: Column(
                           children: [
-                            _field(_title, 'Offer title *', IconlyLight.bag, validator: _required),
                             _field(_description, 'Description', IconlyLight.document, maxLines: 3),
                             _categoryDropdown(),
                             _brandDropdown(),
@@ -304,7 +300,6 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                 label: 'Delivery Period',
                                 from: _deliveryFrom,
                                 to: _deliveryTo,
-                                hint: 'This delivery period is visible to buyers, and they can negotiate it',
                                 onChanged: (from, to) => setState(() {
                                   _deliveryFrom = from;
                                   _deliveryTo = to;

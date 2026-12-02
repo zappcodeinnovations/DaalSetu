@@ -222,4 +222,21 @@ void main() {
       () => MockClient((request) async => http.Response(jsonEncode({'success': true}), 200)),
     );
   });
+
+  for (final registered in [false, true]) {
+    testWidgets('approved KYC: the "register your company" note shows only until a company is registered (registered=$registered)',
+        (tester) async {
+      tall(tester);
+      await http.runWithClient(
+        () async {
+          await tester.pumpWidget(const GetMaterialApp(home: MyKycView()));
+          await tester.pumpAndSettle();
+          expect(find.textContaining('You can now register your company'), registered ? findsNothing : findsOneWidget);
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+        () => MockClient((request) async => http.Response(
+            jsonEncode({'success': true, 'data': _payload('approved', extra: {'company_registered': registered})}), 200)),
+      );
+    });
+  }
 }

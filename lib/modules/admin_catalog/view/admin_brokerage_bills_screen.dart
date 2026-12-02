@@ -1754,6 +1754,7 @@ class _AdminCreateBrokerageBillScreenState
       TextFormField(
         controller: controller,
         readOnly: true,
+        canRequestFocus: false,  // a read-only field takes no focus, cursor or Tab
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
         onTap: () => _pickDate(
           controller,

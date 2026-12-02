@@ -24,7 +24,6 @@ class AddBuyerOfferScreen extends StatefulWidget {
 }
 
 class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
-  final titleController = TextEditingController();
   final descriptionController = TextEditingController();
   final deliveryTermsController = TextEditingController();
   final remarkController = TextEditingController();
@@ -58,7 +57,6 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
   void dispose() {
     quantityController.removeListener(_calculateBags);
     packingController.removeListener(_calculateBags);
-    titleController.dispose();
     descriptionController.dispose();
     deliveryTermsController.dispose();
     remarkController.dispose();
@@ -273,10 +271,10 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
   }
 
   Future<void> _submit() async {
-    if (titleController.text.trim().isEmpty || selectedCategoryId == null) {
+    if (selectedCategoryId == null) {
       AppSnackbar.showWarning(
         title: "Required Fields Missing",
-        message: "Please enter Requirement Title and select a Category.",
+        message: "Please select a Category.",
       );
       return;
     }
@@ -303,7 +301,6 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
       }
 
       final body = <String, dynamic>{
-        "title": titleController.text.trim(),
         "description": descriptionController.text.trim(),
         "delivery_terms": deliveryTermsController.text.trim(),
         "buyer_remark": remarkController.text.trim(),
@@ -398,8 +395,6 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTextField(titleController, "Requirement Title (e.g. Need Toor Dal)", IconlyLight.edit),
-                  const SizedBox(height: 16),
                   _buildTextField(descriptionController, "Description (Optional)", Icons.description_outlined, maxLines: 3),
                   const SizedBox(height: 16),
 

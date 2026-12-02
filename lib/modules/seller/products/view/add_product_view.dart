@@ -387,7 +387,6 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               DeliveryPeriodPicker(
                 from: controller.deliveryFrom.value,
                 to: controller.deliveryTo.value,
-                hint: "This delivery period is visible to buyers, and they can negotiate it",
                 onChanged: (from, to) => controller.setDeliveryPeriod(from, to),
               ),
               const SizedBox(height: 8),
@@ -856,9 +855,12 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: Key('offer-create-step-$level'),
-            onPressed: () => _createCategoryStep(controller, level),
+            // All three steps chosen: nothing deeper, so this makes a new product category (top level).
+            onPressed: () => level >= 3
+                ? _createCategoryStep(controller, 0, labelOverride: 'Product Category')
+                : _createCategoryStep(controller, level),
             icon: const Icon(Icons.add, size: 18),
-            label: Text('Create New $label'),
+            label: Text(level >= 3 ? 'Create New Product Category' : 'Create New $label'),
           ),
         ));
         break;
@@ -890,8 +892,8 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: steps);
   }
 
-  void _createCategoryStep(SellerProductController controller, int level) {
-    final label = SellerProductController.stepLabel(level);
+  void _createCategoryStep(SellerProductController controller, int level, {String? labelOverride}) {
+    final label = labelOverride ?? SellerProductController.stepLabel(level);
     _quickCreate(
       title: 'Create New $label',
       label: '$label name',

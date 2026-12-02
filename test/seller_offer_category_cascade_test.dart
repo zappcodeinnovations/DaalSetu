@@ -142,8 +142,11 @@ void main() {
     await tester.pump();
     expect(find.text('200 bags'), findsOneWidget);
 
-    controller.setPackingUnit('kg'); // 0.5 quintal -> 50 kg: the number follows the unit
-    expect(controller.packingWeightController.text, '50');
+    // Changing the unit does not convert the number: the same 0.5 now means 0.5 Kg, so the bags change.
+    controller.setPackingUnit('kg');
+    expect(controller.packingWeightController.text, '0.5');
+    await tester.pump();
+    expect(find.text('20000 bags'), findsOneWidget);
   });
 
   testWidgets('price and quantity are whole numbers: digits only; a unit change that would give a decimal is refused',
@@ -160,5 +163,19 @@ void main() {
     expect(controller.quantityUnit.value, 'kg');
     expect(controller.quantityController.text, '10030');
     expect(find.byKey(const Key('offer-whole-number-hint')), findsOneWidget);
+  });
+
+  testWidgets('after Category > Subcategory > Product Quality the link makes a new Product Category, not a fourth level',
+      (tester) async {
+    await _open(tester);
+    await _choose(tester, 0, 'Toor Daal');
+    await _choose(tester, 1, 'Kali Toor');
+    await _choose(tester, 2, 'Unpolish');
+    expect(find.text('Create New Product Quality'), findsNothing);
+    expect(find.text('Create New Product Category'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('offer-create-step-3')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('offer-quick-create')), findsOneWidget);
+    expect(find.text('Product Category name'), findsOneWidget);
   });
 }

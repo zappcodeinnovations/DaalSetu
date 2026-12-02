@@ -27,7 +27,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _picker = ImagePicker();
   final _productController = Get.put(ProductController());
 
-  final _title = TextEditingController();
   final _rate = TextEditingController();
   final _quantity = TextEditingController();
   final _bags = TextEditingController();
@@ -226,7 +225,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
     try {
       final bagCount = int.parse(_bags.text);
       final response = await ProductService.createOffer({
-        'title': _title.text.trim(),
         'description': _description.text.trim(),
         'category_id': category!.id,
         'root_category_id': category!.id,
@@ -293,7 +291,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             _section('Offer information', [
-              _text(_title, 'Offer item', required: true),
               _dropdown(
                 'Parent category',
                 category,
@@ -375,7 +372,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 child: DeliveryPeriodPicker(
                   from: deliveryFrom,
                   to: deliveryTo,
-                  hint: 'This delivery period is visible to buyers, and they can negotiate it',
                   onChanged: (from, to) => setState(() {
                     deliveryFrom = from;
                     deliveryTo = to;
@@ -655,7 +651,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   @override
   void dispose() {
     for (final controller in [
-      _title,
       _rate,
       _quantity,
       _bags,

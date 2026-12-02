@@ -21,7 +21,6 @@ class _EditBuyerRequirementViewState extends State<EditBuyerRequirementView> {
   bool _saving = false;
   int _validity = 7;
   static const _labels = {
-    'title': 'Requirement title',
     'description': 'Description',
     'required_quantity': 'Quantity',
     'target_price': 'Target price',
@@ -162,9 +161,6 @@ class _EditBuyerRequirementViewState extends State<EditBuyerRequirementView> {
                       ? const TextInputType.numberWithOptions(decimal: true)
                       : TextInputType.text,
                   validator: (value) {
-                    if (entry.key == 'title' && (value ?? '').trim().isEmpty) {
-                      return 'Enter a title';
-                    }
                     if (const [
                       'required_quantity',
                       'target_price',

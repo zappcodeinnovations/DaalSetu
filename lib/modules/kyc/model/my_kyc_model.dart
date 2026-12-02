@@ -154,6 +154,7 @@ class MyKycModel {
     required this.isSubject,
     required this.canSubmit,
     required this.companyUnlocked,
+    this.companyRegistered = false,
     required this.companyLockMessage,
     required this.adminRemarks,
     required this.correctionFields,
@@ -171,6 +172,9 @@ class MyKycModel {
   final bool isSubject;
   final bool canSubmit;
   final bool companyUnlocked;
+
+  /// A company is already registered: the "KYC approved, register your company" note is not shown any more.
+  final bool companyRegistered;
   final String companyLockMessage;
   final String adminRemarks;
   final List<String> correctionFields;
@@ -215,6 +219,7 @@ class MyKycModel {
       isSubject: json['is_subject'] != false,
       canSubmit: json['can_submit'] == true,
       companyUnlocked: json['company_unlocked'] == true,
+      companyRegistered: json['company_registered'] == true,
       companyLockMessage: '${json['company_lock_message'] ?? ''}',
       adminRemarks: '${json['admin_remarks'] ?? ''}',
       correctionFields: [for (final item in (json['correction_fields'] as List? ?? const [])) '$item'],

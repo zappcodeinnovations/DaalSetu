@@ -1893,7 +1893,7 @@ class AdminModules {
         const AdminDetailSection(
           title: 'Offer Information',
           fields: [
-            AdminDetailField('title', 'Offer Title'),
+            AdminDetailField('title', 'Category'),
             AdminDetailField('amount', 'Amount'),
             AdminDetailField('quantity', 'Quantity'),
             AdminDetailField('unit', 'Unit'),

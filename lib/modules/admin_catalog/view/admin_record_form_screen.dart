@@ -472,6 +472,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
       child = TextFormField(
         controller: controllers[field.key],
         readOnly: true,
+        canRequestFocus: false,  // a read-only field takes no focus, cursor or Tab
         decoration: InputDecoration(
           labelText: field.label,
           hintText: 'Auto-filled from the selected driver',
@@ -547,6 +548,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
       child = TextFormField(
         controller: controllers[field.key],
         readOnly: isReadOnly,
+        canRequestFocus: !(isReadOnly),  // a read-only field takes no focus, cursor or Tab
         textCapitalization: isVehicleNumberField || isLicenseField
             ? TextCapitalization.characters
             : TextCapitalization.none,
@@ -865,6 +867,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
       key: ValueKey('${field.key}-${controller.text}'),
       initialValue: AppDate.date(controller.text, empty: ''),
       readOnly: true,
+      canRequestFocus: false,  // a read-only field takes no focus, cursor or Tab
       onTap: pick,
       decoration: InputDecoration(
         labelText: _label(field),

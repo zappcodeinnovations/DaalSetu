@@ -59,7 +59,6 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
             key: const Key('brand-status-readonly'),
             decoration: InputDecoration(
               labelText: "Status",
-              helperText: "New brands are live as soon as they are created.",
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: const Text("Approved", style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF15803D))),

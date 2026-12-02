@@ -27,7 +27,6 @@ class EditOfferView extends StatefulWidget {
 }
 
 class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
-  final _title = TextEditingController();
   final _description = TextEditingController();
   final _amount = TextEditingController();
   final _location = TextEditingController();
@@ -74,7 +73,7 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
 
   @override
   void dispose() {
-    for (final c in [_title, _description, _amount, _location, _remark]) {
+    for (final c in [_description, _amount, _location, _remark]) {
       c.dispose();
     }
     if (Get.isRegistered<SellerMediaController>(tag: _mediaTag)) {
@@ -89,7 +88,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
       if (!mounted) return;
       setState(() {
         _offer = offer;
-        _title.text = offer['title']?.toString() ?? '';
         _description.text = offer['description']?.toString() ?? '';
         _amount.text = offer['amount']?.toString() ?? '';
         _location.text = offer['loading_location']?.toString() ?? '';
@@ -202,10 +200,8 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
   }
 
   Future<void> _save() async {
-    if (_title.text.trim().isEmpty ||
-        _amount.text.trim().isEmpty ||
-        _loadingFrom == null) {
-      SellerUi.error("Title, price and loading from date are required.");
+    if (_amount.text.trim().isEmpty || _loadingFrom == null) {
+      SellerUi.error("Price and loading from date are required.");
       return;
     }
     if (_loadingTo != null && _loadingTo!.isBefore(_loadingFrom!)) {
@@ -218,7 +214,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
     }
     final offer = _offer!;
     final body = <String, dynamic>{
-      "title": _title.text.trim(),
       "description": _description.text.trim(),
       "category_id": offer['category_id'],
       if (offer['brand_id'] != null) "brand_id": offer['brand_id'],
@@ -720,7 +715,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                     children: [
                       sectionTitle("Offer Details"),
                       const SizedBox(height: 16),
-                      buildTextField(_title, "Offer Title *", IconlyLight.bag),
                       buildTextField(
                         _description,
                         "Detailed Description",
@@ -844,8 +838,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                       DeliveryPeriodPicker(
                         from: _deliveryFrom,
                         to: _deliveryTo,
-                        hint:
-                            "This delivery period is visible to buyers, and they can negotiate it",
                         onChanged: (from, to) => setState(() {
                           _deliveryFrom = from;
                           _deliveryTo = to;
