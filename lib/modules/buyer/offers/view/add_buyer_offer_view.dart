@@ -512,7 +512,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
 
                   Row(
                     children: [
-                      Expanded(child: _buildTextField(amountController, "Target Price", Icons.currency_rupee_rounded, keyboardType: TextInputType.number)),
+                      Expanded(child: _buildTextField(amountController, "Price", Icons.currency_rupee_rounded, keyboardType: TextInputType.number)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDropdown<String>(
