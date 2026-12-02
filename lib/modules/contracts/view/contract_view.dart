@@ -473,6 +473,9 @@ class _ContractsScreenState extends State<ContractsScreen> {
                         decoration: const InputDecoration(
                           hintText: 'Search ID, product, seller or buyer',
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
                           contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                         ),
                       ),
