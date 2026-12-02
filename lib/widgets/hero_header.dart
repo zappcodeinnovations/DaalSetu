@@ -69,10 +69,6 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(28),
-          bottomRight: Radius.circular(28),
-        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFFE65100).withValues(alpha: 0.25),
@@ -83,7 +79,7 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
       ),
       padding: EdgeInsets.only(
         top: topPadding + 8,
-        left: 16,
+        left: 8,
         right: 16,
         bottom: bottomSpacing,
       ),
