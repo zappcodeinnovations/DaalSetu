@@ -78,10 +78,10 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       padding: EdgeInsets.only(
-        top: topPadding + 8,
-        left: 8,
-        right: 16,
-        bottom: bottomSpacing,
+        top: topPadding + 6,
+        left: 4,
+        right: 12,
+        bottom: bottom != null ? 0 : 12,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +101,8 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
                 // A pushed screen that did not bring its own back arrow still gets one (iPhone has no back key).
                 IconButton(
                   tooltip: 'Back',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
@@ -108,7 +110,7 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
                 const SizedBox(width: 40),
               if (titleWidget != null)
                 Expanded(child: titleWidget!)
-              else if (title != null && subtitle == null)
+              else if (title != null)
                 Expanded(
                   child: Align(
                     alignment: centerTitle ? Alignment.center : Alignment.centerLeft,
@@ -139,37 +141,18 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (title != null)
-                    Text(
-                      title!,
-                      style: GoogleFonts.poppins(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        letterSpacing: -0.3,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle!,
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white.withValues(alpha: 0.92),
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              child: Text(
+                subtitle!,
+                style: GoogleFonts.inter(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white.withValues(alpha: 0.92),
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
