@@ -321,7 +321,8 @@ class GlassTextField extends StatelessWidget {
             : null,
         suffixIcon: suffixIcon,
         counterText: isTenDigitNumberField ? '' : null,
-        contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 11, horizontal: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: borderCol),
