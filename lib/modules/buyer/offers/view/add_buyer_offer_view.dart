@@ -612,11 +612,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     final hintColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
     final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
 
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      alignment: Alignment.topCenter,
-      child: TextField(
+    final field = TextField(
         controller: controller,
         keyboardType: keyboardType,
         minLines: 1,
@@ -664,7 +660,15 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
           ),
         ),
       ),
-      ),
+    );
+    if (maxLines == 1) {
+      return SizedBox(height: 48, child: field);
+    }
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: field,
     );
   }
 
@@ -680,7 +684,9 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     final textColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
     final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
 
-    return Container(
+    return SizedBox(
+      height: 48,
+      child: Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -723,6 +729,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
           dropdownColor: theme.cardColor,
         ),
       ),
+    ),
     );
   }
 
