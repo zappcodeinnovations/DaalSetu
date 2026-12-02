@@ -22,7 +22,7 @@ class RegisterController {
     'transporter': 'Transporter',
   };
 
-  String selectedRole = 'buyer';
+  String? selectedRole;
   String? selectedGender;
   bool isLoading = false;
 

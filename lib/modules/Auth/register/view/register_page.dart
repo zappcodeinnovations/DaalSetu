@@ -538,7 +538,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         hintText: hint,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
-          vertical: 17,
+          vertical: 11,
         ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
