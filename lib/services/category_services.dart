@@ -3,6 +3,7 @@ import '../modules/category/model/subcategory_model.dart';
 import '../network/api_client.dart';
 import '../modules/category/model/category_model.dart';
 import '../modules/category/model/category_request_model.dart';
+import '../modules/category/model/my_category_model.dart';
 
 class BuyerCategoriesResult {
   final List<CategoryModel> buyerCategories;
@@ -17,6 +18,17 @@ class BuyerCategoriesResult {
   final Set<int> approvedIds;
   final Set<int> pendingIds;
 
+  /// Categories on the buyer's account (`assigned_category_ids`); cannot be sent for approval again.
+  final Set<int> assignedIds;
+
+  /// My Categories > Approved (`approved_categories`): the approved ones with the categories above them, listed as
+  /// the seller's categories are. Null from an older server (the plain list is shown then).
+  final List<MyCategoryRow>? approvedCategories;
+
+  /// My Categories > New Categories (`request_category_tree`): the Send for Approval tree with only the categories
+  /// not asked for yet (and the ones above them, to reach them).
+  final List<dynamic> requestTree;
+
   const BuyerCategoriesResult({
     required this.buyerCategories,
     required this.systemCategories,
@@ -24,6 +36,9 @@ class BuyerCategoriesResult {
     this.categoryTree = const [],
     this.approvedIds = const {},
     this.pendingIds = const {},
+    this.assignedIds = const {},
+    this.approvedCategories,
+    this.requestTree = const [],
   });
 }
 
@@ -213,6 +228,14 @@ class CategoryService {
               ? assignedIds
               : approvedRaw.map((e) => int.tryParse(e.toString()) ?? 0).where((id) => id > 0).toSet(),
           pendingIds: pendingIds,
+          assignedIds: assignedIds,
+          requestTree: data["request_category_tree"] is List ? data["request_category_tree"] as List : const [],
+          approvedCategories: data["approved_categories"] is List
+              ? [
+                  for (final row in data["approved_categories"] as List)
+                    if (row is Map) MyCategoryRow.fromJson(Map<String, dynamic>.from(row)),
+                ].where((row) => row.id > 0).toList()
+              : null,
         );
       }
     } catch (e) {

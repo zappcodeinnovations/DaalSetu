@@ -447,7 +447,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
             label: 'City',
             icon: Icons.location_city_outlined,
             picked: [for (final group in cities) if (_cities.contains(group.key)) group.name],
-            placeholder: 'Select cities (Default categories are always shown)',
+            placeholder: 'Select cities',
             onTap: () => _openSheet(
               title: 'City',
               options: () => [

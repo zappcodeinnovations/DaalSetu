@@ -4,11 +4,18 @@ import 'package:get/get.dart';
 import '../controller/category_controller.dart';
 import '../model/category_model.dart';
 import '../model/category_request_model.dart';
+import '../model/my_category_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
-import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/category_tree_picker.dart';
+import 'package:daalsetu/modules/seller/categories/view/seller_category_view.dart'
+    show categoryStatusColor, categoryStatusIcon;
 
+/// My Categories (buyer), one page with three tabs:
+///  * New Categories - the categories not sent for approval yet, picked in the steps of the seller's Create Offer
+///    (City -> Category -> Subcategory -> Product Quality); approved and waiting ones are not in the dropdowns.
+///  * Approved - the approved categories, listed as the seller's Categories screen lists a seller's.
+///  * Requests - the approval requests and their status.
 class CategoryPageView extends StatelessWidget {
   const CategoryPageView({super.key});
 
@@ -18,11 +25,9 @@ class CategoryPageView extends StatelessWidget {
     final CategoryController controller = Get.put(CategoryController());
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
-
-        /// 🔥 MODERN APP BAR WITH TABS
         appBar: HeroHeader(
           leading: AppBarLeading(
             child: Navigator.canPop(context)
@@ -36,8 +41,8 @@ class CategoryPageView extends StatelessWidget {
                   )
                 : null,
           ),
-          title: "Commodity Categories",
-          // Only when there is a category left to ask for; otherwise the button is hidden.
+          title: "My Categories",
+          // Only on New Categories, and only when there is a category left to ask for.
           trailing: Builder(
             builder: (tabContext) {
               final tabs = DefaultTabController.of(tabContext);
@@ -67,19 +72,24 @@ class CategoryPageView extends StatelessWidget {
             indicatorColor: Colors.white,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
             labelStyle: const TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 14,
+              fontSize: 13.5,
             ),
             tabs: [
-              const Tab(text: "My Categories"),
+              const Tab(text: "New Categories"),
+              const Tab(text: "Approved"),
               Obx(() {
                 final count = controller.recentRequests.length;
                 return Tab(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text("Recent Requests"),
+                      // Shrinks on a narrow phone or with large text rather than overflowing.
+                      const Flexible(
+                        child: Text("Requests", softWrap: false, overflow: TextOverflow.fade),
+                      ),
                       if (count > 0) ...[
                         const SizedBox(width: 6),
                         Container(
@@ -108,7 +118,7 @@ class CategoryPageView extends StatelessWidget {
             ],
           ),
         ),
-        // Send for Approval: only on My Categories, and only when a category is left to request.
+        // Send for Approval: only on New Categories, and only when a category is left to request.
         bottomNavigationBar: Builder(
           builder: (tabContext) {
             final tabs = DefaultTabController.of(tabContext);
@@ -127,7 +137,7 @@ class CategoryPageView extends StatelessWidget {
                       color: theme.scaffoldBackgroundColor,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(alpha: 0.04),
                           blurRadius: 10,
                           offset: const Offset(0, -4),
                         ),
@@ -135,31 +145,30 @@ class CategoryPageView extends StatelessWidget {
                     ),
                     child: SizedBox(
                       height: 52,
-                      child: Obx(
-                        () => ElevatedButton.icon(
-                          onPressed: controller.sendSelectedForApproval,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.colorScheme.primary,
-                            foregroundColor: Colors.white,
-                            elevation: 2,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
+                      child: ElevatedButton.icon(
+                        key: const Key('send-approval-button'),
+                        onPressed: controller.sendSelectedForApproval,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: theme.colorScheme.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          icon: const Icon(
-                            IconlyLight.send,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          label: Text(
-                            controller.selectedRequestIds.isEmpty
-                                ? "SEND FOR APPROVAL"
-                                : "SEND FOR APPROVAL (${controller.selectedRequestIds.length})",
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              letterSpacing: 0.5,
-                            ),
+                        ),
+                        icon: const Icon(
+                          IconlyLight.send,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        label: Text(
+                          controller.selectedRequestIds.isEmpty
+                              ? "SEND FOR APPROVAL"
+                              : "SEND FOR APPROVAL (${controller.selectedRequestIds.length})",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
@@ -172,7 +181,16 @@ class CategoryPageView extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            _buildCategoriesTab(context, controller),
+            Obx(
+              () => controller.hasMyCategories.value
+                  ? _buildNewCategoriesTab(context, controller)
+                  : _buildRequestableTab(context, controller),
+            ),
+            Obx(
+              () => controller.hasMyCategories.value
+                  ? _buildApprovedTab(context, controller)
+                  : _buildCategoriesTab(context, controller),
+            ),
             _buildRecentRequestsTab(context, controller),
           ],
         ),
@@ -180,6 +198,130 @@ class CategoryPageView extends StatelessWidget {
     );
   }
 
+  /// New Categories: the dropdowns hold only the categories not asked for yet.
+  Widget _buildNewCategoriesTab(BuildContext context, CategoryController controller) {
+    final theme = Theme.of(context);
+    return RefreshIndicator(
+      color: theme.colorScheme.primary,
+      backgroundColor: theme.cardColor,
+      onRefresh: controller.fetchCategories,
+      child: Obx(() {
+        if (controller.isLoading.value && controller.requestTree.isEmpty) {
+          return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
+        }
+        if (controller.requestableCategories.isEmpty) {
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            children: [
+              Column(
+                key: const Key('no-new-categories'),
+                children: [
+                  Icon(Icons.check_circle_outline, size: 64, color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+                  const SizedBox(height: 16),
+                  Text(
+                    "No New Categories",
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  Builder(
+                    builder: (tabContext) => OutlinedButton(
+                      onPressed: () => DefaultTabController.of(tabContext).animateTo(1),
+                      child: const Text("View Approved Categories"),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          children: [
+            Container(
+              key: const Key('send-for-approval-section'),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: theme.cardColor.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: theme.dividerColor.withValues(alpha: 0.4)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 4,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE65100),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          "Send Categories for Approval",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  CategoryTreePicker(
+                    key: const Key('buyer-category-tree'),
+                    groups: controller.requestTree.toList(),
+                    selected: controller.selectedRequestIds.toSet(),
+                    // A category above a new one is there to reach it; it cannot be picked itself.
+                    disabled: {...controller.approvedIds, ...controller.pendingIds, ...controller.assignedIds},
+                    onChanged: controller.setRequested,
+                    emptyText: 'No new categories.',
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  /// Older server: the categories the buyer can still ask for, with a tick box each.
+  Widget _buildRequestableTab(BuildContext context, CategoryController controller) {
+    final theme = Theme.of(context);
+    if (controller.isLoading.value && controller.allCategories.isEmpty) {
+      return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
+    }
+    final requestable = controller.requestableCategories;
+    return RefreshIndicator(
+      color: theme.colorScheme.primary,
+      backgroundColor: theme.cardColor,
+      onRefresh: controller.fetchCategories,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        children: [
+          if (requestable.isNotEmpty)
+            _buildRequestableSection(context, controller, requestable)
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 48),
+              child: Center(
+                child: Text(
+                  "No New Categories",
+                  key: const Key('no-new-categories'),
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Older server: the buyer's categories as cards (with the search box).
   Widget _buildCategoriesTab(
     BuildContext context,
     CategoryController controller,
@@ -187,12 +329,10 @@ class CategoryPageView extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        /// 🔥 MODERN SEARCH BAR
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
           child: _buildSearchBar(context, controller),
         ),
-
         Expanded(
           child: Obx(() {
             if (controller.isLoading.value &&
@@ -203,49 +343,19 @@ class CategoryPageView extends StatelessWidget {
                 ),
               );
             }
-
-            final requestable = controller.requestableCategories;
-            if (controller.categories.isEmpty && requestable.isEmpty) {
+            if (controller.categories.isEmpty) {
               return _buildEmptyState(context, controller);
             }
-
-            // Top of the page: the categories you can still ask for, ready to tick. Below: your own.
             return RefreshIndicator(
               color: theme.colorScheme.primary,
               backgroundColor: theme.cardColor,
               onRefresh: controller.fetchCategories,
-              child: ListView(
+              child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                children: [
-                  if (controller.categoryTree.isNotEmpty) ...[
-                    _buildCategoryTreeSection(context, controller),
-                    const SizedBox(height: 18),
-                  ] else if (requestable.isNotEmpty) ...[
-                    _buildRequestableSection(context, controller, requestable),
-                    const SizedBox(height: 18),
-                  ],
-                  if (controller.categories.isNotEmpty) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        "Your Categories",
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    for (var i = 0; i < controller.categories.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 14),
-                      _buildCategoryCard(
-                        context,
-                        controller,
-                        controller.categories[i],
-                      ),
-                    ],
-                  ],
-                ],
+                itemCount: controller.categories.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 14),
+                itemBuilder: (context, i) => _buildCategoryCard(context, controller, controller.categories[i]),
               ),
             );
           }),
@@ -254,80 +364,169 @@ class CategoryPageView extends StatelessWidget {
     );
   }
 
-  /// Send categories for approval, laid out like the seller's Create Offer category steps: City (Default
-  /// categories are always offered; a city adds its sellers' categories, only sellers with the buyer's branch and
-  /// tag) -> Category -> Subcategory -> Product Quality, each with Select all. Approved and pending ones carry a
-  /// label and cannot be ticked again; the rest go with the Send for Approval button at the bottom.
-  Widget _buildCategoryTreeSection(BuildContext context, CategoryController controller) {
+  static const Color _accent = Color(0xFFFFB300); // the seller's Categories screen
+
+  /// Approved: the approved categories as the seller's Categories screen lists a seller's - the search box and the
+  /// category tree. Read-only.
+  Widget _buildApprovedTab(BuildContext context, CategoryController controller) {
     final theme = Theme.of(context);
-    Widget count(String label, int value, Color color) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: _buildSearchBar(context, controller),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: theme.colorScheme.primary,
+            backgroundColor: theme.cardColor,
+            onRefresh: controller.fetchCategories,
+            child: Obx(() {
+              if (controller.isLoading.value && controller.approvedCategories.isEmpty) {
+                return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
+              }
+              final roots = controller.approvedTree;
+              final searching = controller.searchQuery.value.trim().isNotEmpty;
+              if (roots.isEmpty) {
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+                  children: [
+                    Column(
+                      key: const Key('no-approved-categories'),
+                      children: [
+                        Icon(IconlyLight.category, size: 64, color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+                        const SizedBox(height: 16),
+                        Text(
+                          searching ? "No Matching Categories" : "No Approved Categories Yet",
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        if (searching) ...[
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: () => controller.searchCategories(''),
+                            child: const Text("Clear Search"),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                );
+              }
+              final expand = searching || controller.approvedCategories.length <= 30;
+              return ListView(
+                key: const Key('approved-categories-list'),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                children: [for (final node in roots) _buildApprovedNode(context, node, 0, expand)],
+              );
+            }),
           ),
-          child: Text(
-            '$value $label',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
-          ),
-        );
-    return Container(
-      key: const Key('send-for-approval-section'),
-      padding: const EdgeInsets.all(16),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildApprovedNode(BuildContext context, MyCategoryNode node, int depth, bool expand) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final row = node.row;
+    final kind = depth == 0 ? 'Main Category' : (depth == 1 ? 'Subcategory' : 'Product Quality');
+    final kids = node.children.length;
+    final avatar = Container(
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.4)),
+        shape: BoxShape.circle,
+        border: Border.all(color: _accent.withValues(alpha: 0.3)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: CircleAvatar(
+        backgroundColor: _accent.withValues(alpha: 0.1),
+        child: row.image.isNotEmpty
+            ? ClipOval(
+                child: Image.network(
+                  row.image,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(IconlyLight.category, color: _accent),
+                ),
+              )
+            : const Icon(IconlyLight.category, color: _accent),
+      ),
+    );
+    final title = Text(row.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16));
+    final subtitle = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 6),
+        _infoRow(
+          IconlyLight.category,
+          kids > 0 ? '$kind · $kids sub-categor${kids == 1 ? 'y' : 'ies'}' : kind,
+          theme,
+        ),
+        if (row.ownerType == 'seller' && row.city.isNotEmpty)
+          _infoRow(IconlyLight.location, 'City: ${row.city}', theme)
+        else if (depth == 0)
+          _infoRow(IconlyLight.shield_done, 'Default category', theme),
+        if (row.isApproved)
+          _infoRow(
+            categoryStatusIcon(row.status),
+            'Status: APPROVED',
+            theme,
+            textColor: categoryStatusColor(row.status),
+          ),
+      ],
+    );
+    final Widget tile = kids == 0
+        ? ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            leading: avatar,
+            title: title,
+            subtitle: subtitle,
+          )
+        : ExpansionTile(
+            key: PageStorageKey('approved-category-tile-${row.id}'),
+            initiallyExpanded: expand,
+            tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            leading: avatar,
+            title: title,
+            subtitle: subtitle,
+            childrenPadding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
+            children: [for (final child in node.children) _buildApprovedNode(context, child, depth + 1, expand)],
+          );
+    return Container(
+      key: Key('approved-category-${row.id}'),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.2),
+        ),
+        boxShadow: isDark
+            ? []
+            : [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: Theme(data: theme.copyWith(dividerColor: Colors.transparent), child: tile),
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String text, ThemeData theme, {Color? textColor}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 4,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE65100),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+          Icon(icon, size: 14, color: textColor ?? theme.colorScheme.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: textColor ?? theme.textTheme.bodySmall?.color?.withValues(alpha: 0.8),
+                fontWeight: textColor != null ? FontWeight.bold : FontWeight.normal,
               ),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  "Send Categories for Approval",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            "Pick a main category for all of it, or only the subcategories you buy. "
-            "You can post requirements once the admin approves them.",
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              count('Approved', controller.approvedIds.length, Colors.green.shade700),
-              count('Pending', controller.pendingIds.length, const Color(0xFFB45309)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          CategoryTreePicker(
-            key: const Key('buyer-category-tree'),
-            groups: controller.categoryTree.toList(),
-            selected: controller.selectedRequestIds.toSet(),
-            disabled: {...controller.approvedIds, ...controller.pendingIds},
-            badges: {
-              for (final id in controller.pendingIds) id: 'Pending',
-              for (final id in controller.approvedIds) id: 'Approved',
-            },
-            onChanged: controller.setRequested,
-            emptyText: 'No categories are available for your branch yet.',
+            ),
           ),
         ],
       ),
@@ -806,21 +1005,6 @@ class CategoryPageView extends StatelessWidget {
   /// ===============================
   /// DATE & TIME FORMAT
   /// ===============================
-  static const _months = [
-    'Oct',
-    'Nov',
-    'Dec',
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-  ];
-
   String _formatDateTime(DateTime date) {
     final local = date.toLocal();
     final day = local.day.toString().padLeft(2, '0');

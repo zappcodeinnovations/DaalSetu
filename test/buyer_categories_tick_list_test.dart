@@ -73,8 +73,8 @@ void main() {
     expect(find.byKey(const Key('category_send_for_approval')), findsOneWidget);
     expect(find.textContaining('SEND FOR APPROVAL'), findsOneWidget);
 
-    // Recent Requests tab: neither the header icon nor the bottom button.
-    await tester.tap(find.text('Recent Requests'));
+    // Requests tab: neither the header icon nor the bottom button.
+    await tester.tap(find.text('Requests'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('category_send_for_approval')), findsNothing);
     expect(find.textContaining('SEND FOR APPROVAL'), findsNothing);

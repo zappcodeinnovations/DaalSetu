@@ -114,16 +114,19 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check Tabs
-      expect(find.text('My Categories'), findsOneWidget);
-      expect(find.text('Recent Requests'), findsOneWidget);
+      expect(find.text('My Categories'), findsOneWidget); // the page title
+      expect(find.text('New Categories'), findsOneWidget);
+      expect(find.text('Requests'), findsOneWidget);
 
-      // Check Category Card
+      // Check Category Card (an older server: the plain cards, under Approved)
+      await tester.tap(find.text('Approved'));
+      await tester.pumpAndSettle();
       expect(find.text('Chana'), findsOneWidget);
-      expect(find.text('Approved'), findsOneWidget);
+      expect(find.text('Approved'), findsNWidgets(2)); // the tab and the card's status
       expect(find.textContaining('Requested on'), findsOneWidget);
 
-      // Switch to Recent Requests tab
-      await tester.tap(find.text('Recent Requests'));
+      // Switch to Requests tab
+      await tester.tap(find.text('Requests'));
       await tester.pumpAndSettle();
 
       // Check Recent Request item

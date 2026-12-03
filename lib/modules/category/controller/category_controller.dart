@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../model/category_model.dart';
 import '../model/category_request_model.dart';
+import '../model/my_category_model.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/category_tree_picker.dart';
 
@@ -24,9 +25,31 @@ class CategoryController extends GetxController {
   final approvedIds = <int>{}.obs;
   final pendingIds = <int>{}.obs;
 
+  final assignedIds = <int>{}.obs;
+
+  /// My Categories > Approved, listed as the seller's categories are (a tree). [hasMyCategories] stays false with an
+  /// older server that does not send them: the plain lists are shown then.
+  final approvedCategories = <MyCategoryRow>[].obs;
+  final hasMyCategories = false.obs;
+
+  /// My Categories > New Categories: the Send for Approval tree, only categories not asked for yet.
+  final requestTree = <CategoryTreeNode>[].obs;
+
+  /// The Approved tree, narrowed by the search box.
+  List<MyCategoryNode> get approvedTree => MyCategoryNode.treeFrom(approvedCategories, query: searchQuery.value);
+
+  int get approvedCount => approvedCategories.where((row) => row.isApproved).length;
+
+  /// Approved, on the account or waiting for approval: never sent again.
+  bool _blocked(int id) => approvedIds.contains(id) || pendingIds.contains(id) || assignedIds.contains(id);
+
   /// Approved system categories this buyer can still ask for: not already on the account and not
   /// already waiting for approval.
   List<CategoryModel> get requestableCategories {
+    if (hasMyCategories.value) {
+      final treeIds = {for (final group in requestTree) ...group.ids};
+      return systemCategories.where((c) => treeIds.contains(c.id) && !_blocked(c.id)).toList();
+    }
     if (categoryTree.isNotEmpty) {
       // Seller categories can share a name ("Chana Dal" of two cities): only the ids decide.
       final treeIds = {for (final group in categoryTree) ...group.ids};
@@ -53,7 +76,7 @@ class CategoryController extends GetxController {
   void setRequested(Set<int> ids) {
     selectedRequestIds
       ..clear()
-      ..addAll(ids.where((id) => !approvedIds.contains(id) && !pendingIds.contains(id)));
+      ..addAll(ids.where((id) => !_blocked(id)));
   }
 
   void toggleRequest(int id, bool selected) {
@@ -64,8 +87,8 @@ class CategoryController extends GetxController {
     }
   }
 
-  /// Sends every ticked category for approval in one request.
-  Future<void> sendSelectedForApproval() async {
+  /// Sends every ticked category for approval in one request; true once it is sent.
+  Future<bool> sendSelectedForApproval() async {
     final ids = selectedRequestIds.toList();
     if (ids.isEmpty) {
       AppSnackbar.snackbar(
@@ -75,10 +98,11 @@ class CategoryController extends GetxController {
         backgroundColor: Colors.orange,
         colorText: Colors.white,
       );
-      return;
+      return false;
     }
     final sent = await sendForApproval(categoryIds: ids);
     if (sent) selectedRequestIds.clear();
+    return sent;
   }
 
   @override
@@ -102,7 +126,13 @@ class CategoryController extends GetxController {
       pendingIds
         ..clear()
         ..addAll(result.pendingIds);
-      selectedRequestIds.removeWhere((id) => approvedIds.contains(id) || pendingIds.contains(id));
+      assignedIds
+        ..clear()
+        ..addAll(result.assignedIds);
+      requestTree.assignAll(CategoryTreeNode.groupsFrom(result.requestTree));
+      hasMyCategories.value = result.approvedCategories != null;
+      approvedCategories.assignAll(result.approvedCategories ?? const []);
+      selectedRequestIds.removeWhere(_blocked);
       _applyFilter();
     } catch (e) {
       // Background and screen-load failures should fail silently with graceful fallback
