@@ -1280,6 +1280,14 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
       AppSnackbar.showError(message: 'Only Super Admin can delete sub admins.');
       return;
     }
+    if (config.deleteAsksPassword) {
+      // e.g. a branch: the signed-in user's own password, with Forgot password (same as the web page).
+      await showAdminPasswordDeleteDialog(
+        context,
+        onConfirm: (password) => controller.deleteWithPassword(record, password),
+      );
+      return;
+    }
     if (await showAdminDeleteDialog(context)) {
       await controller.delete(record);
     }

@@ -145,6 +145,7 @@ class AdminModuleConfig {
     this.detailSections = const [],
     this.clientFilter,
     this.idKey,
+    this.deleteAsksPassword = false,
   });
 
   final String key;
@@ -169,6 +170,10 @@ class AdminModuleConfig {
 
   /// Record field used in item URLs when it is not `id` (e.g. rfq_id).
   final String? idKey;
+
+  /// Delete asks for the signed-in user's own account password (with Forgot password), sent as
+  /// `{password}` in a POST to [deleteEndpoint] (Branch Master, same as the web).
+  final bool deleteAsksPassword;
 
   String recordId(AdminRecord record) =>
       idKey == null ? record.id : (record[idKey!] ?? record.id).toString();
@@ -773,6 +778,7 @@ class AdminModules {
       createEndpoint: '/api/branch/create/',
       updateEndpoint: (id) => '/api/branch/update/$id/',
       deleteEndpoint: (id) => '/api/branch/delete/$id/',
+      deleteAsksPassword: true,
       updateMethod: AdminRequestMethod.post,
       fields: [
         const AdminFieldConfig(

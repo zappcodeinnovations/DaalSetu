@@ -163,6 +163,19 @@ class AdminCatalogController extends GetxController {
     }
   }
 
+  /// Delete that asks for the account password (Branch Master). Returns the message to show under the
+  /// password field (e.g. "Incorrect account password."), or null once the record is deleted.
+  Future<String?> deleteWithPassword(AdminRecord record, String password) async {
+    try {
+      await repository.delete(repository.config.recordId(record), password: password);
+    } catch (exception) {
+      return _message(exception);
+    }
+    await load(refresh: true);
+    AppSnackbar.snackbar('Success', 'Deleted successfully');
+    return null;
+  }
+
   String _message(Object error) =>
       error.toString().replaceFirst('Exception: ', '');
 }

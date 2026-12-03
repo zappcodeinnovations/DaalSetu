@@ -147,13 +147,16 @@ class AdminCatalogRepository {
             entry.key: entry.value is List ? (entry.value as List).join(',') : '${entry.value}',
       };
 
-  Future<void> delete(String id) async {
+  /// [password]: the signed-in user's own account password, for a module whose delete asks for it
+  /// (Branch Master); it goes in a POST body like the web page sends it.
+  Future<void> delete(String id, {String? password}) async {
     final endpoint = config.deleteEndpoint!(id);
-    if (config.key == 'users') {
+    if (config.key == 'users' || password != null) {
       await ApiClient.post(
         endpoint: endpoint,
-        body: const {},
+        body: password == null ? const {} : {'password': password},
         requireAuth: true,
+        suppressErrorDialog: password != null,
       );
       return;
     }
