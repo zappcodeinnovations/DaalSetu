@@ -7,6 +7,7 @@ import '../model/category_request_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/category_tree_picker.dart';
 
 class CategoryPageView extends StatelessWidget {
   const CategoryPageView({super.key});
@@ -217,7 +218,10 @@ class CategoryPageView extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 children: [
-                  if (requestable.isNotEmpty) ...[
+                  if (controller.categoryTree.isNotEmpty) ...[
+                    _buildCategoryTreeSection(context, controller),
+                    const SizedBox(height: 18),
+                  ] else if (requestable.isNotEmpty) ...[
                     _buildRequestableSection(context, controller, requestable),
                     const SizedBox(height: 18),
                   ],
@@ -247,6 +251,86 @@ class CategoryPageView extends StatelessWidget {
           }),
         ),
       ],
+    );
+  }
+
+  /// Send categories for approval, laid out like the seller's Create Offer category steps: City (Default
+  /// categories are always offered; a city adds its sellers' categories, only sellers with the buyer's branch and
+  /// tag) -> Category -> Subcategory -> Product Quality, each with Select all. Approved and pending ones carry a
+  /// label and cannot be ticked again; the rest go with the Send for Approval button at the bottom.
+  Widget _buildCategoryTreeSection(BuildContext context, CategoryController controller) {
+    final theme = Theme.of(context);
+    Widget count(String label, int value, Color color) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            '$value $label',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+          ),
+        );
+    return Container(
+      key: const Key('send-for-approval-section'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE65100),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  "Send Categories for Approval",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            "Pick a main category for all of it, or only the subcategories you buy. "
+            "You can post requirements once the admin approves them.",
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              count('Approved', controller.approvedIds.length, Colors.green.shade700),
+              count('Pending', controller.pendingIds.length, const Color(0xFFB45309)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          CategoryTreePicker(
+            key: const Key('buyer-category-tree'),
+            groups: controller.categoryTree.toList(),
+            selected: controller.selectedRequestIds.toSet(),
+            disabled: {...controller.approvedIds, ...controller.pendingIds},
+            badges: {
+              for (final id in controller.pendingIds) id: 'Pending',
+              for (final id in controller.approvedIds) id: 'Approved',
+            },
+            onChanged: controller.setRequested,
+            emptyText: 'No categories are available for your branch yet.',
+          ),
+        ],
+      ),
     );
   }
 

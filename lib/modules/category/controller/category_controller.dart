@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../model/category_model.dart';
 import '../model/category_request_model.dart';
 import '../../../utils/app_snackbar.dart';
+import '../../../widgets/category_tree_picker.dart';
 
 class CategoryController extends GetxController {
 
@@ -17,9 +18,22 @@ class CategoryController extends GetxController {
   /// Categories ticked on the page, waiting to be sent for approval.
   final selectedRequestIds = <int>{}.obs;
 
+  /// The category tree (Default categories, then seller city -> category -> sub-category) and which of its
+  /// categories are already approved or waiting. Empty from an older server (the plain list is shown then).
+  final categoryTree = <CategoryTreeNode>[].obs;
+  final approvedIds = <int>{}.obs;
+  final pendingIds = <int>{}.obs;
+
   /// Approved system categories this buyer can still ask for: not already on the account and not
   /// already waiting for approval.
   List<CategoryModel> get requestableCategories {
+    if (categoryTree.isNotEmpty) {
+      // Seller categories can share a name ("Chana Dal" of two cities): only the ids decide.
+      final treeIds = {for (final group in categoryTree) ...group.ids};
+      return systemCategories
+          .where((c) => treeIds.contains(c.id) && !approvedIds.contains(c.id) && !pendingIds.contains(c.id))
+          .toList();
+    }
     bool taken(CategoryModel c) {
       final status = c.status?.toLowerCase();
       return status == 'approved' || status == 'pending';
@@ -33,6 +47,13 @@ class CategoryController extends GetxController {
             !takenNames.contains(c.categoryName.trim().toLowerCase()) &&
             c.categoryName.trim().isNotEmpty)
         .toList();
+  }
+
+  /// The whole selection from the category tree (Select all, clear, ...).
+  void setRequested(Set<int> ids) {
+    selectedRequestIds
+      ..clear()
+      ..addAll(ids.where((id) => !approvedIds.contains(id) && !pendingIds.contains(id)));
   }
 
   void toggleRequest(int id, bool selected) {
@@ -74,6 +95,14 @@ class CategoryController extends GetxController {
       recentRequests.assignAll(result.requests);
       allCategories.assignAll(result.buyerCategories);
       systemCategories.assignAll(result.systemCategories);
+      categoryTree.assignAll(CategoryTreeNode.groupsFrom(result.categoryTree));
+      approvedIds
+        ..clear()
+        ..addAll(result.approvedIds);
+      pendingIds
+        ..clear()
+        ..addAll(result.pendingIds);
+      selectedRequestIds.removeWhere((id) => approvedIds.contains(id) || pendingIds.contains(id));
       _applyFilter();
     } catch (e) {
       // Background and screen-load failures should fail silently with graceful fallback

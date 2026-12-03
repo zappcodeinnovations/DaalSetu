@@ -1,4 +1,5 @@
 import 'package:daalsetu/widgets/app_search_bar.dart';
+import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:get/get.dart';
@@ -848,10 +849,11 @@ class _BuyerRequestManagementViewState
 
     final categoryStr = cleanCategoryName(item['category_name'] ?? item['category'] ?? item['commodity']);
 
-    final bagCount = item['required_bag_count'] ??
-        item['bag_count'] ??
-        item['bags'] ??
-        item['total_bags'];
+    // The delivery period replaced bags and packing on requirements.
+    final deliveryPeriod = DeliveryPeriodPicker.periodText(
+      item['delivery_from']?.toString(),
+      item['delivery_to']?.toString(),
+    );
 
     String? formattedExpiry;
     final rawExpiry = item['expiry_datetime'] ??
@@ -960,6 +962,15 @@ class _BuyerRequestManagementViewState
                 ),
               ],
             ),
+            if (deliveryPeriod.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _infoTile(
+                theme,
+                label: 'Delivery Period',
+                value: deliveryPeriod,
+                icon: Icons.local_shipping_outlined,
+              ),
+            ],
             const SizedBox(height: 14),
             Row(
               children: [

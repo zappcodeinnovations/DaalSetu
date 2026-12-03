@@ -22,6 +22,10 @@ void main() {
     'quantity_unit': 'qtl',
     'target_price': '50',
     'price_unit': 'qtl',
+    'category_ids': [1],
+    'brand_ids': [9],
+    'delivery_from': '2030-01-01',
+    'delivery_to': '2030-01-05',
   };
 
   testWidgets('edit form sends updates to the existing requirement API', (
@@ -35,7 +39,12 @@ void main() {
             home: EditBuyerRequirementView(requirement: requirement),
           ),
         );
+        await tester.pumpAndSettle();
         expect(find.text('Old description'), findsOneWidget);
+        // No bags, packing or remark; the delivery period instead.
+        for (final gone in ['Bags', 'Packing weight (kg)', 'Remark', 'Delivery terms']) {
+          expect(find.text(gone), findsNothing);
+        }
         expect(find.text('Requirement title'), findsNothing); // no title field any more
         await tester.enterText(
           find.byType(TextFormField).first,
@@ -53,9 +62,40 @@ void main() {
         expect(submitted!.containsKey('title'), isFalse); // no title: the category names the requirement
         expect(submitted?['expiry_days'], 7);
         expect(submitted?['required_quantity'], '10');
+        // The saved categories, their brand and the delivery period go back unchanged.
+        expect(submitted?['category_ids'], [1]);
+        expect(submitted?['brand_ids'], [9]);
+        expect(submitted?['delivery_from'], '2030-01-01');
+        expect(submitted?['delivery_to'], '2030-01-05');
         await tester.pumpWidget(const SizedBox.shrink());
       },
       () => MockClient((request) async {
+        if (request.method == 'GET' && request.url.queryParameters['view'] == 'form_options') {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'categories': [
+                  {'id': 1, 'category_name': 'Chana Dal'},
+                ],
+                'category_tree': [
+                  {
+                    'key': 'admin',
+                    'name': 'Admin / Super Admin Categories',
+                    'children': [
+                      {'id': 1, 'name': 'Chana Dal', 'children': []},
+                    ],
+                  },
+                ],
+                'brands': [
+                  {'id': 9, 'brand_name': 'Tata'},
+                ],
+                'branches': [],
+              },
+            }),
+            200,
+          );
+        }
         expect(request.method, 'POST');
         expect(request.url.path, '/api/buyer-requirements/101/');
         submitted = jsonDecode(request.body) as Map<String, dynamic>;

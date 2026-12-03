@@ -434,6 +434,34 @@ class _OfferList extends StatelessWidget {
               ),
             ),
           ),
+        // Category filter: one chip per category the loaded offers have (it grows and shrinks with them).
+        if (offerType != 'requirements')
+          Obx(() {
+            final categories = controller.categoryOptions;
+            if (categories.length < 2) return const SizedBox.shrink();
+            final selected = controller.selectedCategory.value;
+            return SizedBox(
+              height: 44,
+              child: ListView(
+                key: Key('offer-category-filter-$offerType'),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                children: [
+                  for (final name in ['', ...categories])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        key: Key('offer-category-chip-${name.isEmpty ? 'all' : name}'),
+                        label: Text(name.isEmpty ? 'All Categories' : name),
+                        selected: selected == name,
+                        onSelected: (_) => controller.filterByCategory(name),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
         Expanded(
           child: Obx(() {
             if (controller.isLoading.value &&

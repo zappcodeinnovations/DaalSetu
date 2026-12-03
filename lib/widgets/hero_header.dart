@@ -150,7 +150,9 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
             ),
           ],
           if (bottom != null) ...[
-            const SizedBox(height: 12),
+            // 10, not 12: with a 48 px back button row and a 48 px tab bar the column fits the height in
+            // preferredSize exactly (12 clipped 2 px off the tabs).
+            const SizedBox(height: 10),
             Theme(
               data: Theme.of(context).copyWith(
                 tabBarTheme: TabBarThemeData(

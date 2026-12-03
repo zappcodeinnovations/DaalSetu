@@ -9,10 +9,21 @@ class BuyerCategoriesResult {
   final List<CategoryModel> systemCategories;
   final List<CategoryRequestModel> requests;
 
+  /// The category tree the server sends (`category_tree`): Default (admin) categories, then each seller city ->
+  /// category -> sub-category, only from sellers with the buyer's branch and tag. Empty from an older server.
+  final List<dynamic> categoryTree;
+
+  /// Categories the buyer can use now (approved) and ones waiting for approval.
+  final Set<int> approvedIds;
+  final Set<int> pendingIds;
+
   const BuyerCategoriesResult({
     required this.buyerCategories,
     required this.systemCategories,
     this.requests = const [],
+    this.categoryTree = const [],
+    this.approvedIds = const {},
+    this.pendingIds = const {},
   });
 }
 
@@ -192,7 +203,17 @@ class CategoryService {
           return BuyerCategoriesResult(buyerCategories: list, systemCategories: list, requests: validRequests);
         }
 
-        return BuyerCategoriesResult(buyerCategories: buyerCats, systemCategories: sysCats, requests: validRequests);
+        final approvedRaw = data["approved_category_ids"] is List ? data["approved_category_ids"] as List : null;
+        return BuyerCategoriesResult(
+          buyerCategories: buyerCats,
+          systemCategories: sysCats,
+          requests: validRequests,
+          categoryTree: data["category_tree"] is List ? data["category_tree"] as List : const [],
+          approvedIds: approvedRaw == null
+              ? assignedIds
+              : approvedRaw.map((e) => int.tryParse(e.toString()) ?? 0).where((id) => id > 0).toSet(),
+          pendingIds: pendingIds,
+        );
       }
     } catch (e) {
       print("⚠️ Buyer categories API failed gracefully: $e");

@@ -1,336 +1,156 @@
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
 import '../../../../services/buyer_services.dart';
-import '../../../../services/seller_services.dart';
-import '../../../../services/product_services.dart';
 import '../../../../utils/app_snackbar.dart';
-import '../../../products/model/offer_option_model.dart';
-import '../../../seller/categories/model/seller_category_model.dart';
+import '../../../category/view/category_page.dart';
+import '../../../seller/products/view/offer_form_style.dart';
 import '../controller/buyer_offers_controller.dart';
 import '../../dashboard/controller/buyer_dashboard_controller.dart';
 import '../../../../services/realtime_notification_service.dart';
-import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/theme/app_theme.dart';
+import 'requirement_form_parts.dart';
 
+/// Post Requirement, laid out like the seller's Create Offer (same section titles, fields, date tiles and button)
+/// and with the same fields as the web form: the buyer's approved categories as City -> Category -> Subcategory
+/// steps (the mapped brands come with them), target price, quantity, the delivery period (from - to), validity
+/// and target branches. No bags, packing or remark. No approved category: a "Send Category for Approval" button
+/// opens the category page.
 class AddBuyerOfferScreen extends StatefulWidget {
-  const AddBuyerOfferScreen({super.key});
+  const AddBuyerOfferScreen({super.key, this.initialCategoryIds = const []});
+
+  /// Categories chosen before opening (e.g. on the category page).
+  final List<int> initialCategoryIds;
 
   @override
   State<AddBuyerOfferScreen> createState() => _AddBuyerOfferScreenState();
 }
 
-class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
+class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFormStyle<AddBuyerOfferScreen> {
   final descriptionController = TextEditingController();
-  final deliveryTermsController = TextEditingController();
-  final remarkController = TextEditingController();
   final quantityController = TextEditingController();
   final amountController = TextEditingController();
-  final bagCountController = TextEditingController();
-  final packingController = TextEditingController();
 
-  int? selectedCategoryId;
-  int? selectedBrandId;
   String selectedUnit = "qtl";
   String selectedAmountUnit = "qtl";
   int selectedValidityDays = 7;
+  DateTime? deliveryFrom;
+  DateTime? deliveryTo;
 
-  List<OfferOption> categories = [];
-  List<BrandModel> brands = [];
+  Map<String, dynamic>? options;
+  RequirementSelection selection = const RequirementSelection(categoryIds: [], brandIds: [], brandsReady: true);
+  int optionsVersion = 0;
   List<Map<String, dynamic>> availableBranches = [];
   final Set<int> selectedBranchIds = {};
   bool isLoading = true;
   bool isPosting = false;
 
+  static const _units = {'kg': 'Kg', 'qtl': 'Quintal', 'ton': 'Ton'};
+
   @override
   void initState() {
     super.initState();
-    quantityController.addListener(_calculateBags);
-    packingController.addListener(_calculateBags);
+    selection = RequirementSelection(categoryIds: widget.initialCategoryIds, brandIds: const [], brandsReady: true);
     _loadSupportData();
   }
 
   @override
   void dispose() {
-    quantityController.removeListener(_calculateBags);
-    packingController.removeListener(_calculateBags);
     descriptionController.dispose();
-    deliveryTermsController.dispose();
-    remarkController.dispose();
     quantityController.dispose();
     amountController.dispose();
-    bagCountController.dispose();
-    packingController.dispose();
     super.dispose();
   }
 
-  void _calculateBags() {
-    final qtyText = quantityController.text.trim();
-    final packingText = packingController.text.trim();
-
-    // If either quantity or packing is cleared or empty, reset calculated bags gracefully
-    if (qtyText.isEmpty || packingText.isEmpty) {
-      if (bagCountController.text.isNotEmpty) {
-        bagCountController.value = const TextEditingValue(
-          text: '',
-          selection: TextSelection.collapsed(offset: 0),
-        );
-      }
-      return;
-    }
-
-    final qty = double.tryParse(qtyText);
-    final packingKg = double.tryParse(packingText);
-
-    if (qty == null || qty <= 0 || packingKg == null || packingKg <= 0) {
-      if (bagCountController.text.isNotEmpty) {
-        bagCountController.value = const TextEditingValue(
-          text: '',
-          selection: TextSelection.collapsed(offset: 0),
-        );
-      }
-      return;
-    }
-
-    double totalKg = 0;
-    switch (selectedUnit.toLowerCase()) {
-      case 'qtl':
-      case 'quintal':
-        totalKg = qty * 100;
-        break;
-      case 'ton':
-      case 'tonne':
-        totalKg = qty * 1000;
-        break;
-      case 'kg':
-      default:
-        totalKg = qty;
-        break;
-    }
-
-    final bags = (totalKg / packingKg).round();
-    final bagText = bags > 0 ? bags.toString() : '';
-    if (bagCountController.text != bagText) {
-      bagCountController.value = TextEditingValue(
-        text: bagText,
-        selection: TextSelection.collapsed(offset: bagText.length),
-      );
-    }
-  }
-
   Future<void> _loadSupportData() async {
+    setState(() => isLoading = true);
+    Map<String, dynamic> loaded = {};
     try {
-      List<OfferOption> catOptions = [];
-
-      // Only the buyer's approved categories (server form options, the same list as the web form). No fallback
-      // to every category: the server refuses a requirement in a category not approved for the buyer.
-      try {
-        final cats = await BuyerServices.getRequirementCategories();
-        catOptions = [
-          for (final c in cats)
-            if ((c['name'] as String).trim().isNotEmpty) OfferOption(id: c['id'] as int, name: c['name'] as String),
-        ];
-      } catch (e) {
-        debugPrint("Requirement categories fetch error: $e");
-      }
-
-      // The buyer's own branches only, the same list the web form offers (server form options). There is no
-      // fallback to every public branch or a fixed branch: the server accepts only the buyer's branches.
-      List<Map<String, dynamic>> branchList = [];
-      try {
-        branchList = await BuyerServices.getRequirementBranches();
-      } catch (e) {
-        print("⚠️ Branches fetch error: $e");
-      }
-
-      final branchIdsToSelect = <int>{};
-      for (var b in branchList) {
-        if (b['id'] != null) {
-          final id = int.tryParse(b['id'].toString());
-          if (id != null) branchIdsToSelect.add(id);
-        }
-      }
-
-      setState(() {
-        categories = catOptions;
-        availableBranches = branchList;
-        selectedBranchIds.clear();
-        selectedBranchIds.addAll(branchIdsToSelect);
-        isLoading = false;
-      });
+      // The buyer's approved categories, their tree and the buyer's own branches (the same form options as the web).
+      loaded = await BuyerServices.getRequirementFormOptions();
     } catch (e) {
-      setState(() => isLoading = false);
+      debugPrint("Requirement form options error: $e");
     }
+    if (!mounted) return;
+    final branches = [
+      for (final b in (loaded['branches'] is List ? loaded['branches'] as List : const []).whereType<Map>())
+        {'id': b['id'], 'location_name': '${b['location_name'] ?? b['name'] ?? ''}'},
+    ];
+    setState(() {
+      options = loaded;
+      optionsVersion++;
+      availableBranches = branches;
+      selectedBranchIds
+        ..clear()
+        ..addAll([for (final b in branches) if (int.tryParse('${b['id']}') != null) int.parse('${b['id']}')]);
+      isLoading = false;
+    });
   }
 
-  Future<void> _onCategoryChanged(int? catId) async {
+  void _resetForm() {
+    descriptionController.clear();
+    quantityController.clear();
+    amountController.clear();
     setState(() {
-      selectedCategoryId = catId;
-      selectedBrandId = 0; // Default to "Any Brand / Loose"
-      brands = [];
+      selectedUnit = "qtl";
+      selectedAmountUnit = "qtl";
+      selectedValidityDays = 7;
+      deliveryFrom = null;
+      deliveryTo = null;
+      selection = const RequirementSelection(categoryIds: [], brandIds: [], brandsReady: true);
     });
+  }
 
-    if (catId == null) return;
-
-    try {
-      final Map<int, String> brandMap = {};
-      final Set<String> normalizedSeen = {};
-
-      void addBrandIfValid(dynamic idRaw, dynamic nameRaw) {
-        if (idRaw == null || nameRaw == null) return;
-        final id = int.tryParse(idRaw.toString()) ?? 0;
-        final name = nameRaw.toString().trim();
-        if (id <= 0 || name.isEmpty) return;
-
-        final norm = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-        if (!normalizedSeen.contains(norm)) {
-          normalizedSeen.add(norm);
-          brandMap[id] = name;
-        }
-      }
-
-      // 1. Fetch category-specific brands from /api/categories/$catId/brands/
-      try {
-        final catBrands = await ProductService.getCategoryBrands(catId);
-        for (final b in catBrands) {
-          addBrandIfValid(b.id, b.name);
-        }
-      } catch (e) {
-        print("⚠️ Category brands fetch error: $e");
-      }
-
-      // 2. If endpoint returned empty, resolve brands mapped specifically to this category in categories tree
-      if (brandMap.isEmpty) {
-        try {
-          final catData = await SellerServices.getCategoriesTree();
-          void extractCategorySpecificBrands(dynamic node) {
-            if (node is Map) {
-              final nodeId = int.tryParse(node['id']?.toString() ?? '');
-              if (nodeId == catId) {
-                if (node['brands'] is List) {
-                  for (final b in node['brands']) {
-                    if (b is Map) {
-                      addBrandIfValid(b['id'], b['brand_name'] ?? b['name']);
-                    }
-                  }
-                }
-                // Also check immediate children of this category
-                if (node['children'] is List) {
-                  for (final child in node['children']) {
-                    if (child is Map && child['brands'] is List) {
-                      for (final b in child['brands']) {
-                        if (b is Map) {
-                          addBrandIfValid(b['id'], b['brand_name'] ?? b['name']);
-                        }
-                      }
-                    }
-                  }
-                }
-                return;
-              }
-              if (node['children'] is List) {
-                for (final child in node['children']) {
-                  extractCategorySpecificBrands(child);
-                }
-              }
-            }
-          }
-
-          for (final root in catData) {
-            extractCategorySpecificBrands(root);
-          }
-        } catch (e) {
-          print("⚠️ Category tree brands extraction error: $e");
-        }
-      }
-
-      // 4. Construct brand models with "Any Brand / Loose" (id 0) at the top, followed by sorted brands
-      final List<BrandModel> brandList = [
-        BrandModel(id: 0, brandName: "Any Brand / Loose"),
-      ];
-
-      final sortedEntries = brandMap.entries.toList()
-        ..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
-
-      for (final entry in sortedEntries) {
-        brandList.add(BrandModel(id: entry.key, brandName: entry.value));
-      }
-
-      if (mounted) {
-        setState(() {
-          brands = brandList;
-          selectedBrandId = 0;
-        });
-      }
-    } catch (e) {
-      print("⚠️ Preferred brands resolution error: $e");
-    }
+  /// "Send Category for Approval": the category page; the approved categories are read again on return.
+  Future<void> _openCategoryApproval() async {
+    await Get.to(() => const CategoryPageView());
+    if (mounted) await _loadSupportData();
   }
 
   Future<void> _submit() async {
-    if (selectedCategoryId == null) {
-      AppSnackbar.showWarning(
-        title: "Required Fields Missing",
-        message: "Please select a Category.",
-      );
+    String? problem;
+    final qtyNum = SellerProductController.parseDecimalInput(quantityController.text) ?? 0;
+    final amountNum = SellerProductController.parseDecimalInput(amountController.text) ?? 0;
+    if (selection.categoryIds.isEmpty) {
+      problem = "Select at least one approved category.";
+    } else if (!selection.brandsReady) {
+      problem = "The brands of the selected categories are still loading.";
+    } else if (amountNum <= 0) {
+      problem = "Enter the target price.";
+    } else if (qtyNum <= 0) {
+      problem = "Enter the quantity.";
+    } else if (deliveryFrom == null || deliveryTo == null) {
+      problem = "Select the delivery period (from and to dates).";
+    } else if (deliveryTo!.isBefore(deliveryFrom!)) {
+      problem = "Delivery To cannot be earlier than Delivery From.";
+    } else if (availableBranches.isNotEmpty && selectedBranchIds.isEmpty) {
+      problem = "Select at least one target branch.";
+    }
+    if (problem != null) {
+      AppSnackbar.showWarning(title: "Required Fields Missing", message: problem);
       return;
     }
 
     try {
       setState(() => isPosting = true);
-      final qtyNum = num.tryParse(quantityController.text.trim()) ?? 0;
-      final amountNum = num.tryParse(amountController.text.trim()) ?? 0;
-      final bagCount = int.tryParse(bagCountController.text.trim()) ?? 0;
-      final packingKg = num.tryParse(packingController.text.trim());
-
-      // Target branches resolution
-      List<int> targetBranches = [];
-      if (selectedBranchIds.isNotEmpty) {
-        targetBranches = selectedBranchIds.toList();
-      } else if (availableBranches.isNotEmpty) {
-        targetBranches = availableBranches
-            .map((b) => int.tryParse(b['id'].toString()) ?? 0)
-            .where((id) => id > 0)
-            .toList();
-      }
-      if (targetBranches.isEmpty) {
-        targetBranches = [1, 22]; // Fallback branch ID if no branches exist
-      }
-
       final body = <String, dynamic>{
         "description": descriptionController.text.trim(),
-        "delivery_terms": deliveryTermsController.text.trim(),
-        "buyer_remark": remarkController.text.trim(),
-        "category": selectedCategoryId.toString(),
-        "category_id": selectedCategoryId,
-        if (selectedBrandId != null && selectedBrandId! > 0)
-          "brand": selectedBrandId.toString(),
-        if (selectedBrandId != null && selectedBrandId! > 0)
-          "brand_id": selectedBrandId,
+        "category_ids": selection.categoryIds,
+        "brand_ids": selection.brandIds,
         "required_quantity": qtyNum.toString(),
-        "requested_quantity": qtyNum,
-        "quantity": qtyNum,
         "quantity_unit": selectedUnit,
-        "unit": selectedUnit,
         "target_price": amountNum.toString(),
-        "requested_amount": amountNum,
-        "price": amountNum,
+        "price_unit": selectedAmountUnit,
         "amount_unit": selectedAmountUnit,
-        "required_bag_count": bagCount.toString(),
-        "requested_bag_count": bagCount,
-        "bag_count": bagCount,
-        if (packingKg != null) "packing_weight_kg": packingKg.toString(),
+        "delivery_from": DeliveryPeriodPicker.apiDate(deliveryFrom!),
+        "delivery_to": DeliveryPeriodPicker.apiDate(deliveryTo!),
         "expiry_days": selectedValidityDays.toString(),
-        "target_branches": targetBranches,
-        "branches": targetBranches,
-        "visible_branches": targetBranches,
-        "target_branch_ids": targetBranches,
+        "target_branches": selectedBranchIds.toList(),
       };
-
-      print("📤 SUBMITTING REQUIREMENT PAYLOAD: $body");
 
       await BuyerServices.createOffer(body);
 
@@ -358,379 +178,304 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> {
     } catch (e) {
       AppSnackbar.showError(
         title: "Notice",
-        message: e.toString(),
+        message: e.toString().replaceFirst('Exception: ', ''),
       );
     } finally {
       if (mounted) setState(() => isPosting = false);
     }
   }
 
+  /// MoM point 7: changing a unit converts the number (Rs 4,000 / QTL -> Rs 40,000 / TON; 10 TON -> 100 QTL).
+  void _setPriceUnit(String? unit) {
+    if (unit == null) return;
+    setState(() {
+      final price = SellerProductController.parseDecimalInput(amountController.text);
+      if (price != null && price > 0 && unit != selectedAmountUnit) {
+        amountController.text = _trimNumber(
+            price * SellerProductController.unitKg[unit]! / SellerProductController.unitKg[selectedAmountUnit]!, 2);
+      }
+      selectedAmountUnit = unit;
+    });
+  }
+
+  void _setQuantityUnit(String? unit) {
+    if (unit == null) return;
+    setState(() {
+      final qty = SellerProductController.parseDecimalInput(quantityController.text);
+      if (qty != null && qty > 0 && unit != selectedUnit) {
+        quantityController.text =
+            _trimNumber(qty * SellerProductController.unitKg[selectedUnit]! / SellerProductController.unitKg[unit]!, 3);
+      }
+      selectedUnit = unit;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     const primaryColor = AppTheme.secondaryOrange;
+    final hasApproved = options != null && approvedRequirementCategoryIds(options!).isNotEmpty;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        leading: Navigator.canPop(context)
-            ? IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                icon: const Icon(
-                  IconlyLight.arrow_left_2,
-                  color: Colors.white,
-                ),
-                onPressed: () => Get.back(),
-              )
-            : null,
-        titleWidget: const Text(
-          "Post Requirement",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
+        title: "Post Requirement",
+        subtitle: "Quantity, price & delivery",
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          onPressed: () => goBackOrHome(context),
+        ),
+        trailing: IconButton(
+          key: const Key('requirement-reset'),
+          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+          tooltip: "Reset Form",
+          onPressed: () {
+            _resetForm();
+            _loadSupportData();
+          },
         ),
       ),
-      body: isLoading && categories.isEmpty
+      body: isLoading && options == null
           ? const Center(child: CircularProgressIndicator(color: primaryColor))
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildTextField(descriptionController, "Description (Optional)", Icons.description_outlined, maxLines: 3),
-                  const SizedBox(height: 10),
-
-                  _buildDropdown<int>(
-                    hint: "Select Category",
-                    value: selectedCategoryId,
-                    items: categories.map((cat) => DropdownMenuItem(value: cat.id, child: Text(cat.name))).toList(),
-                    onChanged: _onCategoryChanged,
-                    icon: IconlyLight.category,
-                  ),
-                  if (!isLoading && categories.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Text(
-                        "No approved category yet. Request category access first, then raise a requirement.",
-                        style: TextStyle(color: Colors.redAccent, fontSize: 12),
-                      ),
+          : RefreshIndicator(
+              color: primaryColor,
+              onRefresh: _loadSupportData,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    sectionTitle("Requirement Details"),
+                    const SizedBox(height: 16),
+                    buildTextField(
+                      descriptionController,
+                      "Detailed Description (optional)",
+                      IconlyLight.document,
+                      minLines: 3,
+                      maxLines: 3,
+                      keyboardType: TextInputType.multiline,
                     ),
-                  const SizedBox(height: 10),
 
-                  _buildDropdown<int>(
-                    hint: brands.isEmpty ? "Select Brand (Optional)" : "Select Brand",
-                    value: selectedBrandId,
-                    items: brands.map((b) => DropdownMenuItem(value: b.id, child: Text(b.brandName))).toList(),
-                    onChanged: brands.isEmpty ? null : (val) => setState(() => selectedBrandId = val),
-                    icon: IconlyLight.info_square,
-                  ),
-                  const SizedBox(height: 10),
-
-                  if (availableBranches.isNotEmpty) ...[
-                    Text(
-                      "Target Branches",
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : const Color(0xFF475569),
-                      ),
-                    ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: availableBranches.map((b) {
-                        final id = int.tryParse(b['id'].toString()) ?? 0;
-                        final name = b['location_name'] ?? b['branch_name'] ?? b['city'] ?? "Branch $id";
-                        final isSelected = selectedBranchIds.contains(id);
-                        return FilterChip(
-                          label: Text(
-                            name,
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                              color: isSelected
-                                  ? (isDark ? const Color(0xFFFB923C) : AppTheme.secondaryOrange)
-                                  : (theme.textTheme.bodyMedium?.color ?? Colors.black87),
+                    sectionTitle("Category & Brand"),
+                    const SizedBox(height: 16),
+                    RequirementCategorySection(
+                      key: ValueKey('requirement-categories-$optionsVersion'),
+                      options: options ?? const {},
+                      initialCategoryIds: selection.categoryIds,
+                      onChanged: (value) => setState(() => selection = value),
+                      onRequestApproval: _openCategoryApproval,
+                    ),
+
+                    const SizedBox(height: 24),
+                    sectionTitle("Price & Quantity"),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: KeyedSubtree(
+                            key: const Key('requirement-price-field'),
+                            child: buildTextField(
+                              amountController,
+                              "Target Price *",
+                              Icons.currency_rupee,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             ),
                           ),
-                          selected: isSelected,
-                          selectedColor: primaryColor.withValues(alpha: isDark ? 0.22 : 0.12),
-                          backgroundColor: theme.cardColor,
-                          checkmarkColor: isDark ? const Color(0xFFFB923C) : AppTheme.secondaryOrange,
-                          side: BorderSide(
-                            color: isSelected ? primaryColor : theme.dividerColor.withValues(alpha: 0.5),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: buildDropdown<String>(
+                              hint: "Per",
+                              value: selectedAmountUnit,
+                              items: [
+                                for (final unit in _units.entries)
+                                  DropdownMenuItem(value: unit.key, child: Text('per ${unit.value}')),
+                              ],
+                              onChanged: _setPriceUnit,
+                              icon: Icons.scale_outlined,
+                            ),
                           ),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                selectedBranchIds.add(id);
-                              } else {
-                                selectedBranchIds.remove(id);
-                              }
-                            });
-                          },
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: KeyedSubtree(
+                            key: const Key('requirement-quantity-field'),
+                            child: buildTextField(
+                              quantityController,
+                              "Quantity *",
+                              Icons.inventory_2_outlined,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: buildDropdown<String>(
+                              hint: "Quantity Unit",
+                              value: selectedUnit,
+                              items: [
+                                for (final unit in _units.entries)
+                                  DropdownMenuItem(value: unit.key, child: Text(unit.value)),
+                              ],
+                              onChanged: _setQuantityUnit,
+                              icon: Icons.scale_outlined,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    // Rate per quantity unit and the total, as on Create Offer.
+                    AnimatedBuilder(
+                      animation: Listenable.merge([amountController, quantityController]),
+                      builder: (context, _) {
+                        final summary = SellerProductController.priceSummary(
+                          rateText: amountController.text,
+                          rateUnit: selectedAmountUnit,
+                          quantityText: quantityController.text,
+                          quantityUnit: selectedUnit,
                         );
-                      }).toList(),
+                        if (summary.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(summary,
+                              key: const Key('requirement-price-summary'),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
+                        );
+                      },
                     ),
-                    const SizedBox(height: 10),
+
+                    const SizedBox(height: 16),
+                    sectionTitle("Delivery & Validity"),
+                    const SizedBox(height: 16),
+                    DeliveryPeriodPicker(
+                      key: const Key('requirement-delivery-period'),
+                      from: deliveryFrom,
+                      to: deliveryTo,
+                      onChanged: (from, to) => setState(() {
+                        deliveryFrom = from;
+                        deliveryTo = to;
+                      }),
+                    ),
+                    const SizedBox(height: 16),
+                    KeyedSubtree(
+                      key: const Key('requirement-validity'),
+                      child: buildDropdown<int>(
+                        hint: "Validity",
+                        value: selectedValidityDays,
+                        items: [
+                          for (final days in const [1, 3, 7, 14, 30])
+                            DropdownMenuItem(value: days, child: Text('Valid for $days days')),
+                        ],
+                        onChanged: (value) => setState(() => selectedValidityDays = value ?? 7),
+                        icon: Icons.schedule,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+                    sectionTitle("Target Branches"),
+                    const SizedBox(height: 12),
+                    if (availableBranches.isEmpty)
+                      Text(
+                        "Your branches decide which sellers see this requirement.",
+                        style: TextStyle(fontSize: 13, color: theme.disabledColor),
+                      )
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: availableBranches.map((b) {
+                          final id = int.tryParse(b['id'].toString()) ?? 0;
+                          final selected = selectedBranchIds.contains(id);
+                          // Same chips as Create Offer's "Visible in Branches".
+                          final isDarkTheme = theme.brightness == Brightness.dark;
+                          final selectedText = isDarkTheme ? Colors.white : const Color(0xFF172033);
+                          return FilterChip(
+                            key: Key('requirement-branch-$id'),
+                            label: Text('${b['location_name'] ?? 'Branch $id'}'),
+                            selected: selected,
+                            selectedColor:
+                                isDarkTheme ? const Color(0xFFE65100) : offerFormPrimary.withValues(alpha: 0.35),
+                            checkmarkColor: selectedText,
+                            labelStyle: TextStyle(
+                              color: selected ? selectedText : theme.colorScheme.onSurface,
+                              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                            ),
+                            side: BorderSide(color: selected ? offerFormPrimary : theme.colorScheme.outlineVariant),
+                            onSelected: (on) => setState(() => on ? selectedBranchIds.add(id) : selectedBranchIds.remove(id)),
+                          );
+                        }).toList(),
+                      ),
+
+                    const SizedBox(height: 32),
+                    _postButton(enabled: !isPosting && hasApproved),
+                    const SizedBox(height: 40),
                   ],
-
-                  Row(
-                    children: [
-                      Expanded(child: _buildTextField(quantityController, "Quantity", IconlyLight.buy, keyboardType: TextInputType.number)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildDropdown<String>(
-                          hint: "Unit",
-                          value: selectedUnit,
-                          items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              // MoM point 7: only the quantity unit; the quantity is converted (10 TON -> 100 QTL).
-                              setState(() {
-                                final qty = SellerProductController.parseDecimalInput(quantityController.text);
-                                if (qty != null && qty > 0 && val != selectedUnit) {
-                                  quantityController.text = _trimNumber(
-                                    qty * SellerProductController.unitKg[selectedUnit]! / SellerProductController.unitKg[val]!, 3);
-                                }
-                                selectedUnit = val;
-                                _calculateBags();
-                              });
-                            }
-                          },
-                          icon: Icons.unfold_more,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  Row(
-                    children: [
-                      Expanded(child: _buildTextField(amountController, "Price", Icons.currency_rupee_rounded, keyboardType: TextInputType.number)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildDropdown<String>(
-                          hint: "Per",
-                          value: selectedAmountUnit,
-                          items: ["qtl", "ton", "kg"].map((u) => DropdownMenuItem(value: u, child: Text("per $u"))).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              // MoM point 7: only the price unit; the price is converted (Rs 4,000 / QTL -> Rs 40,000 / TON).
-                              setState(() {
-                                final price = SellerProductController.parseDecimalInput(amountController.text);
-                                if (price != null && price > 0 && val != selectedAmountUnit) {
-                                  amountController.text = _trimNumber(
-                                    price * SellerProductController.unitKg[val]! / SellerProductController.unitKg[selectedAmountUnit]!, 2);
-                                }
-                                selectedAmountUnit = val;
-                              });
-                            }
-                          },
-                          icon: Icons.unfold_more,
-                        ),
-                      ),
-                    ],
-                  ),
-                  AnimatedBuilder(
-                    animation: Listenable.merge([amountController, quantityController]),
-                    builder: (context, _) {
-                      final summary = SellerProductController.priceSummary(
-                        rateText: amountController.text,
-                        rateUnit: selectedAmountUnit,
-                        quantityText: quantityController.text,
-                        quantityUnit: selectedUnit,
-                      );
-                      if (summary.isEmpty) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(summary, key: const Key('requirement-price-summary'),
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-
-                  Row(
-                    children: [
-                      Expanded(child: _buildTextField(bagCountController, "Bags", IconlyLight.work, keyboardType: TextInputType.number)),
-                      const SizedBox(width: 12),
-                      Expanded(child: _buildTextField(packingController, "Packing (kg)", Icons.monitor_weight_outlined, keyboardType: TextInputType.number)),
-                    ],
-                  ),
-
-                  const SizedBox(height: 10),
-                  _buildTextField(deliveryTermsController, "Delivery Terms (Optional)", Icons.local_shipping_outlined, maxLines: 3),
-                  const SizedBox(height: 10),
-                  _buildTextField(remarkController, "Remark (Optional)", Icons.notes_outlined, maxLines: 3),
-                  const SizedBox(height: 10),
-                  Text("Validity from today", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  _buildDropdown<int>(
-                    hint: "Select Validity",
-                    value: selectedValidityDays,
-                    items: [1, 3, 7, 14, 30].map((days) => DropdownMenuItem(value: days, child: Text('$days days'))).toList(),
-                    onChanged: (value) => setState(() => selectedValidityDays = value ?? 7),
-                    icon: Icons.schedule,
-                  ),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 55,
-                    child: ElevatedButton(
-                      onPressed: isPosting ? null : _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                      child: isPosting
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text("POST REQUIREMENT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
     );
   }
 
-  Widget _buildTextField(
-    TextEditingController controller,
-    String hint,
-    IconData icon, {
-    TextInputType keyboardType = TextInputType.text,
-    int maxLines = 1,
-    ValueChanged<String>? onChanged,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final hintColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
-    final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
-
-    final field = TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        minLines: 1,
-        maxLines: maxLines == 1 ? 1 : 5,
-        onChanged: onChanged,
-      style: GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-        color: theme.textTheme.bodyLarge?.color,
-      ),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: GoogleFonts.inter(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: hintColor,
-        ),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.only(left: 12, right: 8),
-          child: Icon(icon, size: 19, color: iconColor),
-        ),
-        prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-        filled: true,
-        fillColor: theme.cardColor,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: theme.dividerColor.withValues(alpha: 0.6),
-            width: 1,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: theme.dividerColor.withValues(alpha: 0.6),
-            width: 1,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: AppTheme.secondaryOrange,
-            width: 1.5,
-          ),
-        ),
-      ),
-    );
-    if (maxLines == 1) {
-      return SizedBox(height: 48, child: field);
-    }
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      alignment: Alignment.topCenter,
-      child: field,
-    );
-  }
-
-  Widget _buildDropdown<T>({
-    required String hint,
-    required T? value,
-    required List<DropdownMenuItem<T>> items,
-    required ValueChanged<T?>? onChanged,
-    required IconData icon,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final textColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white70 : const Color(0xFF475569));
-    final iconColor = isDark ? Colors.white70 : const Color(0xFF64748B);
-
-    return SizedBox(
-      height: 48,
+  /// The orange gradient button of Create Offer.
+  Widget _postButton({required bool enabled}) {
+    return Opacity(
+      opacity: enabled || isPosting ? 1 : 0.5,
       child: Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.6),
-          width: 1,
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          hint: Row(
-            children: [
-              Icon(icon, size: 20, color: iconColor),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  hint,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: textColor,
-                  ),
-                ),
-              ),
-            ],
+        width: double.infinity,
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFE65100), Color(0xFFF57C00), Color(0xFFFFA000)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          isExpanded: true,
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: theme.textTheme.bodyLarge?.color,
-          ),
-          items: items,
-          onChanged: onChanged,
           borderRadius: BorderRadius.circular(16),
-          dropdownColor: theme.cardColor,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFE65100).withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ElevatedButton(
+          key: const Key('post-requirement-button'),
+          onPressed: enabled ? _submit : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            disabledBackgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            elevation: 0,
+          ),
+          child: isPosting
+              ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                )
+              : const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "POST REQUIREMENT",
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+                  ],
+                ),
         ),
       ),
-    ),
     );
   }
 

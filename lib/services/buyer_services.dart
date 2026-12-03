@@ -42,6 +42,20 @@ class BuyerServices {
     ];
   }
 
+  /// Post / Edit Requirement form data, the same the web form uses: `categories` (the approved ones that can be
+  /// chosen), `category_tree` (Default categories, then city -> category -> sub-category), `structural_category_ids`
+  /// (parents shown only to reach approved sub-categories), `brands` and `branches`. With [categoryIds] the
+  /// `brands` are the ones mapped to those categories (they come with the requirement automatically).
+  static Future<Map<String, dynamic>> getRequirementFormOptions({List<int>? categoryIds}) async {
+    final query = categoryIds == null ? '' : '&category_ids=${categoryIds.join(',')}';
+    final response = await ApiClient.get(
+      endpoint: '${ApiUrls.buyerRequirements}?view=form_options$query',
+      requireAuth: true,
+    );
+    final data = response is Map ? response['data'] : null;
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
   static Future<void> updateBuyerRequirement(dynamic id, Map<String, dynamic> values) async {
     final response = await ApiClient.post(
       endpoint: ApiUrls.buyerRequirementDetails(id),

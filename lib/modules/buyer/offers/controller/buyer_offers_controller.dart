@@ -19,6 +19,24 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
   var allOffersList = <BuyerOfferModel>[].obs;
   var searchQuery = ''.obs;
 
+  /// Category filter of the offer list: built from the categories of the offers loaded (as on the web, the
+  /// filter lists only categories that have offers); '' = all.
+  var selectedCategory = ''.obs;
+
+  List<String> get categoryOptions {
+    final names = <String>{
+      for (final offer in allOffersList)
+        if ((offer.category ?? '').trim().isNotEmpty) offer.category!.trim(),
+    }.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return names;
+  }
+
+  void filterByCategory(String name) {
+    selectedCategory.value = name;
+    _applyFilter();
+  }
+
   // The type of offers to fetch (e.g., 'all', 'today', 'pending', 'previous', 'interests')
   final String offerType;
 
@@ -56,12 +74,19 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
   }
 
   void _applyFilter() {
+    // A category that no longer has offers (after a refresh) stops filtering.
+    if (selectedCategory.value.isNotEmpty && !categoryOptions.contains(selectedCategory.value)) {
+      selectedCategory.value = '';
+    }
+    final inCategory = selectedCategory.value.isEmpty
+        ? allOffersList.toList()
+        : allOffersList.where((o) => (o.category ?? '').trim() == selectedCategory.value).toList();
     if (searchQuery.value.trim().isEmpty) {
-      offersList.assignAll(allOffersList);
+      offersList.assignAll(inCategory);
     } else {
       final q = searchQuery.value.trim().toLowerCase();
       offersList.assignAll(
-        allOffersList
+        inCategory
             .where(
               (o) =>
                   (o.displayTitle?.toLowerCase().contains(q) ?? false) ||
