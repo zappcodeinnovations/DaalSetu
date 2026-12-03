@@ -46,6 +46,11 @@ class ProfileModel {
   /// opens) or null.
   final String? lockReason;
 
+  /// Company approval: 'approved', 'pending' (the first company waits for Admin / Super Admin approval),
+  /// 'rejected' or 'none', and what the company lock says (empty when nothing is locked by the company).
+  final String companyStatus;
+  final String companyLockMessage;
+
   ProfileModel({
     required this.id,
     required this.username,
@@ -77,6 +82,8 @@ class ProfileModel {
     this.branchMessage,
     this.kycLocked = false,
     this.lockReason,
+    this.companyStatus = 'none',
+    this.companyLockMessage = '',
   });
 
   ProfileModel copyWith({
@@ -132,6 +139,8 @@ class ProfileModel {
       branchMessage: branchMessage,
       kycLocked: kycLocked,
       lockReason: lockReason,
+      companyStatus: companyStatus,
+      companyLockMessage: companyLockMessage,
     );
   }
 
@@ -265,6 +274,8 @@ class ProfileModel {
       branchReviewNote: (branch['review_note'] ?? '').toString(),
       kycLocked: data['kyc_locked'] == true,
       lockReason: (data['lock_reason'] ?? '').toString().trim().isEmpty ? null : data['lock_reason'].toString(),
+      companyStatus: (data['company_status'] ?? 'none').toString(),
+      companyLockMessage: (data['company_lock_message'] ?? '').toString(),
       branchMessage: (data['branch_message'] ?? '').toString().trim().isEmpty
           ? null
           : data['branch_message'].toString(),

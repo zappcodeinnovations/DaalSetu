@@ -50,6 +50,9 @@ class ApiUrls {
   static const String company = "/api/company/";
   static const String companyDropdown = "/api/company/dropdown/";
   static const String companyPrimary = "/api/company/primary/";
+  // Company approval: the admin's list (?status=all|pending|approved|rejected&search=&page=) and the user's state.
+  static const String companyApprovals = "/api/company/approvals/";
+  static const String companyApprovalStatus = "/api/company/approval-status/";
   static const String categoriesDashboard = "/api/categories/dashboard/";
   static const String categoriesTree = "/api/categories/tree/";
   // The cities a seller's new category can be for (from the seller's company registration).
@@ -106,6 +109,7 @@ class ApiUrls {
 
   static String companyDetails(int id) => "/api/company/$id/";
   static String setPrimaryCompany(int id) => "/api/company/$id/set-primary/";
+  static String companyDecision(int id) => "/api/company/$id/decision/";
   static String categoryDetails(int id) => "/api/categories/$id/";
   static String createSubCategory(int parentId) =>
       "/api/categories/$parentId/sub-category/";

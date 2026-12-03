@@ -18,6 +18,19 @@ class SellerCompanyModel {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Company approval (server): 'pending' / 'approved' / 'rejected'. Only an approved company can be used
+  /// (offers, bills, primary); the owner sees the status, the message and a rejection's reason.
+  final String approvalStatus;
+  final String approvalStatusLabel;
+  final String approvalMessage;
+  final String rejectionReason;
+  final DateTime? submittedAt;
+  final DateTime? reviewedAt;
+
+  bool get isUsable => approvalStatus == 'approved';
+  bool get isPending => approvalStatus == 'pending';
+  bool get isRejected => approvalStatus == 'rejected';
+
   SellerCompanyModel({
     required this.id,
     required this.isPrimary,
@@ -37,6 +50,12 @@ class SellerCompanyModel {
     required this.isVerified,
     required this.createdAt,
     required this.updatedAt,
+    this.approvalStatus = 'approved',
+    this.approvalStatusLabel = 'Approved',
+    this.approvalMessage = '',
+    this.rejectionReason = '',
+    this.submittedAt,
+    this.reviewedAt,
   });
 
   factory SellerCompanyModel.fromJson(Map<String, dynamic> json) {
@@ -61,6 +80,13 @@ class SellerCompanyModel {
       isVerified: json['is_verified'] ?? false,
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
+      // An older server sends no status: its companies are all usable.
+      approvalStatus: (json['approval_status'] ?? 'approved').toString(),
+      approvalStatusLabel: (json['approval_status_label'] ?? 'Approved').toString(),
+      approvalMessage: (json['approval_message'] ?? '').toString(),
+      rejectionReason: (json['rejection_reason'] ?? '').toString(),
+      submittedAt: DateTime.tryParse('${json['submitted_at'] ?? ''}'),
+      reviewedAt: DateTime.tryParse('${json['reviewed_at'] ?? ''}'),
     );
   }
 

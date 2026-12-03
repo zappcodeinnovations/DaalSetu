@@ -29,9 +29,18 @@ class AccountStatusCard extends StatelessWidget {
         return Obx(() {
           final user = Get.find<ProfileController>().profile.value;
           if (user?.lockReason == 'company') {
+            // Submitted: the company waits for Admin / Super Admin approval (or was rejected) - say so.
+            final submitted = user!.companyStatus == 'pending' || user.companyStatus == 'rejected';
             return Padding(
               padding: padding,
-              child: CompanyMessageCard(onOpen: KycStatusGate.openCompanyFromCard, margin: EdgeInsets.zero),
+              child: submitted && user.companyLockMessage.trim().isNotEmpty
+                  ? CompanyMessageCard(
+                      onOpen: KycStatusGate.openCompanyFromCard,
+                      margin: EdgeInsets.zero,
+                      message: user.companyLockMessage,
+                      buttonLabel: 'View',
+                    )
+                  : CompanyMessageCard(onOpen: KycStatusGate.openCompanyFromCard, margin: EdgeInsets.zero),
             );
           }
           final message = BranchJoinGate.messageFor(user);

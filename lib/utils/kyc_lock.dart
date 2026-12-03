@@ -35,6 +35,26 @@ class KycLock {
     return (profile?.kycLocked ?? false) || profile?.lockReason == 'company';
   }
 
+  /// The company stage's status: 'pending' (submitted, waiting for Admin / Super Admin approval), 'rejected'
+  /// or 'none' (nothing registered yet).
+  static String get companyStatus {
+    if (!Get.isRegistered<ProfileController>()) return 'none';
+    return Get.find<ProfileController>().profile.value?.companyStatus ?? 'none';
+  }
+
+  /// What the company lock says (the server's text: register, pending approval or rejected with the reason).
+  static String get companyLockText {
+    if (!Get.isRegistered<ProfileController>()) return companyMessage;
+    final text = Get.find<ProfileController>().profile.value?.companyLockMessage.trim() ?? '';
+    return text.isEmpty ? companyMessage : text;
+  }
+
+  static String get companyLockTitle => switch (companyStatus) {
+        'pending' => 'Company approval pending',
+        'rejected' => 'Company rejected',
+        _ => 'Register your company',
+      };
+
   /// KYC approved but no company yet.
   static bool get companyStage {
     if (!Get.isRegistered<ProfileController>()) return false;
@@ -94,8 +114,8 @@ class KycLock {
         key: const Key('kyc-lock-dialog'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         icon: const Icon(Icons.lock_outline_rounded, color: Color(0xFFE65100)),
-        title: Text(companyStage ? 'Register your company' : 'KYC approval pending'),
-        content: Text(companyStage ? companyMessage : message),
+        title: Text(companyStage ? companyLockTitle : 'KYC approval pending'),
+        content: Text(companyStage ? companyLockText : message),
         actions: [
           ElevatedButton(
             key: const Key('kyc-lock-go-to-kyc'),
@@ -107,7 +127,9 @@ class KycLock {
                 Get.to(() => const MyKycView());
               }
             },
-            child: Text(companyStage ? 'Register Company' : 'Go to My KYC'),
+            child: Text(companyStage
+                ? (companyStatus == 'pending' || companyStatus == 'rejected' ? 'View Company' : 'Register Company')
+                : 'Go to My KYC'),
           ),
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close')),
         ],

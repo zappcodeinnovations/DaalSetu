@@ -62,6 +62,10 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   /// True once the company list has really been read (so "no company" is not shown while it is still loading
   /// or when the request failed).
   var companiesLoaded = false.obs;
+
+  /// The seller has a company waiting for Admin / Super Admin approval (and none approved yet, when the
+  /// list is empty).
+  var companiesWaitingApproval = false.obs;
   var branches = <SellerBranchModel>[].obs;
   var selectedCategoryId = Rxn<int>();
   var selectedBrandId = Rxn<int>();
@@ -457,7 +461,10 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     }
     await loadCategoryTree();
     try {
-      companies.assignAll(await SellerServices.getCompanies());
+      // Only an approved company can go on an offer (one waiting for approval is not offered).
+      final all = await SellerServices.getCompanies();
+      companies.assignAll(all.where((c) => c.isUsable));
+      companiesWaitingApproval.value = all.any((c) => c.isPending);
       companiesLoaded.value = true;
       if (selectedCompanyId.value == null && companies.isNotEmpty) {
         final primary = companies.firstWhere(
@@ -672,6 +679,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       return "Deal expiry time must be in the future.";
     }
     if (companiesLoaded.value && companies.isEmpty) {
+      if (companiesWaitingApproval.value) {
+        return "Your company submission is pending approval. Please wait for Admin/Super Admin approval.";
+      }
       return "Register your company first (an offer needs a registered company and approved KYC).";
     }
     if (branches.isEmpty) {

@@ -171,10 +171,20 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
 
 /// KYC approved, company not registered yet: the only section that opens is company registration.
 class CompanyMessageCard extends StatelessWidget {
-  const CompanyMessageCard({super.key, required this.onOpen, this.margin = const EdgeInsets.fromLTRB(12, 8, 12, 4)});
+  const CompanyMessageCard({
+    super.key,
+    required this.onOpen,
+    this.margin = const EdgeInsets.fromLTRB(12, 8, 12, 4),
+    this.message = 'Your company registration is incomplete. Please complete it.',
+    this.buttonLabel = 'Register',
+  });
 
   final VoidCallback onOpen;
   final EdgeInsetsGeometry margin;
+
+  /// The registration prompt, or - once the company is submitted - that it waits for approval / was rejected.
+  final String message;
+  final String buttonLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -193,10 +203,10 @@ class CompanyMessageCard extends StatelessWidget {
         children: [
           const Icon(Icons.apartment_rounded, color: color),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Your company registration is incomplete. Please complete it.',
-              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+              message,
+              style: const TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
             ),
           ),
           const SizedBox(width: 8),
@@ -208,7 +218,7 @@ class CompanyMessageCard extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             ),
             onPressed: onOpen,
-            child: const Text('Register'),
+            child: Text(buttonLabel),
           ),
         ],
       ),

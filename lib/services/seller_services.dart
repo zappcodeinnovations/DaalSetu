@@ -190,6 +190,39 @@ class SellerServices {
   }
 
   /// ============================================================
+  /// COMPANY APPROVALS (Admin / Super Admin, in Registered Company)
+  /// ============================================================
+  /// {status, counts: {all, pending, approved, rejected}, page, total_pages, total, results: [...]}.
+  static Future<Map<String, dynamic>> getCompanyApprovals({
+    String status = 'pending',
+    String search = '',
+    int page = 1,
+  }) async {
+    final query = <String>[
+      'status=${Uri.encodeQueryComponent(status)}',
+      if (search.trim().isNotEmpty) 'search=${Uri.encodeQueryComponent(search.trim())}',
+      'page=$page',
+    ].join('&');
+    final response = await ApiClient.get(
+      endpoint: '${ApiUrls.companyApprovals}?$query',
+      requireAuth: true,
+    );
+    if (response is Map && response['success'] == true && response['data'] is Map) {
+      return Map<String, dynamic>.from(response['data'] as Map);
+    }
+    throw Exception(response is Map ? (response['message'] ?? 'Unable to load company approvals.') : 'Unable to load company approvals.');
+  }
+
+  /// Approve or reject (reason required) a Pending company; returns {success, message, data}.
+  static Future<Map<String, dynamic>> decideCompany(int id, String action, {String reason = ''}) {
+    return ApiClient.post(
+      endpoint: ApiUrls.companyDecision(id),
+      body: {'action': action, if (reason.trim().isNotEmpty) 'reason': reason.trim()},
+      requireAuth: true,
+    );
+  }
+
+  /// ============================================================
   /// GET COMPANY DROPDOWN
   /// ============================================================
   static Future<List<dynamic>> getCompanyDropdown() async {

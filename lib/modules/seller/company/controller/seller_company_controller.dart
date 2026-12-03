@@ -9,10 +9,38 @@ import '../../../../routes/app_routes.dart';
 import '../../../../utils/app_snackbar.dart';
 import '../../../../network/api_client.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
 
 class SellerCompanyController extends GetxController {
+  /// The server's texts (services/company_approval.py), shown after a submission.
+  static const String submittedMessage =
+      'Your company submission is pending approval. Please wait until the Admin/Super Admin approves your company.';
+  static const String resubmittedMessage =
+      'Your corrected company is sent for approval again. Please wait for Admin/Super Admin approval.';
+  static const List<String> approvalFilters = ['all', 'pending', 'approved', 'rejected'];
+  static const Map<String, String> approvalFilterLabels = {
+    'all': 'All',
+    'pending': 'Pending',
+    'approved': 'Approved',
+    'rejected': 'Rejected',
+  };
+
   var isLoading = true.obs;
   var companies = <SellerCompanyModel>[].obs;
+
+  // Company approvals: an Admin / Super Admin reviews submitted companies here, in Registered Company (as on
+  // the web page). Approve / Reject (reason required) only for a Pending company.
+  final isReviewer = false.obs;
+  final showApprovals = true.obs; // the admin's tab: Approvals / My Companies
+  final approvalFilter = 'pending'.obs;
+  final approvalSearch = ''.obs;
+  final approvals = <Map<String, dynamic>>[].obs;
+  final approvalCounts = <String, int>{}.obs;
+  final approvalsLoading = false.obs;
+  final approvalsError = ''.obs;
+  final approvalPage = 1.obs;
+  final approvalTotalPages = 1.obs;
+  final decidingId = RxnInt();
 
   var isEditing = false.obs;
   int? currentCompanyId;
@@ -39,6 +67,78 @@ class SellerCompanyController extends GetxController {
   void onInit() {
     super.onInit();
     fetchCompanies();
+    _loadReviewerRole();
+  }
+
+  Future<void> _loadReviewerRole() async {
+    try {
+      final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+      isReviewer.value = const {'admin', 'super_admin'}.contains(role);
+    } catch (_) {
+      isReviewer.value = false;
+    }
+    if (isReviewer.value) fetchApprovals();
+  }
+
+  /// Network calls for the approvals (separate so tests can answer them).
+  Future<Map<String, dynamic>> loadApprovals({required String status, required String search, required int page}) =>
+      SellerServices.getCompanyApprovals(status: status, search: search, page: page);
+
+  Future<Map<String, dynamic>> sendDecision(int id, String action, String reason) =>
+      SellerServices.decideCompany(id, action, reason: reason);
+
+  Future<void> fetchApprovals({int page = 1}) async {
+    approvalsLoading(true);
+    approvalsError('');
+    try {
+      final data = await loadApprovals(status: approvalFilter.value, search: approvalSearch.value, page: page);
+      final rows = (data['results'] as List? ?? const [])
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList();
+      approvals.assignAll(rows);
+      final counts = data['counts'] is Map ? Map<String, dynamic>.from(data['counts'] as Map) : <String, dynamic>{};
+      approvalCounts.assignAll({
+        for (final key in approvalFilters) key: int.tryParse('${counts[key] ?? 0}') ?? 0,
+      });
+      approvalPage.value = int.tryParse('${data['page'] ?? page}') ?? page;
+      approvalTotalPages.value = int.tryParse('${data['total_pages'] ?? 1}') ?? 1;
+    } catch (e) {
+      approvals.clear();
+      approvalsError(ApiClient.userFriendlyErrorMessage(e.toString()));
+    } finally {
+      approvalsLoading(false);
+    }
+  }
+
+  void setApprovalFilter(String filter) {
+    if (!approvalFilters.contains(filter) || approvalFilter.value == filter) return;
+    approvalFilter.value = filter;
+    fetchApprovals();
+  }
+
+  void searchApprovals(String text) {
+    approvalSearch.value = text.trim();
+    fetchApprovals();
+  }
+
+  /// Approve / reject a Pending company. A reason is required to reject (the user sees it). Returns the
+  /// server's message on success, or throws with the reason it was refused.
+  Future<String> decideCompany(int id, String action, {String reason = ''}) async {
+    if (action == 'reject' && reason.trim().isEmpty) {
+      throw const ApiRequestException('Please enter the reason for rejecting this company; the user sees it.');
+    }
+    decidingId.value = id;
+    try {
+      final result = await sendDecision(id, action, reason.trim());
+      if (result['success'] == false) {
+        throw ApiRequestException('${result['message'] ?? 'Unable to save the decision.'}');
+      }
+      await fetchApprovals(page: approvalPage.value);
+      return '${result['message'] ?? (action == 'approve' ? 'Company approved.' : 'Company rejected.')}';
+    } finally {
+      decidingId.value = null;
+    }
   }
 
   Future<void> fetchCompanies() async {
@@ -183,7 +283,10 @@ class SellerCompanyController extends GetxController {
           route.settings.name == AppRoutes.sellerCompany ||
           route.settings.name == AppRoutes.mainNav ||
           route.isFirst);
-      AppSnackbar.showSuccess(message: "Company created successfully");
+      // A user's company waits for Admin / Super Admin approval.
+      AppSnackbar.showSuccess(
+        message: newCompany.isPending ? submittedMessage : "Company created successfully",
+      );
       fetchCompanies();
       // The company opens the next step (branch / trading): read the locks again, no restart needed.
       KycStatusGate.refreshAccount();
@@ -204,14 +307,19 @@ class SellerCompanyController extends GetxController {
     try {
       isLoading(true);
       final Map<String, dynamic> body = _buildRequestBody();
+      final wasRejected = companies.any((c) => c.id == currentCompanyId && c.isRejected);
 
-      await SellerServices.updateCompany(currentCompanyId!, body);
+      final updated = await SellerServices.updateCompany(currentCompanyId!, body);
 
       Get.until((route) =>
           route.settings.name == AppRoutes.sellerCompany ||
           route.settings.name == AppRoutes.mainNav ||
           route.isFirst);
-      AppSnackbar.showSuccess(message: "Company updated successfully");
+      // A corrected Rejected company goes back for approval.
+      AppSnackbar.showSuccess(
+        message: wasRejected && updated.isPending ? resubmittedMessage : "Company updated successfully",
+      );
+      KycStatusGate.refreshAccount();
       fetchCompanies();
     } catch (e) {
       if (e is ApiRequestException && e.fieldErrors != null) {
