@@ -415,9 +415,10 @@ class SellerProductController extends GetxController with RealtimeRefresh {
           // Only approved categories can carry an offer: Pending / Rejected / Inactive ones (and what is
           // under them) stay out of the picker until an admin approves them.
           if (node.status.toLowerCase() != 'active') continue;
+          // "Chana Dal (NAG) > Kali Chana": the city code tells same-named categories apart.
           final path = parentPath.isEmpty
-              ? node.name
-              : '$parentPath > ${node.name}';
+              ? node.displayName
+              : '$parentPath > ${node.displayName}';
           flat.add(node);
           labels[node.id] = path;
           addNodes(node.children, path);
@@ -484,7 +485,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   }
 
   String categoryLabel(CategoryTreeModel category) =>
-      categoryLabels[category.id] ?? category.name;
+      categoryLabels[category.id] ?? category.displayName;
 
   // ---- Category -> Subcategory -> Product Quality, one step at a time ----
 
@@ -510,7 +511,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
         : (_findNode(categoryRoots, parentId)?.children ??
               const <CategoryTreeModel>[]);
     return nodes.where((node) => node.status.toLowerCase() == 'active').toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+      ..sort((a, b) => a.displayName.compareTo(b.displayName));
   }
 
   /// Picks [categoryId] at [level]; whatever was chosen under it is cleared (a changed parent invalidates

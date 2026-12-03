@@ -19,6 +19,11 @@ class CategoryTreeModel {
   final String submittedAt;
   final bool isMine;
   final bool canEdit;
+  // "Chana Dal (NAG)": a seller's category carries the city of the seller's company registration, so
+  // same-named categories of different sellers / cities stay apart. [name] stays the plain name (for editing).
+  final String displayName;
+  final String city;
+  final String cityCode;
 
   CategoryTreeModel({
     required this.id,
@@ -34,7 +39,10 @@ class CategoryTreeModel {
     this.submittedAt = '',
     this.isMine = false,
     this.canEdit = true,
-  });
+    String? displayName,
+    this.city = '',
+    this.cityCode = '',
+  }) : displayName = (displayName == null || displayName.isEmpty) ? name : displayName;
 
   factory CategoryTreeModel.fromJson(Map<String, dynamic> json) {
     return CategoryTreeModel(
@@ -53,6 +61,9 @@ class CategoryTreeModel {
       submittedAt: (json['submitted_at'] ?? '').toString(),
       isMine: json['is_mine'] == true,
       canEdit: json['can_edit'] != false,
+      displayName: (json['display_name'] ?? '').toString(),
+      city: (json['city'] ?? '').toString(),
+      cityCode: (json['city_code'] ?? '').toString(),
     );
   }
 
@@ -70,6 +81,9 @@ class CategoryTreeModel {
         submittedAt: submittedAt,
         isMine: isMine,
         canEdit: canEdit,
+        displayName: displayName,
+        city: city,
+        cityCode: cityCode,
       );
 
   /// What the status is called on screen (the web says Approved for an active category).
@@ -246,7 +260,7 @@ class AdminCategoryMasterController extends GetxController {
         
         if (searchQuery.isNotEmpty) {
           final q = searchQuery.value.toLowerCase();
-          bool matchesName = node.name.toLowerCase().contains(q);
+          bool matchesName = node.name.toLowerCase().contains(q) || node.displayName.toLowerCase().contains(q);
           bool matchesBrand = node.brands.any((b) => (b['brand_name'] ?? '').toString().toLowerCase().contains(q));
           if (!matchesName && !matchesBrand) matches = false;
         }

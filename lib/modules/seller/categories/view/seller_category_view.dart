@@ -292,7 +292,7 @@ class SellerCategoryView extends StatelessWidget {
           ),
         ),
         title: Text(
-          category.name,
+          category.displayName,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         subtitle: Column(
@@ -300,7 +300,7 @@ class SellerCategoryView extends StatelessWidget {
           children: [
             const SizedBox(height: 6),
             if (category.fullPath.isNotEmpty &&
-                category.fullPath.toLowerCase() != category.name.toLowerCase())
+                category.fullPath.toLowerCase() != category.displayName.toLowerCase())
               _categoryInfoRow(
                 IconlyLight.arrow_right_2,
                 category.fullPath,
@@ -476,7 +476,7 @@ class SellerCategoryView extends StatelessWidget {
             ),
           ),
           title: Text(
-            node.name,
+            node.displayName,   // "Chana Dal (NAG)": the city of the seller's company registration
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           subtitle: Column(
@@ -624,6 +624,7 @@ class SellerCategoryView extends StatelessWidget {
   void _showAddRootDialog(BuildContext context) {
     final controller = Get.find<SellerCategoryController>();
     controller.resetAddForm();
+    controller.fetchCities();
 
     _showGlossyDialog(
       context: context,
@@ -668,13 +669,20 @@ class SellerCategoryView extends StatelessWidget {
                 ...roots.map(
                   (c) => DropdownMenuItem<int?>(
                     value: c.id,
-                    child: Text(c.name, overflow: TextOverflow.ellipsis),
+                    child: Text(c.displayName, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
               onChanged: (v) => controller.selectedParentId.value = v,
             );
           }),
+          // A new main category (or one under a shared category) is for a city of the company registration.
+          Obx(() => controller.needsCity(controller.selectedParentId.value)
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: _cityField(context, controller),
+                )
+              : const SizedBox.shrink()),
           const SizedBox(height: 14),
           // Subcategories sent together with the category (e.g. Kali Toor, Fatak Toor, Khadi Toor).
           Obx(() => Column(
@@ -945,23 +953,78 @@ class SellerCategoryView extends StatelessWidget {
   void _showAddSubDialog(BuildContext context, int parentId) {
     final controller = Get.find<SellerCategoryController>();
     controller.categoryNameController.clear();
+    if (controller.needsCity(parentId)) controller.fetchCities();
     _showGlossyDialog(
       context: context,
       title: "Add Sub-Category",
-      content: TextField(
-        controller: controller.categoryNameController,
-        decoration: InputDecoration(
-          hintText: "Enter Sub-Category Name",
-          filled: true,
-          fillColor: Theme.of(context).cardColor.withOpacity(0.5),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: controller.categoryNameController,
+            decoration: InputDecoration(
+              hintText: "Enter Sub-Category Name",
+              filled: true,
+              fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
           ),
-        ),
+          // Under a shared (admin) category the subcategory is the seller's own, for one of their cities.
+          if (controller.needsCity(parentId)) ...[
+            const SizedBox(height: 14),
+            _cityField(context, controller),
+          ],
+        ],
       ),
       onConfirm: () => controller.addSubCategory(parentId),
     );
+  }
+
+  /// The city a new category is for - from the seller's company registration. Its code is shown with the
+  /// name ("Chana Dal (NAG)"), so the same name can exist for another city or another seller.
+  Widget _cityField(BuildContext context, SellerCategoryController controller) {
+    return Obx(() {
+      final options = controller.cityOptions;
+      final decoration = InputDecoration(
+        labelText: "City (from your company registration)",
+        filled: true,
+        fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+      );
+      if (options.isEmpty) {
+        return const Text(
+          "Your company registration has no city yet, so this category will have no city code.",
+          key: Key('category-city-missing'),
+          style: TextStyle(fontSize: 12, color: Colors.grey),
+        );
+      }
+      if (options.length == 1) {
+        return InputDecorator(
+          key: const Key('category-city-fixed'),
+          decoration: decoration,
+          child: Text(controller.cityLabel(options.first), style: const TextStyle(fontSize: 14)),
+        );
+      }
+      return DropdownButtonFormField<String>(
+        key: ValueKey('category-city-${controller.selectedCity.value}'),
+        initialValue: controller.selectedCity.value,
+        isExpanded: true,
+        decoration: decoration,
+        items: options
+            .map((option) => DropdownMenuItem<String>(
+                  value: '${option['city']}',
+                  child: Text(controller.cityLabel(option), overflow: TextOverflow.ellipsis),
+                ))
+            .toList(),
+        onChanged: (value) => controller.selectedCity.value = value,
+      );
+    });
   }
 
   void _showEditDialog(BuildContext context, int id, String currentName) {

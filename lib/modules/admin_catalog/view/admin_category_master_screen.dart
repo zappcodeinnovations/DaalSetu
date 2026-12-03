@@ -326,7 +326,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    node.name,
+                    node.displayName,   // "Chana Dal (NAG)" - same-named seller categories stay apart
                     style: TextStyle(color: colorTextDark, fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
@@ -382,6 +382,10 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 children: [
                   if (node.seller.isNotEmpty)
                     Text('Sent by ${node.seller}', style: TextStyle(color: colorTextDark, fontSize: 13, fontWeight: FontWeight.w600)),
+                  if (node.seller.isNotEmpty && node.city.isNotEmpty)
+                    Text('City: ${node.city}${node.cityCode.isNotEmpty ? ' (${node.cityCode})' : ''}',
+                        key: ValueKey('category-city-${node.id}'),
+                        style: TextStyle(color: colorTextLight, fontSize: 12)),
                   if (node.submittedAt.isNotEmpty && (node.seller.isNotEmpty || nodeStatus == 'pending'))
                     Text('Submitted ${node.submittedAt}', style: TextStyle(color: colorTextLight, fontSize: 12)),
                   if (nodeStatus == 'rejected' && node.rejectionReason.isNotEmpty)
@@ -480,7 +484,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${node.name} — Brands (${node.brands.length})',
+                    '${node.displayName} — Brands (${node.brands.length})',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -545,9 +549,14 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Approve Category?'),
-        content: Text(withSubs
-            ? '"${node.name}" and the subcategories sent with it become available to every seller.'
-            : '"${node.name}" becomes available to every seller.'),
+        // A seller's category stays private to that seller once approved; only a shared one reaches every seller.
+        content: Text(node.seller.isNotEmpty
+            ? (withSubs
+                ? '"${node.displayName}" and the subcategories sent with it are approved. ${node.seller} can use them in offers.'
+                : '"${node.displayName}" is approved. ${node.seller} can use it in offers.')
+            : (withSubs
+                ? '"${node.displayName}" and the subcategories sent with it become available to every seller.'
+                : '"${node.displayName}" becomes available to every seller.')),
         actions: [
           FilledButton(
             key: const ValueKey('category-approve-confirm'),
@@ -568,7 +577,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
   Future<void> _showRejectDialog(CategoryTreeModel node) async {
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => _RejectReasonDialog(name: node.name, decoration: _inputDecoration('Reason for rejecting')),
+      builder: (_) => _RejectReasonDialog(name: node.displayName, decoration: _inputDecoration('Reason for rejecting')),
     );
     if (reason != null) {
       controller.decideCategory(node, approve: false, reason: reason);
@@ -581,7 +590,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete Category?'),
-        content: Text('Are you sure you want to delete "${node.name}"?\nDeleting this category may affect child categories.'),
+        content: Text('Are you sure you want to delete "${node.displayName}"?\nDeleting this category may affect child categories.'),
         actions: [
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
@@ -761,7 +770,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                           hint: const Text('None (Root Category)'),
                           items: [
                             const DropdownMenuItem(value: null, child: Text('None (Root Category)')),
-                            ...controller.rootCategories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))),
+                            ...controller.rootCategories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.displayName))),
                           ],
                           onChanged: (v) => controller.selectedParentId.value = v,
                         ),

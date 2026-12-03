@@ -325,15 +325,41 @@ class SellerServices {
   }
 
   /// ============================================================
+  /// CATEGORY CITIES (GET)
+  /// ============================================================
+  /// The cities a seller's new category can be for - the cities of the seller's company registration, the
+  /// primary company first: [{city: Nagpur, code: NAG}]. Empty for an admin (shared categories have no city).
+  static Future<List<Map<String, dynamic>>> getCategoryCities() async {
+    final response = await ApiClient.get(
+      endpoint: ApiUrls.categoryCities,
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    if (response is Map<String, dynamic> && response["data"] is List) {
+      return (response["data"] as List)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    return const [];
+  }
+
+  /// ============================================================
   /// CREATE SUB CATEGORY
   /// ============================================================
+  /// [city]: the seller's city for a subcategory under a shared (admin) category; under the seller's own
+  /// category the server uses that category's city.
   static Future<Map<String, dynamic>> createSubCategory(
     int parentId,
-    String name,
-  ) async {
+    String name, {
+    String? city,
+  }) async {
     final response = await ApiClient.post(
       endpoint: ApiUrls.createSubCategory(parentId),
-      body: {"category_name": name},
+      body: {
+        "category_name": name,
+        if (city != null && city.isNotEmpty) "city": city,
+      },
       requireAuth: true,
     );
 

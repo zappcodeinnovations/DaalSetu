@@ -52,6 +52,8 @@ class ApiUrls {
   static const String companyPrimary = "/api/company/primary/";
   static const String categoriesDashboard = "/api/categories/dashboard/";
   static const String categoriesTree = "/api/categories/tree/";
+  // The cities a seller's new category can be for (from the seller's company registration).
+  static const String categoryCities = "/api/categories/cities/";
   static const String branchRequestByCode =
       "/api/seller/branches/request-by-code/";
   static const String sellerChallans = "/api/seller/delivery-challans/";

@@ -266,7 +266,7 @@ class TransporterCategoryView extends StatelessWidget {
             child: const Icon(IconlyLight.category, color: Color(0xFFFF9800), size: 18),
           ),
           title: Text(
-            node.name,
+            node.displayName,
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -292,7 +292,7 @@ class TransporterCategoryView extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              child.name,
+              child.displayName,
               style: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 13),
             ),
           ),

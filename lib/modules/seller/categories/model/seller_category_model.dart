@@ -11,6 +11,12 @@ class CategoryTreeModel {
 
   /// Made by the signed-in seller (only those can be resubmitted).
   final bool isMine;
+
+  /// "Chana Dal (NAG)": a seller's category carries the city of the seller's company registration, so
+  /// same-named categories of different cities stay apart. [name] stays the plain name (for editing).
+  final String displayName;
+  final String city;
+  final String cityCode;
   final int childrenCount;
   final bool hasChildren;
   final List<BrandModel> brands;
@@ -25,11 +31,14 @@ class CategoryTreeModel {
     required this.status,
     this.rejectionReason = '',
     this.isMine = false,
+    String? displayName,
+    this.city = '',
+    this.cityCode = '',
     required this.childrenCount,
     required this.hasChildren,
     required this.brands,
     required this.children,
-  });
+  }) : displayName = (displayName == null || displayName.isEmpty) ? name : displayName;
 
   factory CategoryTreeModel.fromJson(Map<String, dynamic> json) {
     return CategoryTreeModel(
@@ -41,6 +50,9 @@ class CategoryTreeModel {
       status: json['status'] ?? "active",
       rejectionReason: '${json['rejection_reason'] ?? ''}',
       isMine: json['is_mine'] == true,
+      displayName: '${json['display_name'] ?? ''}',
+      city: '${json['city'] ?? ''}',
+      cityCode: '${json['city_code'] ?? ''}',
       childrenCount: json['children_count'] ?? 0,
       hasChildren: json['has_children'] ?? false,
       brands:
@@ -90,6 +102,9 @@ class CategoryDetailModel {
   final bool hasChildren;
   final List<BrandModel> brands;
 
+  /// "Chana Dal (NAG)" (see CategoryTreeModel.displayName).
+  final String displayName;
+
   CategoryDetailModel({
     required this.id,
     required this.name,
@@ -106,7 +121,8 @@ class CategoryDetailModel {
     this.imageUrl,
     required this.hasChildren,
     required this.brands,
-  });
+    String? displayName,
+  }) : displayName = (displayName == null || displayName.isEmpty) ? name : displayName;
 
   factory CategoryDetailModel.fromJson(Map<String, dynamic> json) {
     return CategoryDetailModel(
@@ -146,6 +162,7 @@ class CategoryDetailModel {
               ?.map((e) => BrandModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
+      displayName: '${json['display_name'] ?? ''}',
     );
   }
 }

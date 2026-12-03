@@ -872,7 +872,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           hint: level == 0 ? 'Select $label *' : 'Select $label',
           value: options.any((node) => node.id == selected) ? selected : null,
           items: [
-            ...options.map((node) => DropdownMenuItem(value: node.id, child: Text(node.name))),
+            ...options.map((node) => DropdownMenuItem(value: node.id, child: Text(node.displayName))),
             DropdownMenuItem(value: -1, child: _createNewLabel(label)),
           ],
           onChanged: (id) {

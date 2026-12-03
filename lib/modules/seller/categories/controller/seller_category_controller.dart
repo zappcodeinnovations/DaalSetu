@@ -23,6 +23,11 @@ class SellerCategoryController extends GetxController {
   final selectedParentId = Rxn<int>();
   final pickedImagePath = RxnString();
 
+  /// The cities a new category can be for - from the seller's company registration, the primary company
+  /// first ({city, code}). A category is shown with its city code: "Chana Dal (NAG)".
+  final cityOptions = <Map<String, dynamic>>[].obs;
+  final selectedCity = RxnString();
+
   final searchController = TextEditingController();
   final categoryNameController = TextEditingController();
 
@@ -53,6 +58,45 @@ class SellerCategoryController extends GetxController {
     fetchAllData();
     fetchBrands();
   }
+
+  /// Loaded when an Add dialog opens (only a seller adds categories; the transporter screen shares this
+  /// controller), so a city changed on the company registration shows up the next time.
+  Future<void> fetchCities() async {
+    try {
+      final data = await SellerServices.getCategoryCities();
+      cityOptions.assignAll(data);
+      _defaultCity();
+    } catch (_) {
+      // Without the list the server still uses the primary company's city.
+    }
+  }
+
+  void _defaultCity() {
+    final known = cityOptions.any((c) => '${c['city']}' == selectedCity.value);
+    if (!known) {
+      selectedCity.value = cityOptions.isNotEmpty ? '${cityOptions.first['city']}' : null;
+    }
+  }
+
+  String cityLabel(Map<String, dynamic> option) =>
+      '${option['city']}${'${option['code'] ?? ''}'.isNotEmpty ? ' (${option['code']})' : ''}';
+
+  /// Under the seller's own category a new subcategory takes that category's city: nothing to choose.
+  /// A new main category, or one under a shared (admin) category, is for the city chosen here.
+  bool needsCity(int? parentId) {
+    if (parentId == null) return true;
+    CategoryTreeModel? find(Iterable<CategoryTreeModel> nodes) {
+      for (final node in nodes) {
+        if (node.id == parentId) return node;
+        final inside = find(node.children);
+        if (inside != null) return inside;
+      }
+      return null;
+    }
+    return !(find(categoryTree)?.isMine ?? false);
+  }
+
+  String? cityFor(int? parentId) => needsCity(parentId) ? selectedCity.value : null;
 
   Future<void> fetchAllData() async {
     try {
@@ -149,8 +193,8 @@ class SellerCategoryController extends GetxController {
     }) {
       for (final node in nodes) {
         final currentPath = parentPath.isEmpty
-            ? node.name
-            : '$parentPath > ${node.name}';
+            ? node.displayName
+            : '$parentPath > ${node.displayName}';
 
         if (node.name.toLowerCase().contains(cleanQuery) ||
             currentPath.toLowerCase().contains(cleanQuery)) {
@@ -172,6 +216,7 @@ class SellerCategoryController extends GetxController {
               imageUrl: node.image,
               hasChildren: node.children.isNotEmpty,
               brands: node.brands,
+              displayName: node.displayName,
             ),
           );
         }
@@ -180,7 +225,7 @@ class SellerCategoryController extends GetxController {
           traverse(
             node.children,
             parentPath: currentPath,
-            parentName: node.name,
+            parentName: node.displayName,
           );
         }
       }
@@ -226,6 +271,7 @@ class SellerCategoryController extends GetxController {
     selectedBrandIds.clear();
     selectedParentId.value = null;
     pickedImagePath.value = null;
+    _defaultCity();
   }
 
   Future<void> pickCategoryImage() async {
@@ -265,14 +311,16 @@ class SellerCategoryController extends GetxController {
       final Map<String, dynamic> result;
       if (parentId != null) {
         // Brand mapping lives on the parent; a sub-category uses it automatically.
+        final city = cityFor(parentId);
         result = await SellerServices.createSubCategory(
           parentId,
           categoryNameController.text.trim(),
+          city: city,
         );
         // More subcategories under the same existing category.
         for (final name in subcategoryNames) {
           if (name.toLowerCase() == categoryNameController.text.trim().toLowerCase()) continue;
-          await SellerServices.createSubCategory(parentId, name);
+          await SellerServices.createSubCategory(parentId, name, city: city);
         }
       } else {
         result = await SellerServices.createCategory({
@@ -281,6 +329,8 @@ class SellerCategoryController extends GetxController {
           "brand_ids": selectedBrandIds.toList(),
           // The main category goes for approval together with its subcategories.
           "subcategory_names": subcategoryNames,
+          // Its city (from the company registration): the same name may exist for another city.
+          if (selectedCity.value != null) "city": selectedCity.value,
         });
       }
       final imagePath = pickedImagePath.value;
@@ -328,6 +378,7 @@ class SellerCategoryController extends GetxController {
       final result = await SellerServices.createSubCategory(
         parentId,
         categoryNameController.text.trim(),
+        city: cityFor(parentId),
       );
       categoryNameController.clear();
       await fetchAllData();
