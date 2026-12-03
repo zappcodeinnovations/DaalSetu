@@ -7,6 +7,7 @@ import 'package:iconly/iconly.dart';
 import '../controller/seller_category_controller.dart';
 import '../model/seller_category_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/utils/close_dialog.dart';
 
 class SellerCategoryView extends StatelessWidget {
   const SellerCategoryView({super.key});
@@ -632,28 +633,17 @@ class SellerCategoryView extends StatelessWidget {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
-            controller: controller.categoryNameController,
-            decoration: InputDecoration(
-              hintText: "Enter Category Name",
-              filled: true,
-              fillColor: Theme.of(context).cardColor.withOpacity(0.5),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              prefixIcon: const Icon(IconlyLight.category),
-            ),
-          ),
-          const SizedBox(height: 14),
+          // As on the web: a new main category, or "Add under" an approved category / subcategory - then only
+          // the subcategories below are new.
           Obx(() {
-            final roots = controller.categoryTree;
+            final options = controller.parentOptions;
+            final selected = controller.selectedParentId.value;
             return DropdownButtonFormField<int?>(
-              key: ValueKey('parent-${controller.selectedParentId.value}'),
-              initialValue: controller.selectedParentId.value,
+              key: ValueKey('parent-$selected'),
+              initialValue: options.any((o) => o.key == selected) ? selected : null,
               isExpanded: true,
               decoration: InputDecoration(
-                labelText: "Parent Category",
+                labelText: "Add under",
                 filled: true,
                 fillColor: Theme.of(context).cardColor.withOpacity(0.5),
                 border: OutlineInputBorder(
@@ -664,18 +654,37 @@ class SellerCategoryView extends StatelessWidget {
               items: [
                 const DropdownMenuItem<int?>(
                   value: null,
-                  child: Text("None (Root Category)"),
+                  child: Text("New main category"),
                 ),
-                ...roots.map(
-                  (c) => DropdownMenuItem<int?>(
-                    value: c.id,
-                    child: Text(c.displayName, overflow: TextOverflow.ellipsis),
+                ...options.map(
+                  (o) => DropdownMenuItem<int?>(
+                    value: o.key,
+                    child: Text(o.value, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
               onChanged: (v) => controller.selectedParentId.value = v,
             );
           }),
+          Obx(() => controller.selectedParentId.value != null
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: TextField(
+                    key: const Key('category-main-name'),
+                    controller: controller.categoryNameController,
+                    decoration: InputDecoration(
+                      hintText: "Main category name, e.g. Toor Dal",
+                      filled: true,
+                      fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      prefixIcon: const Icon(IconlyLight.category),
+                    ),
+                  ),
+                )),
           // A new main category (or one under a shared category) is for a city of the company registration.
           Obx(() => controller.needsCity(controller.selectedParentId.value)
               ? Padding(
@@ -684,41 +693,15 @@ class SellerCategoryView extends StatelessWidget {
                 )
               : const SizedBox.shrink()),
           const SizedBox(height: 14),
-          // Subcategories sent together with the category (e.g. Kali Toor, Fatak Toor, Khadi Toor).
+          // Subcategories sent together with the category (e.g. Kali Toor, Fatak Toor), each with its own
+          // sub-subcategories (Kali Toor > Polished, Unpolished) - the same tree as the web page.
           Obx(() => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("Subcategories", style: TextStyle(fontWeight: FontWeight.w700)),
+                  const Text("Subcategories & Sub-Subcategories", style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   for (var i = 0; i < controller.subcategoryControllers.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              key: Key('subcategory-field-$i'),
-                              controller: controller.subcategoryControllers[i],
-                              decoration: InputDecoration(
-                                hintText: "Subcategory name",
-                                isDense: true,
-                                filled: true,
-                                fillColor: Theme.of(context).cardColor.withOpacity(0.5),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: "Remove",
-                            onPressed: () => controller.removeSubcategoryField(i),
-                            icon: const Icon(Icons.close, size: 18),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _subcategoryCard(context, controller, i),
                   TextButton.icon(
                     key: const Key('add-subcategory-field'),
                     onPressed: controller.addSubcategoryField,
@@ -745,6 +728,8 @@ class SellerCategoryView extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Obx(() {
+            // The image is the new main category's; under an existing one it is changed from that category.
+            if (controller.selectedParentId.value != null) return const SizedBox.shrink();
             final path = controller.pickedImagePath.value;
             return Row(
               children: [
@@ -924,6 +909,91 @@ class SellerCategoryView extends StatelessWidget {
     );
   }
 
+  /// One subcategory box with its sub-subcategories underneath and "+ Add Sub-Subcategory".
+  Widget _subcategoryCard(BuildContext context, SellerCategoryController controller, int i) {
+    InputDecoration box(String hint) => InputDecoration(
+          hintText: hint,
+          isDense: true,
+          filled: true,
+          fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        );
+    final kids = i < controller.subSubcategoryControllers.length
+        ? controller.subSubcategoryControllers[i]
+        : <TextEditingController>[].obs;
+    return Container(
+      key: Key('subcategory-card-$i'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(10, 8, 4, 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: Key('subcategory-field-$i'),
+                  controller: controller.subcategoryControllers[i],
+                  decoration: box("Subcategory name"),
+                ),
+              ),
+              IconButton(
+                tooltip: "Remove subcategory",
+                onPressed: () => controller.removeSubcategoryField(i),
+                icon: const Icon(Icons.close, size: 18),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 16, top: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Sub-Subcategories (optional)",
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                for (var j = 0; j < kids.length; j++)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: Key('sub-subcategory-field-$i-$j'),
+                            controller: kids[j],
+                            decoration: box("Sub-subcategory name"),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: "Remove sub-subcategory",
+                          onPressed: () => controller.removeSubSubcategoryField(i, j),
+                          icon: const Icon(Icons.close, size: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                TextButton.icon(
+                  key: Key('add-sub-subcategory-field-$i'),
+                  onPressed: () => controller.addSubSubcategoryField(i),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text("Add Sub-Subcategory"),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showCreateBrandDialog(BuildContext context) {
     final controller = Get.find<SellerCategoryController>();
     controller.brandNameController.clear();
@@ -1092,7 +1162,7 @@ class SellerCategoryView extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         tooltip: "Close",
-                        onPressed: () => Get.back(),
+                        onPressed: closeTopDialog,
                       ),
                     ],
                   ),
@@ -1130,7 +1200,7 @@ class SellerCategoryView extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
-                        onPressed: () => Get.back(),
+                        onPressed: closeTopDialog,
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -1165,7 +1235,7 @@ class SellerCategoryView extends StatelessWidget {
         confirmText: "DELETE",
         color: Colors.red,
         onConfirm: () {
-        Get.back();
+        closeTopDialog();
         Get.find<SellerCategoryController>().deleteCategory(id);
       },
         cancelText: "CANCEL",

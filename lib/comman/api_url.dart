@@ -54,6 +54,8 @@ class ApiUrls {
   static const String categoriesTree = "/api/categories/tree/";
   // The cities a seller's new category can be for (from the seller's company registration).
   static const String categoryCities = "/api/categories/cities/";
+  // Create Category as on the web: main category + subcategories + sub-subcategories in one request.
+  static const String categoryCreateTree = "/api/categories/create-tree/";
   static const String branchRequestByCode =
       "/api/seller/branches/request-by-code/";
   static const String sellerChallans = "/api/seller/delivery-challans/";

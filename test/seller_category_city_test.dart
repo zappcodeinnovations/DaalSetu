@@ -132,13 +132,19 @@ void main() {
     }, () => MockClient((request) async {
           posts.add(request);
           return http.Response(
-            jsonEncode({'id': 9, 'category_name': 'Chana Dal', 'display_name': 'Chana Dal (KAT)', 'status': 'pending'}),
-            201,
+            jsonEncode({
+              'success': true,
+              'category_id': 9,
+              'display_name': 'Chana Dal (KAT)',
+              'status': 'pending',
+              'message': '"Chana Dal (KAT)" sent to the admin for approval.',
+            }),
+            200,
             headers: {'content-type': 'application/json'},
           );
         }));
     expect(posts, hasLength(1));
-    expect(posts.single.url.path, '/api/categories/');
+    expect(posts.single.url.path, '/api/categories/create-tree/');
     final body = jsonDecode(posts.single.body) as Map<String, dynamic>;
     expect((body['category_name'], body['city']), ('Chana Dal', 'Katni'));
     await tester.pump(const Duration(seconds: 6)); // the success message goes away

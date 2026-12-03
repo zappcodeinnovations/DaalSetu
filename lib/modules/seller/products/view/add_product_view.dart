@@ -119,7 +119,10 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                             title: 'Create New Brand',
                             label: 'Brand name',
                             note: 'Your brand is ready to use at once; no admin approval is needed.',
-                            save: controller.createBrandFromForm,
+                            save: (name) async {
+                              await controller.createBrandFromForm(name);
+                              return 'Brand "${name.trim()}" is ready and selected for this offer.';
+                            },
                           );
                         } else {
                           controller.selectBrand(id);
@@ -155,7 +158,10 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                               title: 'Add Product Tag',
                               label: 'Tag name',
                               note: 'Your tag is ready to use at once; no admin approval is needed.',
-                              save: controller.createTagFromForm,
+                              save: (name) async {
+                                await controller.createTagFromForm(name);
+                                return 'Tag "${name.trim()}" is added to this offer.';
+                              },
                             ),
                           ),
                         ],
@@ -900,30 +906,24 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       note: controller.approvesCategoriesAtOnce.value
           ? 'It is approved at once and every seller can use it.'
           : 'It is sent to the admin for approval. You can use it in an offer once it is approved.',
-      save: (name) async {
-        final message = await controller.createCategoryStep(level, name);
-        AppSnackbar.snackbar(
-          controller.approvesCategoriesAtOnce.value ? 'Category created' : 'Sent for approval',
-          message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      },
+      save: (name) => controller.createCategoryStep(level, name),
     );
   }
 
-  /// A small "create new ..." popup: one name field; the error stays in the popup until it works.
+  /// A small "create new ..." popup: one name field; the error stays in the popup until it works. [save] gives
+  /// the message shown once the popup has closed.
   void _quickCreate({
     required String title,
     required String label,
     required String note,
-    required Future<void> Function(String name) save,
+    required Future<String?> Function(String name) save,
   }) {
     final name = TextEditingController();
     var busy = false;
     String? error;
     Get.dialog(
       StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
+        builder: (dialogContext, setState) => AlertDialog(
           key: const Key('offer-quick-create'),
           title: Text(title),
           content: Column(
@@ -955,8 +955,13 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                         error = null;
                       });
                       try {
-                        await save(name.text.trim());
-                        if (Get.isDialogOpen ?? false) Get.back();
+                        final message = await save(name.text.trim());
+                        // Close this popup itself: Get.back() would only close a message that is on screen
+                        // (GetX closes an open snackbar first), and the popup kept spinning after the save.
+                        if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                        if (message != null && message.isNotEmpty) {
+                          AppSnackbar.snackbar('Saved', message, snackPosition: SnackPosition.BOTTOM);
+                        }
                       } catch (e) {
                         setState(() {
                           busy = false;
@@ -969,7 +974,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   : const Text('Create'),
             ),
             // House rule: the primary action first, Cancel second.
-            TextButton(onPressed: busy ? null : () => Get.back(), child: const Text('Cancel')),
+            TextButton(onPressed: busy ? null : () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
           ],
         ),
       ),

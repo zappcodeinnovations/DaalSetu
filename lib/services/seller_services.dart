@@ -61,6 +61,21 @@ class SellerServices {
     return response;
   }
 
+  /// Create Category, the same request as the web page: {category_name, parent_id?, city?, brand_ids?,
+  /// subcategories: [{name, children: [name]}]} - a main category (or subcategories under an existing one)
+  /// with its sub-subcategories. Answers {success, message, category_id, status, display_name}; a refusal
+  /// (e.g. "You already have "Chana Dal (NAG)" for Nagpur.") is thrown with the server's message.
+  static Future<Map<String, dynamic>> createCategoryTree(
+    Map<String, dynamic> data,
+  ) async {
+    return ApiClient.post(
+      endpoint: ApiUrls.categoryCreateTree,
+      body: data,
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+  }
+
   /// A seller corrects a rejected category and sends it for approval again.
   static Future<Map<String, dynamic>> resubmitCategory(int id) async {
     final response = await ApiClient.post(

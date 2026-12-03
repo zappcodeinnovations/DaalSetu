@@ -1,9 +1,15 @@
+import 'dart:convert';
+
 import 'package:daalsetu/modules/seller/categories/model/seller_category_model.dart';
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:daalsetu/modules/seller/products/view/add_product_view.dart';
+import 'package:daalsetu/utils/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 CategoryTreeModel _node(int id, String name, int level, {int? parentId, List<CategoryTreeModel> children = const []}) =>
     CategoryTreeModel(
@@ -105,6 +111,55 @@ void main() {
     await tester.tap(find.byKey(const Key('offer-quick-save')));
     await tester.pump();
     expect(find.text('Please enter a name.'), findsOneWidget);
+  });
+
+  /// Taps Create in the open "Create New ..." popup with the server answering [answer].
+  Future<List<http.Request>> quickSave(WidgetTester tester, Map<String, dynamic> answer, {int status = 201}) async {
+    final posts = <http.Request>[];
+    await http.runWithClient(() async {
+      await tester.tap(find.byKey(const Key('offer-quick-save')));
+      await tester.pumpAndSettle();
+    }, () => MockClient((request) async {
+          posts.add(request);
+          return http.Response(jsonEncode(answer), status, headers: {'content-type': 'application/json'});
+        }));
+    return posts;
+  }
+
+  testWidgets('+ Create New Category: the popup closes once it is saved (it used to keep spinning)', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'access_token': 'test', 'user_role': 'seller'});
+    await _open(tester);
+    await tester.tap(find.byKey(const Key('offer-category-step-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Create New Category').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('offer-quick-name')), 'Urad Dal');
+    final posts = await quickSave(tester, {'id': 12, 'category_name': 'Urad Dal', 'status': 'pending'});
+    expect(posts.single.url.path, '/api/categories/');
+    expect(find.byKey(const Key('offer-quick-create')), findsNothing);
+    expect(find.textContaining('sent for admin approval'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('+ Create New Brand: the popup closes even while a message is on screen', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'access_token': 'test', 'user_role': 'seller'});
+    await _open(tester);
+    await _choose(tester, 0, 'Toor Daal');
+    await tester.tap(find.text('No brand yet - create one'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Create New Brand').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('offer-quick-name')), 'Tata');
+    AppSnackbar.snackbar('Saved', 'Category "Urad Dal" sent for admin approval.');
+    await tester.pump();
+    expect(Get.isSnackbarOpen, isTrue);
+    final posts = await quickSave(tester, {'success': true, 'data': {'id': 7, 'brand_name': 'Tata'}});
+    expect(posts.single.url.path, '/api/brands/');
+    expect(jsonDecode(posts.single.body)['category_ids'], [1]); // the brand belongs to the chosen category
+    expect(find.byKey(const Key('offer-quick-create')), findsNothing);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('"Add Tag" is always there, even before any tag exists', (tester) async {

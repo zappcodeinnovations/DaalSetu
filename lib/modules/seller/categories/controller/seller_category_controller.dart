@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../utils/app_snackbar.dart';
+import '../../../../utils/close_dialog.dart';
 
 class SellerCategoryController extends GetxController {
   var isLoading = true.obs;
@@ -37,19 +38,76 @@ class SellerCategoryController extends GetxController {
   /// Subcategories typed together with a new main category (one box each).
   final subcategoryControllers = <TextEditingController>[].obs;
 
-  void addSubcategoryField() => subcategoryControllers.add(TextEditingController());
+  /// The sub-subcategory boxes of each subcategory, in the same order as [subcategoryControllers]
+  /// (Toor Dal > Kali Toor > Polished, Unpolished) - as on the web Create Category page.
+  final subSubcategoryControllers = <RxList<TextEditingController>>[].obs;
+
+  void addSubcategoryField() {
+    subcategoryControllers.add(TextEditingController());
+    subSubcategoryControllers.add(<TextEditingController>[].obs);
+  }
 
   void removeSubcategoryField(int index) {
     if (index < 0 || index >= subcategoryControllers.length) return;
     subcategoryControllers.removeAt(index).dispose();
+    if (index < subSubcategoryControllers.length) {
+      for (final field in subSubcategoryControllers.removeAt(index)) {
+        field.dispose();
+      }
+    }
   }
 
-  List<String> get subcategoryNames {
+  void addSubSubcategoryField(int subIndex) {
+    if (subIndex < 0 || subIndex >= subSubcategoryControllers.length) return;
+    subSubcategoryControllers[subIndex].add(TextEditingController());
+  }
+
+  void removeSubSubcategoryField(int subIndex, int index) {
+    if (subIndex < 0 || subIndex >= subSubcategoryControllers.length) return;
+    final fields = subSubcategoryControllers[subIndex];
+    if (index < 0 || index >= fields.length) return;
+    fields.removeAt(index).dispose();
+  }
+
+  /// What the form sends, as the web does: [{name, children: [..]}]. Blank boxes are left out and a name
+  /// typed twice (any case) counts once.
+  List<Map<String, dynamic>> get subcategoryTree {
     final seen = <String>{};
-    return subcategoryControllers
-        .map((c) => c.text.trim())
-        .where((name) => name.isNotEmpty && seen.add(name.toLowerCase()))
-        .toList();
+    final tree = <Map<String, dynamic>>[];
+    for (var i = 0; i < subcategoryControllers.length; i++) {
+      final name = subcategoryControllers[i].text.trim();
+      if (name.isEmpty || !seen.add(name.toLowerCase())) continue;
+      final seenKids = <String>{};
+      final kids = i < subSubcategoryControllers.length
+          ? subSubcategoryControllers[i]
+          : const <TextEditingController>[];
+      tree.add({
+        'name': name,
+        'children': kids
+            .map((field) => field.text.trim())
+            .where((kid) => kid.isNotEmpty && seenKids.add(kid.toLowerCase()))
+            .toList(),
+      });
+    }
+    return tree;
+  }
+
+  List<String> get subcategoryNames => [for (final sub in subcategoryTree) '${sub['name']}'];
+
+  /// "Add under" on Create Category: an approved category of the first two levels, shown with its path
+  /// ("Toor Dal (NAG) > Kali Toor") - the same choices as the web page.
+  List<MapEntry<int, String>> get parentOptions {
+    final options = <MapEntry<int, String>>[];
+    void walk(Iterable<CategoryTreeModel> nodes, String path, int depth) {
+      for (final node in nodes) {
+        final label = path.isEmpty ? node.displayName : '$path > ${node.displayName}';
+        if (node.status.toLowerCase() == 'active') options.add(MapEntry(node.id, label));
+        if (depth == 0) walk(node.children, label, 1);
+      }
+    }
+    walk(categoryTree, '', 0);
+    options.sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+    return options;
   }
 
   @override
@@ -149,7 +207,7 @@ class SellerCategoryController extends GetxController {
           !selectedBrandIds.contains(newId)) {
         selectedBrandIds.add(newId);
       }
-      if (Get.isDialogOpen ?? false) Get.back();
+      closeTopDialog();
       AppSnackbar.snackbar(
         "Success",
         "Brand \"$name\" is ready to use and selected for this category.",
@@ -267,7 +325,13 @@ class SellerCategoryController extends GetxController {
     for (final field in subcategoryControllers) {
       field.dispose();
     }
+    for (final fields in subSubcategoryControllers) {
+      for (final field in fields) {
+        field.dispose();
+      }
+    }
     subcategoryControllers.assignAll([TextEditingController()]);
+    subSubcategoryControllers.assignAll([<TextEditingController>[].obs]);
     selectedBrandIds.clear();
     selectedParentId.value = null;
     pickedImagePath.value = null;
@@ -303,38 +367,34 @@ class SellerCategoryController extends GetxController {
     return null;
   }
 
+  /// Create Category, as on the web: a new main category (or subcategories under an existing one, "Add under")
+  /// with its subcategories and their sub-subcategories, sent in one request. A seller's go for admin approval.
   Future<void> addRootCategory() async {
-    if (categoryNameController.text.trim().isEmpty) return;
+    final parentId = selectedParentId.value;
+    final name = categoryNameController.text.trim();
+    final subs = subcategoryTree;
+    if (parentId == null && name.isEmpty) {
+      AppSnackbar.snackbar("Validation", "Please enter the Main Category name.");
+      return;
+    }
+    if (parentId != null && subs.isEmpty) {
+      AppSnackbar.snackbar("Validation", "Please enter a subcategory to add under this category.");
+      return;
+    }
     try {
       isLoading(true);
-      final parentId = selectedParentId.value;
-      final Map<String, dynamic> result;
-      if (parentId != null) {
-        // Brand mapping lives on the parent; a sub-category uses it automatically.
-        final city = cityFor(parentId);
-        result = await SellerServices.createSubCategory(
-          parentId,
-          categoryNameController.text.trim(),
-          city: city,
-        );
-        // More subcategories under the same existing category.
-        for (final name in subcategoryNames) {
-          if (name.toLowerCase() == categoryNameController.text.trim().toLowerCase()) continue;
-          await SellerServices.createSubCategory(parentId, name, city: city);
-        }
-      } else {
-        result = await SellerServices.createCategory({
-          "category_name": categoryNameController.text.trim(),
-          "is_active": "true",
-          "brand_ids": selectedBrandIds.toList(),
-          // The main category goes for approval together with its subcategories.
-          "subcategory_names": subcategoryNames,
-          // Its city (from the company registration): the same name may exist for another city.
-          if (selectedCity.value != null) "city": selectedCity.value,
-        });
-      }
+      final city = cityFor(parentId);
+      final result = await SellerServices.createCategoryTree({
+        // Under an existing category only the subcategories are new (its brands stay as they are).
+        "category_name": parentId == null ? name : "",
+        "parent_id": parentId,
+        "subcategories": subs,
+        if (parentId == null) "brand_ids": selectedBrandIds.toList(),
+        // The city of the company registration: the same name may exist for another city or seller.
+        if (city != null) "city": city,
+      });
       final imagePath = pickedImagePath.value;
-      final newId = _createdId(result);
+      final newId = parentId == null ? int.tryParse('${result['category_id'] ?? ''}') ?? _createdId(result) : null;
       String? imageNote;
       if (imagePath != null && newId != null) {
         try {
@@ -345,13 +405,14 @@ class SellerCategoryController extends GetxController {
       }
       resetAddForm();
       await fetchAllData();
-      Get.back();
+      closeTopDialog();
+      final message = '${result['message'] ?? ''}'.trim();
       AppSnackbar.snackbar(
         "Success",
-        "${_savedMessage(result, parentId != null ? "Sub-category" : "Category")}${imageNote ?? ''}",
+        "${message.isNotEmpty ? message : _savedMessage(result, "Category")}${imageNote ?? ''}",
       );
     } catch (e) {
-      AppSnackbar.snackbar("Error", e.toString());
+      AppSnackbar.snackbar("Error", ApiClient.userFriendlyErrorMessage(e.toString().replaceFirst('Exception: ', '')));
     } finally {
       isLoading(false);
     }
@@ -382,7 +443,7 @@ class SellerCategoryController extends GetxController {
       );
       categoryNameController.clear();
       await fetchAllData();
-      Get.back();
+      closeTopDialog();
       AppSnackbar.snackbar("Success", _savedMessage(result, "Sub-category"));
     } catch (e) {
       AppSnackbar.snackbar("Error", e.toString());
@@ -401,7 +462,7 @@ class SellerCategoryController extends GetxController {
       );
       categoryNameController.clear();
       await fetchAllData();
-      Get.back();
+      closeTopDialog();
       AppSnackbar.snackbar("Success", "Category updated successfully");
     } catch (e) {
       AppSnackbar.snackbar("Error", e.toString());
@@ -437,7 +498,7 @@ class SellerCategoryController extends GetxController {
         confirmText: "DELETE ALL",
         color: Colors.red,
         onConfirm: () {
-        Get.back();
+        closeTopDialog();
         deleteCategory(id, force: true);
       },
         cancelText: "CANCEL",
