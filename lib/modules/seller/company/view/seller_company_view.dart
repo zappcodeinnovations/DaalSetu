@@ -593,13 +593,14 @@ class SellerCompanyView extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Approve company'),
         content: Text('Approve "$name"? The user can use it right away.'),
+        // The app's rule: the main action first, Cancel second.
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
           FilledButton(
             key: const Key('approve-company-confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Approve'),
           ),
+          OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
         ],
       ),
     );
@@ -695,7 +696,6 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
         },
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         FilledButton(
           key: const Key('reject-company-confirm'),
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB42318)),
@@ -709,6 +709,7 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
           },
           child: const Text('Reject company'),
         ),
+        OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
       ],
     );
   }
