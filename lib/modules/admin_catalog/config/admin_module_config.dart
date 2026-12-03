@@ -780,6 +780,12 @@ class AdminModules {
           'Location name',
           required: true,
         ),
+        // Typed by the super admin (the system no longer makes one up); users register with it.
+        const AdminFieldConfig(
+          'branch_code',
+          'Branch code (e.g. NAG001)',
+          required: true,
+        ),
         const AdminFieldConfig('state', 'State', required: true),
         const AdminFieldConfig('city', 'City', required: true),
         const AdminFieldConfig('area', 'Area', required: true),

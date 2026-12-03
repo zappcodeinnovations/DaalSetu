@@ -87,6 +87,13 @@ void main() {
     expect(fields['is_active']!.sendAsBoolean, isTrue);
   });
 
+  test('branch master: the super admin types the branch code (it is not made up any more)', () {
+    final fields = {for (final field in AdminModules.byKey('branches').fields) field.key: field};
+    expect(fields['branch_code'], isNotNull);
+    expect(fields['branch_code']!.required, isTrue);
+    expect(fields['branch_code']!.readOnly, isFalse);
+  });
+
   test('branch drawer permissions match backend access rules', () async {
     final sections = await DrawerMenuService().fetchMenu();
     final branchSection = sections.singleWhere((section) => section.sectionTitle == 'BRANCHES');
