@@ -9,6 +9,9 @@ import 'package:get/get.dart';
 import '../controller/user_controller.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/admin_common_widgets.dart';
+import 'package:daalsetu/widgets/ledger.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // USER MANAGEMENT SCREEN
@@ -23,7 +26,11 @@ class UserManagementScreen extends StatefulWidget {
 class _UserManagementScreenState extends State<UserManagementScreen> {
   late final UserController controller;
   final TextEditingController _searchCtrl = TextEditingController();
-  bool _showSearch = false;
+
+  // Solid fill that keeps white text at 4.5:1; the deeper orange is the ink on light cards.
+  static const Color _solid = Color(0xFFD14700);
+  static const Color _inkOrange = Color(0xFFB34700);
+  static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
   @override
   void initState() {
@@ -37,34 +44,17 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     super.dispose();
   }
 
-  Color _roleColor(String role) {
-    switch (role.toLowerCase()) {
-      case 'buyer':       return Colors.blue;
-      case 'seller':      return Colors.purple;
-      case 'both_sellerandbuyer': return Colors.brown;
-      case 'transporter': return Colors.teal;
-      case 'admin':
-      case 'sub_admin':   return Colors.deepOrange;
-      case 'salesman':    return Colors.indigo;
-      default:            return Colors.grey;
-    }
+  String _name(UserModel user) => user.fullName.isNotEmpty ? user.fullName : user.username;
+
+  String _kycLabel(String status) {
+    final s = status.trim().toLowerCase();
+    if (s.isEmpty) return 'KYC pending';
+    return 'KYC ${s.replaceAll('_', ' ')}';
   }
 
-  Color _kycColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'approved': return AppTheme.successGreen;
-      case 'rejected': return AppTheme.errorRed;
-      default:         return AppTheme.secondaryOrange;
-    }
-  }
-
-  IconData _kycIcon(String status) {
-    switch (status.toLowerCase()) {
-      case 'approved': return Icons.verified_rounded;
-      case 'rejected': return Icons.cancel_rounded;
-      default:         return Icons.hourglass_top_rounded;
-    }
-  }
+  int _roleCount(String role) => role == 'all'
+      ? controller.totalCount
+      : controller.users.where((u) => u.role.toLowerCase().trim() == role).length;
 
   // ═══════════════════════════════════════════════════════════════════════════
   @override
@@ -75,289 +65,177 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
   Widget _page(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-
-      // ── HeroHeader ────────────────────────────────────────────────────────
       appBar: HeroHeader(
         title: 'User Management',
-        subtitle: 'Manage platform users, roles & KYC',
         leading: Builder(
           builder: (ctx) {
-            final canPop = Navigator.of(ctx).canPop();
-            if (canPop) {
+            if (Navigator.of(ctx).canPop()) {
               return IconButton(
+                tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
                 onPressed: () => Navigator.of(ctx).maybePop(),
               );
             }
             return IconButton(
+              tooltip: 'Open menu',
               icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
               onPressed: () => AppShell.openDrawer(activeKey: 'users'),
             );
           },
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: Icon(_showSearch ? Icons.close_rounded : Icons.search_rounded, color: Colors.white),
-              onPressed: () {
-                setState(() => _showSearch = !_showSearch);
-                if (!_showSearch) {
-                  _searchCtrl.clear();
-                  controller.clearSearch();
-                }
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-              onPressed: controller.fetchUsers,
-            ),
-          ],
+        trailing: IconButton(
+          tooltip: 'Refresh',
+          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+          onPressed: controller.fetchUsers,
         ),
       ),
-
-      // ── FAB ─────────────────────────────────────────────────────────────
-      floatingActionButton: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFFE65100),
-              Color(0xFFF57C00),
-              Color(0xFFFFA000),
-            ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF57C00).withValues(alpha: 0.35),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
+        backgroundColor: _solid,
+        foregroundColor: Colors.white,
+        onPressed: () async {
+          final result = await Get.to(() => const AddUserScreen());
+          if (result == true) await controller.fetchUsers();
+        },
+        icon: const Icon(IconlyLight.add_user, size: 20),
+        label: Text('Add User', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: AdminSearchBar(
+              controller: _searchCtrl,
+              hint: 'Search by name, mobile or email',
+              onChanged: controller.setSearch,
+              onClear: controller.clearSearch,
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: () async {
-              final result = await Get.to(() => const AddUserScreen());
-              if (result == true) {
-                await controller.fetchUsers();
+          ),
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value && controller.users.isEmpty) {
+                return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
               }
-            },
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(IconlyLight.add_user, color: Colors.white, size: 20),
-                  SizedBox(width: 8),
-                  Text('Add User', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-
-      // ── Body: single Obx wrapping everything that depends on Rx ─────────
-      body: Obx(() {
-        final isLoading = controller.isLoading.value;
-
-        if (isLoading) {
-          return Center(
-            child: CircularProgressIndicator(
-                color: theme.colorScheme.primary),
-          );
-        }
-
-        final users = controller.filteredUsers;
-
-        return RefreshIndicator(
-          onRefresh: controller.fetchUsers,
-          color: theme.colorScheme.primary,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_showSearch)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Container(
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-                        width: 1.2,
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: TextField(
-                      controller: _searchCtrl,
-                      autofocus: true,
-                      style: theme.textTheme.bodyMedium,
-                      decoration: InputDecoration(
-                        hintText: 'Search by name, mobile, email…',
-                        hintStyle: theme.textTheme.bodySmall,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                      onChanged: controller.setSearch,
-                    ),
-                  ),
-                ),
-
-              // ── Stats Section ────────────────────────────────────────
-              _buildStatsSection(context),
-
-              const SizedBox(height: 12),
-
-              // ── Role Filter Chips ─────────────────────────────────────
-              _buildRoleFilters(context),
-
-              const SizedBox(height: 10),
-
-              // ── Results count ─────────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text(
-                  '${users.length} users found',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-
-              // ── User List ─────────────────────────────────────────────
-              Expanded(
-                child: users.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.people_outline_rounded,
-                              size: 60,
-                              color:
-                                  theme.iconTheme.color?.withValues(alpha: 0.3),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'No users found',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: theme.textTheme.bodySmall?.color,
-                              ),
-                            ),
-                          ],
+              final users = controller.filteredUsers;
+              final selectedRole = controller.selectedRole.value;
+              return RefreshIndicator(
+                onRefresh: controller.fetchUsers,
+                color: theme.colorScheme.primary,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(child: _summaryStrip(context)),
+                    SliverToBoxAdapter(child: _roleFilters(context, selectedRole)),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+                      sliver: SliverToBoxAdapter(
+                        child: Text(
+                          users.length == 1 ? '1 user' : '${users.length} users',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _muted(context),
+                            fontFeatures: _tabular,
+                          ),
                         ),
-                      )
-                    : ListView.builder(
-                        padding:
-                            const EdgeInsets.fromLTRB(16, 0, 16, 150),
-                        itemCount: users.length,
-                        itemBuilder: (ctx, i) =>
-                            _buildUserCard(ctx, users[i]),
                       ),
-              ),
-            ],
+                    ),
+                    if (users.isEmpty)
+                      SliverFillRemaining(hasScrollBody: false, child: _emptyState(context))
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
+                        sliver: SliverList.separated(
+                          itemCount: users.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          itemBuilder: (ctx, i) => _userCard(ctx, users[i]),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
           ),
-        );
-      }),
-    );
-  }
-
-  // ── Stats Section ──────────────────────────────────────────────────────────
-  Widget _buildStatsSection(BuildContext context) {
-    final theme = Theme.of(context);
-    final stats = [
-      _StatData('Total', controller.totalCount.toString(),
-          Icons.people_alt_rounded, theme.colorScheme.primary),
-      _StatData('Buyers', controller.buyerCount.toString(),
-          Icons.shopping_cart_outlined, Colors.blue),
-      _StatData('Sellers', controller.sellerCount.toString(),
-          Icons.storefront_outlined, Colors.purple),
-      _StatData('Transporters', controller.transporterCount.toString(),
-          Icons.local_shipping_outlined, Colors.teal),
-      _StatData('KYC ✓', controller.kycApprovedCount.toString(),
-          Icons.verified_rounded, Colors.green),
-      _StatData('Pending', controller.kycPendingCount.toString(),
-          Icons.hourglass_top_rounded, Colors.orange),
-      _StatData('Active', controller.activeCount.toString(),
-          Icons.online_prediction_rounded, Colors.teal),
-    ];
-
-    return SizedBox(
-      height: 106,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-        scrollDirection: Axis.horizontal,
-        itemCount: stats.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (ctx, i) => _statCard(ctx, stats[i]),
+        ],
       ),
     );
   }
 
-  Widget _statCard(BuildContext context, _StatData s) {
+  Color _muted(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? AppTheme.textSecondary : AppTheme.textMutedLight;
+
+  Color _ink(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? AppTheme.textPrimary : AppTheme.textPrimaryLight;
+
+  Color _rule(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? AppTheme.borderColor : const Color(0xFFE2E8F0);
+
+  // ── Figure strip: the whole register at a glance ───────────────────────────
+  Widget _summaryStrip(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final figures = [
+      ('Total', controller.totalCount),
+      ('KYC approved', controller.kycApprovedCount),
+      ('KYC pending', controller.kycPendingCount),
+      ('Active', controller.activeCount),
+    ];
     return Container(
-      width: 92,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _rule(context)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(s.icon, color: s.color, size: 18),
-          Text(
-            s.value,
-            style: TextStyle(
-              color: s.color,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-            ),
-          ),
-          Text(
-            s.label,
-            style:
-                theme.textTheme.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w600),
-          ),
-        ],
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            for (var i = 0; i < figures.length; i++) ...[
+              if (i > 0) VerticalDivider(width: 1, thickness: 1, color: _rule(context)),
+              Expanded(
+                child: Semantics(
+                  label: '${figures[i].$1}: ${figures[i].$2}',
+                  excludeSemantics: true,
+                  child: Column(
+                    children: [
+                      Text(
+                        '${figures[i].$2}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: i == 0
+                              ? (theme.brightness == Brightness.dark ? AppTheme.primaryGold : _inkOrange)
+                              : _ink(context),
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        figures[i].$1,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: _muted(context)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  // ── Role Filter Chips ──────────────────────────────────────────────────────
-  Widget _buildRoleFilters(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final selectedRole = controller.selectedRole.value;
-
+  // ── Role filter: one chip per role, with its count ─────────────────────────
+  Widget _roleFilters(BuildContext context, String selectedRole) {
     return SizedBox(
-      height: 40,
+      height: 44,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
@@ -365,273 +243,175 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (ctx, i) {
           final role = UserController.roleFilters[i];
-          final isSelected = selectedRole == role;
-
-          return GestureDetector(
-            onTap: () => controller.setRole(role),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppTheme.secondaryOrange
-                    : theme.cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isSelected
-                      ? AppTheme.secondaryOrange
-                      : (isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2)),
-                  width: isSelected ? 1.5 : 1.2,
-                ),
-              ),
-              child: Text(
-                UserController.roleLabel(role),
-                style: TextStyle(
-                  color: isSelected ? Colors.white : theme.textTheme.bodyMedium?.color,
-                  fontWeight: isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  fontSize: 12,
-                ),
-              ),
+          final selected = selectedRole == role;
+          return ChoiceChip(
+            label: Text('${UserController.roleLabel(role)}  ${_roleCount(role)}'),
+            selected: selected,
+            showCheckmark: false,
+            selectedColor: _solid,
+            shape: const StadiumBorder(),
+            labelStyle: GoogleFonts.inter(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? Colors.white : _ink(context),
+              fontFeatures: _tabular,
             ),
+            onSelected: (_) => controller.setRole(role),
           );
         },
       ),
     );
   }
 
-  // ── User Card ──────────────────────────────────────────────────────────────
-  Widget _buildUserCard(BuildContext context, UserModel user) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final roleColor = _roleColor(user.role);
-    final kycColor = _kycColor(user.kycStatus);
-
-    final initials = (user.fullName.isNotEmpty
-            ? user.fullName[0]
-            : user.username.isNotEmpty
-                ? user.username[0]
-                : '?')
-        .toUpperCase();
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+  Widget _emptyState(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.people_outline_rounded, size: 48, color: _muted(context)),
+          const SizedBox(height: 12),
+          Text(
+            'No users found',
+            style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: _ink(context)),
           ),
         ],
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => Get.toNamed('/users-details', arguments: user),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              // ── Avatar ────────────────────────────────────────────────
-              Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: roleColor.withValues(alpha: 0.15),
-                    backgroundImage: user.profileImage != null
-                        ? NetworkImage(user.profileImage!)
-                        : null,
-                    child: user.profileImage == null
-                        ? Text(
-                            initials,
-                            style: TextStyle(
-                              color: roleColor,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          )
-                        : null,
-                  ),
-                  if (user.isActive)
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: Colors.green,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: theme.cardColor, width: 2),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+    ),
+  );
 
-              const SizedBox(width: 12),
+  // ── User card: a slip with the person, their contact rows and their state ──
+  Widget _userCard(BuildContext context, UserModel user) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final name = _name(user);
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final email = (user.email ?? '').trim();
+    final mobile = user.mobile.trim();
 
-              // ── Info ──────────────────────────────────────────────────
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      key: Key('user-card-${user.id}'),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _rule(context)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Get.toNamed('/users-details', arguments: user),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      user.fullName.isNotEmpty
-                          ? user.fullName
-                          : user.username,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: AppTheme.primaryGold.withValues(alpha: isDark ? 0.22 : 0.18),
+                      backgroundImage: user.profileImage != null ? NetworkImage(user.profileImage!) : null,
+                      child: user.profileImage == null
+                          ? Text(
+                              initial,
+                              style: GoogleFonts.poppins(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? AppTheme.primaryGold : _inkOrange,
+                              ),
+                            )
+                          : null,
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        Icon(Icons.phone_outlined,
-                            size: 12,
-                            color: theme.textTheme.bodySmall?.color),
-                        const SizedBox(width: 4),
-                        Text(user.mobile,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(fontSize: 12)),
-                      ],
-                    ),
-                    if ((user.email ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Row(children: [
-                        Icon(Icons.email_outlined,
-                            size: 12,
-                            color: theme.textTheme.bodySmall?.color),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            user.email!,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(fontSize: 11),
-                            maxLines: 1,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              height: 1.25,
+                              fontWeight: FontWeight.w700,
+                              color: _ink(context),
+                            ),
                           ),
-                        ),
-                      ]),
-                    ],
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      _badge(user.role.toUpperCase(), roleColor),
-                      const SizedBox(width: 6),
-                      _badge(
-                        user.kycStatus.toUpperCase(),
-                        kycColor,
-                        icon: _kycIcon(user.kycStatus),
+                          const SizedBox(height: 2),
+                          Text(
+                            UserController.roleLabel(user.role),
+                            style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _muted(context)),
+                          ),
+                        ],
                       ),
-                    ]),
+                    ),
+                    _actionsMenu(context, user),
                   ],
                 ),
-              ),
-
-              // ── 3-dot menu ────────────────────────────────────────────
-              PopupMenuButton<String>(
-                icon: Icon(
-                  Icons.more_vert_rounded,
-                  color: theme.iconTheme.color?.withValues(alpha: 0.6),
-                  size: 20,
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (mobile.isNotEmpty || email.isNotEmpty) ...[
+                        const LedgerRule(),
+                        if (mobile.isNotEmpty) LedgerRow('Mobile', mobile),
+                        if (email.isNotEmpty) LedgerRow('Email', email),
+                      ],
+                      const LedgerRule(),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          StatusPill(_kycLabel(user.kycStatus), tone: statusTone(user.kycStatus)),
+                          StatusPill(
+                            user.isActive ? 'Active' : 'Inactive',
+                            tone: user.isActive ? StatusTone.good : StatusTone.quiet,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-                onSelected: (val) => _handleAction(val, user),
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: 'view',
-                    child: Row(children: [
-                      Icon(Icons.visibility_outlined, size: 18),
-                      SizedBox(width: 10),
-                      Text('View Details'),
-                    ]),
-                  ),
-                  const PopupMenuItem(
-                    key: Key('user-menu-edit'),
-                    value: 'edit',
-                    child: Row(children: [
-                      Icon(Icons.edit_outlined, size: 18, color: Colors.orange),
-                      SizedBox(width: 10),
-                      Text('Edit User'),
-                    ]),
-                  ),
-                  const PopupMenuItem(
-                    value: 'activate',
-                    child: Row(children: [
-                      Icon(Icons.check_circle_outline,
-                          size: 18, color: Colors.green),
-                      SizedBox(width: 10),
-                      Text('Activate'),
-                    ]),
-                  ),
-                  const PopupMenuItem(
-                    value: 'deactivate',
-                    child: Row(children: [
-                      Icon(Icons.block_rounded,
-                          size: 18, color: Colors.orange),
-                      SizedBox(width: 10),
-                      Text('Deactivate'),
-                    ]),
-                  ),
-                  const PopupMenuDivider(),
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Row(children: [
-                      Icon(Icons.delete_outline_rounded,
-                          size: 18, color: Colors.red),
-                      SizedBox(width: 10),
-                      Text('Delete User',
-                          style: TextStyle(color: Colors.red)),
-                    ]),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _badge(String text, Color color, {IconData? icon}) =>
-      Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 10, color: color),
-              const SizedBox(width: 3),
-            ],
-            Text(
-              text,
-              style: TextStyle(
-                color: color,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ],
-        ),
-      );
+  Widget _actionsMenu(BuildContext context, UserModel user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final danger = isDark ? const Color(0xFFEF9A9A) : const Color(0xFFB71C1C);
+    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color, Key? key}) =>
+        PopupMenuItem<String>(
+          key: key,
+          value: value,
+          child: Row(children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 10),
+            Text(label, style: color == danger ? TextStyle(color: danger) : null),
+          ]),
+        );
+    return PopupMenuButton<String>(
+      tooltip: 'Actions for ${_name(user)}',
+      icon: Icon(Icons.more_vert_rounded, color: _muted(context), size: 22),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      onSelected: (val) => _handleAction(val, user),
+      itemBuilder: (_) => [
+        item('view', Icons.visibility_outlined, 'View Details'),
+        item('edit', Icons.edit_outlined, 'Edit User', key: const Key('user-menu-edit')),
+        item('activate', Icons.check_circle_outline, 'Activate', color: AppTheme.successGreen),
+        item('deactivate', Icons.block_rounded, 'Deactivate', color: AppTheme.secondaryOrange),
+        const PopupMenuDivider(),
+        item('delete', Icons.delete_outline_rounded, 'Delete User', color: danger),
+      ],
+    );
+  }
 
   void _handleAction(String action, UserModel user) {
     switch (action) {
@@ -681,6 +461,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         ),
         actions: [
           ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: _solid, foregroundColor: Colors.white),
             onPressed: () {
               Get.back();
               controller.updateUserStatus(
@@ -709,7 +490,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppTheme.errorRed,
               foregroundColor: Colors.white,
             ),
             onPressed: () {
@@ -732,13 +513,4 @@ class UserScreen extends StatelessWidget {
   const UserScreen({super.key});
   @override
   Widget build(BuildContext context) => const UserManagementScreen();
-}
-
-// ── Stat data helper ──────────────────────────────────────────────────────────
-class _StatData {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  const _StatData(this.label, this.value, this.icon, this.color);
 }

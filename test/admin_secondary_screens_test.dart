@@ -33,7 +33,7 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('UserManagementScreen renders HeroHeader, KPI summary pods and Add User FAB', (tester) async {
+  testWidgets('UserManagementScreen renders HeroHeader, figure strip, role chips and Add User button', (tester) async {
     tester.view.physicalSize = const Size(450, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -50,14 +50,14 @@ void main() {
     // Verify HeroHeader
     expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.text('User Management'), findsOneWidget);
-    expect(find.text('Manage platform users, roles & KYC'), findsOneWidget);
 
-    // Verify KPI summary labels
+    // Figure strip and the role chips with their counts
     expect(find.text('Total'), findsOneWidget);
-    expect(find.text('Buyers'), findsOneWidget);
-    expect(find.text('Sellers'), findsOneWidget);
+    expect(find.text('KYC approved'), findsOneWidget);
+    expect(find.text('Buyer  0'), findsOneWidget);
+    expect(find.text('Seller  0'), findsOneWidget);
 
-    // Verify Add User gradient FAB
+    // Verify Add User button
     expect(find.text('Add User'), findsOneWidget);
     expect(find.byIcon(IconlyLight.add_user), findsOneWidget);
   });
