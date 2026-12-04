@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:daalsetu/utils/live_refresh.dart';
 import '../model/buyer_offer_model.dart';
 import '../../../../services/buyer_services.dart';
 import '../../../../services/product_services.dart';
@@ -52,22 +51,12 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
 
   BuyerOffersController({required this.offerType});
 
-  Timer? _liveTimer;
-
   @override
   void onInit() {
     super.onInit();
     // Live updates: reload quietly when the server says this data changed.
     refreshOnRealtime({RealtimeSocket.negotiationUpdated, RealtimeSocket.offerCreated, RealtimeSocket.offerUpdated, RealtimeSocket.notificationCreated}, () => fetchOffers(silent: true));
     fetchOffers();
-    // Keep interest counts (heart badge) live without a manual refresh.
-    _liveTimer = startLiveRefresh(() => fetchOffers(silent: true));
-  }
-
-  @override
-  void onClose() {
-    _liveTimer?.cancel();
-    super.onClose();
   }
 
   void searchOffers(String query) {
@@ -158,7 +147,9 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
           .toList();
       if (isClosed) return;
       isError(false);
-      allOffersList.assignAll(mapped);
+      // A visible reload looks again for photos that were missing before.
+      if (!silent) _imageByProduct.removeWhere((_, url) => url.isEmpty);
+      allOffersList.assignAll(mapped.map(_withKnownImage));
       for (final o in mapped) {
         if (o.hasSubmittedOffer) {
           final pId = o.productId ?? o.id;
@@ -169,7 +160,8 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
       }
       _applyFilter();
       _enrichMissingImages();
-      _syncSubmittedInterests();
+      // The quiet refreshes keep what is known; sending an offer adds to it itself.
+      if (!silent) _syncSubmittedInterests();
     } catch (e) {
       if (silent || isClosed) return;
       isError(true);
@@ -202,6 +194,16 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     } catch (_) {}
   }
 
+  /// Photo address by product id, '' when the product has none: each product is asked about once, not on
+  /// every refresh of every list.
+  static final Map<int, String> _imageByProduct = {};
+
+  BuyerOfferModel _withKnownImage(BuyerOfferModel offer) {
+    if ((offer.imageUrl ?? '').trim().isNotEmpty || offer.isRfq) return offer;
+    final known = _imageByProduct[offer.productId] ?? '';
+    return known.isEmpty ? offer : offer.copyWith(imageUrl: known);
+  }
+
   Future<void> _enrichMissingImages() async {
     try {
       final needsImage = allOffersList.where(
@@ -214,7 +216,8 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
       // Only real seller offers: buyer requirements (RFQs) and interest rows have
       // ids that are not product ids (/api/products/<id>/ "No Product matches").
       final remaining = allOffersList.where(
-        (o) => (o.imageUrl == null || o.imageUrl!.trim().isEmpty) && !o.isRfq && o.productId != null,
+        (o) => (o.imageUrl == null || o.imageUrl!.trim().isEmpty) && !o.isRfq && o.productId != null &&
+            !_imageByProduct.containsKey(o.productId),
       ).take(10).toList();
 
       for (final offer in remaining) {
@@ -224,9 +227,10 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
           try {
             final detail = await ProductService.getProductDetail(pId, silent: true);
             if (isClosed) return;
+            final firstUrl = detail.images.isEmpty ? '' : detail.images.first.imageUrl.trim();
+            _imageByProduct[pId] = firstUrl;
             if (detail.images.isNotEmpty) {
-              final firstUrl = detail.images.first.imageUrl;
-              if (firstUrl.trim().isNotEmpty) {
+              if (firstUrl.isNotEmpty) {
                 final idx = allOffersList.indexWhere((o) => !o.isRfq && o.productId == pId);
                 if (idx != -1) {
                   allOffersList[idx] = allOffersList[idx].copyWith(imageUrl: firstUrl);

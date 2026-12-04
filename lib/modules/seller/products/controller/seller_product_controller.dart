@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'dart:async';
-import 'package:daalsetu/utils/live_refresh.dart';
 import '../../categories/model/seller_category_model.dart';
 import '../../company/model/seller_company_model.dart';
 import '../../branches/model/seller_branch_model.dart';
@@ -349,11 +348,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     fetchProducts();
     fetchSupportData();
     dateDefaults.load();
-    // Keep interest counts (heart badge) live without a manual refresh.
-    _liveTimer = startLiveRefresh(() => fetchProducts(silent: true));
   }
-
-  Timer? _liveTimer;
 
   bool _fetchInProgress = false;
 
@@ -914,7 +909,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   @override
   void onClose() {
-    _liveTimer?.cancel();
     for (final c in [
       descController,
       amountController,

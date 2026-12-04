@@ -21,6 +21,7 @@ import 'buyer_my_interests_view.dart';
 import 'buyer_request_management_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/lazy_indexed_stack.dart';
 
 /// Opens the buyer's Submit Offer dialog for a seller offer. Used by the offer
 /// detail page (MoM 7) from every buyer screen that opens it.
@@ -369,6 +370,10 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
                       setState(() {
                         _selectedSubTab = index;
                       });
+                      // A list opened for the first time gets what is already typed in the search box.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) _onSearchChanged(_searchController.text);
+                      });
                     },
                     borderRadius: BorderRadius.circular(10),
                     child: AnimatedContainer(
@@ -414,13 +419,10 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
 
         // Offers list matching the selected sub-tab
         Expanded(
-          child: IndexedStack(
+          child: LazyIndexedStack(
             index: _selectedSubTab,
-            children: [
-              _OfferList(offerType: 'all', showSearchBar: false),
-              _OfferList(offerType: 'today', showSearchBar: false),
-              _OfferList(offerType: 'pending', showSearchBar: false),
-              _OfferList(offerType: 'previous', showSearchBar: false),
+            builders: [
+              for (final type in _subTabTypes) () => _OfferList(offerType: type, showSearchBar: false),
             ],
           ),
         ),
@@ -441,8 +443,6 @@ class _OfferList extends StatelessWidget {
 
   /// What an empty list (not a search without matches) shows instead of "No Offers Found".
   final WidgetBuilder? emptyBuilder;
-
-  static const _tabTypes = ['all', 'today', 'pending', 'previous'];
 
   BuyerOffersController _controller() => Get.isRegistered<BuyerOffersController>(tag: offerType)
       ? Get.find<BuyerOffersController>(tag: offerType)
@@ -487,7 +487,6 @@ class _OfferList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
     onRefresh: () => Get.find<BuyerOffersController>(tag: offerType).fetchOffers(silent: true),
-    tabIndex: _tabTypes.contains(offerType) ? _tabTypes.indexOf(offerType) : null,
     child: _buildPageContent(context),
   );
 

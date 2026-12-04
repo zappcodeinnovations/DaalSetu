@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../widgets/lazy_indexed_stack.dart';
 import '../../seller/dashboard/view/seller_dashboard_view.dart';
 import '../../seller/products/view/seller_product_view.dart';
 import '../../seller/contracts/view/seller_contracts_view.dart';
@@ -31,21 +32,21 @@ class MainNavigationScreen extends StatelessWidget {
 
   final BottomNavController navController = Get.put(BottomNavController());
 
-  List<Widget> _getPages(String role) {
+  List<Widget Function()> _getPages(String role) {
     // "both_sellerandbuyer" users get the seller app instead of falling through to admin tabs.
     if (role == 'seller' || role == 'both_sellerandbuyer') {
       return [
-        SellerDashboardView(),
-        const SellerProductView(),
-        const SellerContractsView(),
+        () => SellerDashboardView(),
+        () => const SellerProductView(),
+        () => const SellerContractsView(),
       ];
     }
     if (role == 'transporter') {
       return [
-        TransporterDashboardView(),
-        const TransporterBiddingView(),
-        TransporterDriversView(),
-        const TransporterVehiclesView(),
+        () => TransporterDashboardView(),
+        () => const TransporterBiddingView(),
+        () => TransporterDriversView(),
+        () => const TransporterVehiclesView(),
       ];
     }
     if (role == 'buyer' ||
@@ -53,19 +54,19 @@ class MainNavigationScreen extends StatelessWidget {
         role == 'buyer_seller' ||
         role == 'both') {
       return [
-        BuyerDashboardView(),
-        const BuyerOffersView(),
-        const BuyerDeliveryChallanView(),
-        const BuyerBranchView(),
+        () => BuyerDashboardView(),
+        () => const BuyerOffersView(),
+        () => const BuyerDeliveryChallanView(),
+        () => const BuyerBranchView(),
       ];
     }
     if (role == 'admin' || role == 'super_admin' || role == 'sub_admin') {
       return [
-        AdminDashboardScreen(),
-        ContractsScreen(),
-        KycUsersScreen(),
-        ProductScreen(),
-        SettingsScreen(),
+        () => AdminDashboardScreen(),
+        () => ContractsScreen(),
+        () => KycUsersScreen(),
+        () => ProductScreen(),
+        () => SettingsScreen(),
       ];
     }
     // If role is uninitialized or invalid, redirect to login rather than falling into admin
@@ -73,11 +74,11 @@ class MainNavigationScreen extends StatelessWidget {
       Get.offAllNamed(AppRoutes.login);
     });
     return [
-      const Scaffold(body: Center(child: CircularProgressIndicator())),
-      const SizedBox.shrink(),
-      const SizedBox.shrink(),
-      const SizedBox.shrink(),
-      const SizedBox.shrink(),
+      () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      () => const SizedBox.shrink(),
+      () => const SizedBox.shrink(),
+      () => const SizedBox.shrink(),
+      () => const SizedBox.shrink(),
     ];
   }
 
@@ -104,16 +105,9 @@ class MainNavigationScreen extends StatelessWidget {
           color: Theme.of(context).scaffoldBackgroundColor,
           child: _withBranchGate(
             navController.userRole.value,
-            IndexedStack(
+            LazyIndexedStack(
               index: navController.selectedIndex.value,
-              children: _getPages(navController.userRole.value)
-                  .asMap()
-                  .entries
-                  .map((entry) => TickerMode(
-                        enabled: entry.key == navController.selectedIndex.value,
-                        child: entry.value,
-                      ))
-                  .toList(),
+              builders: _getPages(navController.userRole.value),
             ),
           ),
         ),
