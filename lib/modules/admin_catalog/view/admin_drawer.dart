@@ -335,86 +335,84 @@ class AdminDrawer extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
       children: [
-        // ── Overview ───────────────────────────────────────────
-        _buyerSectionHeader(context, 'OVERVIEW', Icons.home_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'dashboard',
-              title: 'Dashboard',
-              icon: Icons.dashboard_outlined,
-              iconColor: const Color(0xFFD97706),
-              iconBgColor: const Color(0xFFFEF3C7),
-              onTap: _goToDashboard,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        // ── Dynamic Admin Sections ─────────────────────────────
+        // Same order as the web sidebar: the top items (Dashboard first) without a title, then the sections;
+        // Downloads, Settings and Logout close the SETTINGS section.
         for (var section in controller.menuSections)
-          _buildSection(context, section, controller),
-
-        // ── Files & System ─────────────────────────────────────
-        _buyerSectionHeader(context, 'FILES & SYSTEM', Icons.settings_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'downloads',
-              title: 'Downloads',
-              icon: Icons.download_rounded,
-              iconColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFFCBD5E1)
-                  : const Color(0xFF475569),
-              iconBgColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF334155)
-                  : const Color(0xFFF1F5F9),
-              onTap: () => Get.toNamed(AppRoutes.downloads),
+          if (section.sectionTitle.isEmpty)
+            _buyerCardGroup(
+              context,
+              children: [
+                _buyerMenuItem(
+                  context: context,
+                  key: 'dashboard',
+                  title: 'Dashboard',
+                  icon: Icons.dashboard_outlined,
+                  iconColor: const Color(0xFFD97706),
+                  iconBgColor: const Color(0xFFFEF3C7),
+                  onTap: _goToDashboard,
+                ),
+                for (final item in section.items.where((item) => item.isVisibleFor(controller.userRole.value))) ...[
+                  _buyerDivider(context),
+                  _adminMenuItemWidget(context, item, controller),
+                ],
+              ],
+            )
+          else
+            _buildSection(
+              context,
+              section,
+              controller,
+              trailing: section.sectionTitle == 'SETTINGS' ? _adminAccountItems(context) : const [],
             ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'settings',
-              title: 'Settings',
-              icon: Icons.settings_outlined,
-              iconColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFFCBD5E1)
-                  : const Color(0xFF6366F1),
-              iconBgColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF334155)
-                  : const Color(0xFFEEF2FF),
-              onTap: () => Get.to(() => SettingsScreen()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'logout',
-              title: 'Log Out',
-              icon: Icons.logout_rounded,
-              iconColor: const Color(0xFFDC2626),
-              iconBgColor: const Color(0xFFFEF2F2),
-              onTap: _logout,
-            ),
-          ],
-        ),
       ],
     );
+  }
+
+  /// Downloads, Settings and Logout: the end of an admin's SETTINGS section.
+  List<Widget> _adminAccountItems(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return [
+      _buyerMenuItem(
+        context: context,
+        key: 'downloads',
+        title: 'Downloads',
+        icon: Icons.download_rounded,
+        iconColor: dark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+        iconBgColor: dark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
+        onTap: () => Get.toNamed(AppRoutes.downloads),
+      ),
+      _buyerMenuItem(
+        context: context,
+        key: 'settings',
+        title: 'Settings',
+        icon: Icons.settings_outlined,
+        iconColor: dark ? const Color(0xFFCBD5E1) : const Color(0xFF6366F1),
+        iconBgColor: dark ? const Color(0xFF334155) : const Color(0xFFEEF2FF),
+        onTap: () => Get.to(() => SettingsScreen()),
+      ),
+      _buyerMenuItem(
+        context: context,
+        key: 'logout',
+        title: 'Logout',
+        icon: Icons.logout_rounded,
+        iconColor: const Color(0xFFDC2626),
+        iconBgColor: const Color(0xFFFEF2F2),
+        onTap: _logout,
+      ),
+    ];
   }
 
   Widget _buildSection(
     BuildContext context,
     DrawerMenuSection section,
-    admin.DrawerController controller,
-  ) {
+    admin.DrawerController controller, {
+    List<Widget> trailing = const [],
+  }) {
     final visibleItems = section.items
         .where((item) => item.isVisibleFor(controller.userRole.value))
         .toList();
 
-    if (visibleItems.isEmpty) return const SizedBox.shrink();
+    if (visibleItems.isEmpty && trailing.isEmpty) return const SizedBox.shrink();
 
     final isMasters = section.sectionTitle == 'MASTERS';
     final isOffers = section.sectionTitle == 'OFFER';
@@ -489,6 +487,10 @@ class AdminDrawer extends StatelessWidget {
                 if (i > 0) _buyerDivider(context),
                 _adminMenuItemWidget(context, visibleItems[i], controller),
               ],
+              for (final item in trailing) ...[
+                if (visibleItems.isNotEmpty || item != trailing.first) _buyerDivider(context),
+                item,
+              ],
             ],
           ),
           secondChild: const SizedBox(width: double.infinity),
@@ -516,248 +518,190 @@ class AdminDrawer extends StatelessWidget {
   }
 
   // ── BUYER MENU ─────────────────────────────────────────────────────────────
-  Widget _buildBuyerMenu(
-      BuildContext context, admin.DrawerController controller) {
+  // ── ROLE MENUS (buyer / seller / transporter) ─────────────────────────────
+  // Same names and the same order as the web sidebar: the top items, then Masters, Offer, Branches,
+  // Deals (Shipment for a transporter) and Settings. Items only the app has sit at the end of their group.
+
+  _MenuEntry _dashboardEntry() => const _MenuEntry(
+        'dashboard', 'Dashboard', Icons.dashboard_outlined, Color(0xFFD97706), Color(0xFFFEF3C7), _goToDashboard);
+
+  _MenuEntry _analyticsEntry(String key) => _MenuEntry(key, 'My Analytic Dashboard', Icons.insights_outlined,
+      const Color(0xFFE11D48), const Color(0xFFFFF1F2), () => Get.toNamed(AppRoutes.myAnalytics));
+
+  _MenuEntry _notificationsEntry(String route) => _MenuEntry('notifications', 'Notifications',
+      Icons.notifications_none_rounded, const Color(0xFFEA580C), const Color(0xFFFFF7ED), () => Get.toNamed(route));
+
+  _MenuEntry _kycEntry() => _MenuEntry('my_kyc', 'My KYC', Icons.badge_outlined, const Color(0xFF059669),
+      const Color(0xFFECFDF5), () => Get.to(() => const MyKycView()));
+
+  _MenuEntry _branchesEntry(VoidCallback open) => _MenuEntry('branches', 'My Branches',
+      Icons.store_mall_directory_outlined, const Color(0xFF0D9488), const Color(0xFFCCFBF1), open);
+
+  List<_MenuEntry> _settingsEntries(BuildContext context, admin.DrawerController controller, {String? switchTo}) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return [
+      _MenuEntry('downloads', 'Downloads', Icons.folder_open_outlined, const Color(0xFF0284C7),
+          const Color(0xFFF0F9FF), () => Get.toNamed(AppRoutes.downloads)),
+      _MenuEntry(
+        'settings',
+        'Settings',
+        Icons.settings_outlined,
+        dark ? const Color(0xFFCBD5E1) : const Color(0xFF6366F1),
+        dark ? const Color(0xFF334155) : const Color(0xFFEEF2FF),
+        () => Get.to(() => SettingsScreen()),
+      ),
+      if (switchTo != null && controller.isCombinedAccount.value)
+        _MenuEntry('switch_panel', 'Switch to ${switchTo == 'buyer' ? 'Buyer' : 'Seller'} panel',
+            Icons.swap_horiz_rounded, const Color(0xFFEA580C), const Color(0xFFFFF7ED),
+            () => switchPanelFromMenu(switchTo)),
+      _MenuEntry('logout', 'Logout', Icons.logout_rounded, const Color(0xFFDC2626), const Color(0xFFFEF2F2), _logout),
+    ];
+  }
+
+  /// The groups one after the other; a group without a title is the top of the menu.
+  Widget _roleMenu(BuildContext context, List<_MenuGroup> groups) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
       children: [
-        // ── 1. Overview & Business ──────────────────────────────
-        _buyerSectionHeader(
-            context, 'OVERVIEW & BUSINESS', Icons.business_center_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'dashboard',
-              title: 'Dashboard',
-              icon: Icons.dashboard_outlined,
-              iconColor: const Color(0xFFD97706),
-              iconBgColor: const Color(0xFFFEF3C7),
-              onTap: _goToDashboard,
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'categories',
-              title: 'My Categories',
-              icon: Icons.category_outlined,
-              iconColor: const Color(0xFF0891B2),
-              iconBgColor: const Color(0xFFECFEFF),
-              onTap: () => Get.to(() => const CategoryPageView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'my_kyc',
-              title: 'My KYC',
-              icon: Icons.badge_outlined,
-              iconColor: const Color(0xFF059669),
-              iconBgColor: const Color(0xFFECFDF5),
-              onTap: () => Get.to(() => const MyKycView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'registered_company',
-              title: 'Registered Company',
-              icon: Icons.apartment_rounded,
-              iconColor: const Color(0xFF4F46E5),
-              iconBgColor: const Color(0xFFEEF2FF),
-              onTap: () => Get.to(() => const SellerCompanyView()),
-            ),
-            if (controller.isCombinedAccount.value) ...[
-              _buyerDivider(context),
-              _buyerMenuItem(
-                context: context,
-                key: 'switch_panel',
-                title: 'Switch to Seller panel',
-                icon: Icons.swap_horiz_rounded,
-                iconColor: const Color(0xFFEA580C),
-                iconBgColor: const Color(0xFFFFF7ED),
-                onTap: () => switchPanelFromMenu('seller'),
-              ),
-            ],
-          ],
-        ),
-
-        // ── 2. Offers & Requirements ────────────────────────────
-        _buyerSectionHeader(
-            context, 'OFFERS & REQUIREMENTS', Icons.storefront_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-                    _buyerMenuItem(
-                      context: context,
-                      key: 'offers',
-                      title: 'Browse Offers',
-                      icon: Icons.local_offer_outlined,
-                      iconColor: const Color(0xFFEA580C),
-                      iconBgColor: const Color(0xFFFFF7ED),
-                      onTap: () =>
-                          Get.to(() => const BuyerOffersView(initialIndex: 0)),
-                    ),
-                    _buyerDivider(context),
-                    _buyerMenuItem(
-                      context: context,
-                      key: 'today_offers',
-                      title: "Today's Offers",
-                      icon: Icons.today_outlined,
-                      iconColor: const Color(0xFFD97706),
-                      iconBgColor: const Color(0xFFFEF3C7),
-                      onTap: () => Get.to(() => const BuyerTodayOffersView()),
-                    ),
-                    _buyerDivider(context),
-                    _buyerMenuItem(
-                      context: context,
-                      key: 'my_interests',
-                      title: 'My Interests',
-                      icon: Icons.favorite_border_rounded,
-                      iconColor: const Color(0xFFE11D48),
-                      iconBgColor: const Color(0xFFFFF1F2),
-                      onTap: () => Get.to(() => const BuyerMyInterestsView()),
-                    ),
-                    _buyerDivider(context),
-                    _buyerMenuItem(
-                      context: context,
-                      key: 'buyer_requirements',
-                      title: 'My Requirements',
-                      icon: Icons.assignment_outlined,
-                      iconColor: const Color(0xFF4F46E5),
-                      iconBgColor: const Color(0xFFEEF2FF),
-                      onTap: () => Get.to(() => const BuyerRequestManagementView(
-                            mode: BuyerRequestMode.requirements,
-                            wrapInScaffold: true,
-                          )),
-                    ),
-          ],
-        ),
-
-        // ── 3. Deals & Logistics ────────────────────────────────
-        _buyerSectionHeader(
-            context, 'DEALS & LOGISTICS', Icons.local_shipping_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'deals',
-              title: 'Deals',
-              icon: Icons.handshake_outlined,
-              iconColor: const Color(0xFF059669),
-              iconBgColor: const Color(0xFFECFDF5),
-              onTap: () => Get.to(() => const ContractsScreen()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'delivery_challans',
-              title: 'Delivery Challans',
-              icon: Icons.local_shipping_outlined,
-              iconColor: const Color(0xFF2563EB),
-              iconBgColor: const Color(0xFFEFF6FF),
-              onTap: () => Get.to(() => const BuyerDeliveryChallanView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'consignments',
-              title: 'Consignments',
-              icon: Icons.inventory_2_outlined,
-              iconColor: const Color(0xFF0D9488),
-              iconBgColor: const Color(0xFFF0FDFA),
-              onTap: () => Get.to(() => const BuyerConsignmentView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'branches',
-              title: 'Branches',
-              icon: Icons.store_mall_directory_outlined,
-              iconColor: const Color(0xFF7C3AED),
-              iconBgColor: const Color(0xFFF5F3FF),
-              onTap: () => Get.to(() => const BuyerBranchView()),
+        for (final group in groups)
+          if (group.entries.isNotEmpty) ...[
+            if (group.title.isNotEmpty) _buyerSectionHeader(context, group.title, group.icon),
+            _buyerCardGroup(
+              context,
+              children: [
+                for (int i = 0; i < group.entries.length; i++) ...[
+                  if (i > 0) _buyerDivider(context),
+                  _buyerMenuItem(
+                    context: context,
+                    key: group.entries[i].key,
+                    title: group.entries[i].title,
+                    icon: group.entries[i].icon,
+                    iconColor: group.entries[i].color,
+                    iconBgColor: group.entries[i].background,
+                    onTap: group.entries[i].onTap,
+                  ),
+                ],
+              ],
             ),
           ],
-        ),
-
-        // ── 4. Insights & Files ─────────────────────────────────
-        _buyerSectionHeader(
-            context, 'INSIGHTS & FILES', Icons.insights_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'my_analytics',
-              title: 'My Analytics',
-              icon: Icons.insights_outlined,
-              iconColor: const Color(0xFFE11D48),
-              iconBgColor: const Color(0xFFFFF1F2),
-              onTap: () => Get.toNamed(AppRoutes.myAnalytics),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'downloads',
-              title: 'Downloads',
-              icon: Icons.folder_open_outlined,
-              iconColor: const Color(0xFF0284C7),
-              iconBgColor: const Color(0xFFF0F9FF),
-              onTap: () => Get.toNamed(AppRoutes.downloads),
-            ),
-          ],
-        ),
-
-        // ── 5. Preferences & Account ─────────────────────────────
-        _buyerSectionHeader(
-            context, 'PREFERENCES & ACCOUNT', Icons.tune_rounded),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'settings',
-              title: 'Settings',
-              icon: Icons.settings_outlined,
-              iconColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFFCBD5E1)
-                  : const Color(0xFF6366F1),
-              iconBgColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF334155)
-                  : const Color(0xFFEEF2FF),
-              onTap: () => Get.to(() => SettingsScreen()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'logout',
-              title: 'Log Out',
-              icon: Icons.logout_rounded,
-              iconColor: const Color(0xFFDC2626),
-              iconBgColor: const Color(0xFFFEF2F2),
-              onTap: _logout,
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 10),
-        Center(
-          child: Text(
-            'DaalSetu • Pulse Trading Platform',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.color
-                  ?.withValues(alpha: 0.6),
-            ),
-          ),
-        ),
       ],
     );
+  }
+
+  Widget _buildBuyerMenu(BuildContext context, admin.DrawerController controller) {
+    return _roleMenu(context, [
+      _MenuGroup('', Icons.home_outlined, [
+        _dashboardEntry(),
+        _analyticsEntry('my_analytics'),
+        _MenuEntry('categories', 'My Categories', Icons.category_outlined, const Color(0xFF0891B2),
+            const Color(0xFFECFEFF), () => Get.to(() => const CategoryPageView())),
+        _notificationsEntry(AppRoutes.sellerNotifications),
+        _kycEntry(),
+        _MenuEntry('registered_company', 'Registered Company', Icons.apartment_rounded, const Color(0xFF4F46E5),
+            const Color(0xFFEEF2FF), () => Get.to(() => const SellerCompanyView())),
+      ]),
+      _MenuGroup('OFFER', Icons.storefront_outlined, [
+        _MenuEntry('offers', 'Seller Products', Icons.local_offer_outlined, const Color(0xFFEA580C),
+            const Color(0xFFFFF7ED), () => Get.to(() => const BuyerOffersView(initialIndex: 0))),
+        _MenuEntry('my_interests', 'My Interests', Icons.favorite_border_rounded, const Color(0xFFE11D48),
+            const Color(0xFFFFF1F2), () => Get.to(() => const BuyerMyInterestsView())),
+        _MenuEntry(
+          'buyer_requirements',
+          'My Requirements',
+          Icons.assignment_outlined,
+          const Color(0xFF4F46E5),
+          const Color(0xFFEEF2FF),
+          () => Get.to(() => const BuyerRequestManagementView(mode: BuyerRequestMode.requirements, wrapInScaffold: true)),
+        ),
+        _MenuEntry('today_offers', "Today's Offers", Icons.today_outlined, const Color(0xFFD97706),
+            const Color(0xFFFEF3C7), () => Get.to(() => const BuyerTodayOffersView())),
+      ]),
+      _MenuGroup('BRANCHES', Icons.store_mall_directory_outlined, [
+        _branchesEntry(() => Get.to(() => const BuyerBranchView())),
+      ]),
+      _MenuGroup('DEALS', Icons.handshake_outlined, [
+        _MenuEntry('deals', 'Contracts', Icons.handshake_outlined, const Color(0xFF059669), const Color(0xFFECFDF5),
+            () => Get.to(() => const ContractsScreen())),
+        _MenuEntry('consignments', 'Consignment Management', Icons.inventory_2_outlined, const Color(0xFF0D9488),
+            const Color(0xFFF0FDFA), () => Get.to(() => const BuyerConsignmentView())),
+        _MenuEntry('delivery_challans', 'Delivery Challans', Icons.local_shipping_outlined, const Color(0xFF2563EB),
+            const Color(0xFFEFF6FF), () => Get.to(() => const BuyerDeliveryChallanView())),
+      ]),
+      _MenuGroup('SETTINGS', Icons.tune_rounded, _settingsEntries(context, controller, switchTo: 'seller')),
+    ]);
+  }
+
+  Widget _buildSellerMenu(BuildContext context, admin.DrawerController controller) {
+    return _roleMenu(context, [
+      _MenuGroup('', Icons.home_outlined, [
+        _dashboardEntry(),
+        _analyticsEntry('analytics'),
+        _notificationsEntry(AppRoutes.sellerNotifications),
+        _kycEntry(),
+        _MenuEntry('company', 'Registered Company', Icons.apartment_rounded, const Color(0xFF4F46E5),
+            const Color(0xFFEEF2FF), () => Get.to(() => const SellerCompanyView())),
+      ]),
+      _MenuGroup('MASTERS', Icons.layers_outlined, [
+        _MenuEntry('categories', 'Category Master', Icons.category_outlined, const Color(0xFF0891B2),
+            const Color(0xFFECFEFF), () => Get.toNamed(AppRoutes.sellerCategory)),
+        _MenuEntry('masters', 'Brand & Tag Master', Icons.bookmarks_outlined, const Color(0xFFDB2777),
+            const Color(0xFFFDF2F8), () => Get.to(() => const SellerMasterManagementView())),
+      ]),
+      _MenuGroup('OFFER', Icons.storefront_outlined, [
+        _MenuEntry('create_offer', 'Create Offer', Icons.add_circle_outline_rounded, const Color(0xFFEA580C),
+            const Color(0xFFFFF7ED), () {
+          if (!Get.isRegistered<SellerProductController>()) {
+            Get.put(SellerProductController());
+          }
+          Get.to(() => const AddProductView());
+        }),
+        _MenuEntry('products', 'My Products', Icons.inventory_2_outlined, const Color(0xFF2563EB),
+            const Color(0xFFEFF6FF), () => Get.to(() => const SellerProductView())),
+        _MenuEntry('buyer_requirements', 'Buyer Requirements', Icons.request_quote_outlined, const Color(0xFF7C3AED),
+            const Color(0xFFF5F3FF), () => Get.to(() => const SellerRfqListView())),
+      ]),
+      _MenuGroup('BRANCHES', Icons.store_mall_directory_outlined, [
+        _branchesEntry(() => Get.to(() => const SellerBranchesView())),
+      ]),
+      _MenuGroup('DEALS', Icons.handshake_outlined, [
+        _MenuEntry('contracts', 'Contracts', Icons.handshake_outlined, const Color(0xFFD97706), const Color(0xFFFEF3C7),
+            () => Get.to(() => const SellerContractsView())),
+        _MenuEntry('consignments', 'Consignment Management', Icons.inventory_outlined, const Color(0xFF0284C7),
+            const Color(0xFFE0F2FE), () => Get.to(() => const SellerConsignmentsView())),
+        _MenuEntry('delivery_challans', 'Delivery Challans', Icons.local_shipping_outlined, const Color(0xFF059669),
+            const Color(0xFFECFDF5), () => Get.to(() => const SellerDeliveryChallanView())),
+      ]),
+      _MenuGroup('SETTINGS', Icons.tune_rounded, _settingsEntries(context, controller, switchTo: 'buyer')),
+    ]);
+  }
+
+  Widget _buildTransporterMenu(BuildContext context, admin.DrawerController controller) {
+    return _roleMenu(context, [
+      _MenuGroup('', Icons.home_outlined, [
+        _dashboardEntry(),
+        _analyticsEntry('my_analytics'),
+        _notificationsEntry(AppRoutes.transporterNotifications),
+        _kycEntry(),
+        _MenuEntry('company', 'Registered Company', Icons.apartment_rounded, const Color(0xFF4F46E5),
+            const Color(0xFFEEF2FF), () => Get.toNamed(AppRoutes.transporterCompany)),
+      ]),
+      _MenuGroup('MASTERS', Icons.layers_outlined, [
+        _MenuEntry('drivers', 'Registered Drivers', Icons.badge_outlined, const Color(0xFF0891B2),
+            const Color(0xFFECFEFF), () => Get.toNamed(AppRoutes.transporterDrivers)),
+        _MenuEntry('vehicles', 'Registered Vehicles', Icons.directions_bus_outlined, const Color(0xFF2563EB),
+            const Color(0xFFEFF6FF), () => Get.toNamed(AppRoutes.transporterVehicles)),
+      ]),
+      _MenuGroup('BRANCHES', Icons.store_mall_directory_outlined, [
+        _branchesEntry(() => Get.to(() => const SellerBranchesView())),
+      ]),
+      _MenuGroup('SHIPMENT', Icons.local_shipping_outlined, [
+        _MenuEntry('shipment_offers', 'Active Shipment Offers', Icons.local_shipping_outlined, const Color(0xFFEA580C),
+            const Color(0xFFFFF7ED), () => Get.to(() => const TransporterBiddingView())),
+        _MenuEntry('my_deals', 'My Deals', Icons.assignment_turned_in_outlined, const Color(0xFF059669),
+            const Color(0xFFECFDF5), () => Get.to(() => const TransporterBiddingView(initialTab: 1))),
+      ]),
+      _MenuGroup('SETTINGS', Icons.tune_rounded, _settingsEntries(context, controller)),
+    ]);
   }
 
   Future<void> _logout() async {
@@ -876,352 +820,6 @@ class AdminDrawer extends StatelessWidget {
   }
 
   // ── SELLER MENU ────────────────────────────────────────────────────────────
-  Widget _buildSellerMenu(
-      BuildContext context, admin.DrawerController controller) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-      children: [
-        // ── 1. Overview & Business ──────────────────────────────
-        _buyerSectionHeader(
-            context, 'OVERVIEW & BUSINESS', Icons.business_center_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'dashboard',
-              title: 'Dashboard',
-              icon: Icons.dashboard_outlined,
-              iconColor: const Color(0xFFD97706),
-              iconBgColor: const Color(0xFFFEF3C7),
-              onTap: _goToDashboard,
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'categories',
-              title: 'Category Master',
-              icon: Icons.category_outlined,
-              iconColor: const Color(0xFF0891B2),
-              iconBgColor: const Color(0xFFECFEFF),
-              onTap: () => Get.toNamed(AppRoutes.sellerCategory),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'my_kyc',
-              title: 'My KYC',
-              icon: Icons.badge_outlined,
-              iconColor: const Color(0xFF059669),
-              iconBgColor: const Color(0xFFECFDF5),
-              onTap: () => Get.to(() => const MyKycView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'company',
-              title: 'Companies',
-              icon: Icons.apartment_rounded,
-              iconColor: const Color(0xFF4F46E5),
-              iconBgColor: const Color(0xFFEEF2FF),
-              onTap: () => Get.to(() => const SellerCompanyView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'branches',
-              title: 'My Branches',
-              icon: Icons.store_mall_directory_outlined,
-              iconColor: const Color(0xFF0D9488),
-              iconBgColor: const Color(0xFFCCFBF1),
-              onTap: () => Get.to(() => const SellerBranchesView()),
-            ),
-            if (controller.isCombinedAccount.value) ...[
-              _buyerDivider(context),
-              _buyerMenuItem(
-                context: context,
-                key: 'switch_panel',
-                title: 'Switch to Buyer panel',
-                icon: Icons.swap_horiz_rounded,
-                iconColor: const Color(0xFFEA580C),
-                iconBgColor: const Color(0xFFFFF7ED),
-                onTap: () => switchPanelFromMenu('buyer'),
-              ),
-            ],
-          ],
-        ),
-
-        // ── 2. Offers & Inventory ───────────────────────────────
-        _buyerSectionHeader(
-            context, 'OFFERS & INVENTORY', Icons.storefront_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'create_offer',
-              title: 'Create Offer',
-              icon: Icons.add_circle_outline_rounded,
-              iconColor: const Color(0xFFEA580C),
-              iconBgColor: const Color(0xFFFFF7ED),
-              onTap: () {
-                if (!Get.isRegistered<SellerProductController>()) {
-                  Get.put(SellerProductController());
-                }
-                Get.to(() => const AddProductView());
-              },
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'products',
-              title: 'My Products',
-              icon: Icons.inventory_2_outlined,
-              iconColor: const Color(0xFF2563EB),
-              iconBgColor: const Color(0xFFEFF6FF),
-              onTap: () => Get.to(() => const SellerProductView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'buyer_requirements',
-              title: 'Buyer Requirements',
-              icon: Icons.request_quote_outlined,
-              iconColor: const Color(0xFF7C3AED),
-              iconBgColor: const Color(0xFFF5F3FF),
-              onTap: () => Get.to(() => const SellerRfqListView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'masters',
-              title: 'Brand & Tag Master',
-              icon: Icons.bookmarks_outlined,
-              iconColor: const Color(0xFFDB2777),
-              iconBgColor: const Color(0xFFFDF2F8),
-              onTap: () => Get.to(() => const SellerMasterManagementView()),
-            ),
-          ],
-        ),
-
-        // ── 3. Deals & Dispatch ─────────────────────────────────
-        _buyerSectionHeader(
-            context, 'DEALS & DISPATCH', Icons.local_shipping_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'contracts',
-              title: 'Contracts',
-              icon: Icons.handshake_outlined,
-              iconColor: const Color(0xFFD97706),
-              iconBgColor: const Color(0xFFFEF3C7),
-              onTap: () => Get.to(() => const SellerContractsView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'consignments',
-              title: 'Consignments',
-              icon: Icons.inventory_outlined,
-              iconColor: const Color(0xFF0284C7),
-              iconBgColor: const Color(0xFFE0F2FE),
-              onTap: () => Get.to(() => const SellerConsignmentsView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'delivery_challans',
-              title: 'Delivery Challans',
-              icon: Icons.local_shipping_outlined,
-              iconColor: const Color(0xFF059669),
-              iconBgColor: const Color(0xFFECFDF5),
-              onTap: () => Get.to(() => const SellerDeliveryChallanView()),
-            ),
-          ],
-        ),
-
-        // ── 4. Insights & Files ─────────────────────────────────
-        _buyerSectionHeader(
-            context, 'INSIGHTS & FILES', Icons.bar_chart_rounded),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'analytics',
-              title: 'My Analytics',
-              icon: Icons.analytics_outlined,
-              iconColor: const Color(0xFF4F46E5),
-              iconBgColor: const Color(0xFFEEF2FF),
-              onTap: () => Get.toNamed(AppRoutes.myAnalytics),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'downloads',
-              title: 'Downloads',
-              icon: Icons.download_outlined,
-              iconColor: const Color(0xFF0891B2),
-              iconBgColor: const Color(0xFFECFEFF),
-              onTap: () => Get.toNamed(AppRoutes.downloads),
-            ),
-          ],
-        ),
-
-        // ── 5. Preferences & Account ────────────────────────────
-        _buyerSectionHeader(
-            context, 'PREFERENCES & ACCOUNT', Icons.account_circle_outlined),
-        _buyerCardGroup(
-          context,
-          children: [
-            _buyerMenuItem(
-              context: context,
-              key: 'settings',
-              title: 'Settings',
-              icon: Icons.settings_outlined,
-              iconColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFFCBD5E1)
-                  : const Color(0xFF6366F1),
-              iconBgColor: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF334155)
-                  : const Color(0xFFEEF2FF),
-              onTap: () => Get.to(() => SettingsScreen()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'logout',
-              title: 'Log Out',
-              icon: Icons.logout_rounded,
-              iconColor: const Color(0xFFDC2626),
-              iconBgColor: const Color(0xFFFEF2F2),
-              onTap: _logout,
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 10),
-        Center(
-          child: Text(
-            'DaalSetu • Seller Portal',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.color
-                  ?.withValues(alpha: 0.6),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ── TRANSPORTER MENU ───────────────────────────────────────────────────────
-  Widget _buildTransporterMenu(
-      BuildContext context, admin.DrawerController controller) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-      children: [
-        _customMenuItem(
-          context: context,
-          key: 'dashboard',
-          title: 'Dashboard',
-          icon: Icons.dashboard_outlined,
-          onTap: _goToDashboard,
-        ),
-        // Grouped like the web transporter sidebar; these replace the dashboard shortcut cards.
-        _sectionLabel(context, 'SHIPMENT'),
-        _customMenuItem(
-          context: context,
-          key: 'shipment_offers',
-          title: 'Shipment Offers',
-          icon: Icons.local_shipping_outlined,
-          onTap: () => Get.to(() => const TransporterBiddingView()),
-        ),
-        _customMenuItem(
-          context: context,
-          key: 'my_deals',
-          title: 'My Deals',
-          icon: Icons.assignment_turned_in_outlined,
-          onTap: () => Get.to(() => const TransporterBiddingView(initialTab: 1)),
-        ),
-        _sectionLabel(context, 'MASTERS'),
-        _customMenuItem(
-          context: context,
-          key: 'drivers',
-          title: 'Drivers',
-          icon: Icons.badge_outlined,
-          onTap: () => Get.toNamed(AppRoutes.transporterDrivers),
-        ),
-        _customMenuItem(
-          context: context,
-          key: 'vehicles',
-          title: 'Vehicles',
-          icon: Icons.directions_bus_outlined,
-          onTap: () => Get.toNamed(AppRoutes.transporterVehicles),
-        ),
-        _sectionLabel(context, 'ACCOUNT'),
-        _customMenuItem(
-          context: context,
-          key: 'my_kyc',
-          title: 'My KYC',
-          icon: Icons.badge_outlined,
-          onTap: () => Get.to(() => const MyKycView()),
-        ),
-        _customMenuItem(
-          context: context,
-          key: 'company',
-          title: 'Company',
-          icon: Icons.business_outlined,
-          onTap: () => Get.toNamed(AppRoutes.transporterCompany),
-        ),
-        _customMenuItem(
-          context: context,
-          key: 'branches',
-          title: 'My Branches',
-          icon: Icons.store_mall_directory_outlined,
-          onTap: () => Get.to(() => const SellerBranchesView()),
-        ),
-        _sectionLabel(context, 'ANALYTICS'),
-        _analyticsMenuItem(context),
-        _sectionLabel(context, 'FILES'),
-        _downloadsMenuItem(context),
-        const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.only(left: 16, bottom: 6, top: 4),
-          child: Text(
-            'SETTINGS',
-            style: TextStyle(
-              fontSize: 11,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).textTheme.bodySmall?.color,
-            ),
-          ),
-        ),
-        _customMenuItem(
-          context: context,
-          key: 'settings',
-          title: 'Settings',
-          icon: Icons.settings_outlined,
-          onTap: () => Get.to(() => SettingsScreen()),
-        ),
-        _customMenuItem(
-          context: context,
-          key: 'logout',
-          title: 'Log Out',
-          icon: Icons.logout_rounded,
-          onTap: _logout,
-        ),
-      ],
-    );
-  }
-
   /// Back to the role's dashboard tab from anywhere in the app.
   static void _goToDashboard() {
     if (Get.isRegistered<BottomNavController>()) {
@@ -1241,102 +839,6 @@ class AdminDrawer extends StatelessWidget {
     } else {
       Navigator.maybeOf(context)?.maybePop();
     }
-  }
-
-  Widget _sectionLabel(BuildContext context, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 16, bottom: 6, top: 14),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          letterSpacing: 1.5,
-          fontWeight: FontWeight.w800,
-          color: Theme.of(context).textTheme.bodySmall?.color,
-        ),
-      ),
-    );
-  }
-
-  Widget _analyticsMenuItem(BuildContext context) => _customMenuItem(
-        context: context,
-        key: 'my_analytics',
-        title: 'My Analytics',
-        icon: Icons.insights_outlined,
-        onTap: () => Get.toNamed(AppRoutes.myAnalytics),
-      );
-
-  Widget _downloadsMenuItem(BuildContext context) => _customMenuItem(
-        context: context,
-        key: 'downloads',
-        title: 'Downloads',
-        icon: Icons.folder_open_outlined,
-        onTap: () => Get.toNamed(AppRoutes.downloads),
-      );
-
-  // ── CUSTOM MENU ITEM HELPER ────────────────────────────────────────────────
-  Widget _customMenuItem({
-    required BuildContext context,
-    required String key,
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-    bool isSubItem = false,
-  }) {
-    // KYC pending: business sections are locked (Dashboard, Company, Branches stay open).
-    final locked = KycLock.locks(key);
-    final active = activeKey == key ||
-        (activeKey == 'deals' && (key == 'deals' || key == 'contracts')) ||
-        (activeKey == 'buyer_offers' &&
-            (key == 'deals' || key == 'offers' || key == 'today_offers'));
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: 3, left: isSubItem ? 12 : 0),
-      child: Opacity(
-        opacity: locked ? 0.55 : 1,
-        child: ListTile(
-        selected: active,
-        selectedTileColor: AppTheme.primaryGold.withValues(alpha: .13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        leading: Icon(
-          icon,
-          size: isSubItem ? 19 : 21,
-          color: active ? AppTheme.primaryGold : theme.iconTheme.color,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: isSubItem ? 13.5 : 14,
-            color: active
-                ? AppTheme.primaryGold
-                : theme.textTheme.bodyMedium?.color,
-            fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-          ),
-        ),
-        trailing: locked
-            ? const Icon(Icons.lock_outline_rounded, size: 18, color: Color(0xFFB45309))
-            : active
-            ? Container(
-                width: 5,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryGold,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              )
-            : null,
-        onTap: () {
-          if (locked) {
-            KycLock.explain(context);
-            return;
-          }
-          _closeDrawer(context);
-          onTap();
-        },
-        ),
-      ),
-    );
   }
 
   // ── BUYER REDESIGNED HELPERS ───────────────────────────────────────────────
@@ -1496,4 +998,25 @@ Future<void> switchPanelFromMenu(String panel) async {
   } catch (error) {
     AppSnackbar.showError(message: error.toString().replaceFirst('Exception: ', ''));
   }
+}
+
+/// One line of a role menu.
+class _MenuEntry {
+  const _MenuEntry(this.key, this.title, this.icon, this.color, this.background, this.onTap);
+
+  final String key; // the same key the KYC lock and the active highlight read
+  final String title;
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final VoidCallback onTap;
+}
+
+/// A titled group of a role menu ('' = the top of the menu, without a title).
+class _MenuGroup {
+  const _MenuGroup(this.title, this.icon, this.entries);
+
+  final String title;
+  final IconData icon;
+  final List<_MenuEntry> entries;
 }

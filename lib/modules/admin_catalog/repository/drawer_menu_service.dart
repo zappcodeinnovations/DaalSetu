@@ -10,8 +10,15 @@ class DrawerMenuService {
 
     return [
       DrawerMenuSection(
-        sectionTitle: 'GENERAL',
+        // The top of the menu (no title), under Dashboard - as on the web sidebar.
+        sectionTitle: '',
         items: [
+          DrawerMenuItem(
+            key: 'my_analytics',
+            title: 'My Analytic Dashboard',
+            icon: Icons.insights_outlined,
+            route: AppRoutes.adminContractHistory,
+          ),
           DrawerMenuItem(
             key: 'notifications',
             title: 'Notifications',
@@ -108,6 +115,41 @@ class DrawerMenuService {
         ],
       ),
       DrawerMenuSection(
+        sectionTitle: 'OFFER',
+        items: [
+          DrawerMenuItem(
+            key: 'create_offer',
+            title: 'Create Offer',
+            icon: Icons.add_business_rounded,
+            route: AppRoutes.adminCreateOffer,
+          ),
+          DrawerMenuItem(
+            key: 'offers',
+            title: AdminModules.byKey('offers').title,
+            icon: AdminModules.byKey('offers').icon,
+            route: AppRoutes.adminModule('offers'),
+          ),
+          DrawerMenuItem(
+            key: 'buyer_requirements',
+            title: AdminModules.byKey('buyer_requirements').title,
+            icon: AdminModules.byKey('buyer_requirements').icon,
+            route: AppRoutes.adminModule('buyer_requirements'),
+          ),
+          DrawerMenuItem(
+            key: 'offer_images',
+            title: AdminModules.byKey('offer_images').title,
+            icon: AdminModules.byKey('offer_images').icon,
+            route: AppRoutes.adminModule('offer_images'),
+          ),
+          DrawerMenuItem(
+            key: 'offer_videos',
+            title: 'Offer Video',
+            icon: AdminModules.byKey('offer_videos').icon,
+            route: AppRoutes.adminModule('offer_videos'),
+          ),
+        ],
+      ),
+      DrawerMenuSection(
         sectionTitle: 'BRANCHES',
         items: [
           DrawerMenuItem(
@@ -146,61 +188,21 @@ class DrawerMenuService {
           ),
           DrawerMenuItem(
             key: 'consignments',
-            title: AdminModules.byKey('consignments').title,
+            title: 'Consignment Management',
             icon: AdminModules.byKey('consignments').icon,
             route: AppRoutes.adminModule('consignments'),
           ),
           DrawerMenuItem(
-            key: 'my_analytics',
-            title: 'My Analytics',
-            icon: Icons.insights_outlined,
-            route: AppRoutes.adminContractHistory,
-          ),
-        ],
-      ),
-      DrawerMenuSection(
-        sectionTitle: 'OFFER',
-        items: [
-          DrawerMenuItem(
-            key: 'create_offer',
-            title: 'Create Offer',
-            icon: Icons.add_business_rounded,
-            route: AppRoutes.adminCreateOffer,
-          ),
-          DrawerMenuItem(
-            key: 'offers',
-            title: AdminModules.byKey('offers').title,
-            icon: AdminModules.byKey('offers').icon,
-            route: AppRoutes.adminModule('offers'),
-          ),
-          DrawerMenuItem(
-            key: 'buyer_requirements',
-            title: AdminModules.byKey('buyer_requirements').title,
-            icon: AdminModules.byKey('buyer_requirements').icon,
-            route: AppRoutes.adminModule('buyer_requirements'),
-          ),
-          DrawerMenuItem(
-            key: 'offer_images',
-            title: AdminModules.byKey('offer_images').title,
-            icon: AdminModules.byKey('offer_images').icon,
-            route: AppRoutes.adminModule('offer_images'),
-          ),
-          DrawerMenuItem(
-            key: 'offer_videos',
-            title: AdminModules.byKey('offer_videos').title,
-            icon: AdminModules.byKey('offer_videos').icon,
-            route: AppRoutes.adminModule('offer_videos'),
-          ),
-        ],
-      ),
-      DrawerMenuSection(
-        sectionTitle: 'LOGISTICS & DISPATCH',
-        items: [
-          DrawerMenuItem(
             key: 'delivery_challans',
-            title: 'Delivery Challans (DC)',
+            title: 'Delivery Challans',
             icon: Icons.local_shipping_outlined,
             route: AppRoutes.adminDeliveryChallans,
+          ),
+          DrawerMenuItem(
+            key: 'create_challan',
+            title: 'Create Challan',
+            icon: Icons.post_add_rounded,
+            route: AppRoutes.adminCreateDC,
           ),
         ],
       ),
@@ -245,18 +247,18 @@ class DrawerMenuService {
             requiredRoles: const ['super_admin', 'admin'],
           ),
           DrawerMenuItem(
-            key: 'permissions_matrix',
-            title: 'Permissions Matrix',
-            icon: Icons.admin_panel_settings_outlined,
-            route: AppRoutes.adminPermissionsMatrix,
-            requiredRoles: const ['super_admin'],
-          ),
-          DrawerMenuItem(
             key: 'policy_sections',
             title: AdminModules.byKey('policy_sections').title,
             icon: AdminModules.byKey('policy_sections').icon,
             route: AppRoutes.adminModule('policy_sections'),
             requiredRoles: const ['super_admin', 'admin'],
+          ),
+          DrawerMenuItem(
+            key: 'permissions_matrix',
+            title: 'Permissions',
+            icon: Icons.admin_panel_settings_outlined,
+            route: AppRoutes.adminPermissionsMatrix,
+            requiredRoles: const ['super_admin'],
           ),
         ],
       ),

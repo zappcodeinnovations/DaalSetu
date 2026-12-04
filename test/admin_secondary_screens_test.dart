@@ -188,19 +188,19 @@ void main() {
     // Verify AdminDrawer elements
     expect(find.byType(AdminDrawer), findsOneWidget);
     expect(find.text('ADMIN PANEL'), findsOneWidget);
-    expect(find.text('OVERVIEW'), findsOneWidget);
+    // As on the web sidebar: Dashboard, My Analytic Dashboard, Notifications at the top (no title).
     expect(find.text('Dashboard'), findsOneWidget);
-    expect(find.text('GENERAL'), findsOneWidget);
+    expect(find.text('My Analytic Dashboard'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
 
-    // Scroll to bottom to verify Files & System section
-    await tester.scrollUntilVisible(find.text('FILES & SYSTEM'), 200);
-    expect(find.text('FILES & SYSTEM'), findsOneWidget);
+    // Downloads, Settings and Logout close the SETTINGS section.
+    await tester.scrollUntilVisible(find.text('SETTINGS'), 200);
+    expect(find.text('SETTINGS'), findsOneWidget);
     // The menu is a lazy list: scroll to its last item so everything above it is on screen too.
-    await tester.scrollUntilVisible(find.text('Log Out'), 100);
+    await tester.scrollUntilVisible(find.text('Logout'), 100);
     expect(find.text('Downloads'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Logout'), findsOneWidget);
   });
 
   testWidgets('TransportBidsSheet renders header with shipping icon and close button', (tester) async {

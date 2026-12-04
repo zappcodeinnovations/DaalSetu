@@ -2,6 +2,7 @@ import 'package:daalsetu/modules/transporter/company/controller/transporter_comp
 import 'package:daalsetu/modules/transporter/dashboard/view/transporter_dashboard_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
@@ -31,7 +32,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('TRANSPORTER PANEL'), findsOneWidget);
-    for (final item in ['Shipment Offers', 'My Deals', 'Drivers', 'Vehicles', 'Company', 'My Branches']) {
+    // The same names and order as the web transporter sidebar.
+    for (final item in [
+      'Registered Company',
+      'Registered Drivers',
+      'Registered Vehicles',
+      'My Branches',
+      'SHIPMENT',
+      'Active Shipment Offers',
+      'My Deals',
+    ]) {
+      await tester.scrollUntilVisible(find.text(item), 80,
+          scrollable: find.descendant(of: find.byType(AdminDrawer), matching: find.byType(Scrollable)).first);
       expect(find.text(item), findsOneWidget, reason: item);
     }
   });

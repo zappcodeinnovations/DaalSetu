@@ -47,33 +47,35 @@ void main() {
     // The header's round button opens Settings (the drawer closes by tapping outside it).
     expect(find.byTooltip('Settings'), findsOneWidget);
 
-    // 2. Verify Section Headers
-    expect(find.text('OVERVIEW & BUSINESS'), findsOneWidget);
-    expect(find.text('OFFERS & REQUIREMENTS'), findsOneWidget);
-    expect(find.text('DEALS & LOGISTICS'), findsOneWidget);
-    expect(find.text('INSIGHTS & FILES'), findsOneWidget);
-    expect(find.text('PREFERENCES & ACCOUNT'), findsOneWidget);
-
-    // 3. Verify Menu Items
+    // 2. The same groups, names and order as the web sidebar (the top items have no title).
     final buyerItems = [
       'Dashboard',
+      'My Analytic Dashboard',
       'My Categories',
+      'Notifications',
+      'My KYC',
       'Registered Company',
-      'Browse Offers',
-      "Today's Offers",
+      'OFFER',
+      'Seller Products',
       'My Interests',
       'My Requirements',
-      'Deals',
+      "Today's Offers",
+      'BRANCHES',
+      'My Branches',
+      'DEALS',
+      'Contracts',
+      'Consignment Management',
       'Delivery Challans',
-      'Consignments',
-      'Branches',
-      'My Analytics',
+      'SETTINGS',
       'Downloads',
       'Settings',
-      'Log Out',
+      'Logout',
     ];
 
     for (final item in buyerItems) {
+      // The menu is a lazy list: scroll each item into view (they come in menu order).
+      await tester.scrollUntilVisible(find.text(item), 80,
+          scrollable: find.descendant(of: find.byType(AdminDrawer), matching: find.byType(Scrollable)).first);
       expect(find.text(item), findsOneWidget, reason: 'Expected $item in Buyer Drawer');
     }
 
