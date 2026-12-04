@@ -10,6 +10,8 @@ import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'role_management_card.dart';
 import 'edit_user_screen.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class UserDetailScreen extends StatefulWidget {
   final UserModel? initialUser;
@@ -54,7 +56,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
   Future<void> _fetchDetailedData() async {
     if (user.id == 0) return;
     try {
-      setState(() => _isLoadingDetails = true);
+      if (!BackgroundRefresh.active) setState(() => _isLoadingDetails = true);
       final detailed = await UserService.getUserById(user.id);
       if (mounted) {
         setState(() {
@@ -70,7 +72,13 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: _fetchDetailedData,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 

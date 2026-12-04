@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/network/api_client.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class CategoryTreeModel {
   final int id;
@@ -147,7 +148,7 @@ class AdminCategoryMasterController extends GetxController {
   }
 
   Future<void> fetchData() async {
-    isLoading(true);
+    if (!BackgroundRefresh.active) isLoading(true);
     try {
       await Future.wait([
         _fetchCategoriesTree(),

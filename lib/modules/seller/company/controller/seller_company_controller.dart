@@ -10,6 +10,7 @@ import '../../../../utils/app_snackbar.dart';
 import '../../../../network/api_client.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class SellerCompanyController extends GetxController {
   /// The server's texts (services/company_approval.py), shown after a submission.
@@ -88,7 +89,7 @@ class SellerCompanyController extends GetxController {
       SellerServices.decideCompany(id, action, reason: reason);
 
   Future<void> fetchApprovals({int page = 1}) async {
-    approvalsLoading(true);
+    if (!BackgroundRefresh.active) approvalsLoading(true);
     approvalsError('');
     try {
       final data = await loadApprovals(status: approvalFilter.value, search: approvalSearch.value, page: page);
@@ -104,6 +105,7 @@ class SellerCompanyController extends GetxController {
       approvalPage.value = int.tryParse('${data['page'] ?? page}') ?? page;
       approvalTotalPages.value = int.tryParse('${data['total_pages'] ?? 1}') ?? 1;
     } catch (e) {
+      if (BackgroundRefresh.active) return;
       approvals.clear();
       approvalsError(ApiClient.userFriendlyErrorMessage(e.toString()));
     } finally {
@@ -143,7 +145,7 @@ class SellerCompanyController extends GetxController {
 
   Future<void> fetchCompanies() async {
     try {
-      isLoading(true);
+      if (!BackgroundRefresh.active) isLoading(true);
       final data = await SellerServices.getCompanies();
       companies.assignAll(data);
     } catch (e) {

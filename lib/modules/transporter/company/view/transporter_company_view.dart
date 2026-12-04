@@ -8,6 +8,7 @@ import '../model/company_model.dart';
 import './transporter_company_form.dart';
 import './transporter_company_detail.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class TransporterCompanyView extends StatelessWidget {
   TransporterCompanyView({super.key});
@@ -17,7 +18,13 @@ class TransporterCompanyView extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => controller.fetchCompanies(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(

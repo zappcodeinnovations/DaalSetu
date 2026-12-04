@@ -6,6 +6,7 @@ import '../model/category_request_model.dart';
 import '../model/my_category_model.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/category_tree_picker.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class CategoryController extends GetxController {
 
@@ -113,7 +114,7 @@ class CategoryController extends GetxController {
 
   Future<void> fetchCategories() async {
     try {
-      isLoading.value = true;
+      if (!BackgroundRefresh.active) isLoading.value = true;
 
       final result = await CategoryService.fetchBuyerCategoryData();
       recentRequests.assignAll(result.requests);

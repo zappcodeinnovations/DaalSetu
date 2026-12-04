@@ -8,6 +8,7 @@ import '../../../../theme/glass_widgets.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// The one stage a consignment is in: Received > Dispatch > Ready > Pending. (`received_label`
 /// is never empty - it says "Pending" until delivery - so reading it first hid every Ready and
@@ -204,7 +205,13 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => _load(silent: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,

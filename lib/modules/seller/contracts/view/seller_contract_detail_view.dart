@@ -8,6 +8,7 @@ import '../../common/seller_ui.dart';
 import 'package:daalsetu/modules/contracts/view/contract_details_view.dart' show BillCompanyCard;
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Same content as the web "Contract Details" modal (summary, buyer and seller cards,
 /// logistics route, remarks) plus the consignment workflow.
@@ -275,7 +276,13 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: _load,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final contract = _contract;
     final consignment = _consignment;
     return Scaffold(

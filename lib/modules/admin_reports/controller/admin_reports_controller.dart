@@ -5,6 +5,7 @@ import '../model/branch_report_model.dart';
 import '../service/admin_reports_service.dart';
 import '../service/report_export_service.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class AdminReportsController extends GetxController {
   final isLoading = false.obs;
@@ -69,7 +70,7 @@ class AdminReportsController extends GetxController {
   // ── Fetch Branch Reports ─────────────────────────────────────────────────
   Future<void> fetchReports({bool isRefresh = false, String? period}) async {
     try {
-      isLoading.value = true;
+      if (!BackgroundRefresh.active) isLoading.value = true;
       final activeRange = period ?? selectedDateRange.value;
       debugPrint("📊 [AdminReportsController] Fetching reports for $activeRange... (isRefresh: $isRefresh)");
 

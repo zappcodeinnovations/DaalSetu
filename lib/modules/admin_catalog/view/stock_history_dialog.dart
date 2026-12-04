@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:daalsetu/services/seller_services.dart';
 import 'package:daalsetu/theme/app_theme.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// One stock movement from `/api/offers/<id>/stock-history/`, shaped for the cards below.
 Map<String, dynamic> _stockRow(Map<String, dynamic> row) {
@@ -68,16 +70,18 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!BackgroundRefresh.active) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final rows = await loadStockHistory(widget.productId);
       if (!mounted) return;
       setState(() => _history = rows);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || BackgroundRefresh.active) return;
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -103,7 +107,13 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: _load,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

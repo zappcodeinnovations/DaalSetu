@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controller/subcategory_controller.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class SubCategoryScreen extends StatelessWidget {
   SubCategoryScreen({super.key});
@@ -11,7 +12,13 @@ class SubCategoryScreen extends StatelessWidget {
   final SubCategoryController controller = Get.put(SubCategoryController());
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: controller.fetchSubCategories,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(

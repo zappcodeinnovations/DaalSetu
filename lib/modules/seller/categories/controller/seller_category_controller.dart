@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../utils/app_snackbar.dart';
 import '../../../../utils/close_dialog.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class SellerCategoryController extends GetxController {
   var isLoading = true.obs;
@@ -158,7 +159,7 @@ class SellerCategoryController extends GetxController {
 
   Future<void> fetchAllData() async {
     try {
-      isLoading(true);
+      if (!BackgroundRefresh.active) isLoading(true);
       await Future.wait([fetchDashboard(), fetchTree()]);
       if (isSearching.value && searchController.text.trim().isNotEmpty) {
         await search(searchController.text);

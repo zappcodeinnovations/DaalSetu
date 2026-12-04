@@ -6,12 +6,18 @@ import 'package:iconly/iconly.dart';
 import '../../../profile/controller/profile_controller.dart';
 import '../../../../theme/app_theme.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class TransporterKycView extends StatelessWidget {
   const TransporterKycView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    onRefresh: () => Get.find<ProfileController>().fetchProfile(silent: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(ProfileController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

@@ -7,12 +7,18 @@ import '../../../seller/categories/model/seller_category_model.dart';
 import '../../../../theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class TransporterCategoryView extends StatelessWidget {
   const TransporterCategoryView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    onRefresh: () => Get.find<SellerCategoryController>().fetchAllData(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(SellerCategoryController());
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;

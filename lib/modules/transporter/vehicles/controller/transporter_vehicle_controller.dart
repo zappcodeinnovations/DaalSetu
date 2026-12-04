@@ -8,6 +8,7 @@ import '../../../../network/api_client.dart';
 import '../../../../utils/app_preferences.dart';
 import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 /// Vehicles of the logged-in transporter (same actions as the web "Registered Vehicles" page).
 class TransporterVehicleController extends GetxController {
@@ -95,7 +96,7 @@ class TransporterVehicleController extends GetxController {
 
   Future<void> fetchVehicles() async {
     try {
-      isLoading(true);
+      if (!BackgroundRefresh.active) isLoading(true);
       final response = await ApiClient.get(
         endpoint: ApiUrls.vehicles,
         requireAuth: true,

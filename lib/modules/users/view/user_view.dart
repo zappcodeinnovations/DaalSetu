@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controller/user_controller.dart';
 import 'package:daalsetu/theme/app_theme.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // USER MANAGEMENT SCREEN
@@ -67,7 +68,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
   // ═══════════════════════════════════════════════════════════════════════════
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    onRefresh: controller.fetchUsers,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 

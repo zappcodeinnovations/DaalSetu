@@ -7,6 +7,7 @@ import '../../../../network/api_client.dart';
 import '../../../../utils/app_preferences.dart';
 import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 /// Drivers of the logged-in transporter (same actions as the web "Registered Drivers" page).
 class TransporterDriverController extends GetxController {
@@ -104,7 +105,7 @@ class TransporterDriverController extends GetxController {
 
   Future<void> fetchDrivers() async {
     try {
-      isLoading(true);
+      if (!BackgroundRefresh.active) isLoading(true);
       final response = await ApiClient.get(
         endpoint: ApiUrls.drivers,
         requireAuth: true,

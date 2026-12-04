@@ -6,12 +6,18 @@ import '../../../users/controller/user_controller.dart';
 import '../../../../theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class TransporterUsersView extends StatelessWidget {
   const TransporterUsersView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    onRefresh: () => Get.find<UserController>().fetchUsers(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(UserController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

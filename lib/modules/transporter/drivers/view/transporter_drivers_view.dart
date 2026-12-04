@@ -11,6 +11,7 @@ import './transporter_driver_detail.dart';
 import '../model/driver_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Web "Registered Drivers": search, status filter, register, edit, delete, assign vehicle, view license.
 class TransporterDriversView extends StatelessWidget {
@@ -21,7 +22,13 @@ class TransporterDriversView extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: controller.fetchDrivers,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     // Inside the bottom-nav shell the floating bar covers the bottom ~90px.
     final inNavShell = !Navigator.of(context).canPop();

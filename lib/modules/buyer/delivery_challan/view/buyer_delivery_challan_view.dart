@@ -11,12 +11,19 @@ import '../model/buyer_delivery_challan_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class BuyerDeliveryChallanView extends StatelessWidget {
   const BuyerDeliveryChallanView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => Get.find<BuyerDeliveryChallanController>().fetchChallans(isRefresh: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     // Initialize controller
     final controller = Get.put(BuyerDeliveryChallanController());
     final theme = Theme.of(context);

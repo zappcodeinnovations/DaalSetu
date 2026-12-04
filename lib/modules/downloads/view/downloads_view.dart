@@ -10,6 +10,8 @@ import '../../admin_catalog/view/admin_drawer.dart';
 import '../model/downloaded_file.dart';
 import '../service/downloads_service.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class DownloadsView extends StatefulWidget {
   const DownloadsView({super.key});
@@ -46,17 +48,19 @@ class _DownloadsViewState extends State<DownloadsView> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!BackgroundRefresh.active) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final files = await DownloadsService.listFiles();
       if (!mounted) return;
       setState(() => _files = files);
     } catch (error) {
       debugPrint('📂 Downloads list failed: $error');
-      if (!mounted) return;
+      if (!mounted || BackgroundRefresh.active) return;
       setState(() => _error = 'Downloads could not be loaded.');
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -133,7 +137,14 @@ class _DownloadsViewState extends State<DownloadsView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    interval: const Duration(seconds: 30),
+    onRefresh: _load,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       drawer: const AdminDrawer(activeKey: 'downloads'),
       appBar: HeroHeader(

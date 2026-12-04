@@ -2,6 +2,7 @@ import '../model/subcategory_model.dart';
 import '../../../services/category_services.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class SubCategoryController extends GetxController {
   var isLoading = false.obs;
@@ -26,7 +27,7 @@ class SubCategoryController extends GetxController {
 
   Future<void> fetchSubCategories() async {
     try {
-      isLoading.value = true;
+      if (!BackgroundRefresh.active) isLoading.value = true;
 
       final data = await CategoryService.fetchSubCategories();
 

@@ -7,6 +7,8 @@ import '../../../../theme/glass_widgets.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class BuyerTransportTrackingView extends StatefulWidget {
   const BuyerTransportTrackingView({super.key});
@@ -27,7 +29,7 @@ class _BuyerTransportTrackingViewState extends State<BuyerTransportTrackingView>
 
   Future<void> _fetchTrackingData() async {
     try {
-      setState(() => isLoading = true);
+      if (!BackgroundRefresh.active) setState(() => isLoading = true);
       final data = await BuyerServices.getDeliveryChallans();
       final list = (data['results'] as List?) ?? (data['challans'] as List?) ?? (data['data'] as List?) ?? [];
       setState(() {
@@ -39,13 +41,20 @@ class _BuyerTransportTrackingViewState extends State<BuyerTransportTrackingView>
         isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => isLoading = false);
       AppSnackbar.showError(title: "Error", message: "Failed to load tracking data");
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: _fetchTrackingData,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     const primaryColor = Color(0xFFFFB300);
 

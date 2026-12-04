@@ -8,6 +8,7 @@ import '../controller/seller_category_controller.dart';
 import '../model/seller_category_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/utils/close_dialog.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class SellerCategoryView extends StatelessWidget {
   const SellerCategoryView({super.key});
@@ -15,7 +16,12 @@ class SellerCategoryView extends StatelessWidget {
   static const Color primaryColor = Color(0xFFFFB300);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    onRefresh: () => Get.find<SellerCategoryController>().fetchAllData(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.isRegistered<SellerCategoryController>()
         ? Get.find<SellerCategoryController>()
         : Get.put(SellerCategoryController());

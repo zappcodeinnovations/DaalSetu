@@ -11,6 +11,7 @@ import 'add_company_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Registered Company. A user sees their companies with each one's approval status (Pending / Approved /
 /// Rejected, with the reason). An Admin / Super Admin also reviews the companies users submit here, in the
@@ -21,7 +22,20 @@ class SellerCompanyView extends StatelessWidget {
   static const Color primaryColor = AppTheme.primaryGold;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () async {
+    final company = Get.find<SellerCompanyController>();
+    if (company.isReviewer.value && company.showApprovals.value) {
+      await company.fetchApprovals(page: company.approvalPage.value);
+    } else {
+      await company.fetchCompanies();
+    }
+  },
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(SellerCompanyController());
     final theme = Theme.of(context);
 

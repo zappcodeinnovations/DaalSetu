@@ -10,12 +10,22 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class AdminChallanDetailsView extends StatelessWidget {
   const AdminChallanDetailsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () async {
+    final challan = Get.find<AdminDCDetailsController>();
+    if (challan.challanId.value > 0) await challan.fetchDetails(challan.challanId.value, isRefresh: true);
+  },
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(AdminDCDetailsController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

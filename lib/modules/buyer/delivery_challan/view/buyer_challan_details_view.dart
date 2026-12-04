@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import '../controller/buyer_delivery_controller.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class BuyerChallanDetailsView extends StatelessWidget {
   final int challanId;
@@ -12,7 +13,14 @@ class BuyerChallanDetailsView extends StatelessWidget {
   static const Color primaryColor = Color(0xFFFFB300);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    events: const {},
+    onRefresh: () => Get.find<BuyerDeliveryController>().fetchChallanDetails(challanId),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.find<BuyerDeliveryController>();
     final theme = Theme.of(context);
 

@@ -11,6 +11,7 @@ import './transporter_vehicle_form.dart';
 import './transporter_vehicle_detail.dart';
 import '../model/vehicle_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Web "Registered Vehicles": search, status filter, view, edit, delete, change status, assign driver.
 class TransporterVehiclesView extends StatelessWidget {
@@ -37,7 +38,13 @@ class TransporterVehiclesView extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => Get.find<TransporterVehicleController>().fetchVehicles(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final TransporterVehicleController controller = Get.put(
       TransporterVehicleController(),
     );
@@ -156,7 +163,7 @@ class TransporterVehiclesView extends StatelessWidget {
               }
               final filtered = controller.filteredVehicles;
               return RefreshIndicator(
-                onRefresh: controller.fetchVehicles,
+                onRefresh: () => Get.find<TransporterVehicleController>().fetchVehicles(),
                 child: filtered.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),

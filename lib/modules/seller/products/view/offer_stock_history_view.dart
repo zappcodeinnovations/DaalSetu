@@ -5,6 +5,8 @@ import '../../../../services/seller_services.dart';
 import '../../common/seller_ui.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class OfferStockHistoryView extends StatefulWidget {
   final int productId;
@@ -34,7 +36,7 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
 
   Future<void> _load({bool reset = false}) async {
     if (reset) _page = 1;
-    setState(() => _loading = true);
+    if (!BackgroundRefresh.active) setState(() => _loading = true);
     try {
       final data = await SellerServices.getOfferStockHistory(
         widget.productId,
@@ -58,7 +60,15 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () async {
+    if (_page == 1 && !_loading) await _load(reset: true);
+  },
+    child: _screen(context),
+  );
+
+  Widget _screen(BuildContext context) {
     final product = _product;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

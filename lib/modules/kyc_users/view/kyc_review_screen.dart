@@ -8,6 +8,8 @@ import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Admin KYC details: personal information, PAN and documents (preview / open), submission information,
 /// verification history, previous submissions and the Approve / Reject / Request Resubmission actions.
@@ -36,10 +38,12 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!BackgroundRefresh.active) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final data = await MyKycService.adminDetails(widget.userId);
       final kyc = data['kyc'];
@@ -50,7 +54,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || BackgroundRefresh.active) return;
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -215,7 +219,13 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: _load,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     return PopScope(
       canPop: !_changed,
       onPopInvokedWithResult: (didPop, _) {

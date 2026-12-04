@@ -4,6 +4,7 @@ import '../../../../utils/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class BuyerDeliveryController extends GetxController with RealtimeRefresh {
   var isLoading = true.obs;
@@ -34,7 +35,7 @@ class BuyerDeliveryController extends GetxController with RealtimeRefresh {
 
   Future<void> fetchChallanDetails(int id) async {
     try {
-      isDetailLoading(true);
+      if (!BackgroundRefresh.active) isDetailLoading(true);
       final data = await BuyerServices.getChallanDetails(id);
       selectedChallan.value = data;
     } catch (e) {

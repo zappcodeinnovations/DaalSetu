@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../model/kyc_user_model.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class KycController extends GetxController {
   final isLoading = false.obs;
@@ -97,7 +98,7 @@ class KycController extends GetxController {
 
   Future<void> fetchUsers({String? search, String? role, String? status}) async {
     try {
-      isLoading.value = true;
+      if (!BackgroundRefresh.active) isLoading.value = true;
       final data = await KycService.fetchKycUsers(
         search: search ?? searchQuery.value,
         role: role ?? selectedRole.value,

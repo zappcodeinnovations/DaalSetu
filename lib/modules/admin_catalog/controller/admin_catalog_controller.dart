@@ -4,6 +4,7 @@ import 'package:daalsetu/modules/admin_catalog/model/admin_record.dart';
 import 'package:daalsetu/modules/admin_catalog/repository/admin_catalog_repository.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class AdminCatalogController extends GetxController {
   AdminCatalogController(this.repository);
@@ -82,6 +83,8 @@ class AdminCatalogController extends GetxController {
 
   Future<void> load({bool refresh = false, bool resetSearch = false}) async {
     if (isLoading.value) return;
+    // A background reload reads the first page again only while nothing more is loaded.
+    if (BackgroundRefresh.active && (refresh == false || _page > 1 || isLoadingMore.value)) return;
     if (resetSearch) {
       search.value = '';
     }
@@ -89,8 +92,11 @@ class AdminCatalogController extends GetxController {
       _page = 1;
       _hasNext = true;
     }
-    isLoading.value = true;
-    error.value = null;
+    final quiet = BackgroundRefresh.active;
+    if (!quiet) {
+      isLoading.value = true;
+      error.value = null;
+    }
     try {
       var result = await repository.fetch(
         page: 1,
@@ -122,7 +128,7 @@ class AdminCatalogController extends GetxController {
       _hasNext = hasNext;
       _page = page;
     } catch (exception) {
-      error.value = _message(exception);
+      if (!quiet) error.value = _message(exception);
     } finally {
       isLoading.value = false;
     }

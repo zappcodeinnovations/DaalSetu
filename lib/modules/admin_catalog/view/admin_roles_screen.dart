@@ -6,6 +6,8 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class AdminRolesScreen extends StatefulWidget {
   const AdminRolesScreen({super.key, this.showAdminDrawer = true});
@@ -36,10 +38,12 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!BackgroundRefresh.active) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final response = await ApiClient.get(
         endpoint: '/api/admin/roles/',
@@ -52,7 +56,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
         _categories = permissionCategoryList(response['permission_categories']);
       });
     } catch (error) {
-      if (mounted) setState(() => _error = _message(error));
+      if (mounted && !BackgroundRefresh.active) setState(() => _error = _message(error));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -92,7 +96,13 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: _load,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
     drawer: widget.showAdminDrawer
         ? const AdminDrawer(activeKey: 'roles')
         : null,

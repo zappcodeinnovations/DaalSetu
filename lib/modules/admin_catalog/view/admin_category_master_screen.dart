@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class AdminCategoryMasterScreen extends StatefulWidget {
   const AdminCategoryMasterScreen({super.key});
@@ -25,7 +26,13 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
   Color get colorBorder => AppTheme.borderColor;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => Get.find<AdminCategoryMasterController>().fetchData(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       backgroundColor: colorBg,
       appBar: HeroHeader(

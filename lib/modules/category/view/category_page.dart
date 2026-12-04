@@ -8,6 +8,7 @@ import '../model/my_category_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/category_tree_picker.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/modules/seller/categories/view/seller_category_view.dart'
     show categoryStatusColor, categoryStatusIcon;
 
@@ -20,7 +21,13 @@ class CategoryPageView extends StatelessWidget {
   const CategoryPageView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => Get.find<CategoryController>().fetchCategories(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     final CategoryController controller = Get.put(CategoryController());
 
@@ -204,7 +211,7 @@ class CategoryPageView extends StatelessWidget {
     return RefreshIndicator(
       color: theme.colorScheme.primary,
       backgroundColor: theme.cardColor,
-      onRefresh: controller.fetchCategories,
+      onRefresh: () => Get.find<CategoryController>().fetchCategories(),
       child: Obx(() {
         if (controller.isLoading.value && controller.requestTree.isEmpty) {
           return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
@@ -298,7 +305,7 @@ class CategoryPageView extends StatelessWidget {
     return RefreshIndicator(
       color: theme.colorScheme.primary,
       backgroundColor: theme.cardColor,
-      onRefresh: controller.fetchCategories,
+      onRefresh: () => Get.find<CategoryController>().fetchCategories(),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -349,7 +356,7 @@ class CategoryPageView extends StatelessWidget {
             return RefreshIndicator(
               color: theme.colorScheme.primary,
               backgroundColor: theme.cardColor,
-              onRefresh: controller.fetchCategories,
+              onRefresh: () => Get.find<CategoryController>().fetchCategories(),
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -380,7 +387,7 @@ class CategoryPageView extends StatelessWidget {
           child: RefreshIndicator(
             color: theme.colorScheme.primary,
             backgroundColor: theme.cardColor,
-            onRefresh: controller.fetchCategories,
+            onRefresh: () => Get.find<CategoryController>().fetchCategories(),
             child: Obx(() {
               if (controller.isLoading.value && controller.approvedCategories.isEmpty) {
                 return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
@@ -810,7 +817,7 @@ class CategoryPageView extends StatelessWidget {
       return RefreshIndicator(
         color: theme.colorScheme.primary,
         backgroundColor: theme.cardColor,
-        onRefresh: controller.fetchCategories,
+        onRefresh: () => Get.find<CategoryController>().fetchCategories(),
         child: ListView.separated(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           itemCount: controller.recentRequests.length,

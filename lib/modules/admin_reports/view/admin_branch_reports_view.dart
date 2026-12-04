@@ -5,12 +5,20 @@ import '../../../theme/app_theme.dart';
 import '../controller/admin_reports_controller.dart';
 import '../widgets/branch_report_card.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class AdminBranchReportsView extends StatelessWidget {
   const AdminBranchReportsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    interval: const Duration(seconds: 30),
+    onRefresh: () => Get.find<AdminReportsController>().fetchReports(isRefresh: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(AdminReportsController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

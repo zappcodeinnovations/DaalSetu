@@ -7,6 +7,7 @@ import '../controller/transporter_brands_controller.dart';
 import '../model/transporter_brand_model.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class TransporterBrandsView extends StatelessWidget {
   TransporterBrandsView({super.key});
@@ -15,7 +16,13 @@ class TransporterBrandsView extends StatelessWidget {
   final TextEditingController _searchController = TextEditingController();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: controller.refreshAll,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
 

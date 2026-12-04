@@ -19,6 +19,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class AdminModuleListScreen extends StatefulWidget {
   const AdminModuleListScreen({
@@ -183,7 +184,13 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
   String get _drawerKey => _isBuyerRequirements ? 'buyer_requirements' : widget.moduleKey;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => controller.load(refresh: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
     drawer: widget.showAdminDrawer
         ? AdminDrawer(activeKey: _drawerKey)
         : null,

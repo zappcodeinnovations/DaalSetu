@@ -8,6 +8,7 @@ import '../../contracts/view/seller_contract_detail_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/dispatch_bills_section.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Consignment management (single API: /api/consignments/).
 class SellerConsignmentController extends GetxController {
@@ -150,7 +151,13 @@ class SellerConsignmentsView extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => Get.find<SellerConsignmentController>().fetch(silent: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(SellerConsignmentController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

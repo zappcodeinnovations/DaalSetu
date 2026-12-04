@@ -2,6 +2,7 @@ import '../model/user_model.dart';
 import '../../../services/users_services.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class UserController extends GetxController {
   // ── State ─────────────────────────────────────────────────────────────────
@@ -71,7 +72,7 @@ class UserController extends GetxController {
   Future<void> fetchUsers() async {
     if (isLoading.value) return;
     try {
-      isLoading.value = true;
+      if (!BackgroundRefresh.active) isLoading.value = true;
       final data = await UserService.getUsers();
       users.assignAll(data);
       _applyFilter();

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../comman/api_url.dart';
 import '../../../../network/api_client.dart';
 import '../model/transporter_brand_model.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class TransporterBrandsController extends GetxController {
   final RxBool isLoading = false.obs;
@@ -33,7 +34,7 @@ class TransporterBrandsController extends GetxController {
   }
 
   Future<void> refreshAll() async {
-    isLoading.value = true;
+    if (!BackgroundRefresh.active) isLoading.value = true;
     dashboardError.value = '';
     try {
       await Future.wait([
@@ -47,7 +48,7 @@ class TransporterBrandsController extends GetxController {
 
   Future<void> fetchBrandsDashboard() async {
     try {
-      isDashboardLoading.value = true;
+      if (!BackgroundRefresh.active) isDashboardLoading.value = true;
       final response = await ApiClient.get(
         endpoint: ApiUrls.brandsDashboard,
         requireAuth: true,
@@ -64,7 +65,7 @@ class TransporterBrandsController extends GetxController {
       }
     } catch (e) {
       debugPrint("❌ [Brands Dashboard] Error: $e");
-      dashboardError.value = e.toString();
+      if (!BackgroundRefresh.active) dashboardError.value = e.toString();
     } finally {
       isDashboardLoading.value = false;
     }
@@ -73,6 +74,7 @@ class TransporterBrandsController extends GetxController {
   Future<void> fetchBrandsList() async {
     try {
       List<dynamic> rawList = [];
+      var failed = false;
 
       // 1. Try brands dropdown endpoint
       try {
@@ -83,6 +85,7 @@ class TransporterBrandsController extends GetxController {
         debugPrint("📡 [Brands Dropdown] Response: $dropdownRes");
         rawList = _extractListFromResponse(dropdownRes);
       } catch (e) {
+        failed = true;
         debugPrint("⚠️ [Brands Dropdown] 404/Error (backend has no dropdown data): $e");
       }
 
@@ -96,6 +99,7 @@ class TransporterBrandsController extends GetxController {
           debugPrint("📡 [Brands List] Fallback Response: $brandsRes");
           rawList = _extractListFromResponse(brandsRes);
         } catch (e) {
+          failed = true;
           debugPrint("⚠️ [Brands List] Fallback endpoint error: $e");
         }
       }
@@ -126,6 +130,8 @@ class TransporterBrandsController extends GetxController {
         } catch (_) {}
       }
 
+      // Nothing came back because a request failed: a background reload keeps the list.
+      if (rawList.isEmpty && failed && BackgroundRefresh.active) return;
       brandsList.value = rawList
           .whereType<Map>()
           .map((json) => TransporterBrandModel.fromJson(json))

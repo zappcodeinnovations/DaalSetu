@@ -12,6 +12,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class BuyerDeliveryChallanDetailView extends StatelessWidget {
   BuyerDeliveryChallanDetailView({super.key});
@@ -35,7 +36,15 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
       argument is int ? argument : int.tryParse('${argument ?? ''}') ?? 0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () async {
+    if (challanId > 0) await controller.fetchChallanDetails(challanId);
+  },
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final theme = Theme.of(context);
 
     // Load once each time the page opens; rebuilds must not refetch.

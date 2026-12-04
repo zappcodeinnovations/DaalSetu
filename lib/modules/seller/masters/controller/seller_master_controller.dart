@@ -6,6 +6,7 @@ import '../model/seller_brand_model.dart';
 import '../model/seller_tag_model.dart';
 import '../../common/seller_ui.dart';
 import '../../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class SellerMasterController extends GetxController {
   var isLoading = false.obs;
@@ -20,13 +21,15 @@ class SellerMasterController extends GetxController {
   }
 
   Future<void> fetchAllMasters() async {
-    isLoading.value = true;
+    if (!BackgroundRefresh.active) isLoading.value = true;
+    var failed = false;
     final results =
         await Future.wait<Object>([
           SellerServices.getBrandsList(),
           SellerServices.getCategoryTree(),
           SellerServices.getTagsList(),
         ]).catchError((Object error) {
+          failed = true;
           AppSnackbar.snackbar(
             "Could not load master data",
             ApiClient.userFriendlyErrorMessage(error.toString()),
@@ -34,6 +37,8 @@ class SellerMasterController extends GetxController {
           );
           return <Object>[<dynamic>[], <dynamic>[], <dynamic>[]];
         });
+    // A background reload that failed keeps the lists on screen.
+    if (failed && BackgroundRefresh.active) return;
     final brandsData = results[0] as List;
     final treeData = results[1] as List;
     final tagsData = results[2] as List;

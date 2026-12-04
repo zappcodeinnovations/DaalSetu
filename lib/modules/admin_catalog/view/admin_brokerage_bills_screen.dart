@@ -15,6 +15,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:intl/intl.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 const _billingEndpoint = '/api/admin/brokerage-bills/';
 
@@ -215,13 +217,13 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
 
   Future<void> _loadBills({bool reset = true}) async {
     if (!reset && (_loadingMore || !_hasNext)) return;
-    if (mounted && reset) {
+    if (mounted && reset && !BackgroundRefresh.active) {
       setState(() {
         _loading = true;
         _error = null;
         _page = 1;
       });
-    } else if (mounted) {
+    } else if (mounted && !reset) {
       setState(() => _loadingMore = true);
     }
     final requestedPage = reset ? 1 : _page + 1;
@@ -256,7 +258,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
         _hasNext = pagination['has_next'] == true;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = _billingMessage(error));
+      if (mounted && !BackgroundRefresh.active) setState(() => _error = _billingMessage(error));
     } finally {
       if (mounted) {
         setState(() {
@@ -349,7 +351,15 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () async {
+    if (_page == 1 && !_loading && !_loadingMore) await _loadBills(reset: true);
+  },
+    child: _screen(context),
+  );
+
+  Widget _screen(BuildContext context) {
     final visible = _visibleRecords;
     return Scaffold(
       drawer: const AdminDrawer(activeKey: 'brokerage_bills'),

@@ -7,12 +7,19 @@ import 'seller_add_brand_dialog.dart';
 import 'seller_add_tag_dialog.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class SellerMasterManagementView extends StatelessWidget {
   const SellerMasterManagementView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => Get.find<SellerMasterController>().fetchAllMasters(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final controller = Get.put(SellerMasterController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;

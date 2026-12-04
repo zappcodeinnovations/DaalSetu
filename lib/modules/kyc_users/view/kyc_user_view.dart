@@ -10,6 +10,7 @@ import '../model/kyc_user_model.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 class KycUsersScreen extends StatelessWidget {
   KycUsersScreen({super.key});
@@ -35,7 +36,13 @@ class KycUsersScreen extends StatelessWidget {
   final Color colorRoleSeller = const Color(0xFFF59E0B);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    onRefresh: () => controller.fetchUsers(),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: HeroHeader(

@@ -4,6 +4,7 @@ import '../../../../network/api_client.dart';
 import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 
 class TransporterCompanyController extends GetxController {
   var companies = <CompanyModel>[].obs;
@@ -17,7 +18,7 @@ class TransporterCompanyController extends GetxController {
 
   Future<void> fetchCompanies() async {
     try {
-      isLoading(true);
+      if (!BackgroundRefresh.active) isLoading(true);
       final response = await ApiClient.get(
         endpoint: ApiUrls.company,
         requireAuth: true,

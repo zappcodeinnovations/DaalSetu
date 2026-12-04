@@ -13,6 +13,8 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/modules/seller/products/view/edit_offer_view.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   /// Buyer screens pass this to show "Submit Offer" on the offer page (MoM 7);
@@ -102,6 +104,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
+  /// The product last shown, so a background reload never flashes the spinner.
+  ProductModel? _shown;
+
+  Future<void> _quietRefresh() async {
+    final product = await ProductService.getProductDetail(widget.productId, silent: true);
+    if (!mounted) return;
+    _shown = product;
+    setState(() => _product = Future.value(product));
+  }
+
   Future<void> _refresh() async {
     setState(() {
       _product = ProductService.getProductDetail(widget.productId, silent: true);
@@ -114,7 +126,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PageAutoRefresh(
+    refreshOnOpen: false,
+    events: const {RealtimeSocket.offerUpdated, RealtimeSocket.negotiationUpdated, RealtimeSocket.notificationCreated},
+    onRefresh: _quietRefresh,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       appBar: HeroHeader(
         title: 'Product Details',
@@ -135,10 +154,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       body: FutureBuilder<ProductModel>(
         future: _product,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          final waiting = snapshot.connectionState != ConnectionState.done;
+          if (waiting && _shown == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError || snapshot.data == null) {
+          if (!waiting && (snapshot.hasError || snapshot.data == null)) {
             final error = snapshot.error;
             final unavailable = error is ApiRequestException && error.statusCode == 404;
             return Center(
@@ -179,7 +199,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             );
           }
-          final product = snapshot.data!;
+          final product = waiting ? _shown! : snapshot.data!;
+          _shown = product;
           return RefreshIndicator(
             onRefresh: _refresh,
             child: ListView(
