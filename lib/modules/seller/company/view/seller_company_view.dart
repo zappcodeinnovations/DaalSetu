@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
 
 import '../../../../theme/app_theme.dart';
@@ -11,6 +12,8 @@ import 'add_company_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/company_filter_bar.dart';
+import 'package:daalsetu/widgets/ledger.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Registered Company. A user sees their companies with each one's approval status (Pending / Approved /
@@ -25,13 +28,13 @@ class SellerCompanyView extends StatelessWidget {
   Widget build(BuildContext context) => PageAutoRefresh(
     refreshOnOpen: false,
     onRefresh: () async {
-    final company = Get.find<SellerCompanyController>();
-    if (company.isReviewer.value && company.showApprovals.value) {
-      await company.fetchApprovals(page: company.approvalPage.value);
-    } else {
-      await company.fetchCompanies();
-    }
-  },
+      final company = Get.find<SellerCompanyController>();
+      if (company.isReviewer.value && company.showApprovals.value) {
+        await company.fetchApprovals(page: company.approvalPage.value);
+      } else {
+        await company.fetchCompanies();
+      }
+    },
     child: _page(context),
   );
 
@@ -137,7 +140,7 @@ class SellerCompanyView extends StatelessWidget {
                         Get.to(() => const AddCompanyView());
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
+                        backgroundColor: _solid,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       child: const Text("Add First Company", style: TextStyle(color: Colors.white)),
@@ -149,107 +152,88 @@ class SellerCompanyView extends StatelessWidget {
           );
         }
 
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        final shown = controller.filteredCompanies;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
           physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: controller.companies.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 16),
-          itemBuilder: (context, index) {
-            final company = controller.companies[index];
-            return _buildCompanyCard(context, company);
-          },
+          children: [
+            CompanyFilterBar(
+              search: controller.companySearch,
+              filter: controller.companyFilter,
+              count: controller.companyCount,
+            ),
+            const SizedBox(height: 14),
+            if (shown.isEmpty)
+              CompanyFiltersEmpty(onClear: controller.clearCompanyFilters)
+            else
+              for (final company in shown) ...[_buildCompanyCard(context, company), const SizedBox(height: 14)],
+          ],
         );
       }),
     );
   }
 
+  static const Color _solid = Color(0xFFD14700); // white text keeps 4.5:1 on it
+  static Color _ink(ThemeData theme) =>
+      theme.brightness == Brightness.dark ? AppTheme.primaryGold : const Color(0xFFB34700);
+
+  /// A company as a slip: name and status on top, its registration details as label / value lines, then
+  /// what can be done with it.
   Widget _buildCompanyCard(BuildContext context, SellerCompanyModel company) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
     final controller = Get.find<SellerCompanyController>();
+    final city = [company.city, company.state].map((s) => s.trim()).where((s) => s.isNotEmpty).join(', ');
+    final details = <(String, String)>[
+      ('Type', company.companyType.trim()),
+      ('Established', company.yearOfEstablishment > 0 ? '${company.yearOfEstablishment}' : ''),
+      ('City', city),
+      ('GST', (company.gstNumber).trim()),
+    ].where((row) => row.$2.isNotEmpty).toList();
 
     return Container(
       key: Key('company-card-${company.id}'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.2),
+          color: company.isPrimary
+              ? AppTheme.primaryGold.withValues(alpha: isDark ? 0.55 : 0.9)
+              : (isDark ? AppTheme.borderColor : const Color(0xFFE2E8F0)),
+          width: company.isPrimary ? 1.4 : 1,
         ),
-        boxShadow: isDark ? [] : [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          )
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // The whole name, on as many lines as it needs.
+          Text(
+            company.legalName,
+            style: GoogleFonts.poppins(
+              fontSize: 17,
+              height: 1.25,
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      company.legalName,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "Establish: ${company.yearOfEstablishment}",
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 6),
-                    ApprovalStatusChip(status: company.approvalStatus, label: company.approvalStatusLabel),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (company.isPrimary)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    "PRIMARY",
-                    style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                )
-              else if (company.isUsable) // only an approved company can be the primary one
-                TextButton.icon(
-                  onPressed: () => controller.setPrimaryCompany(company.id),
-                  icon: const Icon(Icons.star_border, size: 14, color: Colors.green),
-                  label: const Text(
-                    "Set Primary",
-                    style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.green.withValues(alpha: 0.05),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: const Size(0, 32),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
+              ApprovalStatusChip(status: company.approvalStatus, label: company.approvalStatusLabel),
+              if (company.isPrimary) CompanyPrimaryPill(key: Key('company-primary-${company.id}')),
             ],
           ),
-          if (!company.isUsable) ...[
-            const SizedBox(height: 12),
-            _statusMessage(company),
+          if (!company.isUsable) ...[const SizedBox(height: 12), _statusMessage(company)],
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            const LedgerRule(),
+            for (final (label, value) in details) LedgerRow(label, value),
           ],
-          const Divider(height: 24),
-          _infoRow(IconlyLight.category, company.companyType, theme),
-          _infoRow(IconlyLight.location, "${company.city}, ${company.state}", theme),
-          _infoRow(IconlyLight.document, "GST: ${company.gstNumber}", theme),
-          const SizedBox(height: 12),
+          const LedgerRule(),
           Row(
             children: [
               OutlinedButton.icon(
@@ -260,19 +244,38 @@ class SellerCompanyView extends StatelessWidget {
                 icon: const Icon(Icons.edit_outlined, size: 16),
                 label: Text(company.isRejected ? "Correct & resubmit" : "Edit"),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.blue,
-                  side: const BorderSide(color: Colors.blue),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  foregroundColor: _ink(theme),
+                  side: const BorderSide(color: AppTheme.secondaryOrange),
+                  minimumSize: const Size(0, 44),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 ),
               ),
-              const SizedBox(width: 8),
+              if (!company.isPrimary && company.isUsable) ...[
+                // Only an approved company can be the primary one.
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () => controller.setPrimaryCompany(company.id),
+                  icon: const Icon(Icons.star_border_rounded, size: 18),
+                  label: const Text("Set Primary"),
+                  style: TextButton.styleFrom(
+                    foregroundColor: isDark ? const Color(0xFFA5D6A7) : const Color(0xFF1B5E20),
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ],
+              const Spacer(),
               IconButton(
+                tooltip: 'Delete company',
                 onPressed: () => controller.deleteCompany(company),
-                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                icon: const Icon(Icons.delete_outline_rounded),
+                color: isDark ? const Color(0xFFEF9A9A) : const Color(0xFFB71C1C),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.red.withValues(alpha: 0.1),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  minimumSize: const Size(44, 44),
+                  backgroundColor: const Color(0xFFD32F2F).withValues(alpha: 0.08),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ],
@@ -288,8 +291,8 @@ class SellerCompanyView extends StatelessWidget {
     final message = company.approvalMessage.isNotEmpty
         ? company.approvalMessage
         : (company.isRejected
-            ? 'Your company submission has been rejected. Please review the reason and contact Admin or follow the existing correction/resubmission process.'
-            : 'Your company submission is pending approval. Please wait for Admin/Super Admin approval.');
+              ? 'Your company submission has been rejected. Please review the reason and contact Admin or follow the existing correction/resubmission process.'
+              : 'Your company submission is pending approval. Please wait for Admin/Super Admin approval.');
     return Container(
       key: Key('company-status-message-${company.id}'),
       width: double.infinity,
@@ -302,36 +305,14 @@ class SellerCompanyView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message, style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w600)),
+          Text(
+            message,
+            style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
           if (company.isRejected && company.rejectionReason.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text('Reason: ${company.rejectionReason}', style: TextStyle(color: color, fontSize: 12.5)),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _infoRow(IconData icon, String text, ThemeData theme) {
-    // No icon-only row when the value is missing.
-    final value = text.trim();
-    if (value.isEmpty || value == ',' || value.endsWith(': ') || value == 'GST:') {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: theme.colorScheme.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -351,36 +332,48 @@ class SellerCompanyView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final filter in SellerCompanyController.approvalFilters)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        key: Key('approval-filter-$filter'),
-                        label: Text(
-                          '${SellerCompanyController.approvalFilterLabels[filter]} '
-                          '(${controller.approvalCounts[filter] ?? 0})',
-                        ),
-                        selected: controller.approvalFilter.value == filter,
-                        onSelected: (_) => controller.setApprovalFilter(filter),
-                      ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final filter in SellerCompanyController.approvalFilters)
+                  ChoiceChip(
+                    key: Key('approval-filter-$filter'),
+                    label: Text(
+                      '${SellerCompanyController.approvalFilterLabels[filter]} '
+                      '(${controller.approvalCounts[filter] ?? 0})',
                     ),
-                ],
-              ),
+                    selected: controller.approvalFilter.value == filter,
+                    showCheckmark: false,
+                    selectedColor: _solid,
+                    labelStyle: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: controller.approvalFilter.value == filter ? Colors.white : null,
+                    ),
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => controller.setApprovalFilter(filter),
+                  ),
+              ],
             ),
             const SizedBox(height: 10),
             TextField(
               key: const Key('approval-search'),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                labelText: 'Search companies',
-                hintText: 'Company, GST, PAN, owner, mobile',
-                prefixIcon: const Icon(Icons.search),
+                hintText: 'Search company, GST, PAN, owner or mobile',
+                prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: const BorderSide(color: Color(0xFFE5C77D)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: const BorderSide(color: AppTheme.secondaryOrange, width: 1.6),
+                ),
               ),
               onSubmitted: controller.searchApprovals,
             ),
@@ -415,10 +408,7 @@ class SellerCompanyView extends StatelessWidget {
                 ),
               )
             else
-              for (final row in rows) ...[
-                _approvalCard(context, controller, row),
-                const SizedBox(height: 12),
-              ],
+              for (final row in rows) ...[_approvalCard(context, controller, row), const SizedBox(height: 12)],
             if (controller.approvalTotalPages.value > 1)
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -479,8 +469,16 @@ class SellerCompanyView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          _detail(theme, 'Owner', [ownerName, '${owner['username'] ?? ''}'].where((v) => v.trim().isNotEmpty).toSet().join(' · ')),
-          _detail(theme, 'Contact', ['${owner['mobile'] ?? ''}', '${owner['email'] ?? ''}'].where((v) => v.trim().isNotEmpty).join(' · ')),
+          _detail(
+            theme,
+            'Owner',
+            [ownerName, '${owner['username'] ?? ''}'].where((v) => v.trim().isNotEmpty).toSet().join(' · '),
+          ),
+          _detail(
+            theme,
+            'Contact',
+            ['${owner['mobile'] ?? ''}', '${owner['email'] ?? ''}'].where((v) => v.trim().isNotEmpty).join(' · '),
+          ),
           _detail(theme, 'GST', '${row['gst_number'] ?? ''}'),
           _detail(theme, 'PAN', '${row['pan_number'] ?? ''}'),
           _detail(theme, 'Branch', branch == null ? '' : '${branch['code'] ?? ''} ${branch['name'] ?? ''}'.trim()),
@@ -498,13 +496,16 @@ class SellerCompanyView extends StatelessWidget {
                   ActionChip(
                     avatar: const Icon(Icons.description_outlined, size: 16),
                     label: Text('${doc['label'] ?? 'Document'}'),
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      fullscreenDialog: true,
-                      builder: (_) => _CompanyDocumentViewer(title: '${doc['label'] ?? 'Document'}', url: '${doc['url'] ?? ''}'),
-                    )),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        fullscreenDialog: true,
+                        builder: (_) =>
+                            _CompanyDocumentViewer(title: '${doc['label'] ?? 'Document'}', url: '${doc['url'] ?? ''}'),
+                      ),
+                    ),
                   ),
               ],
-            )
+            ),
           ] else
             _detail(theme, 'Documents', 'None uploaded'),
           if (history.isNotEmpty)
@@ -514,26 +515,26 @@ class SellerCompanyView extends StatelessWidget {
               child: Material(
                 type: MaterialType.transparency,
                 child: ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text('History', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                children: [
-                  for (final entry in history)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          [
-                            '${entry['action'] ?? ''}',
-                            if ('${entry['by'] ?? ''}'.isNotEmpty) 'by ${entry['by']}',
-                            '${entry['at_display'] ?? ''}',
-                            if ('${entry['reason'] ?? ''}'.isNotEmpty) 'Reason: ${entry['reason']}',
-                          ].where((v) => v.trim().isNotEmpty).join(' · '),
-                          style: theme.textTheme.bodySmall,
+                  tilePadding: EdgeInsets.zero,
+                  title: Text('History', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  children: [
+                    for (final entry in history)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            [
+                              '${entry['action'] ?? ''}',
+                              if ('${entry['by'] ?? ''}'.isNotEmpty) 'by ${entry['by']}',
+                              '${entry['at_display'] ?? ''}',
+                              if ('${entry['reason'] ?? ''}'.isNotEmpty) 'Reason: ${entry['reason']}',
+                            ].where((v) => v.trim().isNotEmpty).join(' · '),
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
                 ),
               ),
             ),
@@ -561,7 +562,11 @@ class SellerCompanyView extends StatelessWidget {
                       key: Key('approve-company-$id'),
                       onPressed: busy ? null : () => _approve(context, controller, id, '${row['legal_name'] ?? ''}'),
                       icon: busy
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
                           : const Icon(Icons.check_rounded, size: 18),
                       label: const Text('Approve'),
                       style: FilledButton.styleFrom(backgroundColor: const Color(0xFF1D6B34)),
@@ -638,35 +643,6 @@ class SellerCompanyView extends StatelessWidget {
     } catch (e) {
       AppSnackbar.showError(message: ApiClient.userFriendlyErrorMessage(e.toString()));
     }
-  }
-}
-
-/// Pending (amber) / Approved (green) / Rejected (red).
-class ApprovalStatusChip extends StatelessWidget {
-  const ApprovalStatusChip({super.key, required this.status, required this.label});
-
-  final String status;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
-      'pending' => const Color(0xFFB45309),
-      'rejected' => const Color(0xFFB42318),
-      _ => const Color(0xFF1D6B34),
-    };
-    return Container(
-      key: Key('approval-status-$status'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label.isEmpty ? status : label,
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
-      ),
-    );
   }
 }
 

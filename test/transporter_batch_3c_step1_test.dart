@@ -55,8 +55,51 @@ void main() {
 
     expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.text('My Companies'), findsOneWidget);
-    expect(find.text('Manage your registered transport entities'), findsOneWidget);
     expect(find.text('Register Company'), findsOneWidget);
+  });
+
+  testWidgets('TransporterCompanyView: the same company slip and filters as Registered Company', (tester) async {
+    final controller = Get.put<TransporterCompanyController>(_OfflineCompanyController());
+    controller.companies.assignAll([
+      _createMockCompany(),
+      CompanyModel.fromJson({
+        'id': 2,
+        'legal_name': 'Vidarbha Roadways',
+        'is_primary': false,
+        'gst_number': '27AAACV5555K1Z2',
+        'city': 'Amravati',
+        'approval_status': 'pending',
+        'approval_status_label': 'Pending Approval',
+      }),
+    ]);
+    tester.view.physicalSize = const Size(450, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(GetMaterialApp(home: TransporterCompanyView()));
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: find.byKey(const Key('company-filter-all')), matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('company-filter-pending')), matching: find.text('1')), findsOneWidget);
+    expect(find.byKey(const Key('company-primary-1')), findsOneWidget);
+    expect(find.text('Pending Approval'), findsOneWidget);
+    expect(find.byKey(const Key('company-status-message-2')), findsOneWidget);
+    // A pending company cannot be made primary.
+    expect(find.text('Set Primary'), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('company-filter-pending')));
+    await tester.tap(find.byKey(const Key('company-filter-pending')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-card-2')), findsOneWidget);
+    expect(find.byKey(const Key('company-card-1')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('company-filter-all')));
+    await tester.tap(find.byKey(const Key('company-filter-all')));
+    await tester.enterText(find.byKey(const Key('company-search')), 'nagpur');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-card-1')), findsOneWidget);
+    expect(find.byKey(const Key('company-card-2')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('TransporterCompanyDetail renders HeroHeader with company and address info', (tester) async {

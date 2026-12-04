@@ -5,10 +5,31 @@ import 'package:get/get.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/company_filter_bar.dart';
 
 class TransporterCompanyController extends GetxController {
   var companies = <CompanyModel>[].obs;
   var isLoading = false.obs;
+
+  // Filters on the user's companies (all of them are loaded, so they filter on the phone).
+  final companyFilter = 'all'.obs; // all / approved / pending / rejected
+  final companySearch = ''.obs;
+
+  int companyCount(String filter) =>
+      filter == 'all' ? companies.length : companies.where((c) => c.approvalStatus == filter).length;
+
+  List<CompanyModel> get filteredCompanies => companies
+      .where((c) => companyFilter.value == 'all' || c.approvalStatus == companyFilter.value)
+      .where((c) => CompanyFilterBar.matches(
+            companySearch.value,
+            [c.legalName, c.gstNumber, c.panNumber, c.city, c.state, c.companyType],
+          ))
+      .toList();
+
+  void clearCompanyFilters() {
+    companyFilter.value = 'all';
+    companySearch.value = '';
+  }
 
   @override
   void onInit() {

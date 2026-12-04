@@ -142,7 +142,7 @@ void main() {
     await _pump(tester, const SellerCompanyView());
 
     expect(find.text('Pending Approval'), findsOneWidget);
-    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('company-card-3')), matching: find.text('Rejected')), findsOneWidget);
     expect(find.textContaining('pending approval. Please wait for Admin/Super Admin approval'), findsOneWidget);
     expect(find.text('Reason: GST certificate is unclear'), findsOneWidget);
     expect(find.text('Correct & resubmit'), findsOneWidget);
@@ -151,6 +151,62 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('company-card-4')), matching: find.text('Set Primary')), findsOneWidget);
     // A user never sees the approvals.
     expect(find.byKey(const Key('company-admin-tabs')), findsNothing);
+  });
+
+  testWidgets('the owner filters their companies by status and searches by name, GST or city', (tester) async {
+    final controller = Get.put<SellerCompanyController>(_FakeCompanies());
+    const long = 'Shree Ganesh Dal Mill And Agro Commodities Trading Private Limited';
+    controller.companies.assignAll([
+      _company(1, 'approved', primary: true),
+      _company(2, 'pending'),
+      _company(3, 'rejected', reason: 'GST certificate is unclear'),
+      SellerCompanyModel.fromJson({
+        'id': 4,
+        'legal_name': long,
+        'gst_number': '27AAACS1234F1Z5',
+        'city': 'Akola',
+        'state': 'Maharashtra',
+        'created_at': '2026-12-01T10:00:00Z',
+        'updated_at': '2026-12-01T10:00:00Z',
+        'approval_status': 'approved',
+      }),
+    ]);
+    await _pump(tester, const SellerCompanyView());
+
+    // Counts on the chips; the long name shows whole.
+    expect(find.descendant(of: find.byKey(const Key('company-filter-all')), matching: find.text('4')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('company-filter-approved')), matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('company-filter-pending')), matching: find.text('1')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('company-filter-rejected')), matching: find.text('1')), findsOneWidget);
+    final name = tester.widget<Text>(find.text(long));
+    expect(name.maxLines, isNull);
+    expect(name.overflow, isNull);
+    expect(find.byKey(const Key('company-primary-1')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('company-filter-pending')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-card-2')), findsOneWidget);
+    expect(find.byKey(const Key('company-card-1')), findsNothing);
+
+    // Status and search together: nothing, then Clear filters brings every company back.
+    await tester.enterText(find.byKey(const Key('company-search')), '27AAACS');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('companies-filtered-empty')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('company-filters-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-card-1')), findsOneWidget);
+    expect(find.byKey(const Key('company-card-3')), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('company-search'))).controller!.text, isEmpty);
+
+    // Search alone: by GST, then by city.
+    await tester.enterText(find.byKey(const Key('company-search')), '27aaacs');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-card-4')), findsOneWidget);
+    expect(find.byKey(const Key('company-card-1')), findsNothing);
+    await tester.enterText(find.byKey(const Key('company-search')), 'akola');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('company-card-4')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an admin reviews in Registered Company: filters, details, approve, reject needs a reason', (tester) async {

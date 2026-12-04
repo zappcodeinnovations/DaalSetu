@@ -18,6 +18,16 @@ class CompanyModel {
   final String? landmark;
   final bool? isVerified;
 
+  // Company approval (services/company_approval.py): 'approved', 'pending' or 'rejected'. An older server sends
+  // no status: its companies are all usable.
+  final String approvalStatus;
+  final String approvalStatusLabel;
+  final String approvalMessage;
+  final String rejectionReason;
+
+  bool get isUsable => approvalStatus == 'approved';
+  bool get isRejected => approvalStatus == 'rejected';
+
   CompanyModel({
     required this.id,
     required this.legalName,
@@ -35,6 +45,10 @@ class CompanyModel {
     this.country,
     this.landmark,
     this.isVerified,
+    this.approvalStatus = 'approved',
+    this.approvalStatusLabel = 'Approved',
+    this.approvalMessage = '',
+    this.rejectionReason = '',
   });
 
   // Factory for parsing from the dropdown list API
@@ -65,6 +79,10 @@ class CompanyModel {
       country: json['country'],
       landmark: json['landmark'],
       isVerified: json['is_verified'],
+      approvalStatus: (json['approval_status'] ?? 'approved').toString(),
+      approvalStatusLabel: (json['approval_status_label'] ?? 'Approved').toString(),
+      approvalMessage: (json['approval_message'] ?? '').toString(),
+      rejectionReason: (json['rejection_reason'] ?? '').toString(),
     );
   }
 

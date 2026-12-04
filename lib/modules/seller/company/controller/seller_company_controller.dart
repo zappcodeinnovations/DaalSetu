@@ -11,6 +11,7 @@ import '../../../../network/api_client.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/widgets/company_filter_bar.dart';
 
 class SellerCompanyController extends GetxController {
   /// The server's texts (services/company_approval.py), shown after a submission.
@@ -28,6 +29,28 @@ class SellerCompanyController extends GetxController {
 
   var isLoading = true.obs;
   var companies = <SellerCompanyModel>[].obs;
+
+  // Filters on the user's own companies (all of them are loaded, so they filter on the phone).
+  final companyFilter = 'all'.obs; // one of approvalFilters
+  final companySearch = ''.obs;
+
+  int companyCount(String filter) =>
+      filter == 'all' ? companies.length : companies.where((c) => c.approvalStatus == filter).length;
+
+  List<SellerCompanyModel> get filteredCompanies => companies
+      .where((c) => companyFilter.value == 'all' || c.approvalStatus == companyFilter.value)
+      .where((c) => CompanyFilterBar.matches(
+            companySearch.value,
+            [c.legalName, c.gstNumber, c.panNumber, c.city, c.state, c.companyType],
+          ))
+      .toList();
+
+  bool get companyFiltersOn => companyFilter.value != 'all' || companySearch.value.trim().isNotEmpty;
+
+  void clearCompanyFilters() {
+    companyFilter.value = 'all';
+    companySearch.value = '';
+  }
 
   // Company approvals: an Admin / Super Admin reviews submitted companies here, in Registered Company (as on
   // the web page). Approve / Reject (reason required) only for a Pending company.
