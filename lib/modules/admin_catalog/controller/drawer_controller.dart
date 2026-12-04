@@ -1,4 +1,6 @@
+import 'package:daalsetu/comman/api_url.dart';
 import 'package:daalsetu/modules/admin_catalog/model/drawer_menu_model.dart';
+import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/modules/seller/company/model/seller_company_model.dart';
 import 'package:daalsetu/services/seller_services.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
@@ -24,6 +26,10 @@ class DrawerController extends GetxController {
   var offersExpanded = true.obs;
 
   var userRole = ''.obs;
+  /// A Sub Admin's permission codes (from /api/user/); its menu shows only the items they allow.
+  final permissionCodes = <String>{}.obs;
+
+  bool canSee(DrawerMenuItem item) => item.isVisibleFor(userRole.value, permissionCodes);
   /// Buyer & Seller account: shows the "Switch panel" item.
   var isCombinedAccount = false.obs;
 
@@ -84,6 +90,10 @@ class DrawerController extends GetxController {
       final role = await AppPreferences.getRole() ?? 'buyer';
       userRole.value = role.toLowerCase();
       isCombinedAccount.value = await AppPreferences.isCombinedAccount();
+      permissionCodes.clear();
+      if (userRole.value == 'sub_admin') {
+        permissionCodes.assignAll(await _loadPermissionCodes());
+      }
 
       final isAdmin = const ['super_admin', 'admin', 'sub_admin']
           .contains(userRole.value);
@@ -97,6 +107,19 @@ class DrawerController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Quiet: without an answer a Sub Admin sees only the items that need no permission.
+  Future<Set<String>> _loadPermissionCodes() async {
+    try {
+      final response = await ApiClient.get(endpoint: ApiUrls.profile, requireAuth: true, suppressErrorDialog: true);
+      dynamic body = response;
+      if (body is Map && body['body'] is Map) body = body['body'];
+      if (body is Map && body['data'] is Map) body = body['data'];
+      final codes = body is Map ? body['permission_codes'] : null;
+      if (codes is List) return codes.map((code) => code.toString()).toSet();
+    } catch (_) {}
+    return <String>{};
   }
 
   void toggleMasters() {

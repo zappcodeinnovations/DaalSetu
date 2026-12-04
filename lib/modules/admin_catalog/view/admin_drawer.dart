@@ -351,7 +351,7 @@ class AdminDrawer extends StatelessWidget {
                   iconBgColor: const Color(0xFFFEF3C7),
                   onTap: _goToDashboard,
                 ),
-                for (final item in section.items.where((item) => item.isVisibleFor(controller.userRole.value))) ...[
+                for (final item in section.items.where(controller.canSee)) ...[
                   _buyerDivider(context),
                   _adminMenuItemWidget(context, item, controller),
                 ],
@@ -409,7 +409,7 @@ class AdminDrawer extends StatelessWidget {
     List<Widget> trailing = const [],
   }) {
     final visibleItems = section.items
-        .where((item) => item.isVisibleFor(controller.userRole.value))
+        .where(controller.canSee)
         .toList();
 
     if (visibleItems.isEmpty && trailing.isEmpty) return const SizedBox.shrink();

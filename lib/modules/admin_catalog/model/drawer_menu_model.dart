@@ -18,6 +18,7 @@ class DrawerMenuItem {
     required this.icon,
     required this.route,
     this.requiredRoles = const ['super_admin', 'admin', 'sub_admin'],
+    this.requiredPermissions = const [],
   });
 
   /// Unique identifier — matches AdminModules key where applicable
@@ -31,6 +32,13 @@ class DrawerMenuItem {
   /// Which roles can see this item
   final List<String> requiredRoles;
 
-  bool isVisibleFor(String role) =>
-      requiredRoles.any((r) => r.toLowerCase() == role.toLowerCase());
+  /// A Sub Admin also needs one of these permission codes (the same codes as the web sidebar);
+  /// empty = no permission needed.
+  final List<String> requiredPermissions;
+
+  bool isVisibleFor(String role, [Set<String> permissions = const {}]) {
+    if (!requiredRoles.any((r) => r.toLowerCase() == role.toLowerCase())) return false;
+    if (role.toLowerCase() != 'sub_admin' || requiredPermissions.isEmpty) return true;
+    return requiredPermissions.any(permissions.contains);
+  }
 }
