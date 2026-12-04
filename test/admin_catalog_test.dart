@@ -197,11 +197,11 @@ void main() {
     expect(items['permissions_matrix']!.isVisibleFor('admin'), isFalse);
     expect(items['permissions_matrix']!.isVisibleFor('sub_admin'), isFalse);
     expect(items['brokerage_bills']!.isVisibleFor('sub_admin'), isFalse);
+    // A Sub Admin sees permission-managed work only when its roles grant it (the codes from /api/user/).
     expect(items['sub_admins']!.isVisibleFor('sub_admin'), isFalse);
-
-    // These routes remain visible to Sub Admins because the server's role and
-    // per-user permission checks determine their actual access.
-    expect(items['consignments']!.isVisibleFor('sub_admin'), isTrue);
+    expect(items['sub_admins']!.isVisibleFor('sub_admin', {'view_sub_admins'}), isTrue);
+    expect(items['consignments']!.isVisibleFor('sub_admin'), isFalse);
+    expect(items['consignments']!.isVisibleFor('sub_admin', {'view_contracts'}), isTrue);
     expect(items['my_analytics']!.isVisibleFor('sub_admin'), isTrue);
   });
 
