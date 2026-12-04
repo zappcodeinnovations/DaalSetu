@@ -116,7 +116,7 @@ void main() {
       expect(find.text('Download Image'), findsOneWidget);
     });
 
-    testWidgets('renders "Not Available" when image is legitimately null or empty', (tester) async {
+    testWidgets('leaves the Image row out when the image is null or empty', (tester) async {
       final config = createTestConfig();
       const record = AdminRecord({
         'id': 118,
@@ -140,8 +140,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Not Available'), findsOneWidget);
+      // A field with no data is not shown at all: no "Not Available", no Image label.
+      expect(find.text('Not Available'), findsNothing);
+      expect(find.text('Image'), findsNothing);
       expect(find.text('Download Image'), findsNothing);
+      expect(find.text('sub_no_img'), findsWidgets);
     });
   });
 }

@@ -138,7 +138,7 @@ void main() {
     // Verify HeroHeader
     expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.text('Commodity Details'), findsOneWidget);
-    expect(find.text('Inspect catalog record fields & metadata'), findsOneWidget);
+    expect(find.text('Inspect catalog record fields & metadata'), findsNothing);
     expect(find.text('Yellow Peas'), findsOneWidget);
   });
 

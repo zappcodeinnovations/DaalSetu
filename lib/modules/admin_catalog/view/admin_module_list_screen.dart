@@ -14,6 +14,9 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_record_form_screen.dar
 import 'package:daalsetu/widgets/admin_common_widgets.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:daalsetu/theme/app_theme.dart';
+import 'package:daalsetu/widgets/ledger.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
@@ -212,7 +215,6 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
           : _isBuyerRequirements
           ? 'Buyer Requirements'
           : config.title,
-      subtitle: 'Directory & operational management',
       trailing: IconButton(
         tooltip: 'Refresh',
         onPressed: _refresh,
@@ -225,45 +227,13 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             (widget.moduleKey != 'branches' || _isSuperAdmin) &&
             (widget.moduleKey != 'category_requests' ||
                 _activeCategoryRequestTab == 0)
-        ? Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFF57C00), Color(0xFFFF9800)],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFF57C00).withValues(alpha: 0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: _openForm,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.add_rounded, color: Colors.white, size: 20),
-                      SizedBox(width: 8),
-                      Text(
-                        'Create',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+        ? FloatingActionButton.extended(
+            heroTag: null,
+            onPressed: _openForm,
+            backgroundColor: _solid, // white text keeps 4.5:1 on it
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.add_rounded, size: 22),
+            label: Text('Create', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
           )
         : null,
     body: Column(
@@ -308,6 +278,14 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                   return Obx(() => ChoiceChip(
                     label: Text(value.isEmpty ? 'All' : _label(value)),
                     selected: controller.selectedFilter.value == value,
+                    showCheckmark: false,
+                    selectedColor: _solid,
+                    shape: const StadiumBorder(),
+                    labelStyle: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: controller.selectedFilter.value == value ? Colors.white : null,
+                    ),
                     onSelected: (_) {
                       controller.selectedFilter.value = value;
                       controller.load(refresh: true);
@@ -359,7 +337,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                         crossAxisCount: columns,
                         crossAxisSpacing: 14,
                         mainAxisSpacing: 14,
-                        mainAxisExtent: 230,
+                        mainAxisExtent: 320,
                       ),
                       itemCount: controller.records.length,
                       itemBuilder: (_, index) =>
@@ -1064,10 +1042,15 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
     );
   }
 
+  static const Color _solid = Color(0xFFD14700);
+
+  /// One record as a slip: its name (whole, on as many lines as it needs) with its status pill, the other
+  /// list fields as label / value rows (empty ones left out), then the actions.
   Widget _recordCard(AdminRecord record) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final title = _first(record, config.titleKeys);
+    final ink = isDark ? AppTheme.primaryGold : const Color(0xFFB34700);
 
     dynamic resolveValue(dynamic rec, String key) {
       if (key.contains('.')) {
@@ -1104,238 +1087,108 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         .where((entry) => entry.value.isNotEmpty)
         .take(8)
         .toList();
+    // The first status-like field sits next to the name as a pill; the rest are rows.
+    final statusIndex = subtitles.indexWhere((entry) => _isStatusKey(entry.key));
+    final status = statusIndex < 0 ? null : subtitles.removeAt(statusIndex);
+
+    ButtonStyle outlined(Color color, Color border) => OutlinedButton.styleFrom(
+          foregroundColor: color,
+          side: BorderSide(color: border),
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        );
+    final neutral = outlined(ink, AppTheme.secondaryOrange.withValues(alpha: 0.7));
+
     return Container(
+      key: Key('admin-record-${record.data['id'] ?? title}'),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFFFE0B2),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? AppTheme.borderColor : const Color(0xFFE2E8F0)),
       ),
       child: Material(
         color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => _view(record),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF7ED),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFFFE0B2)),
-                      ),
-                      child: Icon(config.icon, color: const Color(0xFFEA580C), size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        title.isEmpty ? config.title : title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              const SizedBox(height: 12),
-              ...subtitles.map(
-                (entry) => Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 92,
-                        child: Text(
-                          _label(entry.key),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                      Expanded(
-                        child: _isStatusKey(entry.key)
-                            ? Align(
-                                alignment: Alignment.centerLeft,
-                                child: _statusChip(entry.value),
-                              )
-                            : (entry.value == 'Active' || entry.value == 'Inactive')
-                            ? Align(
-                                alignment: Alignment.centerLeft,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: (entry.value == 'Active'
-                                            ? Colors.green
-                                            : Colors.red)
-                                        .withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: (entry.value == 'Active'
-                                              ? Colors.green
-                                              : Colors.red)
-                                          .withValues(alpha: 0.3),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    entry.value,
-                                    style: TextStyle(
-                                      color: entry.value == 'Active'
-                                          ? Colors.green
-                                          : Colors.red,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : Text(
-                                entry.value,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style:
-                                    const TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                      ),
-                    ],
+                Text(
+                  title.isEmpty ? config.title : title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  ...config.customActions
-                      .where((action) => action.isVisible?.call(record.data) ?? true)
-                      .map(
-                        (action) => OutlinedButton.icon(
-                          onPressed: () async {
-                            final success =
-                                await action.onPressed(context, record.data);
-                            if (success) controller.load(refresh: true);
-                          },
-                          icon: Icon(action.icon, size: 16),
-                          label: Text(action.title),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: theme.colorScheme.primary,
-                            side: BorderSide(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            minimumSize: const Size(0, 32),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: VisualDensity.compact,
+                if (status != null) ...[
+                  const SizedBox(height: 8),
+                  _statusChip(status.value),
+                ],
+                if (subtitles.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  const LedgerRule(),
+                  for (final entry in subtitles) LedgerRow(_label(entry.key), entry.value),
+                ],
+                const LedgerRule(),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ...config.customActions
+                        .where((action) => action.isVisible?.call(record.data) ?? true)
+                        .map(
+                          (action) => OutlinedButton.icon(
+                            onPressed: () async {
+                              final success = await action.onPressed(context, record.data);
+                              if (success) controller.load(refresh: true);
+                            },
+                            icon: Icon(action.icon, size: 16),
+                            label: Text(action.title),
+                            style: neutral,
                           ),
                         ),
-                      ),
-                  OutlinedButton.icon(
-                    onPressed: () => _view(record),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.colorScheme.primary,
-                      backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-                      side: BorderSide(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.45),
-                        width: 1.2,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      minimumSize: const Size(0, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(Icons.visibility_outlined, size: 16),
-                    label: const Text(
-                      'View',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  if (config.canEdit)
                     OutlinedButton.icon(
-                      onPressed: () => _openForm(record),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.orange.shade800,
-                        side: BorderSide(
-                          color: Colors.orange.shade300,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                      ),
+                      onPressed: () => _view(record),
+                      style: neutral,
+                      icon: const Icon(Icons.visibility_outlined, size: 16),
+                      label: const Text('View'),
                     ),
-                  if (config.canDelete && (widget.moduleKey != 'salesman' || _isSuperAdmin))
-                    OutlinedButton.icon(
-                      onPressed: () => _delete(record),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: theme.colorScheme.error,
-                        side: BorderSide(
-                          color: theme.colorScheme.error.withValues(alpha: 0.4),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
+                    if (config.canEdit)
+                      OutlinedButton.icon(
+                        onPressed: () => _openForm(record),
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const Text('Edit'),
+                        style: neutral,
                       ),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                      label: const Text('Delete'),
-                    ),
-                ],
-              ),
-            ],
+                    if (config.canDelete && (widget.moduleKey != 'salesman' || _isSuperAdmin))
+                      OutlinedButton.icon(
+                        onPressed: () => _delete(record),
+                        style: outlined(
+                          isDark ? const Color(0xFFEF9A9A) : const Color(0xFFB71C1C),
+                          const Color(0xFFD32F2F).withValues(alpha: 0.45),
+                        ),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                        label: const Text('Delete'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _loadMoreIndicator() => Obx(
     () => controller.isLoadingMore.value
@@ -1453,31 +1306,20 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
       .map((word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
       .join(' ');
 
-  static Color _statusColor(String value) {
+  /// Refused / stopped first ("inactive" is not "active"), then waiting, else good.
+  static StatusTone _statusTone(String value) {
     final v = value.toLowerCase();
     if (RegExp(r'reject|inactive|cancel|expired|suspend|deactivat|fail|block|unverified').hasMatch(v)) {
-      return Colors.red;
+      return StatusTone.bad;
     }
     if (RegExp(r'pending|progress|review|requested|draft|busy|maintenance|unassigned|open').hasMatch(v)) {
-      return const Color(0xFFF59E0B);
+      return StatusTone.waiting;
     }
-    return Colors.green;
+    return StatusTone.good;
   }
 
   Widget _statusChip(String raw) {
     final text = _titleCase(raw);
-    final color = _statusColor(text);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 11),
-      ),
-    );
+    return StatusPill(text, tone: _statusTone(text));
   }
 }

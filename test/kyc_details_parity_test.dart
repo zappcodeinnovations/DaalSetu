@@ -68,7 +68,8 @@ void main() {
     expect(find.text('KYC Status'), findsOneWidget);
     expect(find.text('Submitted At'), findsOneWidget);
     expect(find.text('Approved At'), findsOneWidget);
-    expect(find.text('Rejection Reason'), findsOneWidget);
+    // rejection_reason is null: a field with no data is left out.
+    expect(find.text('Rejection Reason'), findsNothing);
     expect(find.text('Remarks'), findsOneWidget);
   });
 

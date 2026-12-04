@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:daalsetu/modules/downloads/service/downloads_service.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/ledger.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -173,7 +174,6 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           onPressed: () => goBackOrHome(context),
         ),
         title: '${widget.config.title} Details',
-        subtitle: 'Inspect catalog record fields & metadata',
       ),
       body: FutureBuilder<AdminRecord>(
         future: detail,
@@ -189,7 +189,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           // If detailSections are provided, use the new layout engine
           if (widget.config.detailSections.isNotEmpty) {
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               itemCount: widget.config.detailSections.length,
               itemBuilder: (context, index) {
                 return _buildSection(widget.config.detailSections[index], data);
@@ -197,11 +197,11 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
             );
           }
 
-          // Fallback to generic view if no detailSections are provided
+          // Fallback to generic view if no detailSections are provided: only the fields that hold something.
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: data.entries
-                .where((entry) => entry.value != null)
+                .where((entry) => !_isBlank(entry.value))
                 .map((entry) => _fallbackValueCard(entry.key, entry.value))
                 .toList(),
           );
@@ -262,37 +262,74 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
     AdminCustomAction action,
     Map<String, dynamic> currentData,
   ) {
-    Color colorOf(String title) {
-      final lower = title.toLowerCase();
-      if (lower.contains('reject') || lower.contains('delete') || lower.contains('cancel')) return const Color(0xFFDC2626);
-      if (lower.contains('approve') || lower.contains('received') || lower.contains('deliver')) return const Color(0xFF059669);
-      return Theme.of(context).colorScheme.primary;
+    // Refusing / removing actions are red, approving / activating ones green (white text keeps 4.5:1 on both);
+    // anything else (Permissions, Change Status, ...) is an outlined button so the decision stands out.
+    final lower = action.title.toLowerCase();
+    final Color? solid = RegExp(r'reject|delete|cancel|suspend|deactivat|block').hasMatch(lower)
+        ? const Color(0xFFB91C1C)
+        : RegExp(r'approve|received|deliver|activate').hasMatch(lower)
+            ? const Color(0xFF15803D)
+            : null;
+
+    Future<void> run() async {
+      final success = await action.onPressed(context, currentData);
+      if (success && mounted) {
+        setState(() {
+          _loadDetail();
+        });
+      }
     }
 
+    final label = Text(
+      action.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
+    );
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    if (solid == null) {
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      return OutlinedButton.icon(
+        onPressed: run,
+        icon: Icon(action.icon, size: 18),
+        label: label,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: dark ? AppTheme.primaryGold : const Color(0xFFB34700),
+          side: const BorderSide(color: AppTheme.secondaryOrange, width: 1.2),
+          minimumSize: const Size(0, 48),
+          shape: shape,
+        ),
+      );
+    }
     return ElevatedButton.icon(
-      onPressed: () async {
-        final success = await action.onPressed(context, currentData);
-        if (success && mounted) {
-          setState(() {
-            _loadDetail();
-          });
-        }
-      },
+      onPressed: run,
       icon: Icon(action.icon, size: 18),
-      label: Text(
-        action.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-      ),
+      label: label,
       style: ElevatedButton.styleFrom(
-        backgroundColor: colorOf(action.title),
+        backgroundColor: solid,
         foregroundColor: Colors.white,
         elevation: 0,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        minimumSize: const Size(0, 48),
+        shape: shape,
       ),
     );
+  }
+
+  /// Nothing to show: null, an empty text / list / map, or "null".
+  static bool _isBlank(dynamic value) {
+    if (value == null) return true;
+    if (value is bool || value is num) return false;
+    if (value is List) return value.isEmpty;
+    if (value is Map) return value.isEmpty;
+    final text = value.toString().trim();
+    return text.isEmpty || text.toLowerCase() == 'null';
+  }
+
+  /// A detail row is left out when its value holds nothing to read (a yes / no field shows whenever it was sent).
+  static bool _fieldIsBlank(AdminDetailField field, dynamic value) {
+    if (field.type == AdminDetailFieldType.boolean) return value == null;
+    if (_isBlank(value)) return true;
+    return field.type == AdminDetailFieldType.text && adminDisplayValue(value).trim().isEmpty;
   }
 
 
@@ -369,49 +406,45 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
   }
 
   Widget _buildSection(AdminDetailSection section, Map<String, dynamic> data) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: isDark ? AppTheme.borderColor : const Color(0xFFFFE0B2),
-          width: 1.2,
-        ),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    // Only the fields that hold something; a section with none of them is left out.
+    final rows = <Widget>[
+      for (final field in section.fields)
+        if (!_fieldIsBlank(field, _resolveValue(data, field.key)))
+          _buildField(field, _resolveValue(data, field.key)),
+    ];
+    final quotations = section.title.toLowerCase().contains('quotation') &&
+            widget.config.key == 'buyer_requirements'
+        ? _buildBuyerRequirementQuotations(data)
+        : null;
+    if (rows.isEmpty && (quotations == null || quotations is SizedBox)) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      key: Key('detail-section-${section.title}'),
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? AppTheme.borderColor : const Color(0xFFE2E8F0)),
       ),
-      clipBehavior: Clip.antiAlias,
-      elevation: 2,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            color: isDark
-                ? Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                : const Color(0xFFFFF8E1),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Text(
-              section.title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppTheme.primaryGold : const Color(0xFFE65100),
-              ),
+          Text(
+            section.title,
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppTheme.primaryGold : const Color(0xFFB34700),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                ...section.fields.map((field) {
-                  final value = _resolveValue(data, field.key);
-                  return _buildField(field, value);
-                }),
-                if (section.title.toLowerCase().contains('quotation') &&
-                    widget.config.key == 'buyer_requirements')
-                  _buildBuyerRequirementQuotations(data),
-              ],
-            ),
-          ),
+          const LedgerRule(),
+          ...rows,
+          if (quotations != null) quotations,
         ],
       ),
     );
@@ -601,31 +634,25 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
     );
   }
 
+  /// One detail row. Only called for a field that holds something (see [_fieldIsBlank]).
   Widget _buildField(AdminDetailField field, dynamic value) {
-    final bool isNullOrEmpty =
-        value == null ||
-        value.toString().trim().isEmpty ||
-        value.toString().trim().toLowerCase() == 'null';
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final muted = isDark ? AppTheme.textSecondary : AppTheme.textMutedLight;
+    final ink = isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight;
+    final link = isDark ? AppTheme.primaryGold : const Color(0xFFB34700);
+    final valueStyle = GoogleFonts.inter(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: ink);
+    final labelStyle = GoogleFonts.inter(fontSize: 13, height: 1.4, fontWeight: FontWeight.w500, color: muted);
+    final bool isNullOrEmpty = _fieldIsBlank(field, value);
 
     Widget content;
 
-    if (isNullOrEmpty && field.type != AdminDetailFieldType.boolean) {
-      content = Text(
-        "Not Available",
-        style: TextStyle(
-          color: Theme.of(
-            context,
-          ).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-          fontStyle: FontStyle.italic,
-        ),
-      );
+    if (isNullOrEmpty) {
+      content = const SizedBox.shrink();
     } else {
       switch (field.type) {
         case AdminDetailFieldType.date:
-          content = Text(
-            _formatDate(value.toString()),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          );
+          content = Text(_formatDate(value.toString()), style: valueStyle);
           break;
         case AdminDetailFieldType.status:
           content = _buildStatusBadge(value.toString());
@@ -639,55 +666,27 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           final labelText = isStatusField
               ? (boolVal ? 'Active' : 'Inactive')
               : (boolVal ? 'Yes' : 'No');
-          final color = boolVal ? Colors.green : Colors.red;
           content = isStatusField
-              ? Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: color.withValues(alpha: 0.3)),
-                  ),
-                  child: Text(
-                    labelText,
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                )
-              : Text(
-                  labelText,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                );
+              ? StatusPill(labelText, tone: boolVal ? StatusTone.good : StatusTone.bad)
+              : Text(labelText, style: valueStyle);
           break;
         case AdminDetailFieldType.phone:
-          content = GestureDetector(
+          content = InkWell(
             onTap: () => _launchUrl('tel:${value.toString()}'),
+            borderRadius: BorderRadius.circular(6),
             child: Text(
               value.toString(),
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.primary,
-                decoration: TextDecoration.underline,
-              ),
+              style: valueStyle.copyWith(color: link, decoration: TextDecoration.underline, decorationColor: link),
             ),
           );
           break;
         case AdminDetailFieldType.email:
-          content = GestureDetector(
+          content = InkWell(
             onTap: () => _launchUrl('mailto:${value.toString()}'),
+            borderRadius: BorderRadius.circular(6),
             child: Text(
               value.toString(),
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.primary,
-                decoration: TextDecoration.underline,
-              ),
+              style: valueStyle.copyWith(color: link, decoration: TextDecoration.underline, decorationColor: link),
             ),
           );
           break;
@@ -705,12 +704,29 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           );
           break;
         case AdminDetailFieldType.text:
-          content = SelectableText(
-            adminDisplayValue(value),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          );
+          content = SelectableText(adminDisplayValue(value), style: valueStyle);
           break;
       }
+    }
+
+    Widget? copyButton;
+    if (field.copyable && !isNullOrEmpty) {
+      copyButton = IconButton(
+        tooltip: 'Copy ${field.label}',
+        visualDensity: VisualDensity.compact,
+        iconSize: 18,
+        color: link,
+        icon: const Icon(Icons.copy_rounded),
+        onPressed: () {
+          Clipboard.setData(ClipboardData(text: value.toString()));
+          AppSnackbar.showSnackBar(context,
+            const SnackBar(
+              content: Text('Copied to clipboard'),
+              duration: Duration(seconds: 1),
+            ),
+          );
+        },
+      );
     }
 
     final isLongText =
@@ -719,76 +735,20 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
         (value.toString().trim().length > 60 ||
             value.toString().contains('\n'));
 
-    if (isLongText) {
+    // Long text and media go under their label, full width.
+    if (isLongText || field.type == AdminDetailFieldType.video || field.type == AdminDetailFieldType.image) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.symmetric(vertical: 7),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    field.label,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).textTheme.bodySmall?.color,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (field.copyable && !isNullOrEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: value.toString()));
-                      AppSnackbar.showSnackBar(context, 
-                        const SnackBar(
-                          content: Text('Copied to clipboard'),
-                          duration: Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Icon(
-                        Icons.copy_rounded,
-                        size: 16,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
+                Expanded(child: Text(field.label, style: labelStyle)),
+                if (copyButton != null) copyButton,
               ],
             ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).scaffoldBackgroundColor.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: content,
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (field.type == AdminDetailFieldType.video) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              field.label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).textTheme.bodySmall?.color,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             content,
           ],
         ),
@@ -796,20 +756,18 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             flex: 2,
-            child: Text(
-              field.label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).textTheme.bodySmall?.color,
-              ),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Text(field.label, style: labelStyle),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
             flex: 3,
             child: Row(
@@ -818,26 +776,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                 Expanded(
                   child: Align(alignment: Alignment.centerLeft, child: content),
                 ),
-                if (field.copyable && !isNullOrEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: value.toString()));
-                      AppSnackbar.showSnackBar(context, 
-                        const SnackBar(
-                          content: Text('Copied to clipboard'),
-                          duration: Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Icon(
-                        Icons.copy_rounded,
-                        size: 16,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
+                if (copyButton != null) copyButton,
               ],
             ),
           ),
@@ -846,61 +785,34 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
     );
   }
 
+  /// "12 Oct 2026, 2:22 PM" on one line.
   String _formatDate(String isoString) {
     try {
       final date = DateTime.parse(isoString).toLocal();
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       final month = months[date.month - 1];
       final hour = date.hour == 0
           ? 12
           : (date.hour > 12 ? date.hour - 12 : date.hour);
       final amPm = date.hour >= 12 ? 'PM' : 'AM';
       final min = date.minute.toString().padLeft(2, '0');
-      return "${date.day} $month ${date.year} \n$hour:$min $amPm";
+      return '${date.day} $month ${date.year}, $hour:$min $amPm';
     } catch (e) {
       return isoString;
     }
   }
 
+  /// A server status as a pill: refused / stopped ones are looked for first ("inactive" is not "active").
   Widget _buildStatusBadge(String status) {
     final lower = status.toLowerCase();
-    Color color = Colors.grey;
-    String prefix = '⚫';
-
-    if (lower.contains('active') ||
-        lower.contains('approved') ||
-        lower.contains('success') ||
-        lower.contains('completed')) {
-      color = Colors.green;
-      prefix = '🟢';
-    } else if (lower.contains('pending') ||
-        lower.contains('unassigned') ||
-        lower.contains('maintenance')) {
-      color = Colors.orange;
-      prefix = '🟠';
-    } else if (lower.contains('inactive') ||
-        lower.contains('rejected') ||
-        lower.contains('failed') ||
-        lower.contains('cancelled')) {
-      color = Colors.red;
-      prefix = '🔴';
-    } else if (lower.contains('assigned') || lower.contains('available')) {
-      color = Colors.blue;
-      prefix = '🔵';
-    }
+    bool has(List<String> words) => words.any(lower.contains);
+    final tone = has(['inactive', 'deactivat', 'suspend', 'reject', 'fail', 'cancel', 'expire', 'block'])
+        ? StatusTone.bad
+        : has(['pending', 'unassigned', 'maintenance', 'review', 'progress'])
+            ? StatusTone.waiting
+            : has(['active', 'approved', 'success', 'complete', 'assigned', 'available', 'verified'])
+                ? StatusTone.good
+                : StatusTone.quiet;
 
     final displayStatus = status
         .replaceAll('_', ' ')
@@ -908,22 +820,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
         .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
         .join(' ');
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        "$prefix $displayStatus",
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-        ),
-      ),
-    );
+    return StatusPill(displayStatus, tone: tone);
   }
 
   Widget _buildImagePreview(String path) {
