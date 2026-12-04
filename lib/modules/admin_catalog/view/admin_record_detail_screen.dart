@@ -658,8 +658,9 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           content = _buildStatusBadge(value.toString());
           break;
         case AdminDetailFieldType.boolean:
-          final boolVal =
-              value == true || value.toString().toLowerCase() == 'true';
+          // _resolveValue hands is_active over as "active" / "inactive", the server may send true / 1 / "yes".
+          final boolVal = value == true ||
+              const {'true', 'active', 'yes', '1'}.contains(value.toString().trim().toLowerCase());
           final isStatusField =
               field.label.toLowerCase().contains('status') ||
               field.label.toLowerCase().contains('active');
