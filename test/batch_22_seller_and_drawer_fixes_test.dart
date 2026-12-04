@@ -154,8 +154,9 @@ void main() {
       drawerController.userRole.value = 'admin';
       drawerController.isLoading.value = false;
       drawerController.menuSections.value = [
+        // Downloads, Settings and Logout close an admin's SETTINGS section.
         const DrawerMenuSection(
-          sectionTitle: 'MANAGEMENT',
+          sectionTitle: 'SETTINGS',
           items: [],
         ),
       ];

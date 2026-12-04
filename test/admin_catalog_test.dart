@@ -122,7 +122,10 @@ void main() {
     final deals = sections.singleWhere((section) => section.sectionTitle == 'DEALS');
     final items = {for (final item in deals.items) item.key: item};
     expect(items['consignments']!.route, AppRoutes.adminModule('consignments'));
-    expect(items['my_analytics']!.route, AppRoutes.adminContractHistory);
+    // My Analytic Dashboard (contract history) is one of the top items, as on the web sidebar.
+    final top = sections.singleWhere((section) => section.sectionTitle.isEmpty);
+    final topItems = {for (final item in top.items) item.key: item};
+    expect(topItems['my_analytics']!.route, AppRoutes.adminContractHistory);
   });
 
   test('accounting drawer and billing company module use brokerage APIs', () async {
