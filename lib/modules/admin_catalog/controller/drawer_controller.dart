@@ -32,6 +32,46 @@ class DrawerController extends GetxController {
 
   bool canSee(DrawerMenuItem item) => item.isVisibleFor(userRole.value, permissionCodes);
 
+  /// A seller / buyer / transporter's Sub Admin: it works in its parent's panel, with its own roles.
+  final actingSubAdmin = false.obs;
+
+  /// Permission codes a parent-panel menu item needs from an acting Sub Admin (any one of them).
+  static const _offerCodes = ['view_offers', 'create_offers', 'edit_offers', 'delete_offers', 'manage_offers',
+      'view_products', 'create_products', 'edit_products', 'delete_products'];
+  static const _dealCodes = ['view_contracts', 'manage_contracts', 'view_orders'];
+  static const _challanCodes = ['view_challans', 'create_challans', 'edit_challans', 'delete_challans', 'manage_challans'];
+  static const _transportCodes = ['view_transport', 'manage_transport', 'view_shipments', 'manage_shipments'];
+  static const Map<String, List<String>> actingMenuPermissions = {
+    'categories': _offerCodes,
+    'masters': _offerCodes,
+    'offers': _offerCodes,
+    'my_interests': _offerCodes,
+    'today_offers': _offerCodes,
+    'products': _offerCodes,
+    'buyer_requirements': _offerCodes,
+    'create_offer': ['create_offers', 'create_products', 'manage_offers'],
+    'deals': _dealCodes,
+    'contracts': _dealCodes,
+    'consignments': _dealCodes,
+    'delivery_challans': _challanCodes,
+    'my_deals': _transportCodes,
+    'shipment_offers': _transportCodes,
+    'drivers': ['view_drivers', 'manage_drivers'],
+    'vehicles': ['view_vehicles', 'manage_vehicles'],
+    'branches': ['view_branches', 'manage_branches'],
+    'company': ['view_registered_companies', 'manage_registered_companies'],
+    'registered_company': ['view_registered_companies', 'manage_registered_companies'],
+    'my_kyc': [], // the parent's KYC is not the Sub Admin's to change
+  };
+
+  /// A parent-panel menu item: shown unless an acting Sub Admin lacks its permission.
+  bool canSeeKey(String key) {
+    if (!actingSubAdmin.value) return true;
+    final needed = actingMenuPermissions[key];
+    if (needed == null) return true; // dashboard, notifications, downloads, switch panel, logout
+    return needed.any(permissionCodes.contains);
+  }
+
   /// Where a menu item opens. A Sub Admin's Buyer Requirements is its Deal Approvals tab, as on the web.
   String routeFor(DrawerMenuItem item) =>
       item.key == 'buyer_requirements' && userRole.value.toLowerCase() == 'sub_admin'
@@ -98,7 +138,11 @@ class DrawerController extends GetxController {
       userRole.value = role.toLowerCase();
       isCombinedAccount.value = await AppPreferences.isCombinedAccount();
       permissionCodes.clear();
+      actingSubAdmin.value = false;
       if (userRole.value == 'sub_admin') {
+        permissionCodes.assignAll(await _loadPermissionCodes());
+      } else if (!const ['super_admin', 'admin'].contains(userRole.value)) {
+        // A seller / buyer / transporter's Sub Admin logs in to its parent's panel; its codes filter the menu.
         permissionCodes.assignAll(await _loadPermissionCodes());
       }
 
@@ -123,6 +167,7 @@ class DrawerController extends GetxController {
       dynamic body = response;
       if (body is Map && body['body'] is Map) body = body['body'];
       if (body is Map && body['data'] is Map) body = body['data'];
+      if (body is Map) actingSubAdmin.value = body['acting_sub_admin'] is Map;
       final codes = body is Map ? body['permission_codes'] : null;
       if (codes is List) return codes.map((code) => code.toString()).toSet();
     } catch (_) {}

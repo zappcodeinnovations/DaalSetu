@@ -559,7 +559,12 @@ class AdminDrawer extends StatelessWidget {
   }
 
   /// The groups one after the other; a group without a title is the top of the menu.
-  Widget _roleMenu(BuildContext context, List<_MenuGroup> groups) {
+  Widget _roleMenu(BuildContext context, admin.DrawerController controller, List<_MenuGroup> allGroups) {
+    // An acting Sub Admin sees only the items its roles allow (DrawerController.actingMenuPermissions).
+    final groups = [
+      for (final group in allGroups)
+        _MenuGroup(group.title, group.icon, group.entries.where((entry) => controller.canSeeKey(entry.key)).toList()),
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
       children: [
@@ -589,7 +594,7 @@ class AdminDrawer extends StatelessWidget {
   }
 
   Widget _buildBuyerMenu(BuildContext context, admin.DrawerController controller) {
-    return _roleMenu(context, [
+    return _roleMenu(context, controller, [
       _MenuGroup('', Icons.home_outlined, [
         _dashboardEntry(),
         _analyticsEntry('my_analytics'),
@@ -632,7 +637,7 @@ class AdminDrawer extends StatelessWidget {
   }
 
   Widget _buildSellerMenu(BuildContext context, admin.DrawerController controller) {
-    return _roleMenu(context, [
+    return _roleMenu(context, controller, [
       _MenuGroup('', Icons.home_outlined, [
         _dashboardEntry(),
         _analyticsEntry('analytics'),
@@ -676,7 +681,7 @@ class AdminDrawer extends StatelessWidget {
   }
 
   Widget _buildTransporterMenu(BuildContext context, admin.DrawerController controller) {
-    return _roleMenu(context, [
+    return _roleMenu(context, controller, [
       _MenuGroup('', Icons.home_outlined, [
         _dashboardEntry(),
         _analyticsEntry('my_analytics'),
