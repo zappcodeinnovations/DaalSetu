@@ -1896,7 +1896,8 @@ class AdminModules {
     ),
     'offers': AdminModuleConfig(
       key: 'offers',
-      title: 'Offers',
+      // The sellers' products: "My Products" is only the seller's own name for them.
+      title: 'Seller Products',
       icon: Icons.local_offer_outlined,
       listEndpoint: '/api/offers/list/',
       titleKeys: const ['title', 'offer_item', 'product_title'],
