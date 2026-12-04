@@ -1,4 +1,7 @@
 import 'package:daalsetu/modules/admin_catalog/model/drawer_menu_model.dart';
+import 'package:daalsetu/modules/seller/company/model/seller_company_model.dart';
+import 'package:daalsetu/services/seller_services.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:get/get.dart';
 
@@ -30,10 +33,44 @@ class DrawerController extends GetxController {
 
   bool get isStale => loadedSession != AppPreferences.sessionVersion;
 
+  /// The user's primary company, the name at the top of the menu ('' while unknown or when there is none).
+  final companyName = ''.obs;
+  bool _loadingCompany = false;
+
+  /// The primary company first; an approved one before one waiting for approval; a rejected one never.
+  static String primaryCompanyName(List<SellerCompanyModel> companies) {
+    int rank(SellerCompanyModel c) => (c.isPrimary ? 0 : 2) + (c.isUsable ? 0 : 1);
+    SellerCompanyModel? best;
+    for (final c in companies) {
+      if (c.isRejected || c.legalName.trim().isEmpty) continue;
+      if (best == null || rank(c) < rank(best)) best = c;
+    }
+    return best?.legalName.trim() ?? '';
+  }
+
+  /// Asked each time the menu opens, quietly: a failure keeps the name already shown.
+  Future<void> loadCompanyName() async {
+    if (_loadingCompany) return;
+    _loadingCompany = true;
+    final session = AppPreferences.sessionVersion;
+    try {
+      List<SellerCompanyModel>? companies;
+      await BackgroundRefresh.run(() async => companies = await SellerServices.getCompanies());
+      if (!isClosed && session == AppPreferences.sessionVersion && companies != null) {
+        companyName.value = primaryCompanyName(companies!);
+      }
+    } catch (_) {
+      // Quiet: the menu keeps the last name it had.
+    } finally {
+      _loadingCompany = false;
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
     _loadRoleAndMenu();
+    loadCompanyName();
   }
 
   Future<void> _loadRoleAndMenu() async {
@@ -42,6 +79,7 @@ class DrawerController extends GetxController {
       hasError.value = false;
       loadedSession = AppPreferences.sessionVersion;
       menuSections.clear();
+      companyName.value = '';
 
       final role = await AppPreferences.getRole() ?? 'buyer';
       userRole.value = role.toLowerCase();
@@ -71,7 +109,7 @@ class DrawerController extends GetxController {
 
   void refreshMenu() {
     repository.clearCache();
-    _loadRoleAndMenu();
+    _loadRoleAndMenu().then((_) => loadCompanyName());
   }
 
   void handleNavigation(String route) {

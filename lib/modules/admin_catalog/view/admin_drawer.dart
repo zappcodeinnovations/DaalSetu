@@ -57,6 +57,9 @@ class AdminDrawer extends StatelessWidget {
     if (controller.isStale) {
       // Another user signed in since this menu was loaded: reload after this frame.
       WidgetsBinding.instance.addPostFrameCallback((_) => controller.refreshMenu());
+    } else {
+      // The primary company can change on the Company page: ask again each time the menu opens.
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.loadCompanyName());
     }
     final theme = Theme.of(context);
 
@@ -121,7 +124,9 @@ class AdminDrawer extends StatelessWidget {
                       : 'BUYER PANEL'));
 
       String title = 'DaalSetu';
-      if (role == 'buyer' ||
+      if (controller.companyName.value.isNotEmpty) {
+        title = controller.companyName.value;
+      } else if (role == 'buyer' ||
           (!isAdmin &&
               role != 'seller' &&
               role != 'transporter' &&
@@ -165,12 +170,14 @@ class AdminDrawer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // The whole name, on as many lines as it needs: never cut or ended with "...".
                   Text(
                     title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    key: const Key('drawer-company-name'),
+                    softWrap: true,
                     style: GoogleFonts.poppins(
-                      fontSize: 16,
+                      fontSize: 15,
+                      height: 1.25,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
                       letterSpacing: 0.2,
@@ -1358,14 +1365,16 @@ class AdminDrawer extends StatelessWidget {
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
           ),
           const SizedBox(width: 6),
-          Text(
-            text,
-            style: GoogleFonts.inter(
-              fontSize: 10.5,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w800,
-              color:
-                  isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+          Flexible(
+            child: Text(
+              text,
+              style: GoogleFonts.inter(
+                fontSize: 10.5,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w800,
+                color:
+                    isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              ),
             ),
           ),
         ],
