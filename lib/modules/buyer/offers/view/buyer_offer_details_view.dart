@@ -14,6 +14,8 @@ import '../../../../services/buyer_services.dart';
 import 'edit_buyer_requirement_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/rfq_buyer_counter_sheet.dart';
+import 'package:daalsetu/widgets/rfq_terms.dart';
 
 /// "18 Nov 13:10" in local time; empty when there is nothing usable.
 String _logTime(dynamic raw) {
@@ -357,6 +359,8 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                       "Packing Weight",
                       "${data['packing_weight_kg']} kg",
                     ),
+                  if ((data['delivery_from'] ?? '').toString().isNotEmpty)
+                    _infoRow("Delivery Period", RfqTerms.period(data['delivery_from'], data['delivery_to'])),
                   if (formattedExpiry != null && formattedExpiry.isNotEmpty)
                     _infoRow(
                       (widget.preferBuyerOffer && data['rfq_id'] == null)
@@ -403,33 +407,18 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                           q['seller_name'] ??
                           (q['seller'] is Map ? q['seller']['name'] : null) ??
                           "Seller Quote ${index + 1}";
-                      final quotePrice =
-                          q['offered_price'] ??
-                          q['price'] ??
-                          q['offered_amount'] ??
-                          '0';
-                      final quoteQty =
-                          q['offered_quantity'] ?? q['quantity'] ?? '0';
-                      final quoteUnit =
-                          q['quantity_unit'] ?? q['unit'] ?? 'QTL';
+                      final terms = RfqQuotationTerms(q as Map);
+                      final quotePrice = terms.price ?? q['price'] ?? q['offered_amount'] ?? '0';
+                      final quoteQty = terms.quantity ?? q['quantity'] ?? '0';
                       final quoteRemark =
                           q['seller_remark'] ?? q['remark'] ?? '';
                       final canReply = q['can_reply'] == true;
                       final canAccept = q['can_accept'] == true;
                       final canReject = q['can_reject'] == true;
                       final List<dynamic> quoteMsgs = (q['messages'] is List)
-                          ? (q['messages'] as List).where((message) {
-                              if (message is! Map) return false;
-                              return [
-                                message['counter_price'],
-                                message['counter_quantity'],
-                                message['counter_bag_count'],
-                              ].any(
-                                (value) =>
-                                    value != null &&
-                                    value.toString().trim().isNotEmpty,
-                              );
-                            }).toList()
+                          ? (q['messages'] as List)
+                              .where((message) => message is Map && rfqCounterLines(message).isNotEmpty)
+                              .toList()
                           : [];
 
                       return GlassCard(
@@ -458,12 +447,28 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              "Offered Qty: $quoteQty $quoteUnit",
+                              [
+                                "Quantity: ${RfqTerms.quantity(quoteQty, terms.unit)}",
+                                if (terms.bagsText.isNotEmpty) "Bags: ${terms.bagsText}",
+                                "Delivery: ${terms.periodText}",
+                              ].join('\n'),
                               style: GoogleFonts.inter(
                                 fontSize: 12,
+                                height: 1.5,
                                 color: Colors.grey,
                               ),
                             ),
+                            if (terms.acceptedRequirement) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                "Accepted your requirement as posted",
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.green,
+                                ),
+                              ),
+                            ],
                             if (quoteRemark.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Text(
@@ -499,8 +504,6 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                                         m['sender_role'] ??
                                         m['role'] ??
                                         'buyer';
-                                    final cp = m['counter_price'] ?? '';
-                                    final cq = m['counter_quantity'] ?? '';
                                     return Padding(
                                       padding: const EdgeInsets.only(bottom: 6),
                                       child: Column(
@@ -508,21 +511,20 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            sRole.toString().toUpperCase(),
+                                            _titleCase(sRole.toString()),
                                             style: GoogleFonts.inter(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
-                                          if (cp.toString().isNotEmpty ||
-                                              cq.toString().isNotEmpty)
-                                            Text(
-                                              "Counter: ₹$cp | $cq QTL",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 10,
-                                                color: const Color(0xFFE65100),
-                                              ),
+                                          Text(
+                                            rfqCounterLines(m as Map, quotationUnit: terms.unit).join('\n'),
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              height: 1.45,
+                                              color: const Color(0xFFE65100),
                                             ),
+                                          ),
                                         ],
                                       ),
                                     );
@@ -540,12 +542,20 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                                 children: [
                                   if (canReply)
                                     OutlinedButton.icon(
-                                      onPressed: () => _openNegotiateDialog(
+                                      onPressed: () => showRfqBuyerCounterSheet(
                                         context,
-                                        rfqId: rfqCode,
-                                        quotationId: quoteId,
-                                        defaultPrice: quotePrice.toString(),
-                                        defaultQty: quoteQty.toString(),
+                                        quotation: q,
+                                        onSend: ({price, quantity, deliveryFrom, deliveryTo}) =>
+                                            controller.sendQuoteMessage(
+                                          rfqId: rfqCode,
+                                          quotationId: quoteId,
+                                          counterPrice: price,
+                                          counterQuantity: quantity,
+                                          deliveryFrom: deliveryFrom,
+                                          deliveryTo: deliveryTo,
+                                          reloadDetailId: widget.offerId,
+                                          preferBuyerRequirement: widget.preferBuyerRequirement,
+                                        ),
                                       ),
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor: const Color(
@@ -880,8 +890,6 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
   }) {
     final priceController = TextEditingController(text: defaultPrice);
     final quantityController = TextEditingController(text: defaultQty);
-    final bagsController = TextEditingController();
-    final packingController = TextEditingController();
     Get.dialog(
       AlertDialog(
         title: const Text('Counter seller response'),
@@ -905,20 +913,6 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                   labelText: 'Counter quantity *',
                 ),
               ),
-              TextField(
-                controller: bagsController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Bags (optional)'),
-              ),
-              TextField(
-                controller: packingController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Packing weight KG (optional)',
-                ),
-              ),
             ],
           ),
         ),
@@ -939,10 +933,6 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                 'action': 'buyer_negotiate',
                 'offered_amount': price,
                 'offered_quantity': quantity,
-                if (bagsController.text.trim().isNotEmpty)
-                  'offered_bag_count': bagsController.text.trim(),
-                if (packingController.text.trim().isNotEmpty)
-                  'packing_weight_kg': packingController.text.trim(),
               });
             },
             child: const Text('Send counter'),
@@ -977,146 +967,6 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
     } finally {
       controller.isSending(false);
     }
-  }
-
-  void _openNegotiateDialog(
-    BuildContext context, {
-    required dynamic rfqId,
-    required dynamic quotationId,
-    required String defaultPrice,
-    required String defaultQty,
-  }) {
-    final priceCtrl = TextEditingController(
-      text: defaultPrice != '0' ? defaultPrice : '',
-    );
-    final qtyCtrl = TextEditingController(
-      text: defaultQty != '0' ? defaultQty : '',
-    );
-    final bagCtrl = TextEditingController();
-    final weightCtrl = TextEditingController();
-
-    Get.dialog(
-      Dialog(
-        backgroundColor: Colors.transparent,
-        child: GlassCard(
-          padding: const EdgeInsets.all(20),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Counter Proposal",
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 18),
-                      onPressed: () => Get.back(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlassTextField(
-                        controller: priceCtrl,
-                        hintText: "Counter Price (₹)",
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GlassTextField(
-                        controller: qtyCtrl,
-                        hintText: "Counter Qty",
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlassTextField(
-                        controller: bagCtrl,
-                        hintText: "Bag Count (opt)",
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GlassTextField(
-                        controller: weightCtrl,
-                        hintText: "Packing Wt (kg)",
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE65100),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: () {
-                        if (priceCtrl.text.trim().isEmpty &&
-                            qtyCtrl.text.trim().isEmpty &&
-                            bagCtrl.text.trim().isEmpty) {
-                          AppSnackbar.showWarning(
-                            title: "Counter required",
-                            message:
-                                "Enter a counter price, quantity, or bags.",
-                          );
-                          return;
-                        }
-                        Get.back();
-                        controller.sendQuoteMessage(
-                          rfqId: rfqId,
-                          quotationId: quotationId,
-                          counterPrice: priceCtrl.text.trim(),
-                          counterQuantity: qtyCtrl.text.trim(),
-                          bagCount: bagCtrl.text.trim(),
-                          packingWeightKg: weightCtrl.text.trim(),
-                          reloadDetailId: widget.offerId,
-                          preferBuyerRequirement: widget.preferBuyerRequirement,
-                        );
-                      },
-                      child: const Text("Send Proposal"),
-                    ),
-                    const SizedBox(width: 8),
-                    OutlinedButton(
-                      onPressed: () => Get.back(),
-                      child: const Text("Cancel"),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   Future<void> _updateQuotationStatus(

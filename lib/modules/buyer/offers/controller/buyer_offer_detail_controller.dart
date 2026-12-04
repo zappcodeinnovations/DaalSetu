@@ -191,13 +191,14 @@ class BuyerOfferDetailController extends GetxController {
     }
   }
 
-  Future<void> sendQuoteMessage({
+  /// True when the proposal went through.
+  Future<bool> sendQuoteMessage({
     required dynamic rfqId,
     required dynamic quotationId,
     dynamic counterPrice,
     dynamic counterQuantity,
-    dynamic bagCount,
-    dynamic packingWeightKg,
+    String? deliveryFrom,
+    String? deliveryTo,
     int? reloadDetailId,
     bool preferBuyerRequirement = false,
   }) async {
@@ -208,8 +209,8 @@ class BuyerOfferDetailController extends GetxController {
         quotationId: quotationId,
         counterPrice: counterPrice,
         counterQuantity: counterQuantity,
-        bagCount: bagCount,
-        packingWeightKg: packingWeightKg,
+        deliveryFrom: deliveryFrom,
+        deliveryTo: deliveryTo,
       );
       AppSnackbar.showSuccess(
         title: "Sent",
@@ -222,11 +223,13 @@ class BuyerOfferDetailController extends GetxController {
           preferBuyerRequirement: preferBuyerRequirement,
         );
       }
+      return true;
     } catch (e) {
       AppSnackbar.showError(
         title: "Failed",
         message: e.toString().replaceAll("Exception: ", ""),
       );
+      return false;
     } finally {
       isSending(false);
     }

@@ -1,6 +1,7 @@
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/widgets/rfq_terms.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
@@ -613,6 +614,10 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Create the contract for "${record['title'] ?? 'this offer'}".'),
+              if ((record['delivery_from'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text('Delivery Period: ${RfqTerms.period(record['delivery_from'], record['delivery_to'])}'),
+              ],
               const SizedBox(height: 14),
               if (pickSubAdmin) ...[
                 DropdownButtonFormField<String>(

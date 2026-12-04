@@ -6,7 +6,9 @@ import 'package:iconly/iconly.dart';
 import '../../common/seller_ui.dart';
 import '../controller/seller_rfq_controller.dart';
 import '../model/seller_rfq_model.dart';
+import 'seller_submit_quote_dialog.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/rfq_terms.dart';
 
 class SellerNegotiationChatView extends StatefulWidget {
   final String rfqId;
@@ -19,12 +21,7 @@ class SellerNegotiationChatView extends StatefulWidget {
 }
 
 class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
-  final priceController = TextEditingController();
-  final quantityController = TextEditingController();
-  final bagController = TextEditingController();
-  final packingController = TextEditingController(text: '30');
   final scrollController = ScrollController();
-  bool showPacking = false;
   late final SellerRfqDetailController controller;
   Worker? messageWorker;
 
@@ -50,34 +47,9 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
     });
   }
 
-  Future<void> _send() async {
-    final price = priceController.text.trim();
-    final quantity = quantityController.text.trim();
-    final bags = bagController.text.trim();
-    if (price.isEmpty && quantity.isEmpty && bags.isEmpty) {
-      SellerUi.error('Enter a counter price or quantity.');
-      return;
-    }
-    await controller.sendMessage(
-      counterPrice: price,
-      counterQuantity: quantity,
-      bagCount: bags,
-      packingWeight: bags.isEmpty ? null : packingController.text.trim(),
-    );
-    priceController.clear();
-    quantityController.clear();
-    bagController.clear();
-    if (mounted) setState(() => showPacking = false);
-    _scrollToLatest();
-  }
-
   @override
   void dispose() {
     messageWorker?.dispose();
-    priceController.dispose();
-    quantityController.dispose();
-    bagController.dispose();
-    packingController.dispose();
     scrollController.dispose();
     super.dispose();
   }
@@ -118,19 +90,18 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
             ? const Center(child: Text('Negotiation is not available.'))
             : Column(
                 children: [
-                  _summary(context, rfq, quotation),
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: controller.load,
                       child: ListView(
                         controller: scrollController,
-                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 20),
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
                         children: [
+                          _summary(context, rfq, quotation),
+                          const SizedBox(height: 14),
                           _initialQuotation(context, quotation),
-                          ...quotation.messages.map(
-                            (message) => _bubble(context, message, quotation),
-                          ),
-                          if (quotation.messages.isEmpty)
+                          ..._messageCards(context, quotation),
+                          if (quotation.messages.isEmpty && !quotation.acceptedRequirement)
                             Padding(
                               padding: const EdgeInsets.all(24),
                               child: Text(
@@ -143,9 +114,18 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
                       ),
                     ),
                   ),
-                  if (quotation.canAccept || quotation.canReject)
-                    _decisionBar(quotation),
-                  if (quotation.canReply) _composer(context),
+                  if (quotation.canAccept || quotation.canReject || quotation.canReply)
+                    SafeArea(
+                      top: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (quotation.canAccept || quotation.canReject)
+                            _decisionBar(quotation),
+                          if (quotation.canReply) _counterBar(context),
+                        ],
+                      ),
+                    ),
                   if (!quotation.isReadOnly &&
                       !quotation.canAccept &&
                       !quotation.canReject &&
@@ -162,7 +142,14 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
     SellerRfqModel? rfq,
     SellerQuotationModel quotation,
   ) {
-    final status = quotation.status.replaceAll('_', ' ');
+    final unit = quotation.latestQuantityUnit ?? quotation.quantityUnit;
+    final latestQuantity = quotation.latestQuantity ?? quotation.offeredQuantity;
+    final bags = RfqTerms.bagsText(
+      latestQuantity,
+      unit,
+      quotation.latestPackingWeightKg,
+      quotation.latestPackingUnit,
+    );
 
     Widget row(String label, String value) {
       return Padding(
@@ -195,7 +182,6 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
 
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
@@ -222,27 +208,7 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.green.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Text(
-                  status.capitalizeFirst ?? status,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
-                  ),
-                ),
-              ),
+              SellerUi.statusChip(quotation.status),
             ],
           ),
           const Divider(height: 16),
@@ -260,7 +226,12 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
           ),
           row(
             'Latest Quantity:',
-            '${quotation.latestQuantity ?? quotation.offeredQuantity ?? '-'} ${quotation.quantityUnit ?? ''}',
+            RfqTerms.quantity(latestQuantity, unit),
+          ),
+          if (bags.isNotEmpty) row('Bags:', bags),
+          row(
+            'Delivery Period:',
+            RfqTerms.period(quotation.latestDeliveryFrom, quotation.latestDeliveryTo),
           ),
         ],
       ),
@@ -271,30 +242,70 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
     BuildContext context,
     SellerQuotationModel quotation,
   ) {
+    final bags = RfqTerms.bagsText(
+      quotation.offeredQuantity,
+      quotation.quantityUnit,
+      quotation.packingWeightKg,
+      quotation.packingUnit,
+    );
     return Align(
       alignment: Alignment.centerRight,
       child: _messageCard(
         context,
         mine: true,
-        title: 'You submitted the initial quotation',
-        body:
-            '₹${quotation.offeredPrice ?? '-'} / ${quotation.priceUnit ?? ''}\n${quotation.offeredQuantity ?? '-'} ${quotation.quantityUnit ?? ''}',
+        title: quotation.acceptedRequirement
+            ? 'You accepted the requirement'
+            : 'You submitted the initial quotation',
+        body: [
+          '₹${quotation.offeredPrice ?? '-'} / ${quotation.priceUnit ?? ''}',
+          RfqTerms.quantity(quotation.offeredQuantity, quotation.quantityUnit),
+          if (bags.isNotEmpty) bags,
+          if ((quotation.deliveryFrom ?? '').isNotEmpty)
+            'Delivery: ${RfqTerms.period(quotation.deliveryFrom, quotation.deliveryTo)}',
+        ].join('\n'),
         time: quotation.createdAt,
       ),
     );
+  }
+
+  /// The log, keeping track of the packing that applies at each message so the bags can be shown.
+  List<Widget> _messageCards(BuildContext context, SellerQuotationModel quotation) {
+    String? packingKg = quotation.packingWeightKg;
+    String? packingUnit = quotation.packingUnit;
+    return [
+      for (final message in quotation.messages)
+        () {
+          if (RfqTerms.number(message.packingWeightKg) != null) {
+            packingKg = message.packingWeightKg;
+            packingUnit = message.packingUnit;
+          }
+          return _bubble(context, message, quotation, packingKg, packingUnit);
+        }(),
+    ];
   }
 
   Widget _bubble(
     BuildContext context,
     NegotiationMessageModel message,
     SellerQuotationModel quotation,
+    String? packingKg,
+    String? packingUnit,
   ) {
     final mine = message.senderRole == 'seller';
+    final quantityUnit = (message.quantityUnit ?? '').isNotEmpty ? message.quantityUnit : quotation.quantityUnit;
+    final hasQuantity = RfqTerms.number(message.counterQuantity) != null;
+    final newPacking = RfqTerms.number(message.packingWeightKg) != null;
+    final bags = hasQuantity ? RfqTerms.bagsText(message.counterQuantity, quantityUnit, packingKg, packingUnit) : '';
     final parts = <String>[
-      if ((message.counterPrice ?? '').isNotEmpty)
-        'Price: ₹${message.counterPrice} / ${message.priceUnit ?? quotation.priceUnit ?? ''}',
-      if ((message.counterQuantity ?? '').isNotEmpty)
-        'Quantity: ${message.counterQuantity} ${message.quantityUnit ?? quotation.quantityUnit ?? ''}',
+      if (RfqTerms.number(message.counterPrice) != null)
+        'Price: ₹${message.counterPrice} / ${(message.priceUnit ?? '').isNotEmpty ? message.priceUnit : quotation.priceUnit ?? ''}',
+      if (hasQuantity) 'Quantity: ${RfqTerms.quantity(message.counterQuantity, quantityUnit)}',
+      if (bags.isNotEmpty)
+        'Bags: $bags'
+      else if (newPacking)
+        'Packing: ${RfqTerms.packing(message.packingWeightKg, message.packingUnit)}',
+      if ((message.counterDeliveryFrom ?? '').isNotEmpty)
+        'Delivery: ${RfqTerms.period(message.counterDeliveryFrom, message.counterDeliveryTo)}',
       if ((message.message ?? '').isNotEmpty) message.message!,
     ];
     return Align(
@@ -456,112 +467,26 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
     );
   }
 
-  Widget _composer(BuildContext context) {
-    InputDecoration decoration(String hint) => InputDecoration(
-      hintText: hint,
-      isDense: true,
-      filled: true,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(22),
-        borderSide: BorderSide.none,
-      ),
-    );
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(
-            top: BorderSide(color: Theme.of(context).dividerColor),
+  Widget _counterBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: () async {
+            await SellerSubmitQuoteDialog.showCounter(context, controller);
+            _scrollToLatest();
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: SellerUi.primary,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(48),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (showPacking)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: bagController,
-                        keyboardType: TextInputType.number,
-                        maxLength: 10,
-                        buildCounter: _hideCounter,
-                        decoration: decoration('Bags'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: packingController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        maxLength: 10,
-                        buildCounter: _hideCounter,
-                        decoration: decoration('Packing KG'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => setState(() => showPacking = !showPacking),
-                  icon: const Icon(Icons.inventory_2_outlined),
-                  tooltip: 'Bags & packing',
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: priceController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    maxLength: 10,
-                    buildCounter: _hideCounter,
-                    decoration: decoration('Counter price'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: quantityController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    maxLength: 10,
-                    buildCounter: _hideCounter,
-                    decoration: decoration('Counter qty'),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                CircleAvatar(
-                  backgroundColor: SellerUi.primary,
-                  child: IconButton(
-                    onPressed: _send,
-                    icon: const Icon(
-                      Icons.send_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          icon: const Icon(Icons.handshake_outlined, size: 20),
+          label: const Text('Counter Offer'),
         ),
       ),
     );
   }
-
-  Widget? _hideCounter(
-    BuildContext context, {
-    required int currentLength,
-    required bool isFocused,
-    int? maxLength,
-  }) => null;
 }

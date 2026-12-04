@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
+import 'package:daalsetu/widgets/rfq_terms.dart';
 import '../../common/seller_ui.dart';
 import '../controller/seller_rfq_controller.dart';
 import '../model/seller_rfq_model.dart';
@@ -193,6 +194,28 @@ class SellerRfqListView extends StatelessWidget {
                     ),
                   ],
                 ),
+                if ((item.deliveryFrom ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.local_shipping_outlined,
+                        size: 14,
+                        color: isDark ? Colors.white38 : Colors.grey.shade500,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          "Delivery: ${RfqTerms.period(item.deliveryFrom, item.deliveryTo)}",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? Colors.white38 : Colors.grey.shade600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Row(
                   children: [

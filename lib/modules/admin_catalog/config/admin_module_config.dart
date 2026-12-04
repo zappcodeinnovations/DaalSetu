@@ -2140,8 +2140,12 @@ class AdminModules {
             AdminDetailField('quantity_unit', 'Quantity Unit'),
             AdminDetailField('requested_amount', 'Requested Price'),
             AdminDetailField('amount_unit', 'Price Unit'),
-            AdminDetailField('requested_bag_count', 'Bags'),
             AdminDetailField('latest_offered_amount', 'Latest Offered Price'),
+            AdminDetailField('latest_offered_quantity', 'Latest Offered Quantity'),
+            AdminDetailField('latest_offered_bag_count', 'Bags'),
+            AdminDetailField('packing_weight_kg', 'Packing (KG per Bag)'),
+            AdminDetailField('delivery_from', 'Delivery From', type: AdminDetailFieldType.date),
+            AdminDetailField('delivery_to', 'Delivery To', type: AdminDetailFieldType.date),
             AdminDetailField(
               'status',
               'Status',

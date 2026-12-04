@@ -22,6 +22,9 @@ class SellerRfqModel {
   final int quotationCount;
   final int? myQuotationId;
   final bool canQuote;
+  final bool canAcceptRequirement;
+  final String? deliveryFrom;
+  final String? deliveryTo;
   final List<SellerQuotationModel> quotations;
 
   SellerRfqModel({
@@ -47,6 +50,9 @@ class SellerRfqModel {
     required this.quotationCount,
     this.myQuotationId,
     required this.canQuote,
+    this.canAcceptRequirement = false,
+    this.deliveryFrom,
+    this.deliveryTo,
     required this.quotations,
   });
 
@@ -78,6 +84,9 @@ class SellerRfqModel {
       quotationCount: json['quotation_count'] is int ? json['quotation_count'] : 0,
       myQuotationId: json['my_quotation_id'] is int ? json['my_quotation_id'] : null,
       canQuote: permissions['can_quote'] == true,
+      canAcceptRequirement: permissions['can_accept_requirement'] == true,
+      deliveryFrom: json['delivery_from']?.toString(),
+      deliveryTo: json['delivery_to']?.toString(),
       quotations: (json['quotations'] as List? ?? [])
           .whereType<Map<String, dynamic>>()
           .map(SellerQuotationModel.fromJson)
@@ -102,6 +111,16 @@ class SellerQuotationModel {
   final String? latestPrice;
   final String? latestQuantity;
   final String? latestOfferBy;
+  final String? packingWeightKg;
+  final String? packingUnit;
+  final String? deliveryFrom;
+  final String? deliveryTo;
+  final bool acceptedRequirement;
+  final String? latestQuantityUnit;
+  final String? latestPackingWeightKg;
+  final String? latestPackingUnit;
+  final String? latestDeliveryFrom;
+  final String? latestDeliveryTo;
   final List<NegotiationMessageModel> messages;
   // Present only on the negotiation-thread response.
   final bool canAccept;
@@ -126,6 +145,16 @@ class SellerQuotationModel {
     this.latestPrice,
     this.latestQuantity,
     this.latestOfferBy,
+    this.packingWeightKg,
+    this.packingUnit,
+    this.deliveryFrom,
+    this.deliveryTo,
+    this.acceptedRequirement = false,
+    this.latestQuantityUnit,
+    this.latestPackingWeightKg,
+    this.latestPackingUnit,
+    this.latestDeliveryFrom,
+    this.latestDeliveryTo,
     required this.messages,
     required this.canAccept,
     required this.canReject,
@@ -152,6 +181,16 @@ class SellerQuotationModel {
       latestPrice: latest['latest_price']?.toString(),
       latestQuantity: latest['latest_quantity']?.toString(),
       latestOfferBy: (json['latest_offer_by'] ?? latest['latest_by'])?.toString(),
+      packingWeightKg: json['packing_weight_kg']?.toString(),
+      packingUnit: json['packing_unit']?.toString(),
+      deliveryFrom: json['delivery_from']?.toString(),
+      deliveryTo: json['delivery_to']?.toString(),
+      acceptedRequirement: json['accepted_requirement'] == true,
+      latestQuantityUnit: latest['latest_quantity_unit']?.toString(),
+      latestPackingWeightKg: latest['latest_packing_weight_kg']?.toString(),
+      latestPackingUnit: latest['latest_packing_unit']?.toString(),
+      latestDeliveryFrom: latest['latest_delivery_from']?.toString(),
+      latestDeliveryTo: latest['latest_delivery_to']?.toString(),
       messages: (json['messages'] as List? ?? [])
           .whereType<Map<String, dynamic>>()
           .map(NegotiationMessageModel.fromJson)
@@ -172,6 +211,10 @@ class NegotiationMessageModel {
   final String? priceUnit;
   final String? counterQuantity;
   final String? quantityUnit;
+  final String? packingWeightKg;
+  final String? packingUnit;
+  final String? counterDeliveryFrom;
+  final String? counterDeliveryTo;
   final String? message;
   final String? createdAt;
 
@@ -182,6 +225,10 @@ class NegotiationMessageModel {
     this.priceUnit,
     this.counterQuantity,
     this.quantityUnit,
+    this.packingWeightKg,
+    this.packingUnit,
+    this.counterDeliveryFrom,
+    this.counterDeliveryTo,
     this.message,
     this.createdAt,
   });
@@ -193,6 +240,10 @@ class NegotiationMessageModel {
         priceUnit: json['price_unit']?.toString(),
         counterQuantity: json['counter_quantity']?.toString(),
         quantityUnit: json['quantity_unit']?.toString(),
+        packingWeightKg: json['packing_weight_kg']?.toString(),
+        packingUnit: json['packing_unit']?.toString(),
+        counterDeliveryFrom: json['counter_delivery_from']?.toString(),
+        counterDeliveryTo: json['counter_delivery_to']?.toString(),
         message: json['message']?.toString(),
         createdAt: json['created_at']?.toString(),
       );

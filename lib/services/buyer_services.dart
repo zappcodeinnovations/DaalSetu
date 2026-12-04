@@ -1339,8 +1339,8 @@ class BuyerServices {
     required dynamic quotationId,
     dynamic counterPrice,
     dynamic counterQuantity,
-    dynamic bagCount,
-    dynamic packingWeightKg,
+    String? deliveryFrom,
+    String? deliveryTo,
   }) async {
     final body = <String, dynamic>{
       "action": "message",
@@ -1357,11 +1357,8 @@ class BuyerServices {
             .toString()
             .replaceAll(',', '')
             .trim(),
-      if (bagCount != null && bagCount.toString().trim().isNotEmpty)
-        "bag_count": bagCount.toString().trim(),
-      if (packingWeightKg != null &&
-          packingWeightKg.toString().trim().isNotEmpty)
-        "packing_weight_kg": packingWeightKg.toString().trim(),
+      if (deliveryFrom != null && deliveryFrom.isNotEmpty) "counter_delivery_from": deliveryFrom,
+      if (deliveryTo != null && deliveryTo.isNotEmpty) "counter_delivery_to": deliveryTo,
     };
 
     final endpoints = [

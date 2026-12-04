@@ -99,19 +99,31 @@ class SellerRfqDetailController extends GetxController with RealtimeRefresh {
     super.onClose();
   }
 
-  Future<void> _act(Map<String, dynamic> body) async {
+  Future<bool> _act(Map<String, dynamic> body) async {
     final result = await SellerUi.run(() => SellerServices.buyerRequirementAction(rfqId, body));
-    if (result != null) {
-      await load();
-      if (Get.isRegistered<SellerRfqController>()) Get.find<SellerRfqController>().fetchRFQs();
-    }
+    if (result == null) return false;
+    await load();
+    if (Get.isRegistered<SellerRfqController>()) Get.find<SellerRfqController>().fetchRFQs();
+    return true;
   }
 
-  Future<void> submitQuote({
+  static bool _filled(String? value) => value != null && value.isNotEmpty;
+
+  /// Takes the requirement as the buyer posted it; the packing is the seller's own and optional.
+  Future<bool> acceptRequirement({String? packingWeight, String? packingUnit}) => _act({
+        "action": "accept_requirement",
+        if (_filled(packingWeight)) "packing_weight_kg": packingWeight,
+        if (_filled(packingWeight)) "packing_unit": packingUnit ?? 'kg',
+      });
+
+  /// The bags are calculated by the server from the quantity and the packing.
+  Future<bool> submitQuote({
     required String price,
     required String quantity,
-    String? bagCount,
     String? packingWeight,
+    String? packingUnit,
+    String? deliveryFrom,
+    String? deliveryTo,
     String? deliveryTerms,
     String? remark,
   }) =>
@@ -119,22 +131,33 @@ class SellerRfqDetailController extends GetxController with RealtimeRefresh {
         "action": "quote",
         "offered_price": price,
         "offered_quantity": quantity,
-        if (bagCount != null && bagCount.isNotEmpty) "offered_bag_count": bagCount,
-        if (packingWeight != null && packingWeight.isNotEmpty) "packing_weight_kg": packingWeight,
-        if (deliveryTerms != null && deliveryTerms.isNotEmpty) "delivery_terms": deliveryTerms,
-        if (remark != null && remark.isNotEmpty) "seller_remark": remark,
+        if (_filled(packingWeight)) "packing_weight_kg": packingWeight,
+        if (_filled(packingWeight)) "packing_unit": packingUnit ?? 'kg',
+        if (_filled(deliveryFrom)) "delivery_from": deliveryFrom,
+        if (_filled(deliveryTo)) "delivery_to": deliveryTo,
+        if (_filled(deliveryTerms)) "delivery_terms": deliveryTerms,
+        if (_filled(remark)) "seller_remark": remark,
       });
 
-  Future<void> sendMessage({String? counterPrice, String? counterQuantity, String? bagCount, String? packingWeight}) {
+  Future<bool> sendMessage({
+    String? counterPrice,
+    String? counterQuantity,
+    String? packingWeight,
+    String? packingUnit,
+    String? deliveryFrom,
+    String? deliveryTo,
+  }) {
     final quotationId = thread.value?.id;
-    if (quotationId == null) return Future.value();
+    if (quotationId == null) return Future.value(false);
     return _act({
       "action": "message",
       "quotation_id": quotationId,
-      if (counterPrice != null && counterPrice.isNotEmpty) "counter_price": counterPrice,
-      if (counterQuantity != null && counterQuantity.isNotEmpty) "counter_quantity": counterQuantity,
-      if (bagCount != null && bagCount.isNotEmpty) "counter_bag_count": bagCount,
-      if (packingWeight != null && packingWeight.isNotEmpty) "packing_weight_kg": packingWeight,
+      if (_filled(counterPrice)) "counter_price": counterPrice,
+      if (_filled(counterQuantity)) "counter_quantity": counterQuantity,
+      if (_filled(packingWeight)) "packing_weight_kg": packingWeight,
+      if (_filled(packingWeight)) "packing_unit": packingUnit ?? 'kg',
+      if (_filled(deliveryFrom)) "counter_delivery_from": deliveryFrom,
+      if (_filled(deliveryTo)) "counter_delivery_to": deliveryTo,
     });
   }
 
