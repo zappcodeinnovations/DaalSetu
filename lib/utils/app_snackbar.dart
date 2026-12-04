@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
+import 'background_refresh.dart';
 
 /// Single popup style for the whole app: success is green, error is red,
 /// layout is identical and no title like "Error"/"Success" is ever shown.
@@ -155,6 +156,8 @@ class AppSnackbar {
     String? actionLabel,
     VoidCallback? onAction,
   }) {
+    // No error popups for reloads nobody asked for.
+    if (isError && BackgroundRefresh.active) return;
     final text = _clean(message);
 
     void show() {

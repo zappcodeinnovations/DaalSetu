@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 
 import '../comman/api_url.dart';
 import '../utils/app_preferences.dart';
+import '../utils/background_refresh.dart';
 import 'auth_services.dart';
 
 /// Live updates from the server over one WebSocket (wss://<server>/ws/realtime/).
@@ -260,7 +261,7 @@ class RealtimeListener {
     _timer?.cancel();
     _timer = Timer(_debounce, () async {
       try {
-        await _onEvent();
+        await BackgroundRefresh.run(_onEvent);
       } catch (_) {}
     });
   }

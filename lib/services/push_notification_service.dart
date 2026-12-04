@@ -152,6 +152,9 @@ class PushNotificationService {
 
   static Future<void> _openFromPush(RemoteMessage message) async {
     try {
+      // Signed out: a tap must not open a screen of the account that left.
+      final token = await AppPreferences.getAccessToken();
+      if (token == null || token.isEmpty) return;
       await RealtimeNotificationService.navigateToTarget(notificationFromPush(message.data, message.notification));
     } catch (error) {
       debugPrint('Could not open the notification: $error');

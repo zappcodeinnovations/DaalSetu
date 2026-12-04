@@ -23,6 +23,7 @@ import '../modules/seller/contracts/view/seller_contract_detail_view.dart';
 import '../modules/seller/contracts/view/seller_contracts_view.dart';
 import '../services/product_services.dart';
 import '../utils/app_preferences.dart';
+import '../utils/background_refresh.dart';
 import 'notification_services.dart';
 import 'realtime_socket.dart';
 import 'package:daalsetu/utils/global_error_handler.dart';
@@ -198,8 +199,34 @@ class RealtimeNotificationService extends GetxService {
       generation == _pollingGeneration &&
       sessionVersion == AppPreferences.sessionVersion;
 
-  /// Check notifications from API
+  static const _pageSize = 10;
+
+  /// Popups for one check; anything older stays in the list and in the unread count.
+  static const maxPopups = 3;
+
+  bool _checking = false;
+  bool _checkAgain = false;
+
+  /// One check at a time: a live event during a check asks for one more after it.
   Future<void> _checkNotifications() async {
+    if (_checking) {
+      _checkAgain = true;
+      return;
+    }
+    _checking = true;
+    try {
+      await BackgroundRefresh.run(_readNotifications);
+    } finally {
+      _checking = false;
+    }
+    if (_checkAgain) {
+      _checkAgain = false;
+      await _checkNotifications();
+    }
+  }
+
+  /// Check notifications from API
+  Future<void> _readNotifications() async {
     try {
       if (!isPolling.value) return;
       final generation = _pollingGeneration;
@@ -223,7 +250,7 @@ class RealtimeNotificationService extends GetxService {
       if (!_isCurrentPoll(generation, sessionVersion)) return;
 
       // 1. Fetch latest notifications
-      final res = await NotificationServices.getNotifications(page: 1, pageSize: 10, silent: true);
+      final res = await NotificationServices.getNotifications(page: 1, pageSize: _pageSize, silent: true);
       if (!_isCurrentPoll(generation, sessionVersion)) return;
       final rawList = (res['results'] is List)
           ? res['results'] as List
@@ -246,8 +273,9 @@ class RealtimeNotificationService extends GetxService {
         unreadCount.value = items.where((n) => n.isRead == false).length;
       }
 
-      // If all latest notifications are read, force count to 0 if API is out of sync
-      if (items.isNotEmpty && items.every((n) => n.isRead == true)) {
+      // If all notifications are read, force count to 0 if API is out of sync. Only when this page holds
+      // all of them: older unread ones are not in it.
+      if (items.isNotEmpty && items.length < _pageSize && items.every((n) => n.isRead == true)) {
         unreadCount.value = 0;
       }
 
@@ -292,8 +320,8 @@ class RealtimeNotificationService extends GetxService {
             notifyBranchControllers(newNotif);
           }
         }
-        // Enqueue pop-up banner for each new notification (oldest first so order is preserved)
-        for (var newNotif in newNotifications.reversed) {
+        // Enqueue pop-up banners for the newest ones (oldest first so order is preserved)
+        for (var newNotif in popupsFor(newNotifications).reversed) {
           enqueueBanner(newNotif);
         }
       }
@@ -301,6 +329,13 @@ class RealtimeNotificationService extends GetxService {
       // Keep silent for background polling
     }
   }
+
+  /// Which of the new notifications (newest first) pop up: the ones with something to read, at most
+  /// [maxPopups], so coming back after a while does not bury the screen in banners.
+  static List<AppNotificationModel> popupsFor(List<AppNotificationModel> newest) => newest
+      .where((n) => '${n.title ?? ''}${n.message ?? ''}'.trim().isNotEmpty)
+      .take(maxPopups)
+      .toList();
 
   /// Check whether a notification is related to branch network
   static bool isBranchNotification(AppNotificationModel notification) {
@@ -383,7 +418,9 @@ class RealtimeNotificationService extends GetxService {
 
     // Mark as read immediately in background
     if (notification.id != null && notification.isRead != true) {
-      NotificationServices.markAsRead(notification.id!);
+      // Quietly: if it fails, the next check shows it as unread again.
+      unawaited(BackgroundRefresh.run(() => NotificationServices.markAsRead(notification.id!))
+          .catchError((_) {}));
       if (unreadCount.value > 0) {
         unreadCount.value--;
       }

@@ -2,12 +2,16 @@ import 'package:iconly/iconly.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'background_refresh.dart';
+
 class GlobalErrorHandler {
   static bool _isShowingDialog = false;
 
   /// Network errors are expected while the screen is off and for a moment after
   /// unlocking (Android cuts background network), so no popup in those windows.
   static bool get _appCanShowNetworkError {
+    // A reload nobody asked for fails quietly; the page keeps its last data.
+    if (BackgroundRefresh.active) return false;
     AppForeground.ensureTracking();
     return AppForeground.isActive && AppForeground.secondsSinceResume >= 5;
   }
