@@ -51,6 +51,34 @@ void main() {
   });
 
   group('Buyer Requirement Details Screen Tests', () {
+    testWidgets('edit and close sit together below the details; closing asks first, Cancel last', (tester) async {
+      Get.put<BuyerOfferDetailController>(MockBuyerOfferDetailController({
+        'id': 7, 'title': 'Chana Dal', 'status': 'open', 'required_quantity': '1200.000', 'quantity_unit': 'qtl',
+        'target_price': '120.00', 'price_unit': 'qtl',
+        'permissions': {'is_buyer': true, 'can_edit': true, 'can_close': true},
+      }));
+      await tester.pumpWidget(const GetMaterialApp(home: BuyerOfferDetailsView(offerId: 7, preferBuyerRequirement: true)));
+      await tester.pump();
+
+      final edit = find.byKey(const Key('requirement-edit'));
+      final close = find.byKey(const Key('requirement-close'));
+      expect(tester.getTopLeft(edit).dx, lessThan(tester.getTopLeft(close).dx));
+      expect(tester.getTopLeft(edit).dy, greaterThan(tester.getBottomLeft(find.byKey(const Key('requirement-slip'))).dy));
+      expect(find.text('₹1,44,000.00'), findsOneWidget);
+      expect(find.text('Live negotiation & trade terms'), findsNothing);
+
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(find.text('Close this requirement?'), findsOneWidget);
+      final confirm = find.widgetWithText(ElevatedButton, 'Close Requirement');
+      final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
+      expect(tester.getTopLeft(confirm).dx, lessThan(tester.getTopLeft(cancel).dx));
+      await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      Get.reset();
+    });
+
     testWidgets('own expired requirement shows edit without interest warning', (tester) async {
       Get.put<BuyerOfferDetailController>(MockBuyerOfferDetailController({
         'id': 101, 'title': 'My expired requirement', 'status': 'expired',
@@ -61,7 +89,7 @@ void main() {
         offerId: 101, preferBuyerRequirement: true,
       )));
       await tester.pump();
-      expect(find.text('STATUS: Requirement Expired'), findsOneWidget);
+      expect(find.text('Requirement Expired'), findsOneWidget);
       expect(find.text('Edit Requirement'), findsOneWidget);
       expect(find.text('Deal has expired. You cannot show interest.'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -101,9 +129,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text("Requirement Details"), findsOneWidget);
-      expect(find.text("Product Specifications"), findsOneWidget);
-      expect(find.text("Pricing & Inventory"), findsOneWidget);
-      expect(find.text("Broadcast Expiry"), findsOneWidget);
+      // The slip: quantity x price = total, then the dates.
+      final slip = find.byKey(const Key('requirement-slip'));
+      for (final shown in ['URAD DAL, Organic Tattva', '500 QTL', '₹500 / QTL', '₹2,50,000.00', 'Broadcast Expiry']) {
+        expect(find.descendant(of: slip, matching: find.text(shown)), findsOneWidget, reason: shown);
+      }
+      // Nothing to edit or close: no action bar.
+      expect(find.byKey(const Key('requirement-close')), findsNothing);
 
       Get.reset();
     });

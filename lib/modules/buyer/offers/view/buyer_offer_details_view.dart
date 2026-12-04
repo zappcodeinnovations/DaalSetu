@@ -1,12 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:iconly/iconly.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:daalsetu/utils/global_error_handler.dart';
 import '../controller/buyer_offer_detail_controller.dart';
 import '../../../../theme/glass_widgets.dart';
 import '../../../../utils/app_snackbar.dart';
@@ -14,6 +10,10 @@ import '../../../../services/buyer_services.dart';
 import 'edit_buyer_requirement_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/ledger.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
+import 'package:daalsetu/utils/money_format.dart';
 import 'package:daalsetu/widgets/rfq_buyer_counter_sheet.dart';
 import 'package:daalsetu/widgets/rfq_terms.dart';
 
@@ -103,37 +103,22 @@ class BuyerOfferDetailsView extends StatefulWidget {
 
 class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
   late final BuyerOfferDetailController controller;
-  Timer? _refreshTimer;
+
+  /// One way to read this screen's record: first load, pull, the header button and the auto refresh.
+  Future<void> _reload({bool silent = false}) => controller.fetchDetails(
+        widget.offerId,
+        silent: silent,
+        preferBuyerOffer: widget.preferBuyerOffer,
+        preferBuyerRequirement: widget.preferBuyerRequirement,
+        productId: widget.productId,
+        interestId: widget.interestId,
+      );
 
   @override
   void initState() {
     super.initState();
     controller = Get.put(BuyerOfferDetailController());
-    controller.fetchDetails(
-      widget.offerId,
-      preferBuyerOffer: widget.preferBuyerOffer,
-      preferBuyerRequirement: widget.preferBuyerRequirement,
-      productId: widget.productId,
-      interestId: widget.interestId,
-    );
-    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (AppForeground.isActive && !controller.isSending.value) {
-        controller.fetchDetails(
-          widget.offerId,
-          silent: true,
-          preferBuyerOffer: widget.preferBuyerOffer,
-          preferBuyerRequirement: widget.preferBuyerRequirement,
-          productId: widget.productId,
-          interestId: widget.interestId,
-        );
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
+    _reload();
   }
 
   @override
@@ -141,7 +126,19 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
 
-    return Scaffold(
+    return PageAutoRefresh(
+      refreshOnOpen: false,
+      events: const {
+        RealtimeSocket.negotiationUpdated,
+        RealtimeSocket.offerUpdated,
+        RealtimeSocket.rfqUpdated,
+        RealtimeSocket.notificationCreated,
+      },
+      // Not while a counter / accept is on its way: its own reload follows.
+      onRefresh: () async {
+        if (!controller.isSending.value) await _reload(silent: true);
+      },
+      child: Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
         leading: AppBarLeading(
@@ -151,15 +148,10 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
           ),
         ),
         title: widget.preferBuyerOffer ? "Buyer Offer Details" : "Requirement Details",
-        subtitle: "Live negotiation & trade terms",
         trailing: IconButton(
           icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
           tooltip: "Refresh Details",
-          onPressed: () => controller.fetchDetails(
-            widget.offerId,
-            preferBuyerOffer: widget.preferBuyerOffer,
-            preferBuyerRequirement: widget.preferBuyerRequirement,
-          ),
+          onPressed: _reload,
         ),
       ),
       body: Obx(() {
@@ -168,7 +160,18 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
         }
 
         final rawData = controller.offerDetails.value;
-        if (rawData == null) return const Center(child: Text("Data not found"));
+        if (rawData == null) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text("Could not load the details"),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _reload, child: const Text("Try Again")),
+              ],
+            ),
+          );
+        }
 
         final Map<String, dynamic> data = (rawData['rfq'] is Map)
             ? Map<String, dynamic>.from(rawData['rfq'] as Map)
@@ -239,46 +242,118 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
             rawStatus.toLowerCase().contains('expire') ||
             (rawExpiry != null && DateTime.tryParse(rawExpiry)?.toLocal().isBefore(DateTime.now()) == true);
 
-        return RefreshIndicator(
-          onRefresh: () => controller.fetchDetails(
-            widget.offerId,
-            preferBuyerOffer: widget.preferBuyerOffer,
-            preferBuyerRequirement: widget.preferBuyerRequirement,
-            productId: widget.productId,
-            interestId: widget.interestId,
-          ),
+        String text(dynamic value) {
+          final shown = value == null ? '' : _parseStringValue(value);
+          return shown == 'N/A' ? '' : shown;
+        }
+
+        final title = _parseStringValue(data['title'] ?? data['product_title'] ?? data['commodity']);
+        final category = text(data['category_name'] ?? data['category']);
+        final kind = [
+          if (category.toLowerCase() != title.toLowerCase()) category,
+          text(data['brand_name'] ?? data['brand']),
+        ].where((part) => part.isNotEmpty).join(', ');
+
+        final rawQuantity = data['required_quantity'] ?? data['available_quantity'] ?? data['remaining_quantity'] ?? data['requested_quantity'] ?? data['quantity'] ?? '0';
+        final quantityUnit = '${data['quantity_unit'] ?? data['price_unit'] ?? data['unit'] ?? ''}'.trim();
+        final rawPrice = data['target_price'] ?? data['amount'] ?? data['requested_amount'] ?? data['price'] ?? '0';
+        final priceUnit = '${data['price_unit'] ?? data['amount_unit'] ?? data['unit'] ?? 'qtl'}'.trim();
+        final quantity = RfqTerms.number(rawQuantity);
+        final price = RfqTerms.number(rawPrice);
+        // The sum, when the server did not send it and both units are known.
+        final kgPerQuantity = RfqTerms.unitKg[quantityUnit.toLowerCase()];
+        final kgPerPrice = RfqTerms.unitKg[priceUnit.toLowerCase()];
+        final total = data['total_value'] ??
+            (quantity != null && quantity > 0 && price != null && price > 0 && kgPerQuantity != null && kgPerPrice != null
+                ? quantity * price * kgPerQuantity / kgPerPrice
+                : null);
+
+        final facts = <Widget>[
+          if (text(data['buyer_name']).isNotEmpty) _infoRow("Buyer", data['buyer_name']),
+          if (data['seller'] != null || data['seller_name'] != null)
+            _infoRow("Seller", data['seller_name'] ?? data['seller']),
+          if (data['seller_company_name'] != null || data['company_name'] != null)
+            _infoRow("Company", data['seller_company_name'] ?? data['company_name']),
+          if (data['required_bag_count'] != null) _infoRow("Bag Count", "${data['required_bag_count']} Bags"),
+          if (data['packing_weight_kg'] != null) _infoRow("Packing Weight", "${data['packing_weight_kg']} kg"),
+          if (validLoadingLocation != null) _infoRow("Loading Location", validLoadingLocation),
+          if (text(data['delivery_terms']).isNotEmpty) _infoRow("Delivery Terms", data['delivery_terms']),
+          if (text(data['buyer_remark']).isNotEmpty) _infoRow("Buyer Remark", data['buyer_remark']),
+          if (text(data['description']).isNotEmpty && text(data['description']) != title)
+            _infoRow("Description", data['description']),
+        ];
+
+        final canEdit = permissions['can_edit'] == true;
+        final canClose = (widget.preferBuyerOffer &&
+                data['actions'] is Map &&
+                (data['actions'] as Map)['can_buyer_cancel'] == true) ||
+            (!widget.preferBuyerOffer && permissions['can_close'] == true);
+
+        final page = RefreshIndicator(
+          onRefresh: _reload,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildStatusHeader(
-                  isDealExpired ? 'deal_expired' : rawStatus,
-                  displayLabel: isDealExpired ? (isOwnRequirement ? 'Requirement Expired' : 'Deal Expired') : displayStatus,
-                ),
-                if (permissions['can_edit'] == true)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Edit Requirement'),
-                      onPressed: () async {
-                        final saved = await Get.to<bool>(() => EditBuyerRequirementView(requirement: data));
-                        if (saved == true && mounted) {
-                          await controller.fetchDetails(widget.offerId, preferBuyerRequirement: true);
-                        }
-                      },
-                    ),
+                GlassCard(
+                  key: const Key('requirement-slip'),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(title,
+                                style: GoogleFonts.poppins(fontSize: 19, fontWeight: FontWeight.w700, height: 1.25)),
+                          ),
+                          const SizedBox(width: 10),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 190),
+                            child: StatusPill(
+                              isDealExpired ? (isOwnRequirement ? 'Requirement Expired' : 'Deal Expired') : displayStatus,
+                              tone: statusTone(isDealExpired ? 'expired' : rawStatus),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (kind.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(kind, style: theme.textTheme.bodyMedium),
+                      ],
+                      const LedgerRule(),
+                      LedgerRow("Quantity",
+                          "${quantity == null ? rawQuantity : RfqTerms.trim(quantity)} ${quantityUnit.toUpperCase()}".trim()),
+                      LedgerRow("Target Price",
+                          "₹${price == null ? rawPrice : NumberFormat.decimalPattern('en_IN').format(price)} / ${priceUnit.toUpperCase()}"),
+                      if (total != null) ...[
+                        const LedgerRule(),
+                        LedgerRow("Total Value", formatInr(total), total: true),
+                      ],
+                      const LedgerRule(),
+                      if ((data['delivery_from'] ?? '').toString().isNotEmpty)
+                        LedgerRow("Delivery Period", RfqTerms.period(data['delivery_from'], data['delivery_to'])),
+                      if (formattedExpiry != null && formattedExpiry.isNotEmpty)
+                        LedgerRow(
+                          (widget.preferBuyerOffer && data['rfq_id'] == null) ? "Deal Expiry" : "Broadcast Expiry",
+                          formattedExpiry,
+                        )
+                      else if (!widget.preferBuyerOffer || widget.preferBuyerRequirement || data['rfq_id'] != null)
+                        const LedgerRow("Broadcast Expiry", "N/A"),
+                    ],
                   ),
+                ),
                 if (isDealExpired && !isOwnRequirement) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFDE8E8),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFFF8B4B4)),
                     ),
                     child: const Row(
@@ -288,100 +363,17 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                         Expanded(
                           child: Text(
                             "Deal has expired. You cannot show interest.",
-                            style: TextStyle(
-                              color: Color(0xFF9B1C1C),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: TextStyle(color: Color(0xFF9B1C1C), fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ],
-                const SizedBox(height: 24),
-
-                _sectionTitle("Product Specifications"),
-                _detailCard([
-                  _infoRow(
-                    "Title",
-                    data['title'] ??
-                        data['product_title'] ??
-                        data['commodity'] ??
-                        "N/A",
-                  ),
-                  _infoRow(
-                    "Category",
-                    data['category_name'] ?? data['category'] ?? "N/A",
-                  ),
-                  _infoRow(
-                    "Brand",
-                    data['brand_name'] ?? data['brand'] ?? "N/A",
-                  ),
-                  if (data['description'] != null &&
-                      data['description'].toString().trim().isNotEmpty)
-                    _infoRow("Description", data['description']),
-                  if (data['buyer_name'] != null &&
-                      data['buyer_name'].toString().trim().isNotEmpty)
-                    _infoRow("Buyer", data['buyer_name']),
-                  if (data['seller'] != null || data['seller_name'] != null)
-                    _infoRow(
-                      "Seller",
-                      data['seller_name'] ?? data['seller'] ?? "N/A",
-                    ),
-                  if (data['seller_company_name'] != null ||
-                      data['company_name'] != null)
-                    _infoRow(
-                      "Company",
-                      data['seller_company_name'] ??
-                          data['company_name'] ??
-                          "N/A",
-                    ),
-                ]),
-
-                const SizedBox(height: 24),
-                _sectionTitle("Pricing & Inventory"),
-                _detailCard([
-                  _infoRow(
-                    "Quantity",
-                    "${data['required_quantity'] ?? data['available_quantity'] ?? data['remaining_quantity'] ?? data['requested_quantity'] ?? data['quantity'] ?? '0'} ${data['quantity_unit'] ?? data['price_unit'] ?? data['unit'] ?? ''}"
-                        .trim(),
-                  ),
-                  _infoRow(
-                    "Target Price",
-                    "₹${data['target_price'] ?? data['amount'] ?? data['requested_amount'] ?? data['price'] ?? '0'} per ${data['price_unit'] ?? data['amount_unit'] ?? data['unit'] ?? 'qtl'}"
-                        .trim(),
-                  ),
-                  if (data['required_bag_count'] != null)
-                    _infoRow("Bag Count", "${data['required_bag_count']} Bags"),
-                  if (data['packing_weight_kg'] != null)
-                    _infoRow(
-                      "Packing Weight",
-                      "${data['packing_weight_kg']} kg",
-                    ),
-                  if ((data['delivery_from'] ?? '').toString().isNotEmpty)
-                    _infoRow("Delivery Period", RfqTerms.period(data['delivery_from'], data['delivery_to'])),
-                  if (formattedExpiry != null && formattedExpiry.isNotEmpty)
-                    _infoRow(
-                      (widget.preferBuyerOffer && data['rfq_id'] == null)
-                          ? "Deal Expiry"
-                          : "Broadcast Expiry",
-                      formattedExpiry,
-                    )
-                  else if (!widget.preferBuyerOffer || widget.preferBuyerRequirement || data['rfq_id'] != null)
-                    _infoRow("Broadcast Expiry", "N/A"),
-                  if (validLoadingLocation != null &&
-                      validLoadingLocation.isNotEmpty)
-                    _infoRow("Loading Location", validLoadingLocation),
-                  if (data['delivery_terms'] != null &&
-                      data['delivery_terms'].toString().trim().isNotEmpty)
-                    _infoRow("Delivery Terms", data['delivery_terms']),
-                  if (data['buyer_remark'] != null &&
-                      data['buyer_remark'].toString().trim().isNotEmpty)
-                    _infoRow("Buyer Remark", data['buyer_remark']),
-                  if (data['total_value'] != null)
-                    _infoRow("Total Value", "₹${data['total_value']}"),
-                ]),
+                if (facts.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _detailCard(facts),
+                ],
 
                 // Negotiation Summary, Log & Actions (matching Web panel)
                 if (thread != null)
@@ -678,47 +670,74 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                   _buyerOfferResponseCard(data),
                 ],
 
-                const SizedBox(height: 32),
-                if ((widget.preferBuyerOffer &&
-                        data['actions'] is Map &&
-                        (data['actions'] as Map)['can_buyer_cancel'] == true) ||
-                    (!widget.preferBuyerOffer &&
-                        permissions['can_close'] == true))
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        final effectiveId = int.tryParse(
-                              (data['id'] ?? data['rfq_id'] ?? '').toString(),
-                            ) ??
-                            widget.offerId;
-                        _showCancelConfirm(
-                          context,
-                          effectiveId,
-                          buyerOffer: widget.preferBuyerOffer,
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      icon: const Icon(IconlyLight.close_square),
-                      label: const Text(
-                        "CANCEL / CLOSE REQUIREMENT",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
               ],
             ),
           ),
         );
+        if (!canEdit && !canClose) return page;
+        return Column(
+          children: [
+            Expanded(child: page),
+            _actionBar(
+              onEdit: !canEdit
+                  ? null
+                  : () async {
+                      final saved = await Get.to<bool>(() => EditBuyerRequirementView(requirement: data));
+                      if (saved == true && mounted) await _reload();
+                    },
+              onClose: !canClose
+                  ? null
+                  : () => _showCancelConfirm(
+                        context,
+                        int.tryParse((data['id'] ?? data['rfq_id'] ?? '').toString()) ?? widget.offerId,
+                        buyerOffer: widget.preferBuyerOffer,
+                      ),
+            ),
+          ],
+        );
       }),
+    ),
+    );
+  }
+
+  /// Edit and close, always within reach; closing is outlined in red and asks first.
+  Widget _actionBar({VoidCallback? onEdit, VoidCallback? onClose}) {
+    Widget button(String key, String text, Color color, Color border, VoidCallback onPressed) => Expanded(
+          child: OutlinedButton(
+            key: Key(key),
+            onPressed: onPressed,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              foregroundColor: color,
+              side: BorderSide(color: border, width: 1.4),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(text)),
+          ),
+        );
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border(top: BorderSide(color: Theme.of(context).dividerColor.withValues(alpha: .6))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: Row(
+            children: [
+              if (onEdit != null)
+                button('requirement-edit', 'Edit Requirement', const Color(0xFFB34700), const Color(0xFFF57C00), onEdit),
+              if (onEdit != null && onClose != null) const SizedBox(width: 12),
+              if (onClose != null)
+                button('requirement-close', widget.preferBuyerOffer ? 'Cancel Offer' : 'Close Requirement',
+                    const Color(0xFFC62828), const Color(0xFFC62828), onClose),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1030,43 +1049,6 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
     }
   }
 
-  Widget _buildStatusHeader(String status, {String? displayLabel}) {
-    final normalized = status.toLowerCase();
-    Color color = const Color(0xFFFFB300);
-    if (normalized.contains('confirm') ||
-        normalized.contains('deal') ||
-        normalized.contains('active') ||
-        normalized.contains('open')) {
-      color = Colors.green;
-    } else if (normalized.contains('cancel') || normalized.contains('reject')) {
-      color = Colors.red;
-    }
-
-    final text = displayLabel ?? (status.replaceAll('_', ' ').toUpperCase());
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(IconlyLight.info_square, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              "STATUS: $text",
-              style: TextStyle(color: color, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 12),
@@ -1077,12 +1059,10 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
     );
   }
 
-  Widget _detailCard(List<Widget> children) {
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(children: children),
-    );
-  }
+  Widget _detailCard(List<Widget> children) => GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Column(children: children),
+      );
 
   String _parseStringValue(dynamic val) {
     if (val == null) return "N/A";
@@ -1099,25 +1079,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
     return val.toString();
   }
 
-  Widget _infoRow(String label, dynamic value) {
-    final displayStr = _parseStringValue(value);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(color: Get.theme.disabledColor)),
-          Expanded(
-            child: Text(
-              displayStr,
-              textAlign: TextAlign.right,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _infoRow(String label, dynamic value) => LedgerRow(label, _parseStringValue(value));
 
   Widget _buildNegotiationSection({
     required Map<String, dynamic> thread,
@@ -1708,7 +1670,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
               ),
               const SizedBox(height: 16),
               Text(
-                "Cancel Requirement",
+                buyerOffer ? "Cancel this offer?" : "Close this requirement?",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 18,
@@ -1718,7 +1680,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
               ),
               const SizedBox(height: 10),
               Text(
-                "Are you sure you want to cancel and close this buying requirement?",
+                buyerOffer ? "Sellers can no longer respond to it." : "Sellers can no longer send quotes on it.",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 13,
@@ -1754,7 +1716,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                             title: 'Cancelled',
                             message: buyerOffer
                                 ? 'Buyer offer cancelled successfully.'
-                                : 'Requirement cancelled successfully.',
+                                : 'Requirement closed successfully.',
                           );
                           await controller.fetchDetails(
                             id,
@@ -1770,7 +1732,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                         }
                       },
                       child: Text(
-                        "Yes, Cancel",
+                        buyerOffer ? "Cancel Offer" : "Close Requirement",
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -1794,7 +1756,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                       ),
                       onPressed: () => Get.back(),
                       child: Text(
-                        "No",
+                        "Cancel",
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,

@@ -3,8 +3,12 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/utils/money_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/ledger.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
 import '../../../utils/app_snackbar.dart';
 
 /// "My Analytics" (MoM point 30): the web /contracts/history/ page for every role.
@@ -30,6 +34,17 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
   bool hasNext = false;
   String? error;
   int page = 1;
+  int tradeGroup = 0;
+
+  /// The filters of the list on screen. The auto refresh and "Load more" use these, not what has been
+  /// typed since without pressing Apply.
+  Map<String, String> _applied = const {};
+
+  /// Bumped when the filter choices arrive, so an open filter sheet shows them.
+  final ValueNotifier<int> _choices = ValueNotifier<int>(0);
+
+  /// Counts the visible loads, so an older answer cannot overwrite a newer one.
+  int _request = 0;
   String status = '';
   String brand = '';
   String category = '';
@@ -65,6 +80,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     contractController.dispose();
     buyerController.dispose();
     sellerController.dispose();
+    _choices.dispose();
     super.dispose();
   }
 
@@ -96,68 +112,72 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
         branches = _maps(data['branches']);
         subAdmins = _maps(data['sub_admins']);
       });
+      _choices.value++;
     } catch (_) {
       // The analytics remain useful even if filter choices cannot be loaded.
     }
   }
 
-  Future<void> load({required bool reset}) async {
-    if (reset) {
+  Map<String, String> _typedFilters() => {
+        if (searchController.text.trim().isNotEmpty) 'search': searchController.text.trim(),
+        if (contractController.text.trim().isNotEmpty) 'contract_id': contractController.text.trim(),
+        if (buyerController.text.trim().isNotEmpty) 'buyer': buyerController.text.trim(),
+        if (sellerController.text.trim().isNotEmpty) 'seller': sellerController.text.trim(),
+        if (status.isNotEmpty) 'status': status,
+        if (brand.isNotEmpty) 'brand': brand,
+        if (category.isNotEmpty) 'category': category,
+        if (branch.isNotEmpty) 'branch': branch,
+        if (subAdmin.isNotEmpty) 'sub_admin': subAdmin,
+        if (dateFrom != null) 'date_from': _date(dateFrom!),
+        if (dateTo != null) 'date_to': _date(dateTo!),
+      };
+
+  /// [reset] reads the first page again. [quiet] (auto refresh) does so without a spinner, keeps the
+  /// pages brought in with "Load more" and says nothing when it fails.
+  Future<void> load({required bool reset, bool quiet = false}) async {
+    if (quiet) {
+      if (loading || loadingMore) return;
+    } else if (reset) {
+      _request++;
+      _applied = _typedFilters();
       setState(() {
         loading = true;
+        loadingMore = false;
         error = null;
         page = 1;
       });
     } else {
-      if (loadingMore || !hasNext) {
-        return;
-      }
+      if (loadingMore || !hasNext) return;
       setState(() => loadingMore = true);
     }
+    final request = _request;
     final requestedPage = reset ? 1 : page + 1;
-    final query = <String, String>{
-      'page': '$requestedPage',
-      if (searchController.text.trim().isNotEmpty)
-        'search': searchController.text.trim(),
-      if (contractController.text.trim().isNotEmpty)
-        'contract_id': contractController.text.trim(),
-      if (buyerController.text.trim().isNotEmpty)
-        'buyer': buyerController.text.trim(),
-      if (sellerController.text.trim().isNotEmpty)
-        'seller': sellerController.text.trim(),
-      if (status.isNotEmpty) 'status': status,
-      if (brand.isNotEmpty) 'brand': brand,
-      if (category.isNotEmpty) 'category': category,
-      if (branch.isNotEmpty) 'branch': branch,
-      if (subAdmin.isNotEmpty) 'sub_admin': subAdmin,
-      if (dateFrom != null) 'date_from': _date(dateFrom!),
-      if (dateTo != null) 'date_to': _date(dateTo!),
-    };
     try {
-      final endpoint = Uri(path: _endpoint, queryParameters: query).toString();
-      final response = await ApiClient.get(
-        endpoint: endpoint,
-        requireAuth: true,
-      );
-      if (!mounted || response is! Map) return;
-      final pagination = response['pagination'] is Map
-          ? response['pagination'] as Map
-          : const {};
+      final endpoint = Uri(path: _endpoint, queryParameters: {'page': '$requestedPage', ..._applied}).toString();
+      final response = await ApiClient.get(endpoint: endpoint, requireAuth: true, suppressErrorDialog: quiet);
+      if (!mounted || request != _request || response is! Map) return;
+      final pagination = response['pagination'] is Map ? response['pagination'] as Map : const {};
       final freshRows = _maps(response['results']);
       setState(() {
-        records = reset ? freshRows : [...records, ...freshRows];
         if (reset) {
           roleView = '${response['role_view'] ?? 'party'}';
           kpis = _maps(response['kpis']);
           brandWise = _maps(response['brand_wise']);
           categoryWise = _maps(response['category_wise']);
           productWise = _maps(response['product_wise']);
+          error = null;
         }
-        page = requestedPage;
-        hasNext = pagination['has_next'] == true;
+        if (quiet && page > 1) {
+          final fresh = freshRows.map(_recordId).toSet();
+          records = [...freshRows, ...records.where((row) => !fresh.contains(_recordId(row)))];
+        } else {
+          records = reset ? freshRows : [...records, ...freshRows];
+          page = requestedPage;
+          hasNext = pagination['has_next'] == true;
+        }
       });
     } catch (exception) {
-      if (!mounted) return;
+      if (!mounted || quiet || request != _request) return;
       if (reset) {
         setState(() => error = _message(exception));
       } else {
@@ -170,7 +190,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
         );
       }
     } finally {
-      if (mounted) {
+      if (mounted && !quiet && request == _request) {
         setState(() {
           loading = false;
           loadingMore = false;
@@ -178,6 +198,8 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       }
     }
   }
+
+  String _recordId(Map<String, dynamic> row) => '${row['id'] ?? row['contract_id']}';
 
   String _date(DateTime value) =>
       '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
@@ -225,7 +247,16 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PageAutoRefresh(
+    // Totals move slowly: a longer timer; a notification or a dashboard event reloads at once.
+    interval: const Duration(seconds: 30),
+    refreshOnOpen: false,
+    events: const {RealtimeSocket.notificationCreated, RealtimeSocket.dashboardUpdated},
+    onRefresh: () => load(reset: true, quiet: true),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
     drawer: const AdminDrawer(activeKey: 'my_analytics'),
     appBar: HeroHeader(
       leading: AppBarLeading(
@@ -237,7 +268,6 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
             : null,
       ),
       title: "My Analytics",
-      subtitle: "Business performance & trade insights",
       trailing: IconButton(
         tooltip: 'Refresh',
         onPressed: loading ? null : () => load(reset: true),
@@ -252,24 +282,24 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
               children: [
-                _search(),
-                const SizedBox(height: 10),
-                _filters(),
+                Row(
+                  children: [
+                    Expanded(child: _search()),
+                    const SizedBox(width: 10),
+                    _filterButton(),
+                  ],
+                ),
+                if (_appliedChips().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 4, children: _appliedChips()),
+                ],
                 if (kpis.isNotEmpty) ...[
-                  _heading('Overview'),
-                  _kpiCards(),
+                  const SizedBox(height: 12),
+                  _overview(),
                 ],
-                if (brandWise.isNotEmpty) ...[
-                  _heading('Brand-wise Trade'),
-                  _tradeCard(brandWise, Icons.sell_outlined),
-                ],
-                if (categoryWise.isNotEmpty) ...[
-                  _heading('Category-wise Trade'),
-                  _tradeCard(categoryWise, Icons.category_outlined),
-                ],
-                if (productWise.isNotEmpty) ...[
-                  _heading('Product-wise Trade'),
-                  _tradeCard(productWise, Icons.inventory_2_outlined),
+                if (_tradeGroups.isNotEmpty) ...[
+                  _heading('Trade by'),
+                  _trade(),
                 ],
                 _heading('Contracts'),
                 if (error != null) _errorCard(),
@@ -296,136 +326,286 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     textInputAction: TextInputAction.search,
     onSubmitted: (_) => load(reset: true),
     decoration: InputDecoration(
-      hintText: 'Search contract, product or party',
+      hintText: 'Search contracts',
       prefixIcon: const Icon(Icons.search_rounded),
       suffixIcon: IconButton(
         tooltip: 'Search',
         onPressed: () => load(reset: true),
         icon: const Icon(Icons.arrow_forward_rounded),
       ),
-      border: const OutlineInputBorder(),
     ),
   );
 
-  Widget _filters() => Card(
-    child: ExpansionTile(
-      leading: const Icon(Icons.tune_rounded),
-      title: const Text(
-        'Filters',
-        style: TextStyle(fontWeight: FontWeight.w700),
+  /// The applied filters (the search text has its own field).
+  int get _filterCount {
+    final keys = _applied.keys.where((key) => key != 'search').toSet();
+    if (keys.contains('date_from')) keys.remove('date_to');
+    return keys.length;
+  }
+
+  Widget _filterButton() => Badge(
+    isLabelVisible: _filterCount > 0,
+    label: Text('$_filterCount'),
+    backgroundColor: const Color(0xFFD14700),
+    textColor: Colors.white,
+    child: IconButton.outlined(
+      key: const Key('analytics-filters'),
+      tooltip: 'Filters',
+      onPressed: _openFilters,
+      icon: const Icon(Icons.tune_rounded),
+      style: IconButton.styleFrom(
+        fixedSize: const Size(54, 54),
+        foregroundColor: const Color(0xFFB34700),
+        backgroundColor: Theme.of(context).cardColor,
+        side: const BorderSide(color: Color(0xFFF57C00), width: 1.4),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      children: [
-        const SizedBox(height: 6),
-        _dropdown(
-          label: 'Brand',
-          value: brand,
-          options: brands,
-          valueOf: (item) => '${item['id'] ?? ''}',
-          labelOf: (item) => '${item['name'] ?? ''}',
-          onChanged: (value) => setState(() => brand = value),
-        ),
-        const SizedBox(height: 12),
-        _dropdown(
-          label: 'Category',
-          value: category,
-          options: categories,
-          valueOf: (item) => '${item['id'] ?? ''}',
-          // Sub-categories are indented under their main category.
-          labelOf: (item) =>
-              '${item['is_main'] == false ? '   ' : ''}${item['name'] ?? ''}',
-          onChanged: (value) => setState(() => category = value),
-        ),
-        const SizedBox(height: 12),
-        _dropdown(
-          label: 'Status',
-          value: status,
-          options: statuses,
-          valueOf: (item) => '${item['value'] ?? ''}',
-          labelOf: (item) => '${item['label'] ?? item['value'] ?? ''}',
-          onChanged: (value) => setState(() => status = value),
-        ),
-        if (branches.length > 1 || isAdminView) ...[
-          const SizedBox(height: 12),
-          _dropdown(
-            label: 'Branch',
-            value: branch,
-            options: branches,
-            valueOf: (item) => '${item['id'] ?? ''}',
-            labelOf: (item) => '${item['name'] ?? ''}',
-            onChanged: (value) => setState(() => branch = value),
-          ),
-        ],
-        if (isAdminView) ...[
-          const SizedBox(height: 12),
-          _dropdown(
-            label: 'Sub admin',
-            value: subAdmin,
-            options: subAdmins,
-            valueOf: (item) => '${item['id'] ?? ''}',
-            labelOf: _userLabel,
-            onChanged: (value) => setState(() => subAdmin = value),
-          ),
-        ],
-        const SizedBox(height: 12),
-        TextField(
-          controller: contractController,
-          decoration: const InputDecoration(
-            labelText: 'Contract ID',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        if (isAdminView) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: buyerController,
-            decoration: const InputDecoration(
-              labelText: 'Buyer',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: sellerController,
-            decoration: const InputDecoration(
-              labelText: 'Seller',
-              border: OutlineInputBorder(),
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _dateButton('From date', dateFrom, () => pickDate(true)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _dateButton('To date', dateTo, () => pickDate(false)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: resetFilters,
-                child: const Text('Reset'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton(
-                onPressed: () => load(reset: true),
-                child: const Text('Apply Filters'),
-              ),
-            ),
-          ],
-        ),
-      ],
     ),
   );
+
+  String _nameOf(List<Map<String, dynamic>> options, String key, String value, String Function(Map<String, dynamic>) labelOf) {
+    for (final option in options) {
+      if ('${option[key]}' == value) return labelOf(option).trim();
+    }
+    return value;
+  }
+
+  /// What the list on screen is filtered by; the cross takes one filter off.
+  List<Widget> _appliedChips() {
+    String name(Map<String, dynamic> item) => '${item['name'] ?? ''}';
+    Widget chip(String id, String label, VoidCallback clear) => InputChip(
+      key: Key('applied-$id'),
+      label: Text(label),
+      labelStyle: GoogleFonts.inter(color: const Color(0xFF7A2E00), fontWeight: FontWeight.w600, fontSize: 12.5),
+      backgroundColor: const Color(0xFFFFF1E0),
+      deleteIconColor: const Color(0xFF7A2E00),
+      side: const BorderSide(color: Color(0xFFF5C08A)),
+      shape: const StadiumBorder(),
+      deleteButtonTooltipMessage: 'Remove',
+      onDeleted: () {
+        setState(clear);
+        load(reset: true);
+      },
+    );
+    final from = _applied['date_from'], to = _applied['date_to'];
+    return [
+      if (_applied['status'] case final value?)
+        chip('status', _nameOf(statuses, 'value', value, (item) => '${item['label'] ?? item['value']}'), () => status = ''),
+      if (_applied['brand'] case final value?) chip('brand', _nameOf(brands, 'id', value, name), () => brand = ''),
+      if (_applied['category'] case final value?) chip('category', _nameOf(categories, 'id', value, name), () => category = ''),
+      if (_applied['branch'] case final value?) chip('branch', _nameOf(branches, 'id', value, name), () => branch = ''),
+      if (_applied['sub_admin'] case final value?)
+        chip('sub_admin', _nameOf(subAdmins, 'id', value, _userLabel), () => subAdmin = ''),
+      if (_applied['contract_id'] case final value?) chip('contract_id', 'Contract $value', contractController.clear),
+      if (_applied['buyer'] case final value?) chip('buyer', 'Buyer: $value', buyerController.clear),
+      if (_applied['seller'] case final value?) chip('seller', 'Seller: $value', sellerController.clear),
+      if (from != null || to != null)
+        chip('dates', '${from ?? 'Start'} to ${to ?? 'today'}', () {
+          dateFrom = null;
+          dateTo = null;
+        }),
+    ];
+  }
+
+  /// Puts the fields back to what the list is filtered by (the sheet was closed without applying).
+  void _showApplied() {
+    DateTime? date(String key) => DateTime.tryParse(_applied[key] ?? '');
+    status = _applied['status'] ?? '';
+    brand = _applied['brand'] ?? '';
+    category = _applied['category'] ?? '';
+    branch = _applied['branch'] ?? '';
+    subAdmin = _applied['sub_admin'] ?? '';
+    contractController.text = _applied['contract_id'] ?? '';
+    buyerController.text = _applied['buyer'] ?? '';
+    sellerController.text = _applied['seller'] ?? '';
+    dateFrom = date('date_from');
+    dateTo = date('date_to');
+  }
+
+  Future<void> _openFilters() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (statuses.isEmpty) loadOptions();
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheet) => ValueListenableBuilder<int>(
+          valueListenable: _choices,
+          builder: (sheetContext, _, __) => _filterSheet(sheetContext, (change) {
+            if (!mounted) return;
+            setState(change);
+            if (sheetContext.mounted) setSheet(() {});
+          }),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'apply') {
+      await load(reset: true);
+    } else if (action == 'reset') {
+      await resetFilters();
+    } else {
+      setState(_showApplied);
+    }
+  }
+
+  Widget _filterSheet(BuildContext sheetContext, void Function(VoidCallback) change) {
+    final theme = Theme.of(sheetContext);
+    Widget group(String title) => Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 8),
+      child: Text(title, style: theme.textTheme.titleSmall),
+    );
+    Widget statusChip(String value, String label) => ChoiceChip(
+      key: Key('status-$value'),
+      label: Text(label),
+      selected: status == value,
+      showCheckmark: false,
+      selectedColor: const Color(0xFFD14700),
+      backgroundColor: theme.cardColor,
+      labelStyle: GoogleFonts.inter(
+        color: status == value ? Colors.white : theme.textTheme.bodyLarge?.color,
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+      ),
+      side: BorderSide(color: status == value ? const Color(0xFFD14700) : theme.dividerColor),
+      shape: const StadiumBorder(),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      onSelected: (_) => change(() => status = value),
+    );
+    const gap = SizedBox(height: 12);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+            child: Row(
+              children: [
+                Expanded(child: Text('Filters', style: theme.textTheme.titleLarge)),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.pop(sheetContext),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: theme.colorScheme.onSurface.withValues(alpha: .1)),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (statuses.isNotEmpty) ...[
+                    group('Status'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        statusChip('', 'All'),
+                        for (final item in statuses) statusChip('${item['value'] ?? ''}', '${item['label'] ?? item['value'] ?? ''}'),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  _dropdown(
+                    label: 'Brand',
+                    value: brand,
+                    options: brands,
+                    valueOf: (item) => '${item['id'] ?? ''}',
+                    labelOf: (item) => '${item['name'] ?? ''}',
+                    onChanged: (value) => change(() => brand = value),
+                  ),
+                  gap,
+                  _dropdown(
+                    label: 'Category',
+                    value: category,
+                    options: categories,
+                    valueOf: (item) => '${item['id'] ?? ''}',
+                    // Sub-categories are indented under their main category.
+                    labelOf: (item) => '${item['is_main'] == false ? '   ' : ''}${item['name'] ?? ''}',
+                    onChanged: (value) => change(() => category = value),
+                  ),
+                  if (branches.length > 1 || isAdminView) ...[
+                    gap,
+                    _dropdown(
+                      label: 'Branch',
+                      value: branch,
+                      options: branches,
+                      valueOf: (item) => '${item['id'] ?? ''}',
+                      labelOf: (item) => '${item['name'] ?? ''}',
+                      onChanged: (value) => change(() => branch = value),
+                    ),
+                  ],
+                  if (isAdminView) ...[
+                    gap,
+                    _dropdown(
+                      label: 'Sub admin',
+                      value: subAdmin,
+                      options: subAdmins,
+                      valueOf: (item) => '${item['id'] ?? ''}',
+                      labelOf: _userLabel,
+                      onChanged: (value) => change(() => subAdmin = value),
+                    ),
+                  ],
+                  gap,
+                  TextField(controller: contractController, decoration: const InputDecoration(labelText: 'Contract ID')),
+                  if (isAdminView) ...[
+                    gap,
+                    TextField(controller: buyerController, decoration: const InputDecoration(labelText: 'Buyer')),
+                    gap,
+                    TextField(controller: sellerController, decoration: const InputDecoration(labelText: 'Seller')),
+                  ],
+                  group('Contract date'),
+                  Row(
+                    children: [
+                      Expanded(child: _dateButton('From date', dateFrom, () async {
+                        await pickDate(true);
+                        change(() {});
+                      })),
+                      const SizedBox(width: 12),
+                      Expanded(child: _dateButton('To date', dateTo, () async {
+                        await pickDate(false);
+                        change(() {});
+                      })),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Divider(height: 1, color: theme.colorScheme.onSurface.withValues(alpha: .1)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('filters-apply'),
+                    onPressed: () => Navigator.pop(sheetContext, 'apply'),
+                    child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Apply Filters')),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('filters-reset'),
+                    onPressed: () => Navigator.pop(sheetContext, 'reset'),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                    child: const Text('Reset'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _dropdown({
     required String label,
@@ -434,25 +614,26 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     required String Function(Map<String, dynamic>) valueOf,
     required String Function(Map<String, dynamic>) labelOf,
     required ValueChanged<String> onChanged,
-  }) => DropdownButtonFormField<String>(
-    key: ValueKey('$label:$value'),
-    initialValue: value,
-    isExpanded: true,
-    decoration: InputDecoration(
-      labelText: label,
-      border: const OutlineInputBorder(),
-    ),
-    items: [
-      const DropdownMenuItem(value: '', child: Text('All')),
-      ...options.map(
-        (option) => DropdownMenuItem(
-          value: valueOf(option),
-          child: Text(labelOf(option), overflow: TextOverflow.ellipsis),
+  }) {
+    // A choice that is not in the list (yet) shows as "All" instead of failing.
+    final known = options.any((option) => valueOf(option) == value) ? value : '';
+    return DropdownButtonFormField<String>(
+      key: ValueKey('$label:$known:${options.length}'),
+      initialValue: known,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        const DropdownMenuItem(value: '', child: Text('All')),
+        ...options.map(
+          (option) => DropdownMenuItem(
+            value: valueOf(option),
+            child: Text(labelOf(option), overflow: TextOverflow.ellipsis),
+          ),
         ),
-      ),
-    ],
-    onChanged: (next) => onChanged(next ?? ''),
-  );
+      ],
+      onChanged: (next) => onChanged(next ?? ''),
+    );
+  }
 
   String _userLabel(Map<String, dynamic> user) {
     final name = '${user['name'] ?? ''}'.trim();
@@ -465,103 +646,136 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
         : display;
   }
 
-  Widget _dateButton(String label, DateTime? value, VoidCallback onPressed) =>
-      OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.calendar_month_outlined, size: 18),
-        label: Text(value == null ? label : _date(value)),
-      );
-
-  Widget _kpiCards() => Wrap(
-    spacing: 10,
-    runSpacing: 10,
-    children: kpis
-        .map(
-          (kpi) => SizedBox(
-            width: (MediaQuery.sizeOf(context).width - 42) / 2,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${kpi['label'] ?? 'Metric'}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${kpi['value'] ?? '—'}',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        )
-        .toList(),
+  Widget _dateButton(String label, DateTime? value, VoidCallback onPressed) => OutlinedButton.icon(
+    onPressed: onPressed,
+    icon: const Icon(Icons.calendar_month_outlined, size: 18),
+    label: FittedBox(fit: BoxFit.scaleDown, child: Text(value == null ? label : _date(value))),
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 52),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      foregroundColor: Theme.of(context).textTheme.bodyLarge?.color,
+      side: BorderSide(color: Theme.of(context).dividerColor),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
   );
 
-  /// One row per brand / category / product with a bar sized by trade value.
-  Widget _tradeCard(List<Map<String, dynamic>> rows, IconData icon) {
-    final values = rows
-        .map((row) => double.tryParse('${row['trade_value'] ?? 0}') ?? 0)
-        .toList();
-    final maxValue = values.fold<double>(0, (max, value) => value > max ? value : max);
-    final color = Theme.of(context).colorScheme.primary;
+  static bool _isCount(Map<String, dynamic> kpi) => int.tryParse('${kpi['value']}'.replaceAll(',', '')) != null;
+
+  /// The statement: the money lines, a rule, then how the contracts stand.
+  Widget _overview() {
+    final amounts = kpis.where((kpi) => !_isCount(kpi)).toList();
+    final counts = kpis.where(_isCount).toList();
     return Card(
+      key: const Key('analytics-overview'),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var index = 0; index < rows.length; index++)
-              Padding(
-                padding: EdgeInsets.only(bottom: index == rows.length - 1 ? 0 : 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(icon, size: 16, color: color),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '${rows[index]['name'] ?? '—'}',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        Text(
-                          formatInr(values[index]),
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: maxValue > 0 ? values[index] / maxValue : 0,
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor: color.withValues(alpha: .12),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${rows[index]['contracts'] ?? 0} contract(s)',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
+            for (var i = 0; i < amounts.length; i++)
+              LedgerRow('${amounts[i]['label'] ?? '-'}', '${amounts[i]['value'] ?? '-'}', total: i == 0),
+            if (amounts.isNotEmpty && counts.isNotEmpty) const LedgerRule(),
+            if (counts.isNotEmpty)
+              LayoutBuilder(
+                builder: (context, box) {
+                  final columns = counts.length < 4 ? counts.length : 4;
+                  return Wrap(
+                    runSpacing: 12,
+                    children: [
+                      for (final kpi in counts) SizedBox(width: box.maxWidth / columns, child: _count(kpi)),
+                    ],
+                  );
+                },
               ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _count(Map<String, dynamic> kpi) => Column(
+    children: [
+      Text(
+        '${kpi['value']}',
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      Text(
+        '${kpi['label'] ?? ''}'.replaceAll(RegExp(r'\s*Contracts$'), ''),
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
+  );
+
+  List<(String, List<Map<String, dynamic>>)> get _tradeGroups => [
+    if (brandWise.isNotEmpty) ('Brand', brandWise),
+    if (categoryWise.isNotEmpty) ('Category', categoryWise),
+    if (productWise.isNotEmpty) ('Product', productWise),
+  ];
+
+  /// One list at a time (brand, category or product), each row with its share of the traded value.
+  Widget _trade() {
+    final groups = _tradeGroups;
+    final chosen = tradeGroup < groups.length ? tradeGroup : 0;
+    final rows = groups[chosen].$2;
+    final values = rows.map((row) => double.tryParse('${row['trade_value'] ?? 0}') ?? 0).toList();
+    final sum = values.fold<double>(0, (all, value) => all + value);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (groups.length > 1) ...[
+          SegmentedButton<int>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: const Color(0xFFD14700),
+              selectedForegroundColor: Colors.white,
+              side: BorderSide(color: theme.dividerColor),
+              minimumSize: const Size(0, 44),
+            ),
+            segments: [for (var i = 0; i < groups.length; i++) ButtonSegment(value: i, label: Text(groups[i].$1))],
+            selected: {chosen},
+            onSelectionChanged: (picked) => setState(() => tradeGroup = picked.first),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < rows.length; i++) ...[
+                  LedgerRow('${rows[i]['name'] ?? '-'}', formatInr(values[i])),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: sum > 0 ? values[i] / sum : 0,
+                      minHeight: 6,
+                      color: theme.colorScheme.primary,
+                      backgroundColor: theme.colorScheme.primary.withValues(alpha: .12),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(_shareText(sum > 0 ? values[i] / sum : 0, rows[i]['contracts']), style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 6),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _shareText(double share, Object? contracts) {
+    final count = int.tryParse('${contracts ?? 0}') ?? 0;
+    return '${(share * 100).round()}% of value, $count ${count == 1 ? 'contract' : 'contracts'}';
   }
 
   Widget _errorCard() => Card(
@@ -599,103 +813,73 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     ),
   );
 
-  Widget _recordCard(Map<String, dynamic> record) => Card(
-    margin: const EdgeInsets.only(bottom: 10),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${record['contract_id'] ?? 'Contract'}',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+  Widget _recordCard(Map<String, dynamic> record) {
+    final status = '${record['status'] ?? ''}';
+    final theme = Theme.of(context);
+    return Card(
+      key: ValueKey('contract-${_recordId(record)}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${record['product_title'] ?? '-'}',
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text('${record['contract_id'] ?? 'Contract'}', style: theme.textTheme.bodySmall),
+                    ],
                   ),
                 ),
-              ),
-              _status('${record['status'] ?? ''}'),
+                if (status.isNotEmpty) ...[
+                  const SizedBox(width: 10),
+                  StatusPill('${status[0].toUpperCase()}${status.substring(1)}', tone: statusTone(status)),
+                ],
+              ],
+            ),
+            const LedgerRule(),
+            _line('Quantity', '${record['deal_quantity'] ?? '-'} ${record['quantity_unit'] ?? ''}'),
+            _line('Rate', '₹${record['deal_amount'] ?? '-'} / ${record['amount_unit'] ?? ''}'),
+            _line('Trade value', formatInr(record['trade_value'])),
+            const LedgerRule(),
+            _line('Brand', record['brand']),
+            _line('Category', _categoryText(record)),
+            // Company names instead of people/IDs for sellers, buyers and transporters (MoM 24).
+            if (isAdminView) ...[
+              _line('Buyer', record['buyer_id_display']),
+              _line('Seller', record['seller_id_display']),
+            ] else ...[
+              _line('Buyer', record['buyer_company']),
+              _line('Seller', record['seller_company']),
             ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${record['product_title'] ?? '—'}',
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const Divider(height: 20),
-          _line('Brand', record['brand']),
-          _line('Category', _categoryText(record)),
-          // Company names instead of people/IDs for sellers, buyers and transporters (MoM 24).
-          if (isAdminView) ...[
-            _line('Buyer', record['buyer_id_display']),
-            _line('Seller', record['seller_id_display']),
-          ] else ...[
-            _line('Buyer', record['buyer_company']),
-            _line('Seller', record['seller_company']),
+            _line('Branch', record['branch']),
+            if (isAdminView) ...[
+              _line('Sub admin', record['sub_admin']),
+              _line('Confirmed', record['confirmed_at']),
+            ],
           ],
-          _line(
-            'Rate',
-            '₹${record['deal_amount'] ?? '—'} / ${record['amount_unit'] ?? ''}',
-          ),
-          _line(
-            'Quantity',
-            '${record['deal_quantity'] ?? '—'} ${record['quantity_unit'] ?? ''}',
-          ),
-          _line('Trade value', formatInr(record['trade_value'])),
-          _line('Branch', record['branch']),
-          if (isAdminView) ...[
-            _line('Sub admin', record['sub_admin']),
-            _line('Confirmed', record['confirmed_at']),
-          ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   String _categoryText(Map<String, dynamic> record) {
     final main = '${record['category'] ?? ''}'.trim();
     final sub = '${record['product_category'] ?? ''}'.trim();
-    if (sub.isEmpty || sub == main) return main.isEmpty ? '—' : main;
+    if (sub.isEmpty || sub == main) return main.isEmpty ? '-' : main;
     return '$main › $sub';
   }
 
-  Widget _line(String label, Object? value) => Padding(
-    padding: const EdgeInsets.only(bottom: 5),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 92,
-          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        Expanded(
-          child: Text(
-            '${(value == null || '$value'.isEmpty) ? '—' : value}',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _status(String value) {
-    final color = switch (value.toLowerCase()) {
-      'received' || 'completed' => Colors.green,
-      'cancelled' || 'rejected' => Colors.red,
-      'active' || 'confirmed' => Colors.blue,
-      _ => Colors.orange,
-    };
-    return Chip(
-      label: Text(
-        value.isEmpty ? '—' : '${value[0].toUpperCase()}${value.substring(1)}',
-      ),
-      labelStyle: TextStyle(color: color, fontWeight: FontWeight.w700),
-      side: BorderSide(color: color.withValues(alpha: .35)),
-      backgroundColor: color.withValues(alpha: .10),
-    );
-  }
+  Widget _line(String label, Object? value) =>
+      LedgerRow(label, (value == null || '$value'.trim().isEmpty) ? '-' : '$value');
 
   Widget _loadMoreButton() => Padding(
     padding: const EdgeInsets.only(top: 4),
