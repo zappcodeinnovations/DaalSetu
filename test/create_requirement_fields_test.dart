@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:daalsetu/modules/buyer/offers/view/add_buyer_offer_view.dart';
+import 'package:daalsetu/modules/category/view/category_page.dart';
 import 'package:daalsetu/widgets/category_tree_picker.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ Map<String, dynamic> _options({bool approved = true}) => {
       ],
     };
 
-http.Client _server({bool approved = true, void Function(Map<String, dynamic>)? onPost}) =>
+http.Client _server({bool approved = true, List<int> pending = const [], void Function(Map<String, dynamic>)? onPost}) =>
     MockClient((request) async {
       if (request.method == 'POST') {
         expect(request.url.path, '/api/rfqs/create/');
@@ -76,6 +77,22 @@ http.Client _server({bool approved = true, void Function(Map<String, dynamic>)? 
                       {'id': 9, 'brand_name': 'Tata'},
                     ]
                   : [],
+            },
+          }),
+          200,
+        );
+      }
+      if (request.url.path == '/api/buyer-categories/') {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'all_categories': [
+                {'id': 1, 'category_name': 'Chana Dal'},
+              ],
+              'assigned_category_ids': [],
+              'approved_category_ids': [],
+              'pending_category_ids': pending,
             },
           }),
           200,
@@ -182,18 +199,66 @@ void main() {
     }, () => _server(onPost: (body) => submitted = body));
   });
 
-  testWidgets('no approved category: the message, a Send Category for Approval button, and Post is off',
+  testWidgets('the total and the equivalents sit under their fields; a chip switches the unit', (tester) async {
+    await http.runWithClient(() async {
+      await _openForm(tester);
+      await _fill(tester, 'Target Price *', '120');
+      await _fill(tester, 'Quantity *', '1200');
+
+      final price = find.byKey(const Key('requirement-price-field'));
+      final total = find.byKey(const Key('requirement-price-summary'));
+      final quantity = find.byKey(const Key('requirement-quantity-field'));
+      await _scrollTo(tester, quantity);
+      expect(tester.widget<Text>(total).data, 'Total: \u20B91,44,000');
+      expect(tester.getTopLeft(total).dy, greaterThan(tester.getTopLeft(price).dy));
+      expect(tester.getTopLeft(total).dy, lessThan(tester.getTopLeft(quantity).dy));
+      expect(find.text('= \u20B91,200 / TON'), findsOneWidget);
+      expect(find.text('= \u20B91.2 / KG'), findsOneWidget);
+
+      final inTons = find.byKey(const Key('qty-unit-ton'));
+      await _scrollTo(tester, inTons);
+      expect(tester.getTopLeft(inTons).dy, greaterThan(tester.getTopLeft(quantity).dy));
+      await tester.tap(inTons);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('qty-unit-qtl')), findsOneWidget);
+      expect(tester.widget<Text>(total).data, 'Equivalent: \u20B91,200 per TON  \u00B7  Total: \u20B91,44,000');
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, () => _server());
+  });
+
+  testWidgets('no approved category: the page says so first, with a button to the categories, and no form',
       (tester) async {
     await http.runWithClient(() async {
       await _openForm(tester);
       expect(find.byKey(const Key('no-approved-categories')), findsOneWidget);
-      expect(find.text('No approved categories available'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Send Category for Approval'), findsOneWidget);
-      final post = find.byKey(const Key('post-requirement-button'));
-      await _scrollTo(tester, post);
-      expect(tester.widget<ElevatedButton>(post).onPressed, isNull);
+      expect(find.text("You don't have any category"), findsOneWidget);
+      expect(find.byKey(const Key('post-requirement-button')), findsNothing);
+      expect(find.text('Price & Quantity'), findsNothing);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Select Category'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CategoryPageView), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     }, () => _server(approved: false));
+  });
+
+  testWidgets('categories waiting for approval say that instead', (tester) async {
+    await http.runWithClient(() async {
+      await _openForm(tester);
+      expect(find.text('Your categories are waiting for approval'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'View Categories'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, () => _server(approved: false, pending: [1]));
+  });
+
+  testWidgets('a form that cannot be read is not reported as "no category"', (tester) async {
+    await http.runWithClient(() async {
+      await _openForm(tester);
+      expect(find.byKey(const Key('requirement-load-error')), findsOneWidget);
+      expect(find.byKey(const Key('no-approved-categories')), findsNothing);
+      expect(find.byKey(const Key('requirement-retry')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, () => MockClient((request) async => http.Response(jsonEncode({'message': 'Server down'}), 400)));
   });
 
   testWidgets('category steps: city adds its categories, Select all, a parent opens its subcategories, untick clears',

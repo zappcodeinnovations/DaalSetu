@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import '../../../../services/buyer_services.dart';
+import '../../../../services/category_services.dart';
 import '../../../../utils/app_snackbar.dart';
 import '../../../category/view/category_page.dart';
 import '../../../seller/products/view/offer_form_style.dart';
@@ -12,14 +13,15 @@ import '../../../../services/realtime_notification_service.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/unit_equivalent_chips.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'requirement_form_parts.dart';
 
 /// Post Requirement, laid out like the seller's Create Offer (same section titles, fields, date tiles and button)
 /// and with the same fields as the web form: the buyer's approved categories as City -> Category -> Subcategory
 /// steps (the mapped brands come with them), target price, quantity, the delivery period (from - to), validity
-/// and target branches. No bags, packing or remark. No approved category: a "Send Category for Approval" button
-/// opens the category page.
+/// and target branches. No bags, packing or remark. A buyer without an approved category gets no form: the page
+/// says so first, with a button to the category page.
 class AddBuyerOfferScreen extends StatefulWidget {
   const AddBuyerOfferScreen({super.key, this.initialCategoryIds = const []});
 
@@ -49,6 +51,12 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
   bool isLoading = true;
   bool isPosting = false;
 
+  /// Set when the form data could not be read (not the same as having no category).
+  String? loadError;
+
+  /// No approved category, but some are waiting for approval.
+  bool awaitingApproval = false;
+
   static const _units = {'kg': 'Kg', 'qtl': 'Quintal', 'ton': 'Ton'};
 
   @override
@@ -67,13 +75,28 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
   }
 
   Future<void> _loadSupportData() async {
-    setState(() => isLoading = true);
-    Map<String, dynamic> loaded = {};
+    setState(() {
+      isLoading = true;
+      loadError = null;
+    });
+    Map<String, dynamic> loaded;
+    var waiting = false;
     try {
       // The buyer's approved categories, their tree and the buyer's own branches (the same form options as the web).
       loaded = await BuyerServices.getRequirementFormOptions();
+      if (approvedRequirementCategoryIds(loaded).isEmpty) {
+        waiting = (await CategoryService.fetchBuyerCategoryData()).pendingIds.isNotEmpty;
+      }
     } catch (e) {
       debugPrint("Requirement form options error: $e");
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+        loadError = e.toString().replaceFirst('Exception: ', '');
+      });
+      // A form already on screen stays; its choices are not thrown away.
+      if (options != null) AppSnackbar.showError(title: "Notice", message: loadError!);
+      return;
     }
     if (!mounted) return;
     final branches = [
@@ -83,6 +106,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
     setState(() {
       options = loaded;
       optionsVersion++;
+      awaitingApproval = waiting;
       availableBranches = branches;
       selectedBranchIds
         ..clear()
@@ -235,8 +259,32 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
           },
         ),
       ),
-      body: isLoading && options == null
-          ? const Center(child: CircularProgressIndicator(color: primaryColor))
+      body: options == null
+          ? (isLoading
+              ? const Center(child: CircularProgressIndicator(color: primaryColor))
+              : _message(
+                  key: const Key('requirement-load-error'),
+                  icon: Icons.cloud_off_rounded,
+                  title: "Could not load the form",
+                  text: loadError ?? '',
+                  buttonKey: const Key('requirement-retry'),
+                  buttonIcon: Icons.refresh_rounded,
+                  buttonLabel: "Try Again",
+                  onPressed: _loadSupportData,
+                ))
+          : !hasApproved
+          ? _message(
+              key: const Key('no-approved-categories'),
+              icon: awaitingApproval ? Icons.hourglass_top_rounded : Icons.category_outlined,
+              title: awaitingApproval ? "Your categories are waiting for approval" : "You don't have any category",
+              text: awaitingApproval
+                  ? "You can post a requirement once a category is approved."
+                  : "Select a category first and send it for approval.",
+              buttonKey: const Key('send-category-for-approval'),
+              buttonIcon: awaitingApproval ? Icons.category_outlined : Icons.arrow_forward_rounded,
+              buttonLabel: awaitingApproval ? "View Categories" : "Select Category",
+              onPressed: _openCategoryApproval,
+            )
           : RefreshIndicator(
               color: primaryColor,
               onRefresh: _loadSupportData,
@@ -302,6 +350,32 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                         ),
                       ],
                     ),
+                    // The total, then the price in the other units, right under the price (as on Create Offer).
+                    AnimatedBuilder(
+                      animation: Listenable.merge([amountController, quantityController]),
+                      builder: (context, _) {
+                        final summary = SellerProductController.priceSummary(
+                          rateText: amountController.text,
+                          rateUnit: selectedAmountUnit,
+                          quantityText: quantityController.text,
+                          quantityUnit: selectedUnit,
+                        );
+                        if (summary.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(summary,
+                              key: const Key('requirement-price-summary'),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
+                        );
+                      },
+                    ),
+                    UnitEquivalentChips(
+                      text: amountController,
+                      unit: () => selectedAmountUnit,
+                      rate: true,
+                      onUnit: _setPriceUnit,
+                      allow: (value) => _fits(value, 2),
+                    ),
                     Row(
                       children: [
                         Expanded(
@@ -333,26 +407,13 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                         ),
                       ],
                     ),
-                    // Rate per quantity unit and the total, as on Create Offer.
-                    AnimatedBuilder(
-                      animation: Listenable.merge([amountController, quantityController]),
-                      builder: (context, _) {
-                        final summary = SellerProductController.priceSummary(
-                          rateText: amountController.text,
-                          rateUnit: selectedAmountUnit,
-                          quantityText: quantityController.text,
-                          quantityUnit: selectedUnit,
-                        );
-                        if (summary.isEmpty) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(summary,
-                              key: const Key('requirement-price-summary'),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
-                        );
-                      },
+                    UnitEquivalentChips(
+                      text: quantityController,
+                      unit: () => selectedUnit,
+                      rate: false,
+                      onUnit: _setQuantityUnit,
+                      allow: (value) => _fits(value, 3),
                     ),
-
                     const SizedBox(height: 16),
                     sectionTitle("Delivery & Validity"),
                     const SizedBox(height: 16),
@@ -416,12 +477,65 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                       ),
 
                     const SizedBox(height: 32),
-                    _postButton(enabled: !isPosting && hasApproved),
+                    _postButton(enabled: !isPosting),
                     const SizedBox(height: 40),
                   ],
                 ),
               ),
             ),
+    );
+  }
+
+  /// A page-filling message with its one action.
+  Widget _message({
+    required Key key,
+    required IconData icon,
+    required String title,
+    required String text,
+    required Key buttonKey,
+    required IconData buttonIcon,
+    required String buttonLabel,
+    required VoidCallback onPressed,
+  }) {
+    final theme = Theme.of(context);
+    const color = Color(0xFFE65100);
+    return Center(
+      key: key,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 64, color: color),
+            const SizedBox(height: 18),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            if (text.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(text, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            ],
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: buttonKey,
+                style: FilledButton.styleFrom(
+                  backgroundColor: color,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: onPressed,
+                icon: Icon(buttonIcon),
+                label: Text(buttonLabel),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -478,6 +592,10 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
       ),
     );
   }
+
+  /// The number can be written with this many decimals without becoming a different one.
+  static bool _fits(double value, int places) =>
+      (double.parse(value.toStringAsFixed(places)) - value).abs() < 1e-9;
 
   static String _trimNumber(double value, int places) {
     var text = value.toStringAsFixed(places);

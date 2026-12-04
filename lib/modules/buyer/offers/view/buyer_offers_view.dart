@@ -13,6 +13,8 @@ import '../../../products/view/product_detail.dart';
 import '../controller/buyer_offers_controller.dart';
 import '../model/buyer_offer_model.dart';
 import 'add_buyer_offer_view.dart';
+import '../../../category/model/category_model.dart';
+import '../../../category/view/category_page.dart';
 import 'buyer_offer_details_view.dart';
 import 'buyer_negotiation_view.dart';
 import 'buyer_my_interests_view.dart';
@@ -200,6 +202,106 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
   }
 }
 
+/// "Shop by Category": the live offers of the tapped category. None: post a requirement in it (already chosen
+/// on the form, and changeable there).
+class BuyerCategoryOffersView extends StatefulWidget {
+  const BuyerCategoryOffersView({super.key, required this.category});
+
+  final CategoryModel category;
+
+  @override
+  State<BuyerCategoryOffersView> createState() => _BuyerCategoryOffersViewState();
+}
+
+class _BuyerCategoryOffersViewState extends State<BuyerCategoryOffersView> {
+  late final String _tag = BuyerCategoryOffersController.tagFor(widget.category.id);
+  late final BuyerCategoryOffersController _offers;
+
+  @override
+  void initState() {
+    super.initState();
+    Get.delete<BuyerOffersController>(tag: _tag, force: true);
+    _offers = BuyerCategoryOffersController(widget.category);
+    Get.put<BuyerOffersController>(_offers, tag: _tag);
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<BuyerOffersController>(tag: _tag) &&
+        identical(Get.find<BuyerOffersController>(tag: _tag), _offers)) {
+      Get.delete<BuyerOffersController>(tag: _tag);
+    }
+    super.dispose();
+  }
+
+  Future<void> _open(Widget Function() page) async {
+    await Get.to(page);
+    if (mounted) await _offers.fetchOffers();
+  }
+
+  Widget _empty(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = widget.category.categoryName;
+    final ids = _offers.scope.value?.requirementIds ?? const <int>[];
+    final approved = ids.isNotEmpty;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              approved ? Icons.local_offer_outlined : Icons.hourglass_top_rounded,
+              size: 60,
+              color: theme.colorScheme.primary.withValues(alpha: 0.5),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              approved ? 'No active offers' : 'Waiting for approval',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              approved
+                  ? 'There is no active offer in $name right now.'
+                  : '$name is not approved for you yet.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(fontSize: 14, color: theme.textTheme.bodyMedium?.color),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              key: Key(approved ? 'category-post-requirement' : 'category-view-categories'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFE65100),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(220, 48),
+              ),
+              onPressed: () => approved
+                  ? _open(() => AddBuyerOfferScreen(initialCategoryIds: ids))
+                  : _open(() => const CategoryPageView()),
+              icon: Icon(approved ? IconlyLight.plus : Icons.category_outlined),
+              label: Text(approved ? 'Post Requirement' : 'View Categories'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: HeroHeader(
+        leading: const AppBarLeading(),
+        title: widget.category.categoryName,
+      ),
+      body: _OfferList(offerType: _tag, emptyBuilder: _empty),
+    );
+  }
+}
+
 class _OffersSubTabsView extends StatefulWidget {
   const _OffersSubTabsView();
 
@@ -334,7 +436,17 @@ class _OfferList extends StatelessWidget {
   const _OfferList({
     required this.offerType,
     this.showSearchBar = true,
+    this.emptyBuilder,
   });
+
+  /// What an empty list (not a search without matches) shows instead of "No Offers Found".
+  final WidgetBuilder? emptyBuilder;
+
+  static const _tabTypes = ['all', 'today', 'pending', 'previous'];
+
+  BuyerOffersController _controller() => Get.isRegistered<BuyerOffersController>(tag: offerType)
+      ? Get.find<BuyerOffersController>(tag: offerType)
+      : Get.put(BuyerOffersController(offerType: offerType), tag: offerType);
 
   /// Thumbnail tap: show the offer's photo / video right away (both: split screen).
   /// Requirements and offers without media still open the details page.
@@ -375,17 +487,14 @@ class _OfferList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
     onRefresh: () => Get.find<BuyerOffersController>(tag: offerType).fetchOffers(silent: true),
-    tabIndex: const ['all', 'today', 'pending', 'previous'].indexOf(offerType),
+    tabIndex: _tabTypes.contains(offerType) ? _tabTypes.indexOf(offerType) : null,
     child: _buildPageContent(context),
   );
 
   Widget _buildPageContent(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final controller = Get.put(
-      BuyerOffersController(offerType: offerType),
-      tag: offerType,
-    );
+    final controller = _controller();
 
     return Column(
       children: [
@@ -521,6 +630,7 @@ class _OfferList extends StatelessWidget {
 
             if (offers.isEmpty) {
               final isSearching = controller.searchQuery.value.isNotEmpty;
+              if (!isSearching && emptyBuilder != null) return emptyBuilder!(context);
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
@@ -1233,7 +1343,7 @@ class _OfferList extends StatelessWidget {
     }
 
     // For active/today/all offers without interest:
-    if (type == 'today' || type == 'all') {
+    if (type == 'today' || type == 'all' || type.startsWith(BuyerCategoryOffersController.tagPrefix)) {
       return Row(
         children: [
           _ActionBtn(

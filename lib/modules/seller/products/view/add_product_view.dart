@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -14,6 +13,7 @@ import 'package:daalsetu/widgets/back_navigation.dart';
 import 'offer_form_style.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
+import 'package:daalsetu/widgets/unit_equivalent_chips.dart';
 
 class AddProductView extends StatefulWidget {
   const AddProductView({super.key});
@@ -806,42 +806,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
 
 
 
-  /// The rate / quantity in the other units; tapping one switches to that unit with the converted number
-  /// (MoM point 7: units are independent).
-  Widget _unitChips(SellerProductController controller, {required bool rate}) {
-    final text = rate ? controller.amountController : controller.quantityController;
-    return AnimatedBuilder(
-      animation: text,
-      builder: (context, _) {
-        final value = SellerProductController.parseDecimalInput(text.text);
-        final unit = rate ? controller.amountUnit.value : controller.quantityUnit.value;
-        if (value == null || value <= 0) return const SizedBox.shrink();
-        final kg = SellerProductController.unitKg;
-        final number = NumberFormat.decimalPattern('en_IN');
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final other in const ['qtl', 'ton', 'kg'])
-                if (other != unit &&
-                    SellerProductController.isWholeNumber(
-                        rate ? value * kg[other]! / kg[unit]! : value * kg[unit]! / kg[other]!))
-                  ActionChip(
-                    key: Key('${rate ? 'rate' : 'qty'}-unit-$other'),
-                    visualDensity: VisualDensity.compact,
-                    label: Text(rate
-                        ? '= \u20B9${number.format(value * kg[other]! / kg[unit]!)} / ${other.toUpperCase()}'
-                        : '= ${number.format(value * kg[unit]! / kg[other]!)} ${other.toUpperCase()}'),
-                    onPressed: () => rate ? controller.setRateUnit(other) : controller.setQuantityUnit(other),
-                  ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget _unitChips(SellerProductController controller, {required bool rate}) => UnitEquivalentChips(
+        text: rate ? controller.amountController : controller.quantityController,
+        unit: () => rate ? controller.amountUnit.value : controller.quantityUnit.value,
+        rate: rate,
+        onUnit: (unit) => rate ? controller.setRateUnit(unit) : controller.setQuantityUnit(unit),
+        // Offer numbers are whole numbers.
+        allow: SellerProductController.isWholeNumber,
+      );
 
   Widget _createNewLabel(String what) => Text(
         '+ Create New $what',

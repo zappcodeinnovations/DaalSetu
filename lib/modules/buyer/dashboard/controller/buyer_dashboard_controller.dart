@@ -3,7 +3,6 @@ import '../../../../services/buyer_services.dart';
 import 'package:get/get.dart';
 
 import '../../../../network/api_client.dart';
-import '../../../../comman/api_url.dart';
 import '../../../../services/category_services.dart';
 import '../../../category/model/category_model.dart';
 import '../../offers/model/buyer_offer_model.dart';
@@ -21,7 +20,7 @@ class BuyerDashboardController extends GetxController with RealtimeRefresh {
     BuyerOffersLoader? offersLoader,
   }) : _dashboardLoader = dashboardLoader ?? BuyerServices.getDashboard,
        _categoryLoader = categoryLoader ?? CategoryService.fetchBuyerCategories,
-       _offersLoader = offersLoader ?? _defaultOffersLoader;
+       _offersLoader = offersLoader ?? BuyerServices.getLiveOffers;
 
   final BuyerDashboardLoader _dashboardLoader;
   final BuyerCategoryLoader _categoryLoader;
@@ -53,24 +52,6 @@ class BuyerDashboardController extends GetxController with RealtimeRefresh {
     if (selectedRange.value == range) return;
     selectedRange.value = range;
     await fetchDashboardData(range: range);
-  }
-
-  /// The slider shows only sellers' offers this buyer can still make an offer on: the server matches
-  /// branch, category and User Tag with the seller and, with `live=1`, keeps only active, open, unexpired
-  /// offers with stock left. Buyer requirements (RFQs) never appear in it.
-  static Future<List<dynamic>> _defaultOffersLoader() async {
-    final response = await ApiClient.get(
-      endpoint: '${ApiUrls.products}?live=1',
-      requireAuth: true,
-      suppressErrorDialog: true,
-    );
-    final rows = response is Map
-        ? (response['results'] ?? response['data'] ?? const [])
-        : response;
-    return [
-      for (final row in (rows is List ? rows : const []))
-        if (row is Map) {...row, 'source_type': 'product'},
-    ];
   }
 
   /// Filters a list of raw items or models to return only valid, in-stock,

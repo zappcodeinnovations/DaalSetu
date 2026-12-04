@@ -6,6 +6,7 @@ class CategoryModel {
   final DateTime? requestedAt;
   final String? status;
   final String? description;
+  final int? parentId;
 
   CategoryModel({
     required this.id,
@@ -15,6 +16,7 @@ class CategoryModel {
     this.requestedAt,
     this.status,
     this.description,
+    this.parentId,
   });
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class CategoryModel {
       categoryName: catName.toString(),
       status: json["status"]?.toString(),
       description: json["description"]?.toString(),
+      parentId: int.tryParse("${json["parent_id"] ?? ""}"),
       createdAt: json["created_at"] != null
           ? DateTime.tryParse(json["created_at"].toString())
           : (json["date"] != null ? DateTime.tryParse(json["date"].toString()) : null),

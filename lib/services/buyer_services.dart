@@ -66,6 +66,23 @@ class BuyerServices {
       throw Exception(response is Map ? response['message'] ?? 'Could not update requirement' : 'Could not update requirement');
     }
   }
+  /// Sellers' offers this buyer can still make an offer on: the server matches branch, category and User Tag
+  /// with the seller and, with `live=1`, keeps only active, open, unexpired offers with stock left.
+  static Future<List<dynamic>> getLiveOffers() async {
+    final response = await ApiClient.get(
+      endpoint: '${ApiUrls.products}?live=1',
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    final rows = response is Map
+        ? (response['results'] ?? response['data'] ?? const [])
+        : response;
+    return [
+      for (final row in (rows is List ? rows : const []))
+        if (row is Map) {...row, 'source_type': 'product'},
+    ];
+  }
+
   /// ============================================================
   /// GET BUYER DASHBOARD
   /// ============================================================

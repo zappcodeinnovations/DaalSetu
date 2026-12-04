@@ -424,6 +424,9 @@ class BuyerDashboardView extends StatelessWidget {
     return 'assets/images/cat_default_dal.jpg';
   }
 
+  @visibleForTesting
+  Widget buildCategoriesList(BuildContext context) => _buildCategoriesList(context, controller.categories);
+
   Widget _buildCategoriesList(
     BuildContext context,
     List<CategoryModel> categories,
@@ -453,53 +456,58 @@ class BuyerDashboardView extends StatelessWidget {
         children: displayCategories.map((cat) {
           return Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: SizedBox(
-              width: 78,
-              child: Column(
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFE2E8F0),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? 0.25 : 0.05,
-                          ),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+            child: InkWell(
+              key: Key('shop-category-${cat.id}'),
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => Get.to(() => BuyerCategoryOffersView(category: cat)),
+              child: SizedBox(
+                width: 78,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0),
+                          width: 1,
                         ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        _categoryAssetFor(cat.categoryName),
-                        fit: BoxFit.cover,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.25 : 0.05,
+                            ),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          _categoryAssetFor(cat.categoryName),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    cat.categoryName,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).textTheme.bodyMedium?.color,
+                    const SizedBox(height: 8),
+                    Text(
+                      cat.categoryName,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );

@@ -7,6 +7,8 @@ import '../../../../utils/app_snackbar.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
+import '../../../../services/category_services.dart';
+import '../../../category/model/category_model.dart';
 
 class BuyerOffersController extends GetxController with RealtimeRefresh {
   var isLoading = true.obs;
@@ -99,6 +101,26 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     }
   }
 
+  /// The server rows of this list.
+  @protected
+  Future<List<dynamic>> loadRows({required bool silent}) {
+    switch (offerType) {
+      case 'today':
+        return BuyerServices.getTodayOffers(silent: silent);
+      case 'pending':
+        return BuyerServices.getPendingOffers(silent: silent);
+      case 'previous':
+        return BuyerServices.getPreviousOffers(silent: silent);
+      case 'interests':
+        return BuyerServices.getMyInterests(silent: silent);
+      case 'requirements':
+        return BuyerServices.getOffers(silent: silent);
+      case 'all':
+      default:
+        return BuyerServices.getAllOffers(silent: silent, includeRfqs: false);
+    }
+  }
+
   Future<void> fetchOffers({bool silent = false}) async {
     if (_fetchingOffers || isClosed) return;
     _fetchingOffers = true;
@@ -108,29 +130,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
         isError(false);
       }
 
-      List<dynamic> data;
-
-      switch (offerType) {
-        case 'today':
-          data = await BuyerServices.getTodayOffers(silent: silent);
-          break;
-        case 'pending':
-          data = await BuyerServices.getPendingOffers(silent: silent);
-          break;
-        case 'previous':
-          data = await BuyerServices.getPreviousOffers(silent: silent);
-          break;
-        case 'interests':
-          data = await BuyerServices.getMyInterests(silent: silent);
-          break;
-        case 'requirements':
-          data = await BuyerServices.getOffers(silent: silent);
-          break;
-        case 'all':
-        default:
-          data = await BuyerServices.getAllOffers(silent: silent, includeRfqs: false);
-          break;
-      }
+      final data = await loadRows(silent: silent);
 
       print(
         "📦 [BUYER OFFERS CONTROLLER] offerType: '$offerType' | fetched raw items count: ${data.length}",
@@ -150,7 +150,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
             if (offerType == 'today') {
               return offer.isActive && !offer.isOutOfStock && !offer.isExpired;
             }
-            if (offerType == 'all') {
+            if (offerType == 'all' || this is BuyerCategoryOffersController) {
               return offer.isActive;
             }
             return true;
@@ -532,5 +532,66 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
         }
       }
     }
+  }
+}
+
+/// What one category of "Shop by Category" stands for, from the buyer's categories.
+class BuyerCategoryScope {
+  const BuyerCategoryScope({required this.ids, required this.requirementIds});
+
+  /// The category and every category under it.
+  final Set<int> ids;
+
+  /// The approved categories a new requirement starts with: the category itself, or, when it is only the way
+  /// to approved sub-categories, those. Empty while nothing here is approved yet.
+  final List<int> requirementIds;
+
+  factory BuyerCategoryScope.of(int categoryId, List<CategoryModel> categories, Set<int> approved) {
+    final ids = <int>{categoryId};
+    var grew = true;
+    while (grew) {
+      grew = false;
+      for (final category in categories) {
+        if (ids.contains(category.parentId) && ids.add(category.id)) grew = true;
+      }
+    }
+    return BuyerCategoryScope(
+      ids: ids,
+      requirementIds: approved.contains(categoryId) ? [categoryId] : (ids.where(approved.contains).toList()..sort()),
+    );
+  }
+
+  /// A live offer row belongs here by its category (or its main category).
+  bool holds(Map<dynamic, dynamic> offer) {
+    int? idOf(Object? value) => int.tryParse('${value is Map ? value['id'] : value ?? ''}');
+    return ids.contains(idOf(offer['category'] ?? offer['category_id'])) || ids.contains(idOf(offer['root_category']));
+  }
+}
+
+/// The live offers of one category and everything under it.
+class BuyerCategoryOffersController extends BuyerOffersController {
+  BuyerCategoryOffersController(this.category) : super(offerType: tagFor(category.id));
+
+  static const tagPrefix = 'category-';
+  static String tagFor(int categoryId) => '$tagPrefix$categoryId';
+
+  final CategoryModel category;
+  final scope = Rxn<BuyerCategoryScope>();
+
+  @override
+  Future<List<dynamic>> loadRows({required bool silent}) async {
+    // The categories are read again on a visible reload; the quiet timers only re-read the offers.
+    var current = scope.value;
+    if (current == null || !silent) {
+      final data = await CategoryService.fetchBuyerCategoryData();
+      if (data.systemCategories.isEmpty) throw Exception('Could not load your categories. Please try again.');
+      current = BuyerCategoryScope.of(category.id, data.systemCategories, data.approvedIds);
+      scope.value = current;
+    }
+    final rows = await BuyerServices.getLiveOffers();
+    return [
+      for (final row in rows)
+        if (row is Map && current.holds(row)) row,
+    ];
   }
 }
