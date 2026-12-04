@@ -63,7 +63,6 @@ void main() {
       'Create Offer',
       'My Products',
       'Buyer Requirements',
-      'Buyer Offers',
       'Brand & Tag Master',
       'Contracts',
       'Consignments',

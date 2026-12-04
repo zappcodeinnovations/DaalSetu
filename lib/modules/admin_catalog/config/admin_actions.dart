@@ -1,5 +1,6 @@
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
@@ -591,13 +592,16 @@ String recordStatus(Map<String, dynamic> record) => (record['status'] ?? '').toS
 /// Web "Final Confirm" on a buyer offer: pick the sub admin who will handle the contract.
 /// The backend only accepts sub admins under the seller's branch admin and buyer-confirmed offers.
 Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record) async {
-  final options = loadSubAdminOptions();
+  // A Sub Admin approves as themself, so only an Admin / Super Admin picks the contract's Sub Admin.
+  final pickSubAdmin = ((await AppPreferences.getRole()) ?? '').trim().toLowerCase() != 'sub_admin';
+  if (!context.mounted) return false;
+  final options = pickSubAdmin ? loadSubAdminOptions() : Future.value(const <AdminOption>[]);
   String? subAdminId;
   final remark = TextEditingController();
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Confirm Deal'),
+      title: const Text('Approve Deal'),
       content: FutureBuilder<List<AdminOption>>(
         future: options,
         builder: (context, snapshot) {
@@ -610,15 +614,17 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
             children: [
               Text('Create the contract for "${record['title'] ?? 'this offer'}".'),
               const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Assign Sub Admin *', border: OutlineInputBorder()),
-                items: subAdmins
-                    .map((option) => DropdownMenuItem(value: option.value, child: Text(option.label, overflow: TextOverflow.ellipsis)))
-                    .toList(),
-                onChanged: (value) => subAdminId = value,
-              ),
-              const SizedBox(height: 12),
+              if (pickSubAdmin) ...[
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Assign Sub Admin *', border: OutlineInputBorder()),
+                  items: subAdmins
+                      .map((option) => DropdownMenuItem(value: option.value, child: Text(option.label, overflow: TextOverflow.ellipsis)))
+                      .toList(),
+                  onChanged: (value) => subAdminId = value,
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 controller: remark,
                 maxLines: 2,
@@ -629,7 +635,7 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
         },
       ),
       actions: [
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Confirm Deal')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve Deal')),
         OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
       ],
     ),
@@ -637,8 +643,8 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
   final note = remark.text.trim();
   remark.dispose();
   if (confirmed != true) return false;
-  if (subAdminId == null) {
-    _showAdminToast('Error', 'Select a sub admin to confirm the deal.', isError: true);
+  if (pickSubAdmin && subAdminId == null) {
+    _showAdminToast('Error', 'Please select a Sub Admin before approval.', isError: true);
     return false;
   }
   try {
@@ -646,12 +652,12 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
       endpoint: '/api/buyer-offers/${record['id']}/action/',
       body: {
         'action': 'admin_confirm',
-        'assigned_sub_admin_id': int.tryParse(subAdminId!) ?? subAdminId,
+        if (subAdminId != null) 'assigned_sub_admin_id': int.tryParse(subAdminId!) ?? subAdminId,
         if (note.isNotEmpty) 'superadmin_remark': note,
       },
       requireAuth: true,
     );
-    _showAdminToast('Success', (response['message'] ?? 'Deal confirmed').toString());
+    _showAdminToast('Success', (response['message'] ?? 'Deal approved').toString());
     return true;
   } catch (error) {
     _showAdminToast('Error', _message(error), isError: true);

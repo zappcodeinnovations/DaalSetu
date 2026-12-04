@@ -13,7 +13,7 @@ import '../model/seller_dashboard_model.dart';
 import '../../../../theme/glass_widgets.dart';
 import '../../products/view/seller_product_view.dart';
 import '../../contracts/view/seller_contracts_view.dart';
-import '../../buyer_offers/view/seller_buyer_offers_view.dart';
+import '../../rfq/view/seller_rfq_list_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../products/controller/seller_product_controller.dart';
 import '../../products/view/add_product_view.dart';
@@ -164,7 +164,7 @@ class SellerDashboardView extends StatelessWidget {
                   "Recent Deals",
                   trailingText: "View All",
                   onTrailingTap: () =>
-                      Get.to(() => const SellerBuyerOffersView()),
+                      Get.to(() => const SellerRfqListView()),
                 ),
                 const SizedBox(height: 16),
                 _buildRecentDeals(context, data.recentDeals),
@@ -406,7 +406,8 @@ class SellerDashboardView extends StatelessWidget {
         titleLower.contains('revenue')) {
       return IconlyLight.wallet;
     }
-    if (screenLower == 'buyer_offers' ||
+    if (screenLower == 'buyer_requirements' ||
+        screenLower == 'buyer_offers' ||
         titleLower.contains('deal') ||
         titleLower.contains('negotiat')) {
       return IconlyLight.swap;
@@ -712,12 +713,13 @@ class SellerDashboardView extends StatelessWidget {
       Get.to(() => const SellerDeliveryChallanView(statusFilter: 'dispatched'));
       return;
     }
-    if (screen == 'buyer_offers' ||
+    if (screen == 'buyer_requirements' ||
+        screen == 'buyer_offers' ||
         screen == 'buyer_offer' ||
         screen == 'negotiation' ||
         title.contains('deal') ||
         title.contains('negotiat')) {
-      Get.to(() => const SellerBuyerOffersView());
+      Get.to(() => const SellerRfqListView());
       return;
     }
     if (screen == 'offers' ||

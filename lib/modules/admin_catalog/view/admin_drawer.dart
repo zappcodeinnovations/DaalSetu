@@ -31,7 +31,6 @@ import 'package:daalsetu/modules/seller/products/view/seller_product_view.dart';
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:daalsetu/modules/seller/products/view/add_product_view.dart';
 import 'package:daalsetu/modules/seller/rfq/view/seller_rfq_list_view.dart';
-import 'package:daalsetu/modules/seller/buyer_offers/view/seller_buyer_offers_view.dart';
 import 'package:daalsetu/modules/seller/masters/view/seller_master_management_view.dart';
 import 'package:daalsetu/modules/seller/consignments/view/seller_consignments_view.dart';
 import 'package:daalsetu/modules/seller/contracts/view/seller_contracts_view.dart';
@@ -985,16 +984,6 @@ class AdminDrawer extends StatelessWidget {
               iconColor: const Color(0xFF7C3AED),
               iconBgColor: const Color(0xFFF5F3FF),
               onTap: () => Get.to(() => const SellerRfqListView()),
-            ),
-            _buyerDivider(context),
-            _buyerMenuItem(
-              context: context,
-              key: 'buyer_offers',
-              title: 'Buyer Offers',
-              icon: Icons.local_offer_outlined,
-              iconColor: const Color(0xFF059669),
-              iconBgColor: const Color(0xFFECFDF5),
-              onTap: () => Get.to(() => const SellerBuyerOffersView()),
             ),
             _buyerDivider(context),
             _buyerMenuItem(

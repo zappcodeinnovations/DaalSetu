@@ -720,7 +720,7 @@ class AdminDashboardScreen extends StatelessWidget {
             value: '${kpis.dealsInNegotiation}',
             subtitle: 'Avg time-to-close: ${_webNum(kpis.avgTtcDays)} days',
             icon: IconlyLight.swap,
-            onTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_offers')),
+            onTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements')),
           ),
         ];
 

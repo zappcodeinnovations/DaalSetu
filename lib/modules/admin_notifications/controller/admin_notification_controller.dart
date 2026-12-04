@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../routes/app_routes.dart';
 import '../../../services/notification_services.dart';
+import '../../admin_catalog/view/admin_module_list_screen.dart';
 import '../../admin_catalog/view/offer_interests_dialog.dart';
 import '../../kyc_users/view/kyc_user_view.dart';
 import '../model/admin_notification_model.dart';
@@ -348,7 +349,17 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
       return;
     }
 
-    // 2. Delivery Challan / Consignment
+    // 2. Buyer Requirements (the old Buyer Offers links too): deals waiting for approval open Deal Approvals.
+    if (url.contains('tab=approvals') || url.contains('/buyer-offers')) {
+      Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_offers', showAdminDrawer: false));
+      return;
+    }
+    if (url.contains('/rfqs') || url.startsWith('/rfq/')) {
+      Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements', showAdminDrawer: false));
+      return;
+    }
+
+    // 3. Delivery Challan / Consignment
     if (t.contains('challan') || url.contains('challan') || t.contains('consignment')) {
       Get.toNamed(AppRoutes.adminDeliveryChallans);
       return;

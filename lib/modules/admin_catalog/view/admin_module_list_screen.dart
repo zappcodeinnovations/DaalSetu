@@ -177,10 +177,15 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
     if (changed == true) await controller.load(refresh: true);
   }
 
+  /// Buyer Requirements and its Deal Approvals tab (the web Buyer Offers page was merged into Buyer Requirements).
+  static const _buyerRequirementTabs = ['buyer_requirements', 'buyer_offers'];
+  bool get _isBuyerRequirements => _buyerRequirementTabs.contains(widget.moduleKey);
+  String get _drawerKey => _isBuyerRequirements ? 'buyer_requirements' : widget.moduleKey;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     drawer: widget.showAdminDrawer
-        ? AdminDrawer(activeKey: widget.moduleKey)
+        ? AdminDrawer(activeKey: _drawerKey)
         : null,
     appBar: HeroHeader(
       // Screens reached from the side menu show the menu button itself (it opens the menu every time);
@@ -189,7 +194,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
           ? IconButton(
               tooltip: 'Open menu',
               icon: const Icon(Icons.menu_rounded, color: Colors.white),
-              onPressed: () => AppShell.openDrawer(activeKey: widget.moduleKey),
+              onPressed: () => AppShell.openDrawer(activeKey: _drawerKey),
             )
           : IconButton(
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
@@ -197,6 +202,8 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             ),
       title: widget.moduleKey == 'category_requests'
           ? 'Category Requests'
+          : _isBuyerRequirements
+          ? 'Buyer Requirements'
           : config.title,
       subtitle: 'Directory & operational management',
       trailing: IconButton(
@@ -254,6 +261,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         : null,
     body: Column(
       children: [
+        if (_isBuyerRequirements) _buildBuyerRequirementTabs(),
         if (widget.moduleKey == 'category_requests')
           _buildCategoryRequestsSegment(),
         if (widget.moduleKey == 'category_requests' &&
@@ -359,6 +367,74 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
       ],
     ),
   );
+
+  Widget _buildBuyerRequirementTabs() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    Widget tab(String key, String label, IconData icon) {
+      final active = widget.moduleKey == key;
+      final color = active ? Colors.white : theme.textTheme.bodyMedium?.color;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: active,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: active
+                ? null
+                : () => Get.off(
+                      () => AdminModuleListScreen(moduleKey: key, showAdminDrawer: widget.showAdminDrawer),
+                      transition: Transition.noTransition,
+                      preventDuplicates: false,
+                    ),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: active
+                    ? const LinearGradient(colors: [Color(0xFFF57C00), Color(0xFFFF9800)])
+                    : null,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 16, color: color),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFFFE0B2), width: 1.2),
+        ),
+        child: Row(
+          children: [
+            tab('buyer_requirements', 'All Broadcasts', Icons.list_alt_rounded),
+            tab('buyer_offers', 'Deal Approvals', Icons.handshake_outlined),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildCategoryRequestsSegment() {
     final theme = Theme.of(context);
@@ -1305,6 +1381,9 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
 
   /// Short card labels so every row stays on one line and lines up.
   static const Map<String, String> _shortLabels = {
+    // Deal Approvals filter chips
+    'buyer_confirmed': 'Awaiting Approval',
+    'deal_confirmed': 'Approved',
     'kyc_status': 'KYC',
     'is_active': 'Active',
     'parent_name': 'Parent',

@@ -180,12 +180,6 @@ class DrawerMenuService {
             route: AppRoutes.adminModule('buyer_requirements'),
           ),
           DrawerMenuItem(
-            key: 'buyer_offers',
-            title: AdminModules.byKey('buyer_offers').title,
-            icon: AdminModules.byKey('buyer_offers').icon,
-            route: AppRoutes.adminModule('buyer_offers'),
-          ),
-          DrawerMenuItem(
             key: 'offer_images',
             title: AdminModules.byKey('offer_images').title,
             icon: AdminModules.byKey('offer_images').icon,

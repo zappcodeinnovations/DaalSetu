@@ -221,8 +221,8 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
                 icon: IconlyLight.swap,
                 accentColor: const Color(0xFF8B5CF6),
                 isDark: isDark,
-                actionLabel: "View Buyer Offers",
-                onActionTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_offers')),
+                actionLabel: "View Buyer Requirements",
+                onActionTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements')),
               ),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(

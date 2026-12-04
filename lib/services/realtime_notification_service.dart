@@ -1,3 +1,6 @@
+import 'package:daalsetu/modules/admin_catalog/view/admin_module_list_screen.dart';
+import 'package:daalsetu/modules/buyer/offers/view/buyer_request_management_view.dart';
+import 'package:daalsetu/modules/seller/rfq/view/seller_rfq_list_view.dart';
 import 'package:daalsetu/modules/transporter/bidding/view/transporter_bidding_view.dart';
 import 'dart:async';
 import 'package:get/get.dart';
@@ -450,6 +453,33 @@ class RealtimeNotificationService extends GetxService {
           () => TransporterBiddingView(initialTab: goesToMyDeals ? 1 : 0),
           preventDuplicates: false,
         );
+        return;
+      }
+
+      // Buyer Requirements links (/rfqs/, /rfq/<id>/ and the old Buyer Offers page merged into it) open the
+      // requirements list of the signed-in role: a requirement that was deleted since never ends on an error.
+      final link = url.toLowerCase();
+      if (role != 'transporter' && RegExp(r'^/(rfqs?|buyer-offers)(/|\?|$)').hasMatch(link)) {
+        final asSeller = role == 'seller' ||
+            (role == 'both_sellerandbuyer' &&
+                (link.contains('tab=incoming') || title.contains('new broadcast requirement')));
+        if (asSeller) {
+          Get.to(() => const SellerRfqListView(), preventDuplicates: false);
+        } else if (role == 'buyer' || role == 'both_sellerandbuyer') {
+          Get.to(
+            () => const BuyerRequestManagementView(mode: BuyerRequestMode.requirements, wrapInScaffold: true),
+            preventDuplicates: false,
+          );
+        } else {
+          final approvals = link.contains('tab=approvals') || link.startsWith('/buyer-offers');
+          Get.to(
+            () => AdminModuleListScreen(
+              moduleKey: approvals ? 'buyer_offers' : 'buyer_requirements',
+              showAdminDrawer: false,
+            ),
+            preventDuplicates: false,
+          );
+        }
         return;
       }
 

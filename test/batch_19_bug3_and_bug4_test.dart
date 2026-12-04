@@ -69,7 +69,7 @@ void main() {
       expect(route, '/admin/buyer_offers');
     });
 
-    testWidgets('tapping Deals in Negotiation card navigates directly to Buyer Offers screen',
+    testWidgets('tapping Deals in Negotiation card navigates directly to Buyer Requirements',
         (WidgetTester tester) async {
       final controller = Get.put<DashboardController>(_MockDashboardNavCtrl());
       controller.isLoading.value = false;
@@ -95,13 +95,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      // Verify that AdminModuleListScreen with buyer_offers is now displayed
-      final buyerOffersScreen = find.byWidgetPredicate(
+      // Buyer Offers was merged into Buyer Requirements (deal approvals are its second tab).
+      final requirementsScreen = find.byWidgetPredicate(
         (widget) =>
-            widget is AdminModuleListScreen && widget.moduleKey == 'buyer_offers',
+            widget is AdminModuleListScreen && widget.moduleKey == 'buyer_requirements',
       );
-      expect(buyerOffersScreen, findsOneWidget,
-          reason: 'Tapping Deals in Negotiation must navigate directly to Buyer Offers (Negotiation Offers) screen');
+      expect(requirementsScreen, findsOneWidget,
+          reason: 'Tapping Deals in Negotiation must navigate directly to Buyer Requirements');
     });
   });
 }

@@ -2104,9 +2104,10 @@ class AdminModules {
     ),
     'buyer_offers': AdminModuleConfig(
       key: 'buyer_offers',
-      title: 'Buyer Offers',
+      title: 'Deal Approvals',
       icon: Icons.handshake_outlined,
-      // Buyer offer requests waiting for the admin (web "Buyer Offers"), not contracts.
+      // The Deal Approvals tab of Buyer Requirements (the web Buyer Offers page was merged there):
+      // deals a buyer accepted on a requirement, waiting for the admin or approved.
       listEndpoint: '/api/buyer-offers/',
       staticQuery: const {'tab': 'approvals'},
       titleKeys: const ['title', 'transaction_id'],
@@ -2120,13 +2121,8 @@ class AdminModules {
       detailEndpoint: (id) => '/api/buyer-offers/$id/',
       filterParameter: 'status',
       filterOptions: const [
-        'requested',
-        'negotiating',
-        'seller_confirmed',
         'buyer_confirmed',
         'deal_confirmed',
-        'rejected',
-        'cancelled',
       ],
       detailSections: [
         const AdminDetailSection(
@@ -2185,7 +2181,7 @@ class AdminModules {
       ],
       customActions: [
         AdminCustomAction(
-          title: 'Confirm Deal',
+          title: 'Approve Deal',
           icon: Icons.verified_outlined,
           isVisible: (record) => recordStatus(record) == 'buyer_confirmed',
           onPressed: confirmBuyerOffer,
