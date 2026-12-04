@@ -88,6 +88,43 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
     // Show Post Requirement FAB when on the "My Requirements" tab (index 2)
     final showFab = _tabController.index == 2;
 
+    final tabBar = TabBar(
+      controller: _tabController,
+      isScrollable: false,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+      indicatorColor: Colors.white,
+      indicatorWeight: 2.5,
+      dividerColor: Colors.transparent,
+      dividerHeight: 0,
+      labelColor: Colors.white,
+      unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
+      labelStyle: GoogleFonts.poppins(
+        fontWeight: FontWeight.w700,
+        fontSize: 13,
+      ),
+      unselectedLabelStyle: GoogleFonts.poppins(
+        fontWeight: FontWeight.w500,
+        fontSize: 11.5,
+      ),
+      tabs: [
+        const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers"))),
+        Tab(
+          child: Row(
+            children: [
+              Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
+              const Expanded(
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests")),
+                ),
+              ),
+              Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
+            ],
+          ),
+        ),
+        const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements"))),
+      ],
+    );
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
@@ -104,7 +141,9 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
         ),
         title: "Offers & Requests",
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(50),
+          // The tab bar plus the box's 1 px border. HeroHeader already allows for the 8 px margin; a fixed
+          // 50 was half a pixel short of the 2.5 px indicator.
+          preferredSize: Size.fromHeight(tabBar.preferredSize.height + 2),
           child: Container(
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             decoration: BoxDecoration(
@@ -115,42 +154,7 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
                 width: 1,
               ),
             ),
-            child: TabBar(
-              controller: _tabController,
-              isScrollable: false,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-              indicatorColor: Colors.white,
-              indicatorWeight: 2.5,
-              dividerColor: Colors.transparent,
-              dividerHeight: 0,
-              labelColor: Colors.white,
-              unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
-              labelStyle: GoogleFonts.poppins(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
-              unselectedLabelStyle: GoogleFonts.poppins(
-                fontWeight: FontWeight.w500,
-                fontSize: 11.5,
-              ),
-              tabs: [
-                const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers"))),
-                Tab(
-                  child: Row(
-                    children: [
-                      Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
-                      const Expanded(
-                        child: Center(
-                          child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests")),
-                        ),
-                      ),
-                      Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
-                    ],
-                  ),
-                ),
-                const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements"))),
-              ],
-            ),
+            child: tabBar,
           ),
         ),
       ),
