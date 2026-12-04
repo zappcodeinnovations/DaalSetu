@@ -64,6 +64,7 @@ class _FakeCompanies extends SellerCompanyController {
   String lastStatus = '';
 
   @override
+  // ignore: must_call_super
   void onInit() {
     isLoading.value = false;
     isReviewer.value = reviewer;
@@ -95,6 +96,7 @@ class _FakeCompanies extends SellerCompanyController {
 
 class _OfflineProfile extends ProfileController {
   @override
+  // ignore: must_call_super
   void onInit() {}
 
   @override

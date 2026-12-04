@@ -51,17 +51,15 @@ class TransporterBranchController extends GetxController {
     if (code.trim().isEmpty) return false;
     
     try {
-      final response = await ApiClient.post(
+      await ApiClient.post(
         endpoint: ApiUrls.requestBranchByCode,
         body: {'branch_code': code.trim()},
         requireAuth: true,
       );
 
-      if (response != null) {
-        AppSnackbar.snackbar('Success', 'Branch request sent to Super Admin!', snackPosition: SnackPosition.BOTTOM);
-        await fetchBranches();
-        return true;
-      }
+      AppSnackbar.snackbar('Success', 'Branch request sent to Super Admin!', snackPosition: SnackPosition.BOTTOM);
+      await fetchBranches();
+      return true;
     } catch (e) {
       AppSnackbar.snackbar('Error', 'Failed to request branch: $e', snackPosition: SnackPosition.BOTTOM);
     }

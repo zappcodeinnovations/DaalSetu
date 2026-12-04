@@ -36,7 +36,7 @@ class _BuyerTransportTrackingViewState extends State<BuyerTransportTrackingView>
         // Filter only for shipments that are currently 'dispatched' (on the way)
         activeShipments = list
             .map((e) => BuyerChallanModel.fromJson(e))
-            .where((c) => (c.status ?? '').toLowerCase() == 'dispatched')
+            .where((c) => c.status.toLowerCase() == 'dispatched')
             .toList();
         isLoading = false;
       });
@@ -109,7 +109,7 @@ class _BuyerTransportTrackingViewState extends State<BuyerTransportTrackingView>
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.blue.withOpacity(0.1),
+                                color: Colors.blue.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Text(

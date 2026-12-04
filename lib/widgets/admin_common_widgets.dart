@@ -256,7 +256,7 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
           alignment: Alignment.centerRight,
           child: TextButton(
             key: const Key('delete-forgot-password'),
-            onPressed: _busy ? null : () => Get.toNamed(AppRoutes.forgot_password),
+            onPressed: _busy ? null : () => Get.toNamed(AppRoutes.forgotPassword),
             child: const Text('Forgot password?'),
           ),
         ),

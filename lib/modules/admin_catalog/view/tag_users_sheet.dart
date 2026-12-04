@@ -6,7 +6,7 @@ import '../../../network/api_client.dart';
 import '../../../utils/app_snackbar.dart';
 
 /// A User Tag's buyers / sellers (Admin and Super Admin): who has the tag, and tick / untick to assign or
-/// remove it. Server: GET / POST /api/tags/<id>/users/ (only users of the admin's branch scope).
+/// remove it. Server: GET / POST `/api/tags/<id>/users/` (only users of the admin's branch scope).
 class TagUsersSheet extends StatefulWidget {
   const TagUsersSheet({super.key, required this.tagId, required this.tagName});
 

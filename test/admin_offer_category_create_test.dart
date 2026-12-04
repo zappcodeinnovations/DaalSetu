@@ -27,6 +27,7 @@ CategoryTreeModel _node(int id, String name, int level, {int? parentId}) => Cate
 /// No network except what a test mocks: choosing a category only records it.
 class _Offline extends SellerProductController {
   @override
+  // ignore: must_call_super
   void onInit() {}
 
   @override

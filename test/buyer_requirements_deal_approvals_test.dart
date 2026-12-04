@@ -2,7 +2,6 @@
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/modules/admin_catalog/repository/drawer_menu_service.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_module_list_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -121,9 +121,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
 
       final data = await loadRows(silent: silent);
 
-      print(
-        "📦 [BUYER OFFERS CONTROLLER] offerType: '$offerType' | fetched raw items count: ${data.length}",
-      );
+      debugPrint("📦 [BUYER OFFERS CONTROLLER] offerType: '$offerType' | fetched raw items count: ${data.length}");
       final mapped = data
           .map((e) => BuyerOfferModel.fromJson(e))
           .where((offer) {
@@ -256,9 +254,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     int? interestId,
   }) async {
     if (_isSubmittingInterest) return false;
-    print(
-      "⭐ [BUYER SUBMIT INTEREST TRIGGERED] Product ID: $productId | Interest ID: $interestId | Amount: '$amount' | Qty: '$qty' | Date: '$deliveryDate' | To: '$loadingTo' | Condition: '$condition'",
-    );
+    debugPrint("⭐ [BUYER SUBMIT INTEREST TRIGGERED] Product ID: $productId | Interest ID: $interestId | Amount: '$amount' | Qty: '$qty' | Date: '$deliveryDate' | To: '$loadingTo' | Condition: '$condition'");
     if (productId <= 0 && (interestId == null || interestId <= 0)) {
       AppSnackbar.showWarning(
         title: "Notice",
@@ -338,9 +334,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     String amount,
     String qty,
   ) async {
-    print(
-      "💬 [BUYER COUNTER TRIGGERED] Product ID: $productId | Interest ID: $interestId | Counter Amount: '$amount' | Counter Qty: '$qty'",
-    );
+    debugPrint("💬 [BUYER COUNTER TRIGGERED] Product ID: $productId | Interest ID: $interestId | Counter Amount: '$amount' | Counter Qty: '$qty'");
     if (productId <= 0 || interestId <= 0) {
       AppSnackbar.showWarning(
         title: "Notice",
@@ -440,9 +434,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     int interestId,
     String remark,
   ) async {
-    print(
-      "🚀 [BUYER ACTION TRIGGERED] Action: $action | Product ID: $productId | Interest ID: $interestId | Remark: '$remark'",
-    );
+    debugPrint("🚀 [BUYER ACTION TRIGGERED] Action: $action | Product ID: $productId | Interest ID: $interestId | Remark: '$remark'");
     if (productId <= 0 || interestId <= 0) {
       AppSnackbar.showWarning(
         title: "Notice",

@@ -64,7 +64,7 @@ void main() {
         'Enter 10-digit number',
         'Enter company name',
         'Enter branch code',
-        'Minimum 8 characters',
+        'Min 8 chars (letters, numbers & symbol)',
         'Confirm password',
       }),
     );

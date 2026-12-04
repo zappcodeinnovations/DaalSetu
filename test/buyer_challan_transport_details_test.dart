@@ -5,11 +5,6 @@ import 'package:daalsetu/modules/buyer/delivery_challan/model/buyer_delivery_cha
 import 'package:daalsetu/modules/buyer/delivery_challan/view/buyer_delivery_challan_detail_view.dart';
 
 class TestBuyerDeliveryChallanController extends BuyerDeliveryChallanController {
-  @override
-  void onInit() {
-    super.onInit();
-    // Skip network calls in widget tests
-  }
 
   @override
   Future<void> fetchChallans({bool isRefresh = false}) async {

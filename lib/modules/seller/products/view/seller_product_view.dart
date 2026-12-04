@@ -332,8 +332,9 @@ class SellerProductView extends StatelessWidget {
                                   final updated = await Get.to(
                                     () => EditOfferView(productId: product.id),
                                   );
-                                  if (updated == true)
+                                  if (updated == true) {
                                     controller.fetchProducts();
+                                  }
                                   break;
                                 case 'toggle':
                                   controller.toggleOffer(product);
@@ -658,41 +659,6 @@ class SellerProductView extends StatelessWidget {
     );
   }
 
-  Widget _buildSellerInfoLine({
-    required bool isDark,
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(icon, size: 15, color: const Color(0xFFC2410C)),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w400,
-            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   /// The seller's own offer page, with "Edit Offer"; the list refreshes after an edit.
   Future<void> _openDetails(
     SellerProductController controller,
@@ -712,8 +678,9 @@ class SellerProductView extends StatelessWidget {
     final stock = double.tryParse(
       product.quantity.replaceAll(RegExp(r'[^0-9.]'), ''),
     );
-    if (stock != null && stock > 0)
+    if (stock != null && stock > 0) {
       return '${stock.toStringAsFixed(3)} ${unit.toUpperCase()}';
+    }
     if (product.bagCount > 0 && product.packingWeight > 0) {
       return '${(product.bagCount * product.packingWeight / 100).toStringAsFixed(3)} QTL';
     }

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 class _FakeMasters extends SellerMasterController {
   @override
+  // ignore: must_call_super
   void onInit() {}
 }
 
@@ -35,7 +36,7 @@ void main() {
     expect(find.text('Add Pulse Brand'), findsOneWidget);
     expect(find.text('Mapped Parent Categories'), findsOneWidget);
     expect(find.text('Toor Dal'), findsOneWidget);
-    expect(find.text('CREATE BRAND'), findsOneWidget);
+    expect(find.text('Create'), findsOneWidget);
     // Like the web form: no description field; the status is shown read-only.
     expect(find.text('Description (Optional)'), findsNothing);
     expect(find.byKey(const Key('brand-status-readonly')), findsOneWidget);

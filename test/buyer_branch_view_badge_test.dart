@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/buyer/branch/controller/buyer_branch_controller.dart';
@@ -7,6 +6,7 @@ import 'package:daalsetu/modules/seller/branches/model/seller_branch_model.dart'
 
 class TestBuyerBranchController extends BuyerBranchController {
   @override
+  // ignore: must_call_super
   void onInit() {
     // Skip network calls in widget tests
   }

@@ -122,11 +122,12 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
     if (!mounted || _loadingInterests) return;
     _loadingInterests = true;
     final revision = _actionRevision;
-    if (!silent)
+    if (!silent) {
       setState(() {
         isLoading = true;
         error = null;
       });
+    }
 
     try {
       final res = await ProductService.getOfferInterests(
@@ -223,8 +224,9 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
       }
     } finally {
       _loadingInterests = false;
-      if (mounted && revision != _actionRevision)
+      if (mounted && revision != _actionRevision) {
         setState(() => isLoading = false);
+      }
     }
   }
 
@@ -367,8 +369,9 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
           remark: result.remark,
           subAdminId: result.subAdminId,
         );
-        if (response['success'] != true)
+        if (response['success'] != true) {
           throw Exception(response['message'] ?? 'Could not accept interest.');
+        }
         final updated = response['interest'];
         _recordDecision(interest, updated is Map
             ? updated['status']?.toString() ?? 'seller_confirmed'
@@ -541,10 +544,11 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
             interest.interestId,
             remark: remark,
           );
-          if (response['success'] != true)
+          if (response['success'] != true) {
             throw Exception(
               response['message'] ?? 'Could not reject interest.',
             );
+          }
         } else {
           await ProductService.confirmOfferDeal(
             productId: int.parse(widget.offerId),

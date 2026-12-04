@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/category/model/category_request_model.dart';
-import 'package:daalsetu/modules/category/model/category_model.dart';
-import 'package:daalsetu/services/category_services.dart';
 import 'package:daalsetu/modules/buyer/offers/model/buyer_offer_model.dart';
 import 'package:daalsetu/modules/buyer/offers/controller/buyer_offers_controller.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_request_management_view.dart';

@@ -138,7 +138,7 @@ class CategoryController extends GetxController {
     } catch (e) {
       // Background and screen-load failures should fail silently with graceful fallback
       // rather than interrupting the user with generic server error toasts.
-      print("⚠️ fetchCategories error: $e");
+      debugPrint("⚠️ fetchCategories error: $e");
     } finally {
       isLoading.value = false;
     }

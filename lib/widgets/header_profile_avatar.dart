@@ -16,7 +16,7 @@ class HeaderProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.isRegistered<ProfileController>() ? Get.find<ProfileController>() : Get.put(ProfileController());
     return GestureDetector(
-      onTap: () => Get.toNamed(AppRoutes.profile_page),
+      onTap: () => Get.toNamed(AppRoutes.profilePage),
       child: Container(
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(

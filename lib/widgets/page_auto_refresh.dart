@@ -90,7 +90,7 @@ class _PageAutoRefreshState extends State<PageAutoRefresh>
 
   void _visibilityChanged() {
     final visible =
-        TickerMode.of(context) &&
+        TickerMode.valuesOf(context).enabled &&
         (widget.tabIndex == null || _tabs?.index == widget.tabIndex);
     final becameVisible = visible && !_visible;
     final justOpened = !_checked;

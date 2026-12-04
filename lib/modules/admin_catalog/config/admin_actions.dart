@@ -131,14 +131,6 @@ Future<List<AdminOption>> _load(String endpoint, AdminOption Function(Map<String
   return adminListFrom(response).map(map).where((option) => option.value.isNotEmpty).toList();
 }
 
-/// Party pickers (transporters) show the company, not the person (MoM point 24).
-String _partyLabel(Map<String, dynamic> user) {
-  final company = (user['company_display_name'] ?? user['company_name'] ?? '').toString().trim();
-  if (company.isEmpty) return _userLabel(user);
-  final mobile = (user['mobile'] ?? '').toString();
-  return mobile.isEmpty ? company : '$company ($mobile)';
-}
-
 String _userLabel(Map<String, dynamic> user) {
   final name = [user['first_name'], user['last_name']]
       .where((part) => (part ?? '').toString().trim().isNotEmpty)
@@ -347,24 +339,26 @@ AdminCustomAction userStatusAction() => AdminCustomAction(
           builder: (dialogContext) => StatefulBuilder(
             builder: (dialogContext, setState) => AlertDialog(
               title: const Text('Change Status'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final entry in labels.entries)
-                    RadioListTile<String>(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(entry.value),
-                      value: entry.key,
-                      groupValue: selected,
-                      onChanged: (value) => setState(() => selected = value ?? selected),
-                    ),
-                  if (selected == 'suspended')
-                    TextField(
-                      controller: reason,
-                      maxLines: 2,
-                      decoration: const InputDecoration(labelText: 'Suspension reason *', border: OutlineInputBorder()),
-                    ),
-                ],
+              content: RadioGroup<String>(
+                groupValue: selected,
+                onChanged: (value) => setState(() => selected = value ?? selected),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final entry in labels.entries)
+                      RadioListTile<String>(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(entry.value),
+                        value: entry.key,
+                      ),
+                    if (selected == 'suspended')
+                      TextField(
+                        controller: reason,
+                        maxLines: 2,
+                        decoration: const InputDecoration(labelText: 'Suspension reason *', border: OutlineInputBorder()),
+                      ),
+                  ],
+                ),
               ),
               actions: [
                 FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),

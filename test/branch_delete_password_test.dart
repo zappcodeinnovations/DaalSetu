@@ -42,7 +42,7 @@ Future<void> _openDialog(WidgetTester tester, Future<String?> Function(String) o
   await tester.pumpWidget(
     GetMaterialApp(
       getPages: [
-        GetPage(name: AppRoutes.forgot_password, page: () => const Scaffold(body: Text('Reset your password'))),
+        GetPage(name: AppRoutes.forgotPassword, page: () => const Scaffold(body: Text('Reset your password'))),
       ],
       home: Scaffold(
         body: Builder(

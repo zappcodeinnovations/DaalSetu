@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 class _FakeProfile extends ProfileController {
   @override
+  // ignore: must_call_super
   void onInit() {}
   @override
   Future<void> fetchProfile({bool showError = false, bool silent = false}) async {}

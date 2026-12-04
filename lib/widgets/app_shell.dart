@@ -18,7 +18,7 @@ class AppShell {
     AppRoutes.loginWithOtp,
     AppRoutes.verifyOtp,
     AppRoutes.register,
-    AppRoutes.forgot_password,
+    AppRoutes.forgotPassword,
   };
 
   static bool get isSignedInPage {

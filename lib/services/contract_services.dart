@@ -54,7 +54,7 @@ class ContractService {
       body: {'company_id': companyId},
       requireAuth: true,
     );
-    return response is Map<String, dynamic> ? response : <String, dynamic>{};
+    return response;
   }
 
   static Future<ContractDetailModel> getContractDetail(int contractId) async {

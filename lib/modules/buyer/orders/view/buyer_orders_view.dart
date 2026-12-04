@@ -43,7 +43,7 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
         }
       } catch (e) {
         if (silent) rethrow;
-        print("Dashboard orders fetch notice: $e");
+        debugPrint("Dashboard orders fetch notice: $e");
       }
 
       // 2. Second attempt if empty: Check contracts
@@ -65,7 +65,7 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
           }).where((e) => e.isNotEmpty).toList();
         } catch (e) {
           if (silent) rethrow;
-          print("Contracts fetch notice: $e");
+          debugPrint("Contracts fetch notice: $e");
         }
       }
 
@@ -155,7 +155,7 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
                           children: [
                             CircleAvatar(
                               radius: 24,
-                              backgroundColor: primaryColor.withOpacity(0.12),
+                              backgroundColor: primaryColor.withValues(alpha: 0.12),
                               child: Icon(IconlyBold.bag, color: primaryColor, size: 22),
                             ),
                             const SizedBox(width: 14),
@@ -225,7 +225,7 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: statusColor.withOpacity(0.12),
+                                    color: statusColor.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(

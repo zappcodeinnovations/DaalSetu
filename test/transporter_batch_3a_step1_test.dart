@@ -16,7 +16,7 @@ class _OfflineCompanyController extends TransporterCompanyController {
 
 class _OfflineBiddingController extends TransporterBiddingController {
   @override
-  Future<void> fetchOpenOffers() async {}
+  Future<void> fetchOffers({bool silent = false}) async {}
 
   @override
   Future<void> fetchMyBids({bool silent = false}) async {}

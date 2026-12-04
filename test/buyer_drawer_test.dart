@@ -49,7 +49,7 @@ void main() {
 
     // 2. Verify Section Headers
     expect(find.text('OVERVIEW & BUSINESS'), findsOneWidget);
-    expect(find.text('MARKETPLACE & OFFERS'), findsOneWidget);
+    expect(find.text('OFFERS & REQUIREMENTS'), findsOneWidget);
     expect(find.text('DEALS & LOGISTICS'), findsOneWidget);
     expect(find.text('INSIGHTS & FILES'), findsOneWidget);
     expect(find.text('PREFERENCES & ACCOUNT'), findsOneWidget);
@@ -62,7 +62,7 @@ void main() {
       'Browse Offers',
       "Today's Offers",
       'My Interests',
-      'Buyer Requirements',
+      'My Requirements',
       'Deals',
       'Delivery Challans',
       'Consignments',

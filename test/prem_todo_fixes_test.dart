@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 
 class _FakeChallanController extends SellerChallanController {
   @override
+  // ignore: must_call_super
   void onInit() {
     challansList.assignAll([
       SellerChallanModel(id: 1, challanNumber: 'CH-TRANSIT-1', status: 'dispatched'),
@@ -26,6 +27,7 @@ class _FakeChallanController extends SellerChallanController {
 
 class _FakeContractController extends SellerContractController {
   @override
+  // ignore: must_call_super
   void onInit() {
     contractsList.assignAll([SellerContractModel(id: 7, contractId: 'C-7', status: 'active', dealAmount: '100')]);
   }

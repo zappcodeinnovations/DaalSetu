@@ -176,11 +176,11 @@ class SellerCompanyView extends StatelessWidget {
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.withOpacity(0.2),
+          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.2),
         ),
         boxShadow: isDark ? [] : [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           )
@@ -216,7 +216,7 @@ class SellerCompanyView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
@@ -233,7 +233,7 @@ class SellerCompanyView extends StatelessWidget {
                     style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                   style: TextButton.styleFrom(
-                    backgroundColor: Colors.green.withOpacity(0.05),
+                    backgroundColor: Colors.green.withValues(alpha: 0.05),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: const Size(0, 32),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -328,7 +328,7 @@ class SellerCompanyView extends StatelessWidget {
             child: Text(
               text,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),
+                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
               ),
             ),
           ),

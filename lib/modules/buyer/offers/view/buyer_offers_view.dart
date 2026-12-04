@@ -697,9 +697,6 @@ class _OfferList extends StatelessWidget {
                   final offer = offers[index];
                   final isReq = offerType == 'requirements' || offer.isRfq;
                   final isInterestsTab = offerType == 'interests';
-                  final qtyLabel = isInterestsTab
-                      ? "Required Qty"
-                      : (isReq ? "Required Quantity" : "Available Quantity");
                   final priceLabel = isInterestsTab
                       ? "Offered Amount"
                       : (isReq ? "Target Price" : "Offer Price");
@@ -1127,34 +1124,6 @@ class _OfferList extends StatelessWidget {
     );
   }
 
-  Widget _buildHeartBadge(String count, [bool isDark = false]) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFFE11D48).withValues(alpha: 0.15) : const Color(0xFFFFF1F2),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isDark ? const Color(0xFFE11D48).withValues(alpha: 0.35) : const Color(0xFFFECDD3),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.favorite, size: 11, color: Color(0xFFE11D48)),
-          const SizedBox(width: 3.5),
-          Text(
-            count,
-            style: GoogleFonts.inter(
-              fontSize: 10.5,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFFE11D48),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildStatusBadge(String status, ThemeData theme) {
     final isDark = theme.brightness == Brightness.dark;
     final sUpper = status.toUpperCase().replaceAll('_', ' ');
@@ -1233,38 +1202,6 @@ class _OfferList extends StatelessWidget {
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
               color: textColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBadge(ThemeData theme, IconData icon, String text) {
-    if (text.trim().isEmpty || (text.startsWith('{') && text.endsWith('}'))) {
-      return const SizedBox.shrink();
-    }
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: const Color(0xFFEA580C)),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
             ),
           ),
         ],

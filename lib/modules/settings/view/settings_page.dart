@@ -57,7 +57,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: IconlyLight.profile,
                     title: "Profile",
                     subtitle: "View and edit profile details",
-                    onTap: () => Get.toNamed(AppRoutes.profile_page),
+                    onTap: () => Get.toNamed(AppRoutes.profilePage),
                   ),
                   _glassDivider(context),
                   _buildTile(
@@ -77,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: IconlyLight.lock,
                     title: "Change Password",
                     subtitle: "Update your account password",
-                    onTap: () => Get.toNamed(AppRoutes.change_password),
+                    onTap: () => Get.toNamed(AppRoutes.changePassword),
                   ),
                   FutureBuilder<String?>(
                     future: AppPreferences.getRole(),

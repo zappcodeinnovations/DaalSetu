@@ -990,10 +990,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                     : const Color(0xFFFEE2E2);
               }
 
-              final headerTitle = [
-                if (contract.isNotEmpty) contract,
-                if (route.isNotEmpty) route,
-              ].join(' • ');
 
               final subtitleText = [
                 if (transporter.isNotEmpty) 'Transporter: $transporter',

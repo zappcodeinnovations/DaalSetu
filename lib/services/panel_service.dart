@@ -23,7 +23,7 @@ class PanelService {
       body: {'panel': panel},
       requireAuth: true,
     );
-    if (response is Map && response['success'] == false) {
+    if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not switch the panel.');
     }
     await AppPreferences.setActivePanel(panel);

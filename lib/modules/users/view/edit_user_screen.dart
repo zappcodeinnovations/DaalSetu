@@ -10,7 +10,7 @@ import '../controller/user_controller.dart';
 import '../model/tag_model.dart';
 
 /// Admin / Super Admin: edit a user (User Management). Same server update as the web panel's Edit User
-/// (/api/users/<id>/update/). The server replaces what it is sent, so everything this screen does not show
+/// (`/api/users/<id>/update/`). The server replaces what it is sent, so everything this screen does not show
 /// (role, branches, company, brand, a buyer's categories, a sub admin's roles) is sent back unchanged.
 class EditUserScreen extends StatefulWidget {
   const EditUserScreen({super.key, required this.userId});
@@ -200,7 +200,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: 'Edit User',
-        subtitle: _loading ? 'Loading...' : '${_text('full_name').isNotEmpty ? _text('full_name') : _text('username')}',
+        subtitle: _loading ? 'Loading...' : _text('full_name').isNotEmpty ? _text('full_name') : _text('username'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

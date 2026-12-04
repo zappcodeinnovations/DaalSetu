@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
-import 'package:daalsetu/modules/admin_catalog/config/admin_detail_config.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,9 +16,9 @@ void main() {
       const lightBorderColor = Color(0xFF64748B);
       const activeOrange = Color(0xFFEA580C);
 
-      expect(darkBorderColor.value, 0xFF94A3B8);
-      expect(lightBorderColor.value, 0xFF64748B);
-      expect(activeOrange.value, 0xFFEA580C);
+      expect(darkBorderColor.toARGB32(), 0xFF94A3B8);
+      expect(lightBorderColor.toARGB32(), 0xFF64748B);
+      expect(activeOrange.toARGB32(), 0xFFEA580C);
     });
   });
 

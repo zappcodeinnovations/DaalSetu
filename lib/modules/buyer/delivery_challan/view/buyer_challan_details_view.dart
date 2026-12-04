@@ -68,7 +68,7 @@ class BuyerChallanDetailsView extends StatelessWidget {
 
               const SizedBox(height: 24),
               _sectionTitle("Product Items"),
-              ...items.map((item) => _itemCard(item)).toList(),
+              ...items.map((item) => _itemCard(item)),
 
               const SizedBox(height: 24),
               _sectionTitle("Parties Involved"),
@@ -112,9 +112,9 @@ class BuyerChallanDetailsView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -143,7 +143,7 @@ class BuyerChallanDetailsView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Get.theme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Get.theme.dividerColor.withOpacity(0.05)),
+        border: Border.all(color: Get.theme.dividerColor.withValues(alpha: 0.05)),
       ),
       child: Column(children: children),
     );
@@ -169,7 +169,7 @@ class BuyerChallanDetailsView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Get.theme.cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: primaryColor.withOpacity(0.2)),
+        border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

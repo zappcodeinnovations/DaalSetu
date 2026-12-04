@@ -40,9 +40,8 @@ void main() {
     test('Cancel interest button logic evaluates to false when status is INTERESTED', () {
       final status = 'INTERESTED';
       final isInterestedStatus = status.trim().toLowerCase() == 'interested';
-      final canCancelInterest = false;
-      final showCancelButton = canCancelInterest && !isInterestedStatus;
-      expect(showCancelButton, false);
+      bool showCancelButton({required bool canCancelInterest}) => canCancelInterest && !isInterestedStatus;
+      expect(showCancelButton(canCancelInterest: false), false);
     });
   });
 }

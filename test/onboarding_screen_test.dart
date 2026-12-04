@@ -66,7 +66,7 @@ void main() {
 
       // Verify advanced to page 1
       expect(controller.currentPage, 1);
-      expect(find.text('Secure Business'), findsOneWidget);
+      expect(find.text('Secure Businesses'), findsOneWidget);
       expect(
         find.text('Effortlessly track contracts and secure businesses.'),
         findsOneWidget,

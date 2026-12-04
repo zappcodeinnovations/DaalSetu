@@ -307,8 +307,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
       'Remove image?',
       'This image will be removed from the offer.',
       'Remove',
-    ))
+    )) {
       return;
+    }
     await _media.deleteImage(image.id!);
     _markMediaChanged();
   }
@@ -340,8 +341,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
       'Remove video?',
       'The video will be removed from the offer.',
       'Remove',
-    ))
+    )) {
       return;
+    }
     await _media.deleteVideo(video.id!);
     _markMediaChanged();
   }

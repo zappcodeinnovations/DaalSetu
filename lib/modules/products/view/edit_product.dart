@@ -437,5 +437,4 @@ class _EditProductScreenState extends State<EditProductScreen> {
     );
   }
 
-  String? _required(String? value) => (value?.trim().isEmpty ?? true) ? 'This field is required' : null;
 }

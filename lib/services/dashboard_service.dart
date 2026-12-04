@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../utils/dashboard_filter.dart';
 import '../modules/dashboard/model/dashboard_model.dart';
 import '../network/api_client.dart';
@@ -29,7 +30,7 @@ class DashboardService {
       suppressErrorDialog: true,
     );
 
-    print("📥 RAW RESPONSE: $response");
+    debugPrint("📥 RAW RESPONSE: $response");
 
     if (response == null) {
       throw Exception("Response is null");
@@ -38,8 +39,8 @@ class DashboardService {
     return DashboardModel.fromJson(response);
 
   } catch (e, stackTrace) {
-    print("❌ Service Error: $e");
-    print("STACK: $stackTrace");
+    debugPrint("❌ Service Error: $e");
+    debugPrint("STACK: $stackTrace");
     rethrow;
   }
   }

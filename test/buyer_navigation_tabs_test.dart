@@ -7,7 +7,6 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:daalsetu/modules/nav_bar/view/nav_page.dart';
-import 'package:daalsetu/modules/buyer/dashboard/model/buyer_dashboard_model.dart';
 import 'package:daalsetu/modules/buyer/dashboard/view/buyer_dashboard_view.dart';
 import 'package:daalsetu/modules/buyer/dashboard/controller/buyer_dashboard_controller.dart';
 import 'package:daalsetu/modules/settings/view/settings_page.dart';

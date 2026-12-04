@@ -264,8 +264,9 @@ class SellerMediaController extends GetxController {
       );
       return;
     }
-    if (filePaths.length == 1)
+    if (filePaths.length == 1) {
       return uploadImage(filePaths.first, isPrimary: imagesList.isEmpty);
+    }
     final paths = filePaths.take(room).toList();
     var failed = 0;
     try {
@@ -426,8 +427,9 @@ class SellerMediaController extends GetxController {
   /// Why a video file cannot be uploaded (missing, over 100 MB, wrong format), or null when it is fine.
   String? videoFileError(String filePath) {
     final file = File(filePath);
-    if (!file.existsSync())
+    if (!file.existsSync()) {
       return "The selected video file could not be found.";
+    }
     final fileSize = file.lengthSync();
     const maxSizeBytes = 100 * 1024 * 1024; // 100MB limit from backend
     if (fileSize > maxSizeBytes) {

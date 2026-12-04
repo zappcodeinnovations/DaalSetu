@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../comman/api_url.dart';
 import '../modules/users/model/tag_model.dart';
 import '../network/api_client.dart';
@@ -43,7 +44,7 @@ class TagService {
           .map((e) => Tag.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
-      print("❌ Fetch Tags Error: $e");
+      debugPrint("❌ Fetch Tags Error: $e");
       rethrow;
     }
   }

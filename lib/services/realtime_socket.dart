@@ -12,7 +12,7 @@ import '../utils/app_preferences.dart';
 import '../utils/background_refresh.dart';
 import 'auth_services.dart';
 
-/// Live updates from the server over one WebSocket (wss://<server>/ws/realtime/).
+/// Live updates from the server over one WebSocket (`wss://<server>/ws/realtime/`).
 ///
 /// The server sends a small event whenever something changes - a counter offer, a new offer or
 /// requirement, a challan step, a new notification - e.g.

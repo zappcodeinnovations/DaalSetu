@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../comman/api_url.dart';
 import '../modules/products/model/offer_interest_model.dart';
 import '../modules/products/model/offer_option_model.dart';
@@ -210,7 +211,7 @@ class ProductService {
         suppressErrorDialog: silent,
       );
 
-      print("📥 PRODUCT API RESPONSE: $response");
+      debugPrint("📥 PRODUCT API RESPONSE: $response");
 
       if (response == null) {
         throw Exception("Invalid response from product API");
@@ -235,7 +236,7 @@ class ProductService {
 
       return products;
     } catch (e) {
-      print("❌ ProductService Error: $e");
+      debugPrint("❌ ProductService Error: $e");
       rethrow;
     }
   }
@@ -256,11 +257,11 @@ class ProductService {
         files: {"image": imagePath},
       );
 
-      print("📷 IMAGE UPLOAD RESPONSE: $response");
+      debugPrint("📷 IMAGE UPLOAD RESPONSE: $response");
 
       return response;
     } catch (e) {
-      print("❌ IMAGE UPLOAD ERROR: $e");
+      debugPrint("❌ IMAGE UPLOAD ERROR: $e");
       rethrow;
     }
   }
@@ -294,11 +295,11 @@ class ProductService {
         body: body,
       );
 
-      print("✅ PRODUCT CREATE RESPONSE: $response");
+      debugPrint("✅ PRODUCT CREATE RESPONSE: $response");
 
       return response;
     } catch (e) {
-      print("❌ CREATE PRODUCT ERROR: $e");
+      debugPrint("❌ CREATE PRODUCT ERROR: $e");
       rethrow;
     }
   }
@@ -359,7 +360,7 @@ class ProductService {
       if (bags.isNotEmpty) body['bag_count'] = bags;
       if (packingKg.isNotEmpty) body['packing_weight_kg'] = packingKg;
 
-      print('📦 updateStock: productId=$productId, body=$body');
+      debugPrint('📦 updateStock: productId=$productId, body=$body');
 
       final response = await ApiClient.post(
         endpoint: '/api/offers/$productId/update-stock/',
@@ -367,10 +368,10 @@ class ProductService {
         requireAuth: true,
       );
 
-      print('✅ updateStock response: $response');
+      debugPrint('✅ updateStock response: $response');
       return response;
     } catch (e) {
-      print('❌ updateStock Error: $e');
+      debugPrint('❌ updateStock Error: $e');
       rethrow;
     }
   }
@@ -416,7 +417,7 @@ class ProductService {
 
       return interests;
     } catch (e) {
-      print("❌ getOfferInterests Error: $e");
+      debugPrint("❌ getOfferInterests Error: $e");
       if (e.toString().toLowerCase().contains('not found')) {
         return [];
       }
@@ -451,7 +452,7 @@ class ProductService {
         throw Exception(response['message'] ?? 'Could not complete the deal decision.');
       }
     } catch (e) {
-      print("❌ confirmOfferDeal Error: $e");
+      debugPrint("❌ confirmOfferDeal Error: $e");
       rethrow;
     }
   }

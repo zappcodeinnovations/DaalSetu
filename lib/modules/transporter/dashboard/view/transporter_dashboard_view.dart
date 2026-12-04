@@ -1018,7 +1018,6 @@ class TransporterDashboardView extends StatelessWidget {
   }
 
   Widget _buildDeliveryStatusCard(BuildContext context) {
-    final theme = Theme.of(context);
     final status = controller.deliveryStatus.value;
     const colors = [Colors.green, Color(0xFFFFC107), Colors.blue, Colors.red];
     final total = status.values.fold<double>(0, (a, b) => a + b);

@@ -82,7 +82,7 @@ void main() {
   testWidgets('the chat gets most of the screen and the counter form is not on the page', (tester) async {
     await pump(tester, thread());
     expect(find.byKey(const Key('negotiation-snapshot')), findsOneWidget);
-    expect(find.text('Offer price / QTL'), findsOneWidget);
+    expect(find.text('Price / QTL'), findsOneWidget);
     expect(find.text('₹42.00'), findsOneWidget); // current offer, big
     expect(find.text('Seller ₹40.00'), findsOneWidget); // seller's price, small
     expect(find.text('Quantity'), findsOneWidget);
@@ -184,10 +184,10 @@ void main() {
       ],
     });
     // Compact summary: the agreed deal, with the seller's own offer as the reference.
-    expect(find.text('Agreed price / QTL'), findsOneWidget);
+    expect(find.text('Price / QTL'), findsOneWidget);
     expect(find.text('₹12,500.00'), findsOneWidget);
     expect(find.text('Seller ₹12,000.00'), findsOneWidget);
-    expect(find.text('Agreed quantity'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('negotiation-snapshot')), matching: find.text('Quantity')), findsOneWidget);
     expect(find.text('45.000 QTL'), findsWidgets);
     expect(find.text('Seller offered 40.000'), findsOneWidget);
     // The buyer's first message still shows the first offer, not the countered 12500.

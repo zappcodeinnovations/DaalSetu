@@ -146,7 +146,6 @@ class _ContractsScreenState extends State<ContractsScreen> {
         if (c.categoryId != null && c.productCategory.isNotEmpty) '${c.categoryId}': c.productCategory,
     };
     if (category != null && !categories.containsKey(category)) categories[category] = 'Selected category';
-    final completedTab = controller.contractTab.value == 'completed';
 
     Future<String?> pickDate(String? value) async {
       final picked = await showDatePicker(

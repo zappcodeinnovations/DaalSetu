@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
@@ -74,9 +75,9 @@ class ApiClient {
   }) async {
     try {
       final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
-      print("🔗 API CALL (MULTIPART $method): $endpoint");
-      print("📤 FIELDS: $fields");
-      print("📤 FILES: $files");
+      debugPrint("🔗 API CALL (MULTIPART $method): $endpoint");
+      debugPrint("📤 FIELDS: $fields");
+      debugPrint("📤 FILES: $files");
 
       final request = http.MultipartRequest(method, uri);
 
@@ -125,13 +126,13 @@ class ApiClient {
       return _handleResponse(response);
     } on SocketException catch (e) {
       // The reason (e.g. "Failed host lookup", "Network is unreachable") tells offline from DNS problems.
-      print("❌ NO INTERNET: $endpoint ($e)");
+      debugPrint("❌ NO INTERNET: $endpoint ($e)");
       GlobalErrorHandler.showNoInternet();
       throw const ApiRequestException(
         "No internet connection. Please try again.",
       );
     } on TimeoutException {
-      print("⏳ API TIMEOUT: $endpoint");
+      debugPrint("⏳ API TIMEOUT: $endpoint");
       GlobalErrorHandler.showServerError();
       throw const ApiRequestException(
         "The server took too long to respond. Please try again.",
@@ -152,8 +153,8 @@ class ApiClient {
     try {
       final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
 
-      print("🔗 API CALL (PUT): $endpoint");
-      print("📤 BODY: $data");
+      debugPrint("🔗 API CALL (PUT): $endpoint");
+      debugPrint("📤 BODY: $data");
 
       final response = await http
           .put(
@@ -163,19 +164,19 @@ class ApiClient {
           )
           .timeout(_timeout);
 
-      print("📥 STATUS CODE: ${response.statusCode}");
-      print("📥 RESPONSE: ${response.body}");
+      debugPrint("📥 STATUS CODE: ${response.statusCode}");
+      debugPrint("📥 RESPONSE: ${response.body}");
 
       return _handleResponse(response);
     } on SocketException catch (e) {
       // The reason (e.g. "Failed host lookup", "Network is unreachable") tells offline from DNS problems.
-      print("❌ NO INTERNET: $endpoint ($e)");
+      debugPrint("❌ NO INTERNET: $endpoint ($e)");
       GlobalErrorHandler.showNoInternet();
       throw const ApiRequestException(
         "No internet connection. Please try again.",
       );
     } on TimeoutException {
-      print("⏳ API TIMEOUT: $endpoint");
+      debugPrint("⏳ API TIMEOUT: $endpoint");
       GlobalErrorHandler.showServerError();
       throw const ApiRequestException(
         "The server took too long to respond. Please try again.",
@@ -196,8 +197,8 @@ class ApiClient {
     try {
       final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
 
-      print("🔗 API CALL (PATCH): $endpoint");
-      print("📤 BODY: $data");
+      debugPrint("🔗 API CALL (PATCH): $endpoint");
+      debugPrint("📤 BODY: $data");
 
       final response = await http
           .patch(
@@ -207,18 +208,18 @@ class ApiClient {
           )
           .timeout(_timeout);
 
-      print("📥 STATUS CODE: ${response.statusCode}");
+      debugPrint("📥 STATUS CODE: ${response.statusCode}");
 
       return _handleResponse(response);
     } on SocketException catch (e) {
       // The reason (e.g. "Failed host lookup", "Network is unreachable") tells offline from DNS problems.
-      print("❌ NO INTERNET: $endpoint ($e)");
+      debugPrint("❌ NO INTERNET: $endpoint ($e)");
       GlobalErrorHandler.showNoInternet();
       throw const ApiRequestException(
         "No internet connection. Please try again.",
       );
     } on TimeoutException {
-      print("⏳ API TIMEOUT: $endpoint");
+      debugPrint("⏳ API TIMEOUT: $endpoint");
       GlobalErrorHandler.showServerError();
       throw const ApiRequestException(
         "The server took too long to respond. Please try again.",
@@ -238,24 +239,24 @@ class ApiClient {
     try {
       final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
 
-      print("🔗 API CALL (DELETE): $endpoint");
+      debugPrint("🔗 API CALL (DELETE): $endpoint");
 
       final response = await http
           .delete(uri, headers: await _buildHeaders(requireAuth))
           .timeout(_timeout);
 
-      print("📥 STATUS CODE: ${response.statusCode}");
+      debugPrint("📥 STATUS CODE: ${response.statusCode}");
 
       return _handleResponse(response);
     } on SocketException catch (e) {
       // The reason (e.g. "Failed host lookup", "Network is unreachable") tells offline from DNS problems.
-      print("❌ NO INTERNET: $endpoint ($e)");
+      debugPrint("❌ NO INTERNET: $endpoint ($e)");
       GlobalErrorHandler.showNoInternet();
       throw const ApiRequestException(
         "No internet connection. Please try again.",
       );
     } on TimeoutException {
-      print("⏳ API TIMEOUT: $endpoint");
+      debugPrint("⏳ API TIMEOUT: $endpoint");
       GlobalErrorHandler.showServerError();
       throw const ApiRequestException(
         "The server took too long to respond. Please try again.",
@@ -276,7 +277,7 @@ class ApiClient {
   }) async {
     try {
       final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
-      print("🔗 API CALL (POST): $endpoint");
+      debugPrint("🔗 API CALL (POST): $endpoint");
 
       final response = await http
           .post(
@@ -285,7 +286,7 @@ class ApiClient {
             body: jsonEncode(body),
           )
           .timeout(_timeout);
-      print("📥 STATUS CODE: ${response.statusCode}");
+      debugPrint("📥 STATUS CODE: ${response.statusCode}");
 
       return _handleResponse(
         response,
@@ -293,13 +294,13 @@ class ApiClient {
       );
     } on SocketException catch (e) {
       // The reason (e.g. "Failed host lookup", "Network is unreachable") tells offline from DNS problems.
-      print("❌ NO INTERNET: $endpoint ($e)");
+      debugPrint("❌ NO INTERNET: $endpoint ($e)");
       if (!suppressErrorDialog) GlobalErrorHandler.showNoInternet();
       throw const ApiRequestException(
         "No internet connection. Please try again.",
       );
     } on TimeoutException {
-      print("⏳ API TIMEOUT: $endpoint");
+      debugPrint("⏳ API TIMEOUT: $endpoint");
       if (!suppressErrorDialog) GlobalErrorHandler.showServerError();
       throw const ApiRequestException(
         "The server took too long to respond. Please try again.",
@@ -319,13 +320,13 @@ class ApiClient {
   }) async {
     try {
       final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
-      print("🔗 API CALL (GET): $endpoint");
+      debugPrint("🔗 API CALL (GET): $endpoint");
 
       final response = await http
           .get(uri, headers: await _buildHeaders(requireAuth))
           .timeout(_timeout);
 
-      print("📥 STATUS CODE: ${response.statusCode}");
+      debugPrint("📥 STATUS CODE: ${response.statusCode}");
 
       return _handleResponse(
         response,
@@ -333,20 +334,20 @@ class ApiClient {
       );
     } on SocketException catch (e) {
       // The reason (e.g. "Failed host lookup", "Network is unreachable") tells offline from DNS problems.
-      print("❌ NO INTERNET: $endpoint ($e)");
+      debugPrint("❌ NO INTERNET: $endpoint ($e)");
       if (!suppressErrorDialog) GlobalErrorHandler.showNoInternet();
       throw const ApiRequestException(
         "No internet connection. Please try again.",
       );
     } on TimeoutException {
-      print("⏳ API TIMEOUT: $endpoint");
+      debugPrint("⏳ API TIMEOUT: $endpoint");
       if (!suppressErrorDialog) GlobalErrorHandler.showServerError();
       throw const ApiRequestException(
         "The server took too long to respond. Please try again.",
       );
     } catch (e) {
-      print("❌ API FAILED (GET): $endpoint");
-      print("⚠️ ERROR: $e");
+      debugPrint("❌ API FAILED (GET): $endpoint");
+      debugPrint("⚠️ ERROR: $e");
       rethrow;
     }
   }
@@ -386,11 +387,12 @@ class ApiClient {
     final body = response.body;
 
     if (statusCode >= 200 && statusCode < 400) {
-      if (body.trim().isEmpty)
+      if (body.trim().isEmpty) {
         return <String, dynamic>{
           "success": true,
           "message": "Action successful",
         };
+      }
       try {
         return jsonDecode(body);
       } catch (_) {
@@ -400,9 +402,9 @@ class ApiClient {
         };
       }
     } else {
-      print("❌ API RESPONSE ERROR");
-      print("📥 STATUS CODE: $statusCode");
-      print("📥 RESPONSE BODY: $body");
+      debugPrint("❌ API RESPONSE ERROR");
+      debugPrint("📥 STATUS CODE: $statusCode");
+      debugPrint("📥 RESPONSE BODY: $body");
 
       String errorMessage = "Something went wrong. Please try again.";
       final rawFieldErrors = <String, String>{};

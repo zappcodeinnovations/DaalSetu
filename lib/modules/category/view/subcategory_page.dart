@@ -77,7 +77,7 @@ class SubCategoryScreen extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
-        print("Clicked SubCategory ID: ${item.id}");
+        debugPrint("Clicked SubCategory ID: ${item.id}");
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 18),
@@ -85,12 +85,12 @@ class SubCategoryScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.dividerColor.withOpacity(0.2)),
+          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.2)),
           boxShadow: [
             BoxShadow(
               color: theme.brightness == Brightness.dark
-                  ? Colors.black.withOpacity(0.4)
-                  : Colors.grey.withOpacity(0.08),
+                  ? Colors.black.withValues(alpha: 0.4)
+                  : Colors.grey.withValues(alpha: 0.08),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -181,7 +181,7 @@ class SubCategoryScreen extends StatelessWidget {
             Icon(
               IconlyLight.arrow_right_2,
               size: 16,
-              color: theme.iconTheme.color?.withOpacity(0.6),
+              color: theme.iconTheme.color?.withValues(alpha: 0.6),
             ),
           ],
         ),
@@ -200,7 +200,7 @@ class SubCategoryScreen extends StatelessWidget {
           Icon(
             IconlyLight.category,
             size: 80,
-            color: theme.colorScheme.primary.withOpacity(0.3),
+            color: theme.colorScheme.primary.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           Text(

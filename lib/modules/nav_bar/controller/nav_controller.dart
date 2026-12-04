@@ -1,5 +1,4 @@
 import 'package:daalsetu/utils/kyc_lock.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import '../../../routes/app_routes.dart';

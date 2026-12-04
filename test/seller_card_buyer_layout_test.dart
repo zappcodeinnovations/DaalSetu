@@ -58,7 +58,7 @@ void main() {
     expect(find.text('167 Bags × 10.0 KG'), findsOneWidget);
     expect(find.text('17 Nov 2026'), findsOneWidget);
     // Seller actions stay.
-    expect(find.text('View Details'), findsOneWidget);
+    expect(find.text('View Details'), findsNothing); // the whole card opens the details
     expect(find.text('Interests (3)'), findsOneWidget);
     expect(find.text('Stock'), findsOneWidget);
     expect(find.text('Media'), findsNothing); // media is managed in Edit Offer

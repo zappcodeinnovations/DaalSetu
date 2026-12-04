@@ -336,7 +336,7 @@ class _BuyerRequestManagementViewState
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
-                  value: selectedStatus,
+                  initialValue: selectedStatus,
                   decoration: const InputDecoration(labelText: 'Status'),
                   items: [
                     const DropdownMenuItem(
@@ -356,7 +356,7 @@ class _BuyerRequestManagementViewState
                 if (!_isRequirement && _branches.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: selectedBranch,
+                    initialValue: selectedBranch,
                     decoration: const InputDecoration(
                       labelText: 'Target branch',
                     ),

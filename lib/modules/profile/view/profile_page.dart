@@ -241,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: Get.isDarkMode
-              ? Colors.white.withOpacity(0.05)
+              ? Colors.white.withValues(alpha: 0.05)
               : AppTheme.borderLight,
         ),
       ),
@@ -254,10 +254,10 @@ class ProfileScreen extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: const Color(0xFF2A2312), // Dark gold base
-              border: Border.all(color: accentGold.withOpacity(0.3), width: 1),
+              border: Border.all(color: accentGold.withValues(alpha: 0.3), width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: accentGold.withOpacity(0.15),
+                  color: accentGold.withValues(alpha: 0.15),
                   blurRadius: 30,
                   spreadRadius: 5,
                 ),
@@ -350,9 +350,9 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -377,9 +377,9 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -557,7 +557,7 @@ class ProfileScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: Get.isDarkMode
-                      ? Colors.white.withOpacity(0.05)
+                      ? Colors.white.withValues(alpha: 0.05)
                       : AppTheme.borderLight,
                 ),
               ),
@@ -665,7 +665,7 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: Get.isDarkMode
-              ? Colors.white.withOpacity(0.05)
+              ? Colors.white.withValues(alpha: 0.05)
               : AppTheme.borderLight,
         ),
       ),
@@ -719,7 +719,7 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: Get.isDarkMode
-              ? Colors.white.withOpacity(0.05)
+              ? Colors.white.withValues(alpha: 0.05)
               : AppTheme.borderLight,
         ),
       ),
@@ -770,7 +770,7 @@ class ProfileScreen extends StatelessWidget {
         color: cardColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Get.isDarkMode ? Colors.white.withOpacity(0.05) : AppTheme.borderLight,
+          color: Get.isDarkMode ? Colors.white.withValues(alpha: 0.05) : AppTheme.borderLight,
         ),
       ),
       child: InkWell(
@@ -784,7 +784,7 @@ class ProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: accentGold.withOpacity(0.1),
+                color: accentGold.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(Icons.domain, color: accentGold, size: 24),
@@ -1254,7 +1254,7 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Get.isDarkMode
-              ? Colors.white.withOpacity(0.05)
+              ? Colors.white.withValues(alpha: 0.05)
               : AppTheme.borderLight,
         ),
       ),

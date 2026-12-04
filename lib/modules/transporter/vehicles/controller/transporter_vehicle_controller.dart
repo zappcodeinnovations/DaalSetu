@@ -29,8 +29,9 @@ class TransporterVehicleController extends GetxController {
     final query = searchQuery.value.trim().toLowerCase();
     return vehicles.where((v) {
       if (selectedFilter.value != 'all' &&
-          v.vehicleStatus.toLowerCase() != selectedFilter.value)
+          v.vehicleStatus.toLowerCase() != selectedFilter.value) {
         return false;
+      }
       if (query.isEmpty) return true;
       return [
         v.vehicleNumber,
@@ -66,8 +67,9 @@ class TransporterVehicleController extends GetxController {
 
   List<dynamic> _listFrom(dynamic response) {
     if (response is List) return response;
-    if (response is Map && response['results'] is List)
+    if (response is Map && response['results'] is List) {
       return response['results'];
+    }
     if (response is Map && response['data'] is List) return response['data'];
     if (response is Map && response['body'] is List) return response['body'];
     return const [];
@@ -90,8 +92,9 @@ class TransporterVehicleController extends GetxController {
 
   /// Driver assignments change when vehicles change; keep the Drivers tab in sync.
   void _refreshDrivers() {
-    if (Get.isRegistered<TransporterDriverController>())
+    if (Get.isRegistered<TransporterDriverController>()) {
       Get.find<TransporterDriverController>().fetchDrivers();
+    }
   }
 
   Future<void> fetchVehicles() async {
@@ -120,8 +123,9 @@ class TransporterVehicleController extends GetxController {
       final data = response is Map && response['body'] is Map
           ? response['body']
           : response;
-      if (data is Map<String, dynamic> && data['id'] != null)
+      if (data is Map<String, dynamic> && data['id'] != null) {
         return VehicleModel.fromJson(data);
+      }
     } catch (e) {
       _snack(
         'Error',

@@ -18,6 +18,7 @@ class _FakeProducts extends SellerProductController {
 
 class _FakeChallans extends SellerChallanController {
   @override
+  // ignore: must_call_super
   void onInit() {
     challansList.assignAll([SellerChallanModel(id: 3, challanNumber: 'DC-1', status: 'draft')]);
   }
@@ -28,6 +29,7 @@ class _FakeChallans extends SellerChallanController {
 
 class _FakeConsignments extends SellerConsignmentController {
   @override
+  // ignore: must_call_super
   void onInit() {
     rows.assignAll([
       {'id': 1, 'contract_id': 'JBC1', 'status': 'active', 'is_dispatched': false, 'can_mark_ready': true},

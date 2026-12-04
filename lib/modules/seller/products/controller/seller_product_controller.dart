@@ -79,8 +79,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final brandTags = brandId == null
         ? const <int>[]
         : (_brandTagIds[brandId] ?? const <int>[]);
-    if (brandTags.isNotEmpty)
+    if (brandTags.isNotEmpty) {
       selectedTagIds.assignAll(brandTags.where(productTags.containsKey));
+    }
   }
 
   void toggleTag(int tagId) {
@@ -175,13 +176,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     // converted, Total Bags are calculated again.
     packingUnit.value = value ?? 'kg';
     updateBags();
-  }
-
-  static String _trim(double value, int places) {
-    var text = value.toStringAsFixed(places);
-    if (text.contains('.'))
-      text = text.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-    return text;
   }
 
   /// MoM point 7: the rate unit is chosen on its own. The rate is converted so the offer keeps its value
@@ -479,8 +473,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
           : <String, dynamic>{};
       branches.assignAll(allSellerBranches(data));
       // Default: visible in every branch the seller belongs to (backend default too).
-      if (selectedBranchIds.isEmpty)
+      if (selectedBranchIds.isEmpty) {
         selectedBranchIds.addAll(branches.map((b) => b.id!));
+      }
     } catch (e) {
       debugPrint("Error fetching branches: $e");
     }
@@ -551,10 +546,11 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   /// "+ Create New Brand" (no admin approval): belongs to the chosen top-level category; selected afterwards.
   Future<void> createBrandFromForm(String name) async {
-    if (categoryPath.isEmpty)
+    if (categoryPath.isEmpty) {
       throw Exception(
         'Choose a category first. A brand belongs to a category.',
       );
+    }
     final result = await SellerServices.createBrand(
       name,
       categoryIds: [categoryPath.first],
@@ -564,8 +560,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
         : (result['brand'] is Map ? result['brand'] as Map : const {});
     final newId = int.tryParse('${data['id']}');
     await selectCategory(selectedCategoryId.value);
-    if (newId != null && brands.any((brand) => brand.id == newId))
+    if (newId != null && brands.any((brand) => brand.id == newId)) {
       selectBrand(newId);
+    }
   }
 
   /// "+ Add Tag": the seller's own product tag, usable at once and ticked on this offer.
@@ -573,8 +570,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final result = await SellerServices.createTag(name);
     final data = result['data'] is Map ? result['data'] as Map : const {};
     final newId = int.tryParse('${data['id']}');
-    if (newId == null)
+    if (newId == null) {
       throw Exception('${result['message'] ?? 'Could not add the tag.'}');
+    }
     productTags[newId] = '${data['tag_name'] ?? name.trim()}';
     selectedTagIds.add(newId);
   }
@@ -651,24 +649,31 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     if (selectedCategoryId.value == null) return "Please select a category.";
     if (amountController.text.trim().isEmpty) return "Price is required.";
     if (quantityController.text.trim().isEmpty) return "Enter the quantity.";
-    if (packingWeightController.text.trim().isEmpty)
+    if (packingWeightController.text.trim().isEmpty) {
       return "Enter the package weight.";
+    }
     final price = parseDecimalInput(amountController.text);
-    if (price != null && !isWholeNumber(price))
+    if (price != null && !isWholeNumber(price)) {
       return "The price must be a whole number (no decimals).";
+    }
     final qty = parseDecimalInput(quantityController.text);
-    if (qty != null && !isWholeNumber(qty))
+    if (qty != null && !isWholeNumber(qty)) {
       return "The quantity must be a whole number (no decimals).";
+    }
     updateBags();
     if (bagsError.value.isNotEmpty) return bagsError.value;
-    if (loadingFrom.value == null || loadingTo.value == null)
+    if (loadingFrom.value == null || loadingTo.value == null) {
       return "Loading from and to dates are required.";
-    if (loadingTo.value!.isBefore(loadingFrom.value!))
+    }
+    if (loadingTo.value!.isBefore(loadingFrom.value!)) {
       return "Loading to cannot be before loading from.";
-    if (deliveryFrom.value == null || deliveryTo.value == null)
+    }
+    if (deliveryFrom.value == null || deliveryTo.value == null) {
       return "Delivery period (from and to) is required.";
-    if (deliveryTo.value!.isBefore(deliveryFrom.value!))
+    }
+    if (deliveryTo.value!.isBefore(deliveryFrom.value!)) {
       return "Delivery To cannot be before Delivery From.";
+    }
     if (dealExpiry.value == null) return "Deal expiry is required.";
     if (!dealExpiry.value!.isAfter(DateTime.now())) {
       return "Deal expiry time must be in the future.";
@@ -901,8 +906,9 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   /// A new offer's loading location starts with the seller's company location (the seller can change it).
   void applyLocationDefault() {
     if (locationController.text.trim().isNotEmpty ||
-        !Get.isRegistered<ProfileController>())
+        !Get.isRegistered<ProfileController>()) {
       return;
+    }
     locationController.text =
         Get.find<ProfileController>().profile.value?.companyLocation ?? '';
   }

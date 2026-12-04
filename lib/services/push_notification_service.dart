@@ -26,6 +26,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 /// The server pushes every notification, so users are alerted even when the
 /// app is closed or the phone is locked. While the app is open the in-app
 /// banner already shows it, so no second alert is raised.
+// getToken / onTokenRefresh / deleteToken stay: the server sends pushes to FCM registration tokens,
+// while register() / onRegistered give a Firebase Installation ID for direct-send (a server change).
 class PushNotificationService {
   PushNotificationService._();
 
@@ -55,6 +57,7 @@ class PushNotificationService {
       _ready = true;
       if (kDebugMode) {
         // Debug builds only: lets a developer send a test push to this phone.
+        // ignore: deprecated_member_use
         FirebaseMessaging.instance.getToken().then((t) => debugPrint('FCM_TOKEN=$t'));
       }
     } catch (error) {
@@ -76,6 +79,7 @@ class PushNotificationService {
 
       if (!_listening) {
         _listening = true;
+        // ignore: deprecated_member_use
         messaging.onTokenRefresh.listen((token) => _sendToken(token));
       }
 
@@ -86,6 +90,7 @@ class PushNotificationService {
       }
       if (!apnsReady) return; // iOS: APNs not set up on this build / simulator
 
+      // ignore: deprecated_member_use
       final token = await messaging.getToken();
       if (token != null && token.isNotEmpty) await _sendToken(token);
       _openLaunchMessageWhenReady();
@@ -119,6 +124,7 @@ class PushNotificationService {
     if (!_supported || !_ready) return;
     try {
       final messaging = FirebaseMessaging.instance;
+      // ignore: deprecated_member_use
       final token = await messaging.getToken().timeout(const Duration(seconds: 3));
       if (token != null && token.isNotEmpty) {
         await ApiClient.post(
@@ -128,6 +134,7 @@ class PushNotificationService {
           suppressErrorDialog: true,
         ).timeout(const Duration(seconds: 4));
       }
+      // ignore: deprecated_member_use
       await messaging.deleteToken().timeout(const Duration(seconds: 3));
     } catch (error) {
       debugPrint('Push unregister skipped: $error');

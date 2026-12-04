@@ -135,17 +135,21 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.only(left: 12, right: 4),
-              child: Text(
-                subtitle!,
-                style: GoogleFonts.inter(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.white.withValues(alpha: 0.92),
+            // preferredSize keeps one line for the subtitle: it takes what is left of the header, so a long
+            // subtitle, a narrow phone or a large system font never pushes the header past its height.
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 4),
+                child: Text(
+                  subtitle!,
+                  style: GoogleFonts.inter(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white.withValues(alpha: 0.92),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

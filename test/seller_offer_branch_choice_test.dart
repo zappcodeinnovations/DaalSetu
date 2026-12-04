@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 class _Offline extends SellerProductController {
   @override
+  // ignore: must_call_super
   void onInit() {}
 }
 

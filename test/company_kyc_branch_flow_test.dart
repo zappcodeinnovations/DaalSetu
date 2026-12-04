@@ -15,6 +15,7 @@ import 'package:daalsetu/modules/buyer/offers/model/buyer_offer_model.dart';
 /// A profile controller that never calls the server.
 class _OfflineProfile extends ProfileController {
   @override
+  // ignore: must_call_super
   void onInit() {}
 
   @override

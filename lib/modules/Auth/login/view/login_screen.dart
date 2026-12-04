@@ -1,6 +1,5 @@
 import 'package:daalsetu/utils/mobile_number_formatter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
@@ -299,7 +298,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   alignment: Alignment.centerRight,
                                   child: TextButton(
                                     onPressed: () =>
-                                        Get.toNamed(AppRoutes.forgot_password),
+                                        Get.toNamed(AppRoutes.forgotPassword),
                                     style: TextButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 4,

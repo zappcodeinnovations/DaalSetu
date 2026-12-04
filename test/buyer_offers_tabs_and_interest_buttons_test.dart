@@ -6,7 +6,6 @@ import 'package:daalsetu/modules/buyer/offers/view/buyer_my_interests_view.dart'
 import 'package:daalsetu/modules/buyer/offers/controller/buyer_offers_controller.dart';
 import 'package:daalsetu/modules/buyer/offers/model/buyer_offer_model.dart';
 import 'package:daalsetu/theme/app_theme.dart';
-import 'package:daalsetu/theme/glass_widgets.dart';
 
 void main() {
   setUp(() {
@@ -92,9 +91,12 @@ void main() {
     }
 
     // Verify card is wrapped in InkWell for full card navigation
+    // The whole card (rounded 16, holding the action buttons) is one tap target.
     final cardInkWellFinder = find.ancestor(
-      of: find.byType(GlassCard),
-      matching: find.byType(InkWell),
+      of: find.text('View'),
+      matching: find.byWidgetPredicate(
+        (w) => w is InkWell && w.onTap != null && w.borderRadius == BorderRadius.circular(16),
+      ),
     );
     expect(cardInkWellFinder, findsWidgets);
 

@@ -54,10 +54,6 @@ class SellerServices {
       requireAuth: true,
     );
 
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
-
     return response;
   }
 
@@ -83,9 +79,6 @@ class SellerServices {
       body: const {},
       requireAuth: true,
     );
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
     return response;
   }
 
@@ -150,10 +143,6 @@ class SellerServices {
       requireAuth: true,
     );
 
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
-
     return SellerCompanyModel.fromJson(response);
   }
 
@@ -181,10 +170,6 @@ class SellerServices {
       data: data,
       requireAuth: true,
     );
-
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
 
     return response;
   }
@@ -411,10 +396,6 @@ class SellerServices {
       requireAuth: true,
     );
 
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
-
     return response;
   }
 
@@ -430,10 +411,6 @@ class SellerServices {
       data: {"category_name": name},
       requireAuth: true,
     );
-
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
 
     return response;
   }
@@ -680,9 +657,6 @@ class SellerServices {
       body: body,
       requireAuth: true,
     );
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Failed to confirm deal");
-    }
     return response;
   }
 
@@ -707,9 +681,6 @@ class SellerServices {
       data: body,
       requireAuth: true,
     );
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Failed to update stock");
-    }
     return response;
   }
 
@@ -722,9 +693,6 @@ class SellerServices {
       data: {"is_active": isActive},
       requireAuth: true,
     );
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Failed to toggle offer status");
-    }
     return response;
   }
 
@@ -820,8 +788,9 @@ class SellerServices {
       requireAuth: true,
     );
     if (response is List) return response;
-    if (response is Map<String, dynamic> && response["data"] is List)
+    if (response is Map<String, dynamic> && response["data"] is List) {
       return response["data"];
+    }
     return [];
   }
 
@@ -846,12 +815,15 @@ class SellerServices {
 
     final response = await ApiClient.get(endpoint: endpoint, requireAuth: true);
     if (response is List) return response;
-    if (response is Map<String, dynamic> && response["rfqs"] is List)
+    if (response is Map<String, dynamic> && response["rfqs"] is List) {
       return response["rfqs"];
-    if (response is Map<String, dynamic> && response["results"] is List)
+    }
+    if (response is Map<String, dynamic> && response["results"] is List) {
       return response["results"];
-    if (response is Map<String, dynamic> && response["data"] is List)
+    }
+    if (response is Map<String, dynamic> && response["data"] is List) {
       return response["data"];
+    }
     return [];
   }
 
@@ -864,8 +836,7 @@ class SellerServices {
       body: body,
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    return {"success": true, "message": "Quote submitted successfully"};
+    return response;
   }
 
   /// ============================================================
@@ -878,10 +849,12 @@ class SellerServices {
       suppressErrorDialog: silent,
     );
     if (response is List) return response;
-    if (response is Map<String, dynamic> && response["results"] is List)
+    if (response is Map<String, dynamic> && response["results"] is List) {
       return response["results"];
-    if (response is Map<String, dynamic> && response["data"] is List)
+    }
+    if (response is Map<String, dynamic> && response["data"] is List) {
       return response["data"];
+    }
     return [];
   }
 
@@ -910,11 +883,7 @@ class SellerServices {
       body: {},
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    return {
-      "success": true,
-      "message": "Delivery challan dispatched successfully",
-    };
+    return response;
   }
 
   /// ============================================================
@@ -949,11 +918,7 @@ class SellerServices {
       body: {"branch_code": branchCode},
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    return {
-      "success": true,
-      "message": "Branch join request submitted successfully",
-    };
+    return response;
   }
 
   static Future<Map<String, dynamic>> cancelBranchRequest(int branchId) async {
@@ -962,11 +927,7 @@ class SellerServices {
       body: {},
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    return {
-      "success": true,
-      "message": "Branch request cancelled successfully",
-    };
+    return response;
   }
 
   static Future<Map<String, dynamic>> leaveBranch(int branchId) async {
@@ -975,8 +936,7 @@ class SellerServices {
       body: {},
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    return {"success": true, "message": "Left branch successfully"};
+    return response;
   }
 
   /// Switches the user's primary branch to one they already belong to.
@@ -996,8 +956,7 @@ class SellerServices {
       body: body,
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    return {"success": true, "message": "Branch created successfully"};
+    return response;
   }
 
   /// ============================================================
@@ -1084,10 +1043,12 @@ class SellerServices {
         suppressErrorDialog: true,
       );
       if (fallbackRes is List) return fallbackRes;
-      if (fallbackRes is Map<String, dynamic> && fallbackRes["data"] is List)
+      if (fallbackRes is Map<String, dynamic> && fallbackRes["data"] is List) {
         return fallbackRes["data"];
-      if (fallbackRes is Map<String, dynamic> && fallbackRes["results"] is List)
+      }
+      if (fallbackRes is Map<String, dynamic> && fallbackRes["results"] is List) {
         return fallbackRes["results"];
+      }
     } catch (_) {}
     return [];
   }
@@ -1113,10 +1074,12 @@ class SellerServices {
         suppressErrorDialog: true,
       );
       if (response is List) return response;
-      if (response is Map<String, dynamic> && response["results"] is List)
+      if (response is Map<String, dynamic> && response["results"] is List) {
         return response["results"];
-      if (response is Map<String, dynamic> && response["data"] is List)
+      }
+      if (response is Map<String, dynamic> && response["data"] is List) {
         return response["data"];
+      }
     } catch (_) {}
     return [];
   }
@@ -1399,8 +1362,9 @@ class SellerServices {
       }),
       requireAuth: true,
     );
-    if (response is Map<String, dynamic> && response["buyer_offers"] is List)
+    if (response is Map<String, dynamic> && response["buyer_offers"] is List) {
       return response["buyer_offers"];
+    }
     if (response is List) return response;
     return [];
   }

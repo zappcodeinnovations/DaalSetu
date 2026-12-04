@@ -62,8 +62,8 @@ class BuyerServices {
       body: {...values, 'action': 'update'},
       requireAuth: true,
     );
-    if (response is! Map || response['success'] != true) {
-      throw Exception(response is Map ? response['message'] ?? 'Could not update requirement' : 'Could not update requirement');
+    if (response['success'] != true) {
+      throw Exception(response['message'] ?? 'Could not update requirement');
     }
   }
   /// Sellers' offers this buyer can still make an offer on: the server matches branch, category and User Tag
@@ -202,9 +202,6 @@ class BuyerServices {
       body: const <String, dynamic>{},
       requireAuth: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Invalid quotation acceptance response');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not accept quotation');
     }
@@ -219,9 +216,6 @@ class BuyerServices {
       body: const <String, dynamic>{},
       requireAuth: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Invalid quotation rejection response');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not reject quotation');
     }
@@ -261,9 +255,6 @@ class BuyerServices {
       body: <String, dynamic>{'action': action},
       requireAuth: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Invalid consignment update response');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not update consignment');
     }
@@ -297,7 +288,7 @@ class BuyerServices {
         }
       }
     } catch (e) {
-      print("⚠️ /api/rfqs/ fetch error: $e");
+      debugPrint("⚠️ /api/rfqs/ fetch error: $e");
     }
 
     // 2. Fallback to /api/buyer-offers/
@@ -323,7 +314,7 @@ class BuyerServices {
       }
     } catch (e) {
       if (silent) rethrow;
-      print("⚠️ /api/buyer-offers/ fallback fetch error: $e");
+      debugPrint("⚠️ /api/buyer-offers/ fallback fetch error: $e");
     }
 
     return [];
@@ -380,7 +371,7 @@ class BuyerServices {
       }
     } catch (e) {
       if (silent) rethrow;
-      print("⚠️ Products error in getAllOffers: $e");
+      debugPrint("⚠️ Products error in getAllOffers: $e");
     }
 
     // 2. Fetch all Buyer Requirements (RFQs) if requested
@@ -391,7 +382,7 @@ class BuyerServices {
           addUnique(item, 'rfq');
         }
       } catch (e) {
-        print("⚠️ RFQs error in getAllOffers: $e");
+        debugPrint("⚠️ RFQs error in getAllOffers: $e");
       }
     }
 
@@ -413,7 +404,7 @@ class BuyerServices {
         }
       }
     } catch (e) {
-      print("⚠️ /api/offers/list/ error in getAllOffers: $e");
+      debugPrint("⚠️ /api/offers/list/ error in getAllOffers: $e");
     }
 
     return allList;
@@ -456,13 +447,16 @@ class BuyerServices {
         }
       }
       if (response['offers'] is List) return response['offers'] as List;
-      if (response['buyer_offers'] is List)
+      if (response['buyer_offers'] is List) {
         return response['buyer_offers'] as List;
+      }
       if (response['interests'] is List) return response['interests'] as List;
-      if (response['buyer_interests'] is List)
+      if (response['buyer_interests'] is List) {
         return response['buyer_interests'] as List;
-      if (response['my_interests'] is List)
+      }
+      if (response['my_interests'] is List) {
         return response['my_interests'] as List;
+      }
       if (response['items'] is List) return response['items'] as List;
       if (response['products'] is List) return response['products'] as List;
       if (response['rfqs'] is List) return response['rfqs'] as List;
@@ -633,7 +627,7 @@ class BuyerServices {
       }
     } catch (e) {
       if (silent) rethrow;
-      print("⚠️ /api/offers/today/ fetch error: $e");
+      debugPrint("⚠️ /api/offers/today/ fetch error: $e");
     }
 
     // 2. If endpoint returned empty, check products created today only
@@ -701,12 +695,10 @@ class BuyerServices {
       for (var item in list) {
         addUnique(item);
       }
-      print(
-        "📦 [PENDING OFFERS] fetched ${pendingList.length} offers from ${ApiUrls.buyerPendingOffers}",
-      );
+      debugPrint("📦 [PENDING OFFERS] fetched ${pendingList.length} offers from ${ApiUrls.buyerPendingOffers}");
     } catch (e) {
       if (silent) rethrow;
-      print("⚠️ Pending offers fetch error: $e");
+      debugPrint("⚠️ Pending offers fetch error: $e");
     }
 
     // 2. If endpoint returned empty, fallback to pending buyer offers
@@ -768,12 +760,10 @@ class BuyerServices {
       for (var item in list) {
         addUnique(item);
       }
-      print(
-        "📦 [PREVIOUS OFFERS] fetched ${previousList.length} offers from ${ApiUrls.buyerPreviousOffers}",
-      );
+      debugPrint("📦 [PREVIOUS OFFERS] fetched ${previousList.length} offers from ${ApiUrls.buyerPreviousOffers}");
     } catch (e) {
       if (silent) rethrow;
-      print("⚠️ Previous offers fetch error: $e");
+      debugPrint("⚠️ Previous offers fetch error: $e");
     }
 
     // 2. If endpoint returned empty, load past active offers / products
@@ -812,7 +802,7 @@ class BuyerServices {
         }
       } catch (e) {
         if (silent) rethrow;
-        print("⚠️ Previous offers fallback error: $e");
+        debugPrint("⚠️ Previous offers fallback error: $e");
       }
     }
 
@@ -829,11 +819,11 @@ class BuyerServices {
         requireAuth: true,
         suppressErrorDialog: true,
       );
-      print("🔍 [BUYER_MY_INTERESTS RAW RESPONSE]: $response");
+      debugPrint("🔍 [BUYER_MY_INTERESTS RAW RESPONSE]: $response");
       return _extractList(response);
     } catch (e) {
       if (silent) rethrow;
-      print("⚠️ /api/offers/my-interests/list/ fetch error: $e");
+      debugPrint("⚠️ /api/offers/my-interests/list/ fetch error: $e");
       return [];
     }
   }
@@ -869,9 +859,6 @@ class BuyerServices {
       requireAuth: true,
       suppressErrorDialog: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Could not close buyer requirement');
-    }
     if (response['success'] == false) {
       throw Exception(
         response['message'] ?? 'Could not close buyer requirement',
@@ -910,9 +897,6 @@ class BuyerServices {
       requireAuth: true,
       suppressErrorDialog: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Could not send negotiation message');
-    }
     if (response['success'] == false) {
       throw Exception(
         response['message'] ?? 'Could not send negotiation message',
@@ -988,9 +972,6 @@ class BuyerServices {
       requireAuth: true,
       suppressErrorDialog: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Could not confirm offer');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not confirm offer');
     }
@@ -1012,9 +993,6 @@ class BuyerServices {
       requireAuth: true,
       suppressErrorDialog: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Could not reject offer');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not reject offer');
     }
@@ -1031,9 +1009,6 @@ class BuyerServices {
       requireAuth: true,
       suppressErrorDialog: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Could not cancel interest');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Could not cancel interest');
     }
@@ -1098,10 +1073,6 @@ class BuyerServices {
       requireAuth: true,
     );
 
-    if (response == null || response is! Map<String, dynamic>) {
-      throw Exception("Invalid response format");
-    }
-
     return response;
   }
 
@@ -1143,12 +1114,10 @@ class BuyerServices {
           requireAuth: true,
           suppressErrorDialog: true,
         );
-        if (response is Map<String, dynamic>) {
-          if (response['success'] == true ||
-              response.containsKey('interest') ||
-              response.containsKey('deal')) {
-            return response;
-          }
+        if (response['success'] == true ||
+            response.containsKey('interest') ||
+            response.containsKey('deal')) {
+          return response;
         }
       } catch (e) {
         lastError = e;
@@ -1190,10 +1159,8 @@ class BuyerServices {
           requireAuth: true,
           suppressErrorDialog: true,
         );
-        if (response is Map<String, dynamic>) {
-          if (response['success'] == true) {
-            return response;
-          }
+        if (response['success'] == true) {
+          return response;
         }
       } catch (e) {
         lastError = e;
@@ -1297,8 +1264,7 @@ class BuyerServices {
       requireAuth: true,
       suppressErrorDialog: true,
     );
-    if (response is Map<String, dynamic>) return response;
-    throw Exception("Failed to submit offer");
+    return response;
   }
 
   static Future<Map<String, dynamic>> sendNegotiationMessage(
@@ -1392,9 +1358,7 @@ class BuyerServices {
           requireAuth: true,
           suppressErrorDialog: true,
         );
-        if (response != null && response is Map<String, dynamic>) {
-          return response;
-        }
+        return response;
       } catch (e) {
         lastError = e;
       }
@@ -1413,8 +1377,6 @@ class BuyerServices {
       body: {},
       requireAuth: true,
     );
-    if (response == null || response is! Map<String, dynamic>)
-      throw Exception("Invalid response");
     return response;
   }
 
@@ -1429,12 +1391,10 @@ class BuyerServices {
         body: body,
         requireAuth: true,
       );
-      if (response != null && response is Map<String, dynamic>) {
-        return response;
-      }
+      return response;
     } catch (e) {
       lastError = e;
-      print("Trying /api/buyer-requirements/ fallback: $e");
+      debugPrint("Trying /api/buyer-requirements/ fallback: $e");
     }
 
     // 2. Fallback: /api/buyer-requirements/
@@ -1444,12 +1404,10 @@ class BuyerServices {
         body: body,
         requireAuth: true,
       );
-      if (response != null && response is Map<String, dynamic>) {
-        return response;
-      }
+      return response;
     } catch (e) {
       lastError = e;
-      print("Buyer requirements endpoint failed: $e");
+      debugPrint("Buyer requirements endpoint failed: $e");
     }
 
     throw Exception(
@@ -1491,9 +1449,6 @@ class BuyerServices {
       body: body,
       requireAuth: true,
     );
-    if (response is! Map<String, dynamic>) {
-      throw Exception('Invalid buyer offer action response');
-    }
     if (response['success'] == false) {
       throw Exception(response['message'] ?? 'Buyer offer action failed');
     }
@@ -1591,9 +1546,7 @@ class BuyerServices {
         requireAuth: true,
         suppressErrorDialog: true,
       );
-      if (response is Map<String, dynamic>) {
-        return response;
-      }
+      return response;
     } catch (_) {}
 
     // 3. Buyer offer action fallback: POST /api/buyer-offers/$id/action/
@@ -1602,10 +1555,7 @@ class BuyerServices {
       body: {"action": "buyer_cancel"},
       requireAuth: true,
     );
-    if (response is Map<String, dynamic>) {
-      return response;
-    }
-    throw Exception("Invalid response format");
+    return response;
   }
 
   static Future<Map<String, dynamic>> getChallanDetails(int challanId) =>

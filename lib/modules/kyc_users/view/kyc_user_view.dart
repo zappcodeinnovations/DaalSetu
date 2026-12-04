@@ -409,7 +409,7 @@ class KycUsersScreen extends StatelessWidget {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: textLight.withOpacity(0.3)),
+                        side: BorderSide(color: textLight.withValues(alpha: 0.3)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () {
@@ -452,7 +452,7 @@ class KycUsersScreen extends StatelessWidget {
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => onSelected(value),
-      selectedColor: activeColor.withOpacity(0.18),
+      selectedColor: activeColor.withValues(alpha: 0.18),
       backgroundColor: bgColor,
       labelStyle: TextStyle(
         color: isSelected ? activeColor : textDark,
@@ -460,7 +460,7 @@ class KycUsersScreen extends StatelessWidget {
         fontSize: 12,
       ),
       side: BorderSide(
-        color: isSelected ? activeColor : textLight.withOpacity(0.2),
+        color: isSelected ? activeColor : textLight.withValues(alpha: 0.2),
         width: isSelected ? 1.5 : 1,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -726,7 +726,7 @@ class KycUsersScreen extends StatelessWidget {
           ),
           
           const SizedBox(height: 12),
-          Divider(color: textLight.withOpacity(0.15), height: 1),
+          Divider(color: textLight.withValues(alpha: 0.15), height: 1),
           
           // Stats Row
           Padding(
@@ -750,7 +750,7 @@ class KycUsersScreen extends StatelessWidget {
                               child: CircularProgressIndicator(
                                 value: user.kycScore / 100,
                                 color: colorApproved,
-                                backgroundColor: colorApproved.withOpacity(0.2),
+                                backgroundColor: colorApproved.withValues(alpha: 0.2),
                                 strokeWidth: 3,
                               ),
                             ),
@@ -764,7 +764,7 @@ class KycUsersScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                Container(width: 1, height: 26, color: textLight.withOpacity(0.2)),
+                Container(width: 1, height: 26, color: textLight.withValues(alpha: 0.2)),
                 Expanded(
                   child: Column(
                     children: [
@@ -779,7 +779,7 @@ class KycUsersScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Container(width: 1, height: 26, color: textLight.withOpacity(0.2)),
+                Container(width: 1, height: 26, color: textLight.withValues(alpha: 0.2)),
                 Expanded(
                   child: Column(
                     children: [
@@ -798,7 +798,7 @@ class KycUsersScreen extends StatelessWidget {
             ),
           ),
           
-          Divider(color: textLight.withOpacity(0.15), height: 1),
+          Divider(color: textLight.withValues(alpha: 0.15), height: 1),
           
           // Action Buttons
           Padding(
@@ -839,9 +839,9 @@ class KycUsersScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
           borderRadius: BorderRadius.circular(8),
-          color: color.withOpacity(0.05),
+          color: color.withValues(alpha: 0.05),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,

@@ -623,8 +623,9 @@ class CategoryPageView extends StatelessWidget {
           hintStyle: theme.textTheme.bodySmall,
           prefixIcon: Icon(IconlyLight.search, color: theme.iconTheme.color),
           suffixIcon: Obx(() {
-            if (controller.searchQuery.value.isEmpty)
+            if (controller.searchQuery.value.isEmpty) {
               return const SizedBox.shrink();
+            }
             return IconButton(
               icon: const Icon(Icons.clear, size: 18),
               onPressed: () {
@@ -675,7 +676,7 @@ class CategoryPageView extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        theme.colorScheme.primary.withOpacity(0.8),
+                        theme.colorScheme.primary.withValues(alpha: 0.8),
                         theme.colorScheme.primary,
                       ],
                     ),
@@ -718,7 +719,7 @@ class CategoryPageView extends StatelessWidget {
                                                 'approved'
                                             ? Colors.green
                                             : Colors.orange)
-                                        .withOpacity(0.12),
+                                        .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -747,8 +748,8 @@ class CategoryPageView extends StatelessWidget {
                                         ? "Click to request approval"
                                         : "Approved Category")),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.textTheme.bodySmall?.color?.withOpacity(
-                            0.7,
+                          color: theme.textTheme.bodySmall?.color?.withValues(
+                            alpha: 0.7,
                           ),
                         ),
                       ),
@@ -795,7 +796,7 @@ class CategoryPageView extends StatelessWidget {
               Icon(
                 IconlyLight.time_circle,
                 size: 70,
-                color: theme.colorScheme.primary.withOpacity(0.3),
+                color: theme.colorScheme.primary.withValues(alpha: 0.3),
               ),
               const SizedBox(height: 16),
               Text(
@@ -863,7 +864,7 @@ class CategoryPageView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
@@ -898,14 +899,14 @@ class CategoryPageView extends StatelessWidget {
                               IconlyLight.calendar,
                               size: 13,
                               color: theme.textTheme.bodySmall?.color
-                                  ?.withOpacity(0.7),
+                                  ?.withValues(alpha: 0.7),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               _formatDateTime(req.requestedAt!),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.textTheme.bodySmall?.color
-                                    ?.withOpacity(0.75),
+                                    ?.withValues(alpha: 0.75),
                                 fontSize: 12,
                               ),
                             ),
@@ -921,7 +922,7 @@ class CategoryPageView extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -938,14 +939,14 @@ class CategoryPageView extends StatelessWidget {
             if (req.reviewedAt != null ||
                 (req.requestNote != null && req.requestNote!.isNotEmpty)) ...[
               const SizedBox(height: 10),
-              Divider(height: 1, color: theme.dividerColor.withOpacity(0.4)),
+              Divider(height: 1, color: theme.dividerColor.withValues(alpha: 0.4)),
               const SizedBox(height: 8),
               if (req.reviewedAt != null)
                 Text(
                   "Reviewed on: ${_formatDateTime(req.reviewedAt!)}${req.reviewerName != null ? ' by ${req.reviewerName}' : ''}",
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontSize: 11,
-                    color: theme.textTheme.bodySmall?.color?.withOpacity(0.65),
+                    color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                   ),
                 ),
               if (req.adminComment != null &&

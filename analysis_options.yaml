@@ -16,6 +16,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Vendored packages (third_party/iconly and its example app) are not DaalSetu code.
+    - third_party/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

@@ -1,7 +1,8 @@
 int _parseInt(dynamic value) {
   if (value is num) return value.toInt();
-  if (value is String)
+  if (value is String) {
     return int.tryParse(value) ?? (double.tryParse(value)?.toInt() ?? 0);
+  }
   return 0;
 }
 

@@ -30,7 +30,7 @@ void main() {
     await tester.tap(find.text('Show Dialog'));
     await tester.pumpAndSettle();
 
-    final dialogFinder = find.byType(AlertDialog);
+    final dialogFinder = find.byType(Dialog);
     expect(dialogFinder, findsOneWidget);
 
     // Both buttons are one row: Accept (ElevatedButton) first, Cancel (boxed OutlinedButton) second,

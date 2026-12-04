@@ -7,10 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 class MockCategoryController extends CategoryController {
-  @override
-  void onInit() {
-    super.onInit();
-  }
 
   @override
   Future<void> fetchCategories() async {}

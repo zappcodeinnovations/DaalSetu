@@ -204,17 +204,6 @@ class _PeriodSheet extends StatelessWidget {
 
   final DashboardFilterValue current;
 
-  List<String> get _recentMonths {
-    final now = DateTime.now();
-    return [
-      for (var i = 0; i < 12; i++)
-        () {
-          final date = DateTime(now.year, now.month - i, 1);
-          return '${date.year}-${date.month.toString().padLeft(2, '0')}';
-        }(),
-    ];
-  }
-
   Future<void> _pickRange(BuildContext context) async {
     final now = DateTime.now();
     final range = await showAppDateRangePicker(

@@ -2,7 +2,6 @@ import 'package:daalsetu/modules/admin_catalog/controller/admin_offers_controlle
 import 'package:daalsetu/modules/admin_catalog/view/admin_offers_list_screen.dart';
 import 'package:daalsetu/modules/products/model/product_model.dart';
 import 'package:daalsetu/modules/products/view/product_detail.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 

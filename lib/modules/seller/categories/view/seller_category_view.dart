@@ -101,7 +101,7 @@ class SellerCategoryView extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -261,14 +261,14 @@ class SellerCategoryView extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.grey.withOpacity(0.2),
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.grey.withValues(alpha: 0.2),
         ),
         boxShadow: isDark
             ? []
             : [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: Colors.black.withValues(alpha: 0.03),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -282,10 +282,10 @@ class SellerCategoryView extends StatelessWidget {
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: primaryColor.withOpacity(0.3)),
+            border: Border.all(color: primaryColor.withValues(alpha: 0.3)),
           ),
           child: CircleAvatar(
-            backgroundColor: primaryColor.withOpacity(0.1),
+            backgroundColor: primaryColor.withValues(alpha: 0.1),
             child: category.imageUrl != null && category.imageUrl!.isNotEmpty
                 ? ClipOval(
                     child: Image.network(
@@ -440,14 +440,14 @@ class SellerCategoryView extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.grey.withOpacity(0.2),
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.grey.withValues(alpha: 0.2),
         ),
         boxShadow: isDark
             ? []
             : [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: Colors.black.withValues(alpha: 0.03),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -463,10 +463,10 @@ class SellerCategoryView extends StatelessWidget {
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: primaryColor.withOpacity(0.3)),
+              border: Border.all(color: primaryColor.withValues(alpha: 0.3)),
             ),
             child: CircleAvatar(
-              backgroundColor: primaryColor.withOpacity(0.1),
+              backgroundColor: primaryColor.withValues(alpha: 0.1),
               child: node.image != null && node.image!.isNotEmpty
                   ? ClipOval(
                       child: Image.network(
@@ -616,7 +616,7 @@ class SellerCategoryView extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(
                 color:
                     textColor ??
-                    theme.textTheme.bodySmall?.color?.withOpacity(0.8),
+                    theme.textTheme.bodySmall?.color?.withValues(alpha: 0.8),
                 fontWeight: textColor != null
                     ? FontWeight.bold
                     : FontWeight.normal,
@@ -651,7 +651,7 @@ class SellerCategoryView extends StatelessWidget {
               decoration: InputDecoration(
                 labelText: "Add under",
                 filled: true,
-                fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+                fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -682,7 +682,7 @@ class SellerCategoryView extends StatelessWidget {
                     decoration: InputDecoration(
                       hintText: "Main category name, e.g. Toor Dal",
                       filled: true,
-                      fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+                      fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -721,7 +721,7 @@ class SellerCategoryView extends StatelessWidget {
             decoration: InputDecoration(
               labelText: "Status",
               filled: true,
-              fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+              fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -744,7 +744,7 @@ class SellerCategoryView extends StatelessWidget {
                   child: Container(
                     width: 52,
                     height: 52,
-                    color: Colors.grey.withOpacity(0.15),
+                    color: Colors.grey.withValues(alpha: 0.15),
                     child: path == null
                         ? const Icon(Icons.image_outlined, color: Colors.grey)
                         : Image.file(File(path), fit: BoxFit.cover),
@@ -819,9 +819,9 @@ class SellerCategoryView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 30),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.05),
+                  color: Colors.red.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.red.withOpacity(0.1)),
+                  border: Border.all(color: Colors.red.withValues(alpha: 0.1)),
                 ),
                 child: Column(
                   children: [
@@ -872,7 +872,7 @@ class SellerCategoryView extends StatelessWidget {
             return Container(
               constraints: const BoxConstraints(maxHeight: 180),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardColor.withOpacity(0.3),
+                color: Theme.of(context).cardColor.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Material(
@@ -1015,7 +1015,7 @@ class SellerCategoryView extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "Enter Brand Name",
           filled: true,
-          fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+          fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -1041,7 +1041,7 @@ class SellerCategoryView extends StatelessWidget {
             decoration: InputDecoration(
               hintText: "Enter Sub-Category Name",
               filled: true,
-              fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+              fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -1114,7 +1114,7 @@ class SellerCategoryView extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "Enter Category Name",
           filled: true,
-          fillColor: Theme.of(context).cardColor.withOpacity(0.5),
+          fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -1136,7 +1136,7 @@ class SellerCategoryView extends StatelessWidget {
       BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Dialog(
-          backgroundColor: theme.cardColor.withOpacity(0.95),
+          backgroundColor: theme.cardColor.withValues(alpha: 0.95),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),

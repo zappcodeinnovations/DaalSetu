@@ -48,8 +48,8 @@ void main() {
       const darkBorder = BorderSide(color: Color(0xFF64748B), width: 1.2);
       const lightBorder = BorderSide(color: Color(0xFF94A3B8), width: 1.2);
 
-      expect(darkBorder.color.value, 0xFF64748B);
-      expect(lightBorder.color.value, 0xFF94A3B8);
+      expect(darkBorder.color.toARGB32(), 0xFF64748B);
+      expect(lightBorder.color.toARGB32(), 0xFF94A3B8);
       expect(darkBorder.width, 1.2);
       expect(lightBorder.width, 1.2);
     });

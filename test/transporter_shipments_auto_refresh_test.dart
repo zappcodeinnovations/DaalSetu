@@ -1,7 +1,6 @@
 import 'package:daalsetu/modules/transporter/bidding/controller/transporter_bidding_controller.dart';
 import 'package:daalsetu/modules/transporter/bidding/view/transporter_bidding_view.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 

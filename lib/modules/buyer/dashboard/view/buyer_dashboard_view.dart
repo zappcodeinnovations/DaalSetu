@@ -13,7 +13,6 @@ import '../../../category/model/category_model.dart';
 import '../../../category/view/category_page.dart';
 import '../../orders/view/buyer_orders_view.dart';
 import '../../offers/view/buyer_offers_view.dart';
-import '../../offers/view/buyer_activity_view.dart';
 // import '../../delivery_challan/view/buyer_delivery_challan_view.dart';
 // import '../../consignment/view/buyer_consignment_view.dart';
 import '../../../contracts/view/contract_view.dart';

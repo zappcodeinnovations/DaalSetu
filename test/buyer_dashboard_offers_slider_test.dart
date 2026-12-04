@@ -8,9 +8,7 @@ import 'package:daalsetu/modules/buyer/offers/model/buyer_offer_model.dart';
 import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:daalsetu/modules/buyer/offers/controller/buyer_offers_controller.dart';
 import 'package:daalsetu/modules/products/view/product_detail.dart';
-import 'package:daalsetu/modules/buyer/offers/view/buyer_offer_details_view.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_offers_view.dart';
-import 'package:daalsetu/modules/buyer/offers/view/buyer_activity_view.dart';
 
 class MockProfileController extends ProfileController {}
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../comman/api_url.dart';
 import '../modules/category/model/subcategory_model.dart';
 import '../network/api_client.dart';
@@ -55,7 +56,7 @@ class CategoryService {
         suppressErrorDialog: true,
       );
 
-      print("📥 BUYER CATEGORIES RESPONSE: $response");
+      debugPrint("📥 BUYER CATEGORIES RESPONSE: $response");
 
       if (response != null) {
         final List<CategoryModel> buyerCats = [];
@@ -239,7 +240,7 @@ class CategoryService {
         );
       }
     } catch (e) {
-      print("⚠️ Buyer categories API failed gracefully: $e");
+      debugPrint("⚠️ Buyer categories API failed gracefully: $e");
     }
 
     return const BuyerCategoriesResult(buyerCategories: [], systemCategories: []);
@@ -290,7 +291,7 @@ class CategoryService {
       }
       return categories;
     } catch (e) {
-      print("⚠️ fetchCategories failed gracefully: $e");
+      debugPrint("⚠️ fetchCategories failed gracefully: $e");
       return [];
     }
   }
@@ -394,7 +395,7 @@ class CategoryService {
       );
       return response;
     } catch (e) {
-      print("POST /api/buyer-categories/ failed: $e");
+      debugPrint("POST /api/buyer-categories/ failed: $e");
     }
 
     // 2. Fallback: POST /api/buyer-categories/request/
@@ -406,7 +407,7 @@ class CategoryService {
       );
       return response;
     } catch (e) {
-      print("POST /api/buyer-categories/request/ failed: $e");
+      debugPrint("POST /api/buyer-categories/request/ failed: $e");
     }
 
     // 3. Fallback: POST /api/buyer/categories/request/
@@ -418,7 +419,7 @@ class CategoryService {
       );
       return response;
     } catch (e) {
-      print("POST /api/buyer/categories/request/ failed: $e");
+      debugPrint("POST /api/buyer/categories/request/ failed: $e");
       rethrow;
     }
   }

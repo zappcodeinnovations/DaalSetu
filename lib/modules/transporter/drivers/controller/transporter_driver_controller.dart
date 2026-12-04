@@ -75,8 +75,9 @@ class TransporterDriverController extends GetxController {
 
   List<dynamic> _listFrom(dynamic response) {
     if (response is List) return response;
-    if (response is Map && response['results'] is List)
+    if (response is Map && response['results'] is List) {
       return response['results'];
+    }
     if (response is Map && response['data'] is List) return response['data'];
     if (response is Map && response['body'] is List) return response['body'];
     return const [];
@@ -99,8 +100,9 @@ class TransporterDriverController extends GetxController {
 
   /// Vehicle status/driver change when a driver's assignment changes; keep the Vehicles tab in sync.
   void _refreshVehicles() {
-    if (Get.isRegistered<TransporterVehicleController>())
+    if (Get.isRegistered<TransporterVehicleController>()) {
       Get.find<TransporterVehicleController>().fetchVehicles();
+    }
   }
 
   Future<void> fetchDrivers() async {
@@ -129,8 +131,9 @@ class TransporterDriverController extends GetxController {
       final data = response is Map && response['body'] is Map
           ? response['body']
           : response;
-      if (data is Map<String, dynamic> && data['id'] != null)
+      if (data is Map<String, dynamic> && data['id'] != null) {
         return DriverModel.fromJson(data);
+      }
     } catch (e) {
       _snack(
         'Error',

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
-import 'package:daalsetu/modules/admin_catalog/model/admin_record.dart';
 
 void main() {
   group('Master Integrity & Unity Test Suite', () {
@@ -143,11 +142,10 @@ void main() {
       test('Defaults to today when no date pre-selected', () {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
-        DateTime? selectedDate;
+        DateTime initialFor(DateTime? selectedDate) =>
+            (selectedDate != null && !selectedDate.isBefore(today)) ? selectedDate : today;
 
-        final initial = (selectedDate != null && !selectedDate.isBefore(today))
-            ? selectedDate
-            : today;
+        final initial = initialFor(null);
 
         expect(DateUtils.isSameDay(initial, today), isTrue);
         expect(initial.isBefore(today), isFalse);

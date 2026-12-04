@@ -10,11 +10,11 @@ abstract class AppRoutes {
   static const loginWithOtp = '/login-with-otp';
   static const verifyOtp = '/verify-otp';
   static const register = '/register';
-  static const change_password = '/change-password';
-  static const forgot_password = '/forgot-password';
+  static const changePassword = '/change-password';
+  static const forgotPassword = '/forgot-password';
 
   // PROFILE
-  static const profile_page = '/profile-page';
+  static const profilePage = '/profile-page';
   static const profile = '/profile';
   static const editProfile = '/edit-profile';
   static const completeProfile = '/complete-profile';
@@ -31,7 +31,7 @@ abstract class AppRoutes {
 
   // USERS
   static const users = '/users';
-  static const users_details = '/users-details';
+  static const usersDetails = '/users-details';
 
   // OTHER FEATURES
   static const notifications = '/notifications';

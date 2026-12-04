@@ -347,8 +347,9 @@ class AppSnackbar {
     if (RegExp(
       r'^(success|successful|done)$',
       caseSensitive: false,
-    ).hasMatch(title))
+    ).hasMatch(title)) {
       return false;
+    }
     return message.trim().isEmpty || _errorWords.hasMatch(message);
   }
 

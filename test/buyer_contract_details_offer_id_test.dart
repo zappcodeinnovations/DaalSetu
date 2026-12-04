@@ -7,10 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 class MockContractController extends ContractController {
-  @override
-  void onInit() {
-    super.onInit();
-  }
 
   @override
   Future<void> fetchContracts({bool silent = false}) async {}

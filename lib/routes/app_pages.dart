@@ -108,15 +108,15 @@ class AppPages {
       binding: AuthBinding(),
     ),
     GetPage(
-      name: AppRoutes.change_password,
+      name: AppRoutes.changePassword,
       page: () => ChangePasswordScreen(),
     ),
     GetPage(
-      name: AppRoutes.forgot_password,
+      name: AppRoutes.forgotPassword,
       page: () => ForgotPasswordScreen(),
     ),
     GetPage(name: AppRoutes.dashboard, page: () => AdminDashboardScreen()),
-    GetPage(name: AppRoutes.profile_page, page: () => ProfileScreen()),
+    GetPage(name: AppRoutes.profilePage, page: () => ProfileScreen()),
     GetPage(name: AppRoutes.editProfile, page: () => const EditProfileScreen()),
     GetPage(name: AppRoutes.choosePanel, page: () => const ChoosePanelScreen()),
     GetPage(name: AppRoutes.mainNav, page: () => MainNavigationScreen()),
@@ -124,7 +124,7 @@ class AppPages {
     GetPage(name: AppRoutes.myAnalytics, page: () => const MyAnalyticsScreen()),
     GetPage(name: AppRoutes.subcategory, page: () => SubCategoryScreen()),
     GetPage(name: AppRoutes.users, page: () => UserScreen()),
-    GetPage(name: AppRoutes.users_details, page: () => UserDetailScreen()),
+    GetPage(name: AppRoutes.usersDetails, page: () => UserDetailScreen()),
 
     // SELLER PANEL
     GetPage(name: AppRoutes.sellerDashboard, page: () => SellerDashboardView()),

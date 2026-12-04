@@ -39,7 +39,6 @@ import 'package:daalsetu/modules/seller/challans/view/seller_delivery_challan_vi
 import 'package:daalsetu/modules/transporter/bidding/view/transporter_bidding_view.dart';
 import 'package:daalsetu/widgets/header_profile_avatar.dart';
 import 'package:iconly/iconly.dart';
-import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
 

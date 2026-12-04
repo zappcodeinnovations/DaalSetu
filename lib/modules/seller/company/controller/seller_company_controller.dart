@@ -388,9 +388,9 @@ class SellerCompanyController extends GetxController {
   Future<void> fetchCompanyDetails(int id) async {
     try {
       final details = await SellerServices.getCompanyById(id);
-      print("Company Details: ${details.legalName}");
+      debugPrint("Company Details: ${details.legalName}");
     } catch (e) {
-      print("Error fetching details: $e");
+      debugPrint("Error fetching details: $e");
     }
   }
 

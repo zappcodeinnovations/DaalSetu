@@ -1055,8 +1055,9 @@ class _OfferInterestNegotiationChatViewState
     String formatPrice(dynamic raw) {
       if (raw == null ||
           raw.toString().trim().isEmpty ||
-          raw.toString().trim() == '-')
+          raw.toString().trim() == '-') {
         return '-';
+      }
       final clean = raw
           .toString()
           .replaceAll('₹', '')
@@ -1072,8 +1073,9 @@ class _OfferInterestNegotiationChatViewState
     String formatQty(dynamic raw) {
       if (raw == null ||
           raw.toString().trim().isEmpty ||
-          raw.toString().trim() == '-')
+          raw.toString().trim() == '-') {
         return '-';
+      }
       final clean = raw.toString().replaceAll(',', '').trim();
       final numVal = double.tryParse(clean);
       if (numVal != null) {
@@ -1410,8 +1412,9 @@ class _OfferInterestNegotiationChatViewState
   String _formatNegotiationDateTime(dynamic raw) {
     if (raw == null ||
         raw.toString().trim().isEmpty ||
-        raw.toString().trim() == '-')
+        raw.toString().trim() == '-') {
       return '';
+    }
     final trimmed = raw.toString().trim();
 
     DateTime? dt = DateTime.tryParse(trimmed);

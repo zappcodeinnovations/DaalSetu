@@ -237,7 +237,7 @@ class AdminDashboardScreen extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           GestureDetector(
-            onTap: () => Get.toNamed(AppRoutes.profile_page),
+            onTap: () => Get.toNamed(AppRoutes.profilePage),
             child: Obx(() {
               final profile = profileController.profile.value;
               final imgUrl = profile != null
@@ -1416,7 +1416,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.amber.withOpacity(0.15),
+                      color: Colors.amber.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -1451,7 +1451,7 @@ class AdminDashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -1511,10 +1511,10 @@ class AdminDashboardScreen extends StatelessWidget {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: index == 0
-                                    ? Colors.amber.withOpacity(0.2)
+                                    ? Colors.amber.withValues(alpha: 0.2)
                                     : (theme.textTheme.bodyMedium?.color ??
                                               Colors.grey)
-                                          .withOpacity(0.1),
+                                          .withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: Text(
@@ -1562,7 +1562,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         minHeight: 6,
                         backgroundColor:
                             (theme.textTheme.bodyMedium?.color ?? Colors.grey)
-                                .withOpacity(0.1),
+                                .withValues(alpha: 0.1),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           index == 0 ? Colors.amber : theme.colorScheme.primary,
                         ),
@@ -1599,7 +1599,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.15),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -1634,7 +1634,7 @@ class AdminDashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.1),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -1709,7 +1709,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: slaColor.withOpacity(0.12),
+                            color: slaColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -1731,7 +1731,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         minHeight: 6,
                         backgroundColor:
                             (theme.textTheme.bodyMedium?.color ?? Colors.grey)
-                                .withOpacity(0.1),
+                                .withValues(alpha: 0.1),
                         valueColor: AlwaysStoppedAnimation<Color>(slaColor),
                       ),
                     ),
@@ -3382,10 +3382,12 @@ class AdminDashboardScreen extends StatelessWidget {
         final theme = Theme.of(context);
 
         Color statusColor = Colors.green;
-        if (branch.status.toUpperCase().contains("WATCHLIST"))
+        if (branch.status.toUpperCase().contains("WATCHLIST")) {
           statusColor = Colors.orange;
-        if (branch.status.toUpperCase().contains("CRITICAL"))
+        }
+        if (branch.status.toUpperCase().contains("CRITICAL")) {
           statusColor = Colors.red;
+        }
 
         return GlassCard(
           padding: const EdgeInsets.all(12),
@@ -3394,7 +3396,7 @@ class AdminDashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -3445,8 +3447,8 @@ class AdminDashboardScreen extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.1),
-                      border: Border.all(color: statusColor.withOpacity(0.5)),
+                      color: statusColor.withValues(alpha: 0.1),
+                      border: Border.all(color: statusColor.withValues(alpha: 0.5)),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -3496,7 +3498,7 @@ class AdminDashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.secondary.withOpacity(0.1),
+                  color: theme.colorScheme.secondary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -3558,8 +3560,8 @@ class AdminDashboardScreen extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
-                      border: Border.all(color: Colors.green.withOpacity(0.5)),
+                      color: Colors.green.withValues(alpha: 0.1),
+                      border: Border.all(color: Colors.green.withValues(alpha: 0.5)),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -3614,7 +3616,7 @@ class AdminDashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
+                  color: Colors.orange.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
