@@ -513,7 +513,7 @@ class AdminDrawer extends StatelessWidget {
       icon: item.icon,
       iconColor: palette.color,
       iconBgColor: palette.bg,
-      onTap: () => controller.handleNavigation(item.route),
+      onTap: () => controller.handleNavigation(controller.routeFor(item)),
     );
   }
 

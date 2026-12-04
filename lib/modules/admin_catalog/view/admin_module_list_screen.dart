@@ -238,7 +238,8 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         : null,
     body: Column(
       children: [
-        if (_isBuyerRequirements) _buildBuyerRequirementTabs(),
+        // A Sub Admin works on Deal Approvals only (as on the web): no All Broadcasts tab.
+        if (_isBuyerRequirements && _userRole.isNotEmpty && _userRole != 'sub_admin') _buildBuyerRequirementTabs(),
         if (widget.moduleKey == 'category_requests')
           _buildCategoryRequestsSegment(),
         if (widget.moduleKey == 'category_requests' &&

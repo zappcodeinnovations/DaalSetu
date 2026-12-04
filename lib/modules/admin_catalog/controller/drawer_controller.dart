@@ -1,6 +1,7 @@
 import 'package:daalsetu/comman/api_url.dart';
 import 'package:daalsetu/modules/admin_catalog/model/drawer_menu_model.dart';
 import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/routes/app_routes.dart';
 import 'package:daalsetu/modules/seller/company/model/seller_company_model.dart';
 import 'package:daalsetu/services/seller_services.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
@@ -30,6 +31,12 @@ class DrawerController extends GetxController {
   final permissionCodes = <String>{}.obs;
 
   bool canSee(DrawerMenuItem item) => item.isVisibleFor(userRole.value, permissionCodes);
+
+  /// Where a menu item opens. A Sub Admin's Buyer Requirements is its Deal Approvals tab, as on the web.
+  String routeFor(DrawerMenuItem item) =>
+      item.key == 'buyer_requirements' && userRole.value.toLowerCase() == 'sub_admin'
+          ? AppRoutes.adminModule('buyer_offers')
+          : item.route;
   /// Buyer & Seller account: shows the "Switch panel" item.
   var isCombinedAccount = false.obs;
 

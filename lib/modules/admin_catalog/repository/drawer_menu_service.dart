@@ -56,7 +56,7 @@ class DrawerMenuService {
             title: AdminModules.byKey('salesman').title,
             icon: AdminModules.byKey('salesman').icon,
             route: AppRoutes.adminModule('salesman'),
-            requiredRoles: const ['super_admin', 'admin'],
+            requiredPermissions: const ['view_sub_admins', 'create_sub_admins', 'edit_sub_admins', 'delete_sub_admins'],
           ),
           DrawerMenuItem(
             key: 'kyc',
@@ -264,7 +264,7 @@ class DrawerMenuService {
             title: 'Roles',
             icon: Icons.badge_outlined,
             route: AppRoutes.adminRoles,
-            requiredRoles: const ['super_admin', 'admin'],
+            requiredPermissions: const ['view_roles', 'manage_roles'],
           ),
           DrawerMenuItem(
             key: 'policy_sections',
