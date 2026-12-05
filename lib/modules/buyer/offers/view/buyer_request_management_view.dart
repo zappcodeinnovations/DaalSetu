@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/app_calendar_picker.dart';
 import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:flutter/material.dart';
@@ -300,11 +301,13 @@ class _BuyerRequestManagementViewState
 
   Future<void> _pickDateRange() async {
     final now = DateTime.now();
-    final result = await showDateRangePicker(
+    // The app's own range picker: the system one clips its typed dates on narrow phones.
+    final result = await showAppDateRangePicker(
       context: context,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 1),
-      initialDateRange: _dateRange,
+      initialStartDate: _dateRange?.start,
+      initialEndDate: _dateRange?.end,
     );
     if (result != null && mounted) setState(() => _dateRange = result);
   }
