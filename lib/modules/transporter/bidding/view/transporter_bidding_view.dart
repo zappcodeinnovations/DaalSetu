@@ -65,11 +65,15 @@ class TransporterBiddingView extends StatelessWidget {
   /// The web's "My Contract Bids" page: only the transporter's bids, no offers tab
   /// (opened from the dashboard KPI cards).
   final bool myBidsOnly;
+
+  /// True when opened on top of another page (Browse Contracts), so the header has a back button.
+  final bool showBack;
   const TransporterBiddingView({
     super.key,
     this.initialTab = 0,
     this.initialStatus,
     this.myBidsOnly = false,
+    this.showBack = false,
   });
 
   @override
@@ -97,9 +101,32 @@ class TransporterBiddingView extends StatelessWidget {
             onPressed: controller.fetchMyBids,
           ),
         ),
-        body: PageAutoRefresh(
-          onRefresh: () => controller.fetchMyBids(silent: true),
-          child: _MyDealsTab(controller),
+        body: Column(
+          children: [
+            // Web "My Contract Bids": Browse Contracts opens the shipment offers.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Get.to(() => const TransporterBiddingView(showBack: true), preventDuplicates: false),
+                  icon: const Icon(Icons.search_rounded, size: 18),
+                  label: const Text('Browse Contracts'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFE65100),
+                    side: const BorderSide(color: Color(0xFFFFB300), width: 1.2),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: PageAutoRefresh(
+                onRefresh: () => controller.fetchMyBids(silent: true),
+                child: _MyDealsTab(controller),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -111,7 +138,7 @@ class TransporterBiddingView extends StatelessWidget {
         appBar: HeroHeader(
           title: "Shipments",
           subtitle: "Active shipment offers & live freight bids",
-          leading: const AppBarLeading(showBack: false),
+          leading: AppBarLeading(showBack: showBack),
           trailing: IconButton(
             tooltip: "Refresh",
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
@@ -907,6 +934,22 @@ class _MyDealsTab extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
+        // The web page's search (contract ID or location), above the status filter.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: TextFormField(
+            key: const ValueKey('my-bids-search'),
+            initialValue: controller.bidSearch.value,
+            onChanged: (v) => controller.bidSearch.value = v,
+            decoration: InputDecoration(
+              hintText: "Search contract ID or location...",
+              prefixIcon: const Icon(IconlyLight.search, color: _gold),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              filled: true,
+              fillColor: theme.cardColor,
+            ),
+          ),
+        ),
         SizedBox(
           height: 48,
           child: Obx(
@@ -966,7 +1009,7 @@ class _MyDealsTab extends StatelessWidget {
                         const SizedBox(height: 12),
                         Center(
                           child: Text(
-                            "No bids yet",
+                            controller.bidSearch.value.trim().isEmpty ? "No bids yet" : "No bids found",
                             style: GoogleFonts.poppins(
                               color: Colors.grey.shade600,
                             ),
@@ -1168,7 +1211,7 @@ class _MyDealsTab extends StatelessWidget {
                           size: 16,
                         ),
                         label: Text(
-                          hasAssignment ? "CHANGE FLEET" : "ASSIGN FLEET",
+                          hasAssignment ? "CHANGE DRIVER" : "ASSIGN DRIVER",
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -1281,8 +1324,20 @@ class _MyDealsTab extends StatelessWidget {
       _showNoFleetDialog(noVehicle: freeVehicles.isEmpty, noDriver: freeDrivers.isEmpty);
       return;
     }
-    int? vehicleId = bid.assignedVehicleId;
+    // As on the web: a driver who already has a vehicle brings it, and it cannot be changed here.
+    int? linkedVehicleOf(int? driver) {
+      final linked = controller.drivers.firstWhereOrNull((d) => d.id == driver)?.linkedVehicleId;
+      return linked != null && freeVehicles.any((v) => v.id == linked) ? linked : null;
+    }
+
     int? driverId = bid.assignedDriverId;
+    int? vehicleId = linkedVehicleOf(driverId) ?? bid.assignedVehicleId;
+    void pickDriver(int? driver) {
+      final wasAutomatic = linkedVehicleOf(driverId) != null;
+      driverId = driver;
+      vehicleId = linkedVehicleOf(driver) ?? (wasAutomatic ? null : vehicleId);
+    }
+
     final phoneSearch = TextEditingController();
     String searchMessage = '';
     Get.dialog(
@@ -1314,14 +1369,15 @@ class _MyDealsTab extends StatelessWidget {
                         searchMessage = "Enter at least 4 digits.";
                         return;
                       }
-                      final matches = FleetOption.matchByPhone(controller.drivers, phoneSearch.text);
+                      // Only a driver who can be picked in the list below.
+                      final matches = FleetOption.matchByPhone(freeDrivers, phoneSearch.text);
                       if (matches.isEmpty) {
-                        searchMessage = "No active driver found with this phone number.";
+                        searchMessage = FleetOption.matchByPhone(controller.drivers, phoneSearch.text).isEmpty
+                            ? "No active driver found with this phone number."
+                            : "This driver is busy on another contract.";
                         return;
                       }
-                      driverId = matches.first.id;
-                      final linked = matches.first.linkedVehicleId;
-                      if (linked != null && freeVehicles.any((v) => v.id == linked)) vehicleId = linked;
+                      pickDriver(matches.first.id);
                       searchMessage = matches.length > 1
                           ? "${matches.length} drivers match; the first is selected."
                           : "Driver found and selected.";
@@ -1356,32 +1412,10 @@ class _MyDealsTab extends StatelessWidget {
                   ),
                 );
               }),
-              // Only vehicles free for a new contract (one vehicle serves one contract at a time).
-              DropdownButtonFormField<int>(
-                key: ValueKey('vehicle-$vehicleId'),
-                initialValue: freeVehicles.any((v) => v.id == vehicleId) ? vehicleId : null,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: "Vehicle (available)",
-                  border: OutlineInputBorder(),
-                ),
-                items: freeVehicles
-                    .map(
-                      (v) => DropdownMenuItem(
-                        value: v.id,
-                        child: _fleetRow(v.label, v.id == bid.assignedVehicleId ? 'Assigned here' : v.status),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) => setState(() => vehicleId = v),
-              ),
-              _busyNote(controller.vehicles.where((v) => !v.available && v.id != bid.assignedVehicleId), 'vehicle'),
-              const SizedBox(height: 12),
+              // Driver first (name and phone); their vehicle follows.
               DropdownButtonFormField<int>(
                 key: ValueKey('driver-$driverId'),
-                initialValue: controller.drivers.any((d) => d.id == driverId)
-                    ? driverId
-                    : null,
+                initialValue: freeDrivers.any((d) => d.id == driverId) ? driverId : null,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: "Driver",
@@ -1396,17 +1430,40 @@ class _MyDealsTab extends StatelessWidget {
                       ),
                     )
                     .toList(),
-                onChanged: (d) => setState(() {
-                  driverId = d;
-                  // Pre-select the driver's own vehicle, like the web form.
-                  final linked = controller.drivers
-                      .firstWhereOrNull((x) => x.id == d)
-                      ?.linkedVehicleId;
-                  if (linked != null && freeVehicles.any((v) => v.id == linked)) {
-                    vehicleId = linked;
-                  }
-                }),
+                onChanged: (d) => setState(() => pickDriver(d)),
               ),
+              const SizedBox(height: 12),
+              if (linkedVehicleOf(driverId) != null)
+                InputDecorator(
+                  key: const ValueKey('vehicle-from-driver'),
+                  decoration: const InputDecoration(
+                    labelText: "Vehicle (from the driver)",
+                    border: OutlineInputBorder(),
+                    filled: true,
+                  ),
+                  child: Text(freeVehicles.firstWhere((v) => v.id == vehicleId).label),
+                )
+              else
+                // Only vehicles free for a new contract (one vehicle serves one contract at a time).
+                DropdownButtonFormField<int>(
+                  key: ValueKey('vehicle-$vehicleId'),
+                  initialValue: freeVehicles.any((v) => v.id == vehicleId) ? vehicleId : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: "Vehicle (available)",
+                    border: OutlineInputBorder(),
+                  ),
+                  items: freeVehicles
+                      .map(
+                        (v) => DropdownMenuItem(
+                          value: v.id,
+                          child: _fleetRow(v.label, v.id == bid.assignedVehicleId ? 'Assigned here' : v.status),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setState(() => vehicleId = v),
+                ),
+              _busyNote(controller.vehicles.where((v) => !v.available && v.id != bid.assignedVehicleId), 'vehicle'),
             ],
           ),
           ),

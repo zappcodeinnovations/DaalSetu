@@ -31,6 +31,9 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
   Map<String, dynamic>? _contract;
   Map<String, dynamic>? _consignment;
   bool _loading = true;
+  /// The price is between buyer and seller: shown only once the role is known not to be a transporter
+  /// (the web transporter page shows none of it).
+  bool _showPrice = false;
 
   @override
   void initState() {
@@ -45,6 +48,7 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
   Future<void> _load() async {
     if (_contract == null && mounted) setState(() => _loading = true);
     final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+    if (mounted && _showPrice != (role != 'transporter')) setState(() => _showPrice = role != 'transporter');
     final status = (_contract?['status'] ?? '').toString().trim().toLowerCase();
     final canAccessConsignments = const {
       'seller',
@@ -165,11 +169,13 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
         children: [
           SellerUi.statusChip(_text(c['status'], 'active')),
           const Spacer(),
-          Text('Total: ', style: theme.textTheme.bodyMedium),
-          Text(
-            _money(c['trade_value']),
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: SellerUi.primary),
-          ),
+          if (_showPrice) ...[
+            Text('Total: ', style: theme.textTheme.bodyMedium),
+            Text(
+              _money(c['trade_value']),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: SellerUi.primary),
+            ),
+          ],
         ],
       ),
       const SizedBox(height: 10),
@@ -191,18 +197,19 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
           'Delivery Period',
           _has(c['delivery_period']) ? _text(c['delivery_period']) : _text(c['delivery_date']),
         ),
-      if (_has(c['buyer_offer_amount']))
+      if (_showPrice && _has(c['buyer_offer_amount']))
         SellerUi.infoRow('Buyer Offer Amount', _money(c['buyer_offer_amount'])),
       if (_has(c['buyer_required_quantity']))
         SellerUi.infoRow(
           'Buyer Required Qty',
           '${_text(c['buyer_required_quantity'])} ${_text(c['quantity_unit'], '')}'.trim(),
         ),
-      SellerUi.infoRow(
-        'Deal Amount',
-        _money(c['deal_amount'], unit: c['amount_unit']),
-        valueColor: SellerUi.primary,
-      ),
+      if (_showPrice)
+        SellerUi.infoRow(
+          'Deal Amount',
+          _money(c['deal_amount'], unit: c['amount_unit']),
+          valueColor: SellerUi.primary,
+        ),
     ]);
   }
 

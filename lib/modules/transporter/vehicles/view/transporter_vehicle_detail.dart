@@ -10,6 +10,7 @@ import './transporter_vehicle_form.dart';
 import './transporter_vehicles_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import '../../../../utils/app_snackbar.dart';
+import '../../../../utils/app_date.dart';
 
 class TransporterVehicleDetail extends StatelessWidget {
   final VehicleModel vehicle;
@@ -131,8 +132,8 @@ class TransporterVehicleDetail extends StatelessWidget {
                   ),
                   _buildSectionHeader("Basic Information"),
                   _buildDetailRow("Brand", TransporterVehiclesView.brandText(vehicle)),
-                  _buildDetailRow("Model", vehicle.modelName?.isNotEmpty == true ? vehicle.modelName! : "N/A"),
-                  _buildDetailRow("Manufacturing Year", vehicle.manufacturingYear?.toString() ?? "N/A"),
+                  _buildDetailRow("Model", vehicle.modelName?.isNotEmpty == true ? vehicle.modelName! : "-"),
+                  _buildDetailRow("Manufacturing Year", vehicle.manufacturingYear?.toString() ?? "-"),
                   _buildDetailRow("Fuel Type", vehicle.fuelType.toUpperCase()),
                   
                   const SizedBox(height: 16),
@@ -140,11 +141,11 @@ class TransporterVehicleDetail extends StatelessWidget {
                   _buildDetailRow("Load Capacity", "${vehicle.loadCapacityTons} Tons"),
                   _buildDetailRow("Body Type",
                       vehicle.bodyType == 'other' && (vehicle.bodyTypeOther ?? '').isNotEmpty ? vehicle.bodyTypeOther! : vehicle.bodyTypeDisplay),
-                  _buildDetailRow("Number of Axles", vehicle.numberOfAxles?.toString() ?? "N/A"),
+                  _buildDetailRow("Number of Axles", vehicle.numberOfAxles?.toString() ?? "-"),
                   _buildDetailRow("Dimensions (L×W×H)",
                       [vehicle.lengthFt, vehicle.widthFt, vehicle.heightFt].any((d) => (d ?? '').isNotEmpty)
                           ? "${vehicle.lengthFt ?? '-'} × ${vehicle.widthFt ?? '-'} × ${vehicle.heightFt ?? '-'} ft"
-                          : "N/A"),
+                          : "-"),
                 ],
               ),
             ),
@@ -171,11 +172,11 @@ class TransporterVehicleDetail extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildSectionHeader("Documentation"),
-                  _buildDetailRow("RC Number", vehicle.rcNumber?.isNotEmpty == true ? vehicle.rcNumber! : "N/A"),
-                  _buildDetailRow("Insurance No.", vehicle.insuranceNumber?.isNotEmpty == true ? vehicle.insuranceNumber! : "N/A"),
-                  _buildDetailRow("Insurance Expiry", vehicle.insuranceExpiryDate ?? "N/A"),
-                  _buildDetailRow("Permit Type", vehicle.permitType == 'other' && (vehicle.permitTypeOther ?? '').isNotEmpty ? vehicle.permitTypeOther! : (vehicle.permitTypeDisplay?.isNotEmpty == true ? vehicle.permitTypeDisplay! : "N/A")),
-                  _buildDetailRow("Permit Expiry", vehicle.permitExpiryDate ?? "N/A"),
+                  _buildDetailRow("RC Number", vehicle.rcNumber?.isNotEmpty == true ? vehicle.rcNumber! : "-"),
+                  _buildDetailRow("Insurance No.", vehicle.insuranceNumber?.isNotEmpty == true ? vehicle.insuranceNumber! : "-"),
+                  _buildDetailRow("Insurance Expiry", AppDate.date(vehicle.insuranceExpiryDate, empty: '-')),
+                  _buildDetailRow("Permit Type", vehicle.permitType == 'other' && (vehicle.permitTypeOther ?? '').isNotEmpty ? vehicle.permitTypeOther! : (vehicle.permitTypeDisplay?.isNotEmpty == true ? vehicle.permitTypeDisplay! : "-")),
+                  _buildDetailRow("Permit Expiry", AppDate.date(vehicle.permitExpiryDate, empty: '-')),
                   if (vehicle.rcUploadUrl != null) ...[
                     const SizedBox(height: 8),
                     Align(

@@ -16,6 +16,7 @@ class TransporterBiddingController extends GetxController with RealtimeRefresh {
   var drivers = <FleetOption>[].obs;
   var offerSearch = ''.obs;
   var bidStatus = 'all'.obs;
+  var bidSearch = ''.obs;
   var offersError = ''.obs;
 
   @override
@@ -25,6 +26,7 @@ class TransporterBiddingController extends GetxController with RealtimeRefresh {
     refreshOnRealtime({RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => Future.wait([fetchOffers(silent: true), fetchMyBids(silent: true)]));
     fetchAllData();
     debounce(offerSearch, (_) => fetchOffers(), time: const Duration(milliseconds: 400));
+    debounce(bidSearch, (_) => fetchMyBids(), time: const Duration(milliseconds: 400));
   }
 
   Future<void> fetchAllData() => Future.wait([fetchOffers(), fetchMyBids()]);
@@ -63,7 +65,10 @@ class TransporterBiddingController extends GetxController with RealtimeRefresh {
     try {
       if (!silent) isLoadingBids(true);
       final response = await ApiClient.get(
-        endpoint: _query('mine', {'status': bidStatus.value == 'all' ? '' : bidStatus.value}),
+        endpoint: _query('mine', {
+          'status': bidStatus.value == 'all' ? '' : bidStatus.value,
+          'search': bidSearch.value.trim(),
+        }),
         requireAuth: true,
       );
       final data = response is Map ? response : const {};
