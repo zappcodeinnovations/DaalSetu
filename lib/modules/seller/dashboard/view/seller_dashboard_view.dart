@@ -10,6 +10,7 @@ import 'package:iconly/iconly.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../controller/seller_dashboard_controller.dart';
 import '../model/seller_dashboard_model.dart';
+import 'seller_analytics_cards.dart';
 import '../../../../theme/glass_widgets.dart';
 import '../../products/view/seller_product_view.dart';
 import '../../contracts/view/seller_contracts_view.dart';
@@ -425,6 +426,8 @@ class SellerDashboardView extends StatelessWidget {
         titleLower.contains('shipment')) {
       return Icons.local_shipping_outlined;
     }
+    if (titleLower.contains('conversion')) return Icons.percent_rounded;
+    if (titleLower.contains('top brand')) return Icons.star_outline_rounded;
     return IconlyLight.chart;
   }
 
@@ -846,6 +849,14 @@ class SellerDashboardView extends StatelessWidget {
                     trailing: Text('${chartValueLabel(item.volume)} Qtl'),
                   ),
                 ),
+              const Divider(height: 28),
+              if (charts.trend.isNotEmpty) ...[
+                SellerTrendCard(trend: charts.trend),
+                const SizedBox(height: 12),
+              ],
+              SellerBarListCard.brands(charts.brandPerformance),
+              const SizedBox(height: 12),
+              SellerBarListCard.transport(charts.transportStatus),
             ],
           ),
         ),
@@ -855,9 +866,14 @@ class SellerDashboardView extends StatelessWidget {
   }
 
   Widget _buildAnalyticsGrid(BuildContext context, SellerCharts charts) {
+    // The web dashboard's cards, in its order.
     return Column(
       children: [
-        _buildPipelineCard(context, charts.dealPipeline),
+        if (charts.trend.isNotEmpty) ...[
+          SellerTrendCard(trend: charts.trend),
+          const SizedBox(height: 12),
+        ],
+        SellerBarListCard.brands(charts.brandPerformance),
         const SizedBox(height: 12),
         _buildDonutCard(
           context,
@@ -865,6 +881,10 @@ class SellerDashboardView extends StatelessWidget {
           "Overall",
           charts.commodityMix,
         ),
+        const SizedBox(height: 12),
+        _buildPipelineCard(context, charts.dealPipeline),
+        const SizedBox(height: 12),
+        SellerBarListCard.transport(charts.transportStatus),
       ],
     );
   }

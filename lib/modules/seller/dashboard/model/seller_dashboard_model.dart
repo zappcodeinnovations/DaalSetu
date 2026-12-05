@@ -111,7 +111,18 @@ class SellerCharts {
   final List<CommodityMix> commodityMix;
   final Map<String, dynamic> dealPipeline;
 
-  SellerCharts({required this.commodityMix, required this.dealPipeline});
+  /// The web dashboard's other charts (empty from a server that does not send them).
+  final List<SellerBrandGtv> brandPerformance;
+  final Map<String, int> transportStatus;
+  final Map<String, SellerTrendRange> trend;
+
+  SellerCharts({
+    required this.commodityMix,
+    required this.dealPipeline,
+    this.brandPerformance = const [],
+    this.transportStatus = const {},
+    this.trend = const {},
+  });
 
   factory SellerCharts.fromJson(Map<String, dynamic> json) {
     return SellerCharts(
@@ -121,8 +132,42 @@ class SellerCharts {
               .toList() ??
           [],
       dealPipeline: _dashboardMap(json['deal_pipeline']),
+      brandPerformance: [
+        for (final row in json['brand_performance'] as List? ?? const [])
+          SellerBrandGtv(
+            _dashboardMap(row)['product__brand__brand_name']?.toString() ?? 'Unknown',
+            _dashboardDouble(_dashboardMap(row)['gtv']),
+          ),
+      ],
+      transportStatus: {
+        for (final e in _dashboardMap(json['transport_status']).entries) e.key: _dashboardInt(e.value),
+      },
+      trend: {
+        for (final e in _dashboardMap(json['trend']).entries)
+          e.key: SellerTrendRange.fromJson(_dashboardMap(e.value)),
+      },
     );
   }
+}
+
+class SellerBrandGtv {
+  final String name;
+  final double gtv;
+  SellerBrandGtv(this.name, this.gtv);
+}
+
+class SellerTrendRange {
+  final List<String> labels;
+  final List<double> earningsLakhs;
+  final List<double> deals;
+
+  SellerTrendRange({required this.labels, required this.earningsLakhs, required this.deals});
+
+  factory SellerTrendRange.fromJson(Map<String, dynamic> json) => SellerTrendRange(
+        labels: [for (final v in json['labels'] as List? ?? const []) v.toString()],
+        earningsLakhs: [for (final v in json['earningsLakhs'] as List? ?? const []) _dashboardDouble(v)],
+        deals: [for (final v in json['deals'] as List? ?? const []) _dashboardDouble(v)],
+      );
 }
 
 class CommodityMix {
