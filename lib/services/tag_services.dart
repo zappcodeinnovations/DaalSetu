@@ -38,11 +38,14 @@ class TagService {
           break;
         }
       }
-      return rows
+      final tags = rows
           .whereType<Map>()
           .where((e) => '${e['tag_type'] ?? 'user'}' == 'user')
           .map((e) => Tag.fromJson(Map<String, dynamic>.from(e)))
           .toList();
+      // The list comes newest first (Tag Master); the picker reads better by name.
+      tags.sort((a, b) => a.tagName.toLowerCase().compareTo(b.tagName.toLowerCase()));
+      return tags;
     } catch (e) {
       debugPrint("❌ Fetch Tags Error: $e");
       rethrow;
