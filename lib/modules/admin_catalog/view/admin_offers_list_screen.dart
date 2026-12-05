@@ -1,6 +1,7 @@
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/products/model/product_model.dart';
 import 'package:daalsetu/modules/admin_catalog/controller/admin_offers_controller.dart';
@@ -47,7 +48,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
           icon: const Icon(Icons.menu_rounded, color: Colors.white),
           onPressed: () => AppShell.openDrawer(activeKey: 'offers'),
         ),
-        title: 'Admin Offers',
+        title: 'Seller Products',
         subtitle: 'Live commodity trading offers & deal approvals',
         trailing: IconButton(
           icon: const Icon(Icons.refresh, color: Colors.white),
@@ -61,16 +62,27 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         }
         if (controller.hasError.value) {
           return Center(
-            child: Text(
-              "Error: ${controller.errorMessage.value}",
-              style: const TextStyle(color: Colors.redAccent),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    controller.errorMessage.value.isEmpty ? 'Seller products could not be loaded.' : controller.errorMessage.value,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppTheme.errorRed, fontSize: 14),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(onPressed: controller.fetchOffers, child: const Text('Try again')),
+                ],
+              ),
             ),
           );
         }
         if (controller.offers.isEmpty) {
           return Center(
             child: Text(
-              "No offers found",
+              "No seller products yet",
               style: TextStyle(color: textSecondary),
             ),
           );
@@ -81,9 +93,9 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
           color: Colors.white,
           backgroundColor: cardColor,
           child: ListView.separated(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
             itemCount: controller.offers.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            separatorBuilder: (context, index) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
               final offer = controller.offers[index];
               return _buildOfferCard(offer);
@@ -95,7 +107,12 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
   }
 
   Widget _buildOfferCard(ProductModel offer) {
-    final cardRadius = BorderRadius.circular(18);
+    final cardRadius = BorderRadius.circular(16);
+    final lineColor = isDark ? AppTheme.borderColor : const Color(0xFFFFE0B2);
+    final kind = [
+      if ((offer.category?.name ?? '').trim().isNotEmpty) offer.category!.name.trim(),
+      if ((offer.brand?.name ?? '').trim().isNotEmpty) offer.brand!.name.trim(),
+    ].join(', ');
 
     return Material(
       color: isDark ? AppTheme.cardColor : Colors.white,
@@ -108,298 +125,318 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: cardRadius,
-            border: Border.all(
-              color: isDark ? AppTheme.borderColor : const Color(0xFFFFE0B2),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: lineColor, width: 1.2),
           ),
-          padding: const EdgeInsets.all(16),
           child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header: Title, Subtitle, Image
-          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
+              // The offer: photo, name, category and brand, and where it stands.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      offer.title,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: textPrimary,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${offer.category?.name ?? ''} • ${offer.brand?.name ?? ''}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: textSecondary,
+                    _buildOfferThumb(offer),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            offer.title,
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: textPrimary,
+                              height: 1.25,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (kind.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              kind,
+                              style: TextStyle(fontSize: 12.5, color: textSecondary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          // An expired deal reads "Expired", not its last stock status.
+                          _buildStatusBadge(offer.isExpired ? 'expired' : offer.stockStatus),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              if (offer.images.isNotEmpty)
-                GestureDetector(
-                  key: Key('admin_offer_media_${offer.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  // Tap = open the photo / video right away (both: split screen).
-                  onTap: () => openOfferMedia(
-                    imageUrls: offer.images.map((i) => i.imageUrl).toList(),
-                    videoUrls: offer.videos.map((v) => v.videoUrl).toList(),
-                    title: offer.title,
-                  ),
-                  child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: AuthenticatedNetworkImage(
-                    url: offer.images.first.imageUrl,
-                    width: 70,
-                    height: 70,
-                    fit: BoxFit.cover,
-                    fallback: Container(
-                      width: 70,
-                      height: 70,
-                      color: isDark ? Colors.black26 : Colors.grey.shade200,
-                      child: Icon(Icons.broken_image, color: textMuted),
-                    ),
-                  ),
-                ),
-                )
-              else
-                Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.black26 : Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(Icons.image_outlined, color: textMuted),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
 
-          // Attributes
-          _buildAttributeRow(Icons.person, 'Seller', offer.seller?.displayName ?? '-'),
-          const SizedBox(height: 8),
-          // Without a real location the backend stores the date range here; the
-          // Date row already shows it, so skip this row instead of repeating it.
-          if (!_isDateRangeText(offer.loadingLocation)) ...[
-            _buildAttributeRow(Icons.location_on, 'Loading', offer.loadingLocation.isNotEmpty ? offer.loadingLocation : '-'),
-            const SizedBox(height: 8),
-          ],
-          _buildDateRow(offer),
-          const SizedBox(height: 16),
-
-          // 3 Info Boxes
-          Row(
-            children: [
-              Expanded(
-                child: _buildPastelBox(
-                  icon: Icons.currency_rupee,
-                  label: 'Rate',
-                  value: '₹${offer.amount}',
-                  unit: '/${offer.amountUnit.toUpperCase()}',
-                  bgColor: AppTheme.successGreen.withValues(alpha: 0.15),
-                  fgColor: AppTheme.successGreen,
+              // The deal in numbers: rate, bags and quantity left.
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: isDark ? AppTheme.bgSecondary : const Color(0xFFFFF8EC),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildPastelBox(
-                  icon: Icons.shopping_bag_outlined,
-                  label: 'Bags',
-                  value: offer.originalBagCount?.toString() ?? '-',
-                  unit: '',
-                  bgColor: AppTheme.secondaryOrange.withValues(alpha: 0.15),
-                  fgColor: AppTheme.secondaryOrange,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildPastelBox(
-                  icon: Icons.hourglass_empty,
-                  label: 'Quantity',
-                  value: offer.availableQuantity.toString(),
-                  unit: 'QTL',
-                  bgColor: AppTheme.primaryGold.withValues(alpha: 0.15),
-                  fgColor: AppTheme.primaryGold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Status & Visibility
-          Row(
-            children: [
-              // An expired deal reads "Expired", not its last stock status.
-              _buildStatusBadge(offer.isExpired ? 'expired' : offer.stockStatus),
-              const Spacer(),
-              Text('Visible', style: TextStyle(color: textSecondary, fontSize: 13)),
-              const SizedBox(width: 4),
-              SizedBox(
-                height: 24,
-                width: 40,
-                child: FittedBox(
-                  fit: BoxFit.fill,
-                  child: Switch(
-                    value: offer.isActive,
-                    onChanged: (val) => controller.toggleVisibility(offer.id, offer.isActive),
-                    activeThumbColor: Colors.white,
-                    activeTrackColor: AppTheme.successGreen,
-                    inactiveThumbColor: Colors.white,
-                    inactiveTrackColor: isDark ? AppTheme.borderColor : Colors.grey.shade400,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              InkWell(
-                onTap: () => _showInterestsDialog(offer.id, offer.title),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: borderColor),
-                  ),
+                child: IntrinsicHeight(
                   child: Row(
                     children: [
-                      const Icon(Icons.favorite, color: Colors.redAccent, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${offer.interestCount}',
-                        style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
-                      ),
+                      _buildFigure('Rate', '₹${offer.amount}', '/${offer.amountUnit.toUpperCase()}', AppTheme.successGreen),
+                      VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
+                      _buildFigure('Bags', offer.originalBagCount?.toString() ?? '-', '', textPrimary),
+                      VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
+                      _buildFigure('Quantity', offer.availableQuantity.toString(), 'QTL', AppTheme.accentDeepSaffron),
                     ],
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
 
-          // Manage Stock Section
-          _ManageStockRow(
-            offerId: offer.id,
-            initialPackingKg: (double.tryParse(offer.packingWeightKg) ?? 0) > 0
-                ? (double.tryParse(offer.packingWeightKg) ?? 0)
-                : ((offer.originalBagCount != null &&
-                        offer.originalBagCount! > 0 &&
-                        (double.tryParse(offer.availableQuantity) ?? 0) > 0)
-                    ? ((double.tryParse(offer.availableQuantity) ?? 0) * 100) /
-                        offer.originalBagCount!
-                    : 50.0),
-            onSave: (action, qty, bags, packingKg) {
-              controller.manageStock(
-                offer.id,
-                action: action,
-                quantity: qty,
-                bags: bags,
-                packingKg: packingKg,
-              );
-            },
-          ),
-
-          const SizedBox(height: 16),
-
-          // Bottom Action Buttons (Responsive 2-Tier Layout)
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () => _showInterestsDialog(offer.id, offer.title),
-              icon: const Icon(Icons.handshake, size: 18),
-              label: Text(
-                'Manage Bids (${offer.interestCount})',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                child: Column(
+                  children: [
+                    _buildAttributeRow(Icons.storefront_outlined, 'Seller', offer.seller?.displayName ?? '-'),
+                    // Without a real location the backend stores the date range here; the
+                    // Date row already shows it, so skip this row instead of repeating it.
+                    if (!_isDateRangeText(offer.loadingLocation))
+                      _buildAttributeRow(
+                        Icons.location_on_outlined,
+                        'Loading',
+                        offer.loadingLocation.isNotEmpty ? offer.loadingLocation : '-',
+                      ),
+                    _buildDateRow(offer),
+                  ],
+                ),
               ),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryGold,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+
+              // Visible to buyers, and the buyers' interests.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+                child: Row(
+                  children: [
+                    Text('Visible', style: TextStyle(color: textSecondary, fontSize: 13)),
+                    const SizedBox(width: 6),
+                    SizedBox(
+                      height: 24,
+                      width: 40,
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: Switch(
+                          value: offer.isActive,
+                          onChanged: (val) => controller.toggleVisibility(offer.id, offer.isActive),
+                          activeThumbColor: Colors.white,
+                          activeTrackColor: AppTheme.successGreen,
+                          inactiveThumbColor: Colors.white,
+                          inactiveTrackColor: isDark ? AppTheme.borderColor : Colors.grey.shade400,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    InkWell(
+                      onTap: () => _showInterestsDialog(offer.id, offer.title),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: lineColor),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.favorite, color: Colors.redAccent, size: 15),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${offer.interestCount} interest${offer.interestCount == 1 ? '' : 's'}',
+                              style: TextStyle(color: textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _buildOutlinedButton(
-                  icon: Icons.edit_outlined,
-                  label: 'Edit',
-                  color: AppTheme.primaryGold,
-                  onPressed: () async {
-                    final saved = await Get.to(() => EditProductScreen(product: offer));
-                    if (saved == true) controller.fetchOffers();
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: _ManageStockRow(
+                  offerId: offer.id,
+                  initialPackingKg: (double.tryParse(offer.packingWeightKg) ?? 0) > 0
+                      ? (double.tryParse(offer.packingWeightKg) ?? 0)
+                      : ((offer.originalBagCount != null &&
+                              offer.originalBagCount! > 0 &&
+                              (double.tryParse(offer.availableQuantity) ?? 0) > 0)
+                          ? ((double.tryParse(offer.availableQuantity) ?? 0) * 100) / offer.originalBagCount!
+                          : 50.0),
+                  onSave: (action, qty, bags, packingKg) {
+                    controller.manageStock(
+                      offer.id,
+                      action: action,
+                      quantity: qty,
+                      bags: bags,
+                      packingKg: packingKg,
+                    );
                   },
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildOutlinedButton(
-                  icon: Icons.history,
-                  label: 'History',
-                  color: AppTheme.secondaryOrange,
-                  onPressed: () => _showStockHistoryDialog(offer),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildOutlinedButton(
-                  icon: Icons.delete_outline,
-                  label: 'Delete',
-                  color: AppTheme.errorRed,
-                  onPressed: () => _confirmDelete(offer.id, offer.title),
+
+              // Actions: the bids first, then edit, stock history and delete.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => _showInterestsDialog(offer.id, offer.title),
+                        icon: const Icon(Icons.handshake_outlined, size: 18),
+                        label: Text(
+                          'Manage Bids (${offer.interestCount})',
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.secondaryOrange,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 46),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildOutlinedButton(
+                            icon: Icons.edit_outlined,
+                            label: 'Edit',
+                            color: isDark ? AppTheme.primaryGold : const Color(0xFFB37E00),
+                            onPressed: () async {
+                              final saved = await Get.to(() => EditProductScreen(product: offer));
+                              if (saved == true) controller.fetchOffers();
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildOutlinedButton(
+                            icon: Icons.history,
+                            label: 'History',
+                            color: AppTheme.secondaryOrange,
+                            onPressed: () => _showStockHistoryDialog(offer),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildOutlinedButton(
+                            icon: Icons.delete_outline,
+                            label: 'Delete',
+                            color: AppTheme.errorRed,
+                            onPressed: () => _confirmDelete(offer.id, offer.title),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
-    ),
-  ),
-);
+    );
+  }
+
+  Widget _buildOfferThumb(ProductModel offer) {
+    final placeholder = Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.black26 : const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(offer.images.isEmpty ? Icons.image_outlined : Icons.broken_image, color: textMuted),
+    );
+    if (offer.images.isEmpty) return placeholder;
+    return GestureDetector(
+      key: Key('admin_offer_media_${offer.id}'),
+      behavior: HitTestBehavior.opaque,
+      // Tap = open the photo / video right away (both: split screen).
+      onTap: () => openOfferMedia(
+        imageUrls: offer.images.map((i) => i.imageUrl).toList(),
+        videoUrls: offer.videos.map((v) => v.videoUrl).toList(),
+        title: offer.title,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: AuthenticatedNetworkImage(
+          url: offer.images.first.imageUrl,
+          width: 72,
+          height: 72,
+          fit: BoxFit.cover,
+          fallback: placeholder,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFigure(String label, String value, String unit, Color color) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        child: Column(
+          children: [
+            Text(label, style: TextStyle(color: textSecondary, fontSize: 11.5)),
+            const SizedBox(height: 3),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: value,
+                      style: GoogleFonts.poppins(
+                        color: color,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    if (unit.isNotEmpty)
+                      TextSpan(
+                        text: ' $unit',
+                        style: TextStyle(color: textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildAttributeRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: textSecondary),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 70,
-          child: Text(
-            label,
-            style: TextStyle(color: textSecondary, fontSize: 13),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: textSecondary),
+          const SizedBox(width: 8),
+          SizedBox(width: 64, child: Text(label, style: TextStyle(color: textSecondary, fontSize: 13))),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        Text(': ', style: TextStyle(color: textSecondary)),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w500),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -426,67 +463,12 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
     return _buildAttributeRow(Icons.calendar_today_outlined, 'Date', dateStr);
   }
 
-  Widget _buildPastelBox({
-    required IconData icon,
-    required String label,
-    required String value,
-    required String unit,
-    required Color bgColor,
-    required Color fgColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: isDark ? cardColor : Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 14, color: fgColor),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(color: fgColor.withValues(alpha: 0.8), fontSize: 11),
-                ),
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: fgColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (unit.isNotEmpty)
-                  Text(
-                    unit,
-                    style: TextStyle(color: fgColor.withValues(alpha: 0.8), fontSize: 10),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildStatusBadge(String status) {
     Color color = AppTheme.successGreen;
     if (status.toLowerCase() == 'expired') {
       color = Colors.deepOrange;
     } else if (status.toLowerCase().contains('out_of_stock')) {
-      color = Colors.grey;
+      color = isDark ? Colors.grey.shade400 : Colors.grey.shade700;
     } else if (status.toLowerCase().contains('active') || status.toLowerCase().contains('available')) {
       color = AppTheme.successGreen; // Bright green
     } else {
@@ -494,9 +476,9 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color,
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -504,7 +486,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
             .split('_')
             .map((w) => w.isEmpty || w.toLowerCase() == 'of' ? w.toLowerCase() : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
             .join(' '),
-        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+        style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -520,8 +502,9 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
         side: BorderSide(color: color.withValues(alpha: 0.5)),
+        minimumSize: const Size(0, 44),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

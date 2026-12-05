@@ -3,6 +3,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:iconly/iconly.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controller/kyc_user_controller.dart';
@@ -70,9 +71,10 @@ class KycUsersScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          _buildSummaryCards(),
+          const SizedBox(height: 12),
           _buildSearchAndFilter(context),
-          _buildTabs(),
+          _buildStatusRail(),
+          const SizedBox(height: 4),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
@@ -93,134 +95,6 @@ class KycUsersScreen extends StatelessWidget {
                 },
               );
             }),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryCards() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Obx(() => Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _buildSummaryCard(
-                  "Pending",
-                  controller.pendingCount.toString(),
-                  "Needs Review",
-                  colorPending,
-                  Icons.access_time_filled,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildSummaryCard(
-                  "Approved",
-                  controller.approvedCount.toString(),
-                  "Verified Users",
-                  colorApproved,
-                  Icons.verified_user,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildSummaryCard(
-                  "Rejected",
-                  controller.rejectedCount.toString(),
-                  "Need Attention",
-                  colorRejected,
-                  Icons.cancel,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildSummaryCard(
-                  "Resubmission",
-                  controller.resubmissionCount.toString(),
-                  "Corrections Asked",
-                  colorResubmission,
-                  Icons.assignment_return_rounded,
-                ),
-              ),
-            ],
-          ),
-        ],
-      )),
-    );
-  }
-
-  Widget _buildSummaryCard(String title, String count, String subtitle, Color color, IconData icon) {
-    final theme = Theme.of(Get.context!);
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    count,
-                    style: TextStyle(
-                      color: textDark,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 1,
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: textLight, fontSize: 10),
-                    maxLines: 1,
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),
@@ -370,8 +244,8 @@ class KycUsersScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'USER ROLE',
-                style: TextStyle(color: textLight, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                'User role',
+                style: TextStyle(color: textLight, fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -386,8 +260,8 @@ class KycUsersScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                'KYC STATUS',
-                style: TextStyle(color: textLight, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                'KYC status',
+                style: TextStyle(color: textLight, fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -467,186 +341,180 @@ class KycUsersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTabs() {
-    final theme = Theme.of(Get.context!);
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-          width: 1.2,
+  /// One status rail instead of summary cards plus tabs: each status with its count; tap to filter.
+  Widget _buildStatusRail() {
+    return Obx(() {
+      final items = <(String, String, int?, Color)>[
+        ('All', 'all', controller.totalCount, colorTotal),
+        ('Pending', 'pending', controller.pendingCount, colorPending),
+        ('Approved', 'approved', controller.approvedCount, colorApproved),
+        ('Rejected', 'rejected', controller.rejectedCount, colorRejected),
+        ('Resubmission', 'resubmission_required', controller.resubmissionCount, colorResubmission),
+        ('Incomplete', 'incomplete', controller.incompleteCount, colorIncomplete),
+      ];
+      return SizedBox(
+        height: 64,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          itemCount: items.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, index) {
+            final (label, value, count, color) = items[index];
+            final selected = controller.selectedFilter.value == value;
+            return Semantics(
+              button: true,
+              selected: selected,
+              child: InkWell(
+                key: Key('kyc-status-$value'),
+                onTap: () => controller.changeFilter(value),
+                borderRadius: BorderRadius.circular(12),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: selected ? color : cardColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: selected ? color : color.withValues(alpha: 0.35), width: 1.2),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${count ?? 0}',
+                        style: GoogleFonts.poppins(
+                          color: selected ? Colors.white : color,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: selected ? Colors.white : textDark,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
         ),
-      ),
-      child: Obx(() => Row(
-        children: [
-          _buildTabItem("All", "all", null, colorTotal),
-          _buildTabItem("Pending", "pending", controller.pendingCount.toString(), colorPending),
-          _buildTabItem("Approved", "approved", controller.approvedCount.toString(), colorApproved),
-          _buildTabItem("Rejected", "rejected", controller.rejectedCount.toString(), colorRejected),
-          _buildTabItem("Resubmit", "resubmission_required", controller.resubmissionCount.toString(), colorResubmission),
-        ],
-      )),
-    );
-  }
-
-  Widget _buildTabItem(String title, String value, String? count, Color indicatorColor) {
-    final isSelected = controller.selectedFilter.value == value;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => controller.changeFilter(value),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: isSelected ? indicatorColor : Colors.transparent, width: 3)),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(title, style: TextStyle(color: isSelected ? indicatorColor : textLight, fontWeight: FontWeight.bold, fontSize: 13)),
-                if (count != null) ...[
-                  const SizedBox(width: 4),
-                  Text("($count)", style: TextStyle(color: textLight, fontSize: 11)),
-                ]
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+      );
+    });
   }
 
   Widget _buildUserCard(BuildContext context, KycUserModel user) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isApproved = user.kycStatus.toLowerCase() == "approved";
-    final isRejected = user.kycStatus.toLowerCase() == "rejected";
+    final status = user.kycStatus.toLowerCase();
+    final isApproved = status == "approved";
+    final isRejected = status == "rejected";
+    final isPending = status == "pending";
+    final isResubmission = status == 'resubmission_required';
 
-    final isPending = user.kycStatus.toLowerCase() == "pending";
     Color statusColor = colorPending;
     if (isApproved) statusColor = colorApproved;
     if (isRejected) statusColor = colorRejected;
-    if (user.kycStatus.toLowerCase() == 'resubmission_required') statusColor = colorResubmission;
-    if (user.kycStatus.toLowerCase() == 'incomplete') statusColor = colorIncomplete;
+    if (isResubmission) statusColor = colorResubmission;
+    if (status == 'incomplete') statusColor = colorIncomplete;
 
     Color roleColor = colorRoleBuyer;
     if (user.role.toLowerCase() == 'transporter') roleColor = colorRoleTransporter;
     if (user.role.toLowerCase() == 'seller') roleColor = colorRoleSeller;
 
-    String initials = user.name.isNotEmpty
-        ? (user.name.split(' ').length > 1
-            ? '${user.name.split(' ')[0][0]}${user.name.split(' ')[1][0]}'
-            : user.name.substring(0, user.name.length >= 2 ? 2 : 1))
-            .toUpperCase()
-        : "U";
+    final nameParts = user.name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
+    final initials = nameParts.isEmpty
+        ? 'U'
+        : (nameParts.length > 1
+                ? '${nameParts[0][0]}${nameParts[1][0]}'
+                : nameParts[0].substring(0, nameParts[0].length >= 2 ? 2 : 1))
+            .toUpperCase();
 
     String day(String? raw) {
       final parsed = DateTime.tryParse((raw ?? '').trim());
       return parsed == null ? '-' : DateFormat('dd MMM yyyy').format(parsed.toLocal());
     }
-    String filled(String? value) => (value ?? '').trim();
 
-    final submittedStr = day(user.kycSubmittedAt);
-    final registeredStr = day(user.dateJoined);
-    // What the web KYC list shows, and the details an admin checks before approving.
+    String filled(String? value) => (value ?? '').trim();
+    String titleCase(String value) => value
+        .split('_')
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+        .join(' ');
+
     final branchText = [
       if (filled(user.branchName).isNotEmpty) filled(user.branchName),
       if (filled(user.branchCode).isNotEmpty) '(${filled(user.branchCode)})',
     ].join(' ');
     final branchStatus = user.branchStatus.toLowerCase();
+    final branch = branchText.isEmpty
+        ? ''
+        : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText, ${titleCase(branchStatus)}');
     final gst = filled(user.companyGst).isNotEmpty ? filled(user.companyGst) : filled(user.gstNumber);
     final pan = user.panMasked.isNotEmpty ? user.panMasked : filled(user.panNumber);
     final location = [filled(user.city), filled(user.state), filled(user.pincode)].where((part) => part.isNotEmpty).join(', ');
     final reason = filled(user.kycRejectionReason).isNotEmpty ? filled(user.kycRejectionReason) : user.adminRemarks;
-    Widget detail(IconData icon, String label, String value) => Expanded(
+    final lineColor = isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2);
+
+    Widget fact(String label, String value) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: TextStyle(color: textLight, fontSize: 11)),
+            const SizedBox(height: 2),
+            Text(
+              value.isEmpty ? '-' : value,
+              style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w600),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        );
+    Widget factRow(Widget left, Widget right) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 14, color: textLight),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: TextStyle(color: textLight, fontSize: 10.5)),
-                    Text(
-                      value.isEmpty ? '-' : value,
-                      style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            children: [Expanded(child: left), const SizedBox(width: 16), Expanded(child: right)],
           ),
         );
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: lineColor, width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Avatar, Name/Role, Status Badge
+          // Who: initials, name, role, user ID, and the KYC status.
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar with Saffron Gradient
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFE65100), Color(0xFFF57C00)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFE65100).withValues(alpha: 0.25),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      initials,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: roleColor.withValues(alpha: 0.14),
+                  child: Text(
+                    initials,
+                    style: GoogleFonts.poppins(color: roleColor, fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Name & Role
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         user.name,
-                        style: TextStyle(color: textDark, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.poppins(color: textDark, fontSize: 15.5, fontWeight: FontWeight.w600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -656,24 +524,16 @@ class KycUsersScreen extends StatelessWidget {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: roleColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: roleColor.withValues(alpha: 0.3), width: 0.8),
-                            ),
-                            child: Text(
-                              user.role.replaceAll('_', ' ').toUpperCase(),
-                              style: TextStyle(color: roleColor, fontSize: 10, fontWeight: FontWeight.bold),
-                            ),
+                          Text(
+                            titleCase(user.role),
+                            style: TextStyle(color: roleColor, fontSize: 12, fontWeight: FontWeight.w700),
                           ),
                           if (user.username.isNotEmpty)
-                            Text('ID: ${user.username}', style: TextStyle(color: textLight, fontSize: 11)),
+                            Text('ID ${user.username}', style: TextStyle(color: textLight, fontSize: 12)),
                           if (user.accountStatus.isNotEmpty && user.accountStatus.toLowerCase() != 'active')
                             Text(
-                              user.accountStatus[0].toUpperCase() + user.accountStatus.substring(1),
-                              style: TextStyle(color: colorRejected, fontSize: 11, fontWeight: FontWeight.w600),
+                              titleCase(user.accountStatus),
+                              style: TextStyle(color: colorRejected, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                         ],
                       ),
@@ -681,204 +541,133 @@ class KycUsersScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Status Badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.35)),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isApproved ? Icons.check_circle : (isRejected ? Icons.cancel : Icons.access_time_filled),
-                        color: statusColor,
-                        size: 13,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        user.kycStatus.replaceAll('_', ' ').toUpperCase(),
-                        style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ],
+                  child: Text(
+                    titleCase(user.kycStatus.isEmpty ? 'pending' : user.kycStatus),
+                    style: TextStyle(color: statusColor, fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
             ),
           ),
-
-          // Contact & Entity Details (Full Width to avoid any squeezing/overflow)
+          Divider(height: 1, color: lineColor),
+          // What the admin checks before approving.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF17202E) : const Color(0xFFFFFDF9),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-                  width: 1,
-                ),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.email_outlined, size: 14, color: textLight),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          user.email.isNotEmpty ? user.email : "No Email Provided",
-                          style: TextStyle(color: user.email.isNotEmpty ? textDark : textLight, fontSize: 12),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(Icons.phone_outlined, size: 14, color: textLight),
-                      const SizedBox(width: 6),
-                      Text(
-                        "+91 ${user.mobile}",
-                        style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      detail(Icons.business_outlined, 'Company', filled(user.companyName)),
-                      const SizedBox(width: 10),
-                      detail(Icons.storefront_outlined, 'Branch',
-                          branchText.isEmpty ? '' : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText · ${branchStatus[0].toUpperCase()}${branchStatus.substring(1)}')),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      detail(Icons.badge_outlined, 'PAN', pan),
-                      const SizedBox(width: 10),
-                      detail(Icons.receipt_long_outlined, 'GST', gst),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(children: [detail(Icons.location_on_outlined, 'Location', location)]),
-                  if (reason.isNotEmpty && (isRejected || user.kycStatus.toLowerCase() == 'resubmission_required')) ...[
-                    const SizedBox(height: 10),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.info_outline, size: 14, color: colorRejected),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(reason, style: TextStyle(color: colorRejected, fontSize: 12)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          
-          const SizedBox(height: 12),
-          Divider(color: textLight.withValues(alpha: 0.15), height: 1),
-          
-          // Stats Row
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+            child: Column(
               children: [
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text("KYC Score", style: TextStyle(color: textLight, fontSize: 11)),
-                        const SizedBox(width: 8),
-                        Stack(
-                          alignment: Alignment.center,
+                factRow(fact('Company', filled(user.companyName)), fact('Branch', branch)),
+                factRow(fact('PAN', pan), fact('GST', gst)),
+                factRow(fact('Mobile', user.mobile.isEmpty ? '' : '+91 ${user.mobile}'), fact('Email', user.email)),
+                factRow(fact('Location', location), fact('Registered', day(user.dateJoined))),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Expanded(child: fact('KYC submitted', day(user.kycSubmittedAt))),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Row(
                           children: [
                             SizedBox(
-                              width: 28,
-                              height: 28,
-                              child: CircularProgressIndicator(
-                                value: user.kycScore / 100,
-                                color: colorApproved,
-                                backgroundColor: colorApproved.withValues(alpha: 0.2),
-                                strokeWidth: 3,
+                              width: 30,
+                              height: 30,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  CircularProgressIndicator(
+                                    value: user.kycScore / 100,
+                                    color: colorApproved,
+                                    backgroundColor: colorApproved.withValues(alpha: 0.18),
+                                    strokeWidth: 3,
+                                  ),
+                                  Text(
+                                    '${user.kycScore}',
+                                    style: TextStyle(color: textDark, fontSize: 9.5, fontWeight: FontWeight.w700),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              "${user.kycScore}%",
-                              style: TextStyle(color: textDark, fontSize: 9, fontWeight: FontWeight.bold),
-                            ),
+                            const SizedBox(width: 8),
+                            Text('KYC score', style: TextStyle(color: textLight, fontSize: 11)),
                           ],
-                        )
-                      ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (reason.isNotEmpty && (isRejected || isResubmission))
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(10),
                     ),
+                    child: Text(reason, style: TextStyle(color: statusColor, fontSize: 12.5)),
                   ),
-                ),
-                Container(width: 1, height: 26, color: textLight.withValues(alpha: 0.2)),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text("Registered", style: TextStyle(color: textLight, fontSize: 11)),
-                      const SizedBox(height: 2),
-                      Text(
-                        registeredStr,
-                        style: TextStyle(color: textDark, fontSize: 11, fontWeight: FontWeight.bold),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                Container(width: 1, height: 26, color: textLight.withValues(alpha: 0.2)),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text("Submitted", style: TextStyle(color: textLight, fontSize: 11)),
-                      const SizedBox(height: 2),
-                      Text(
-                        submittedStr,
-                        style: TextStyle(color: textDark, fontSize: 11, fontWeight: FontWeight.bold),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
-          
-          Divider(color: textLight.withValues(alpha: 0.15), height: 1),
-          
-          // Action Buttons
+          Divider(height: 1, color: lineColor),
+          // Actions: a submitted (Pending) KYC is approved, rejected (with a reason) or sent back for
+          // corrections; the server refuses the other statuses. Details, documents and history are on Review.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(child: _buildActionButton(IconlyLight.show, "Review", colorTotal, () => _openReview(user))),
-                // A submitted (Pending) KYC is approved, rejected (with a reason) or sent back for corrections;
-                // the server refuses the other statuses. Details, documents and history are on Review.
-                if (isPending) ...[
-                  const SizedBox(width: 6),
-                  Expanded(child: _buildActionButton(IconlyLight.tick_square, "Approve", colorApproved, () => _confirmApprove(user))),
-                  const SizedBox(width: 6),
-                  Expanded(child: _buildActionButton(IconlyLight.close_square, "Reject", colorRejected, () => _showRejectDialog(context, user.id))),
-                  const SizedBox(width: 6),
-                  Expanded(child: _buildActionButton(Icons.assignment_return_outlined, "Resubmit", colorResubmission, () => _openReview(user))),
-                ] else ...[
-                  const SizedBox(width: 6),
-                  Expanded(child: _buildActionButton(IconlyLight.time_circle, "History", colorRoleTransporter, () => _openReview(user))),
-                ],
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: isPending
+                ? Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              key: Key('kyc-approve-${user.id}'),
+                              onPressed: () => _confirmApprove(user),
+                              icon: const Icon(IconlyLight.tick_square, size: 18),
+                              label: const Text('Approve'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: colorApproved,
+                                minimumSize: const Size(0, 44),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _buildActionButton(
+                                IconlyLight.close_square, 'Reject', colorRejected, () => _showRejectDialog(context, user.id)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildActionButton(
+                                Icons.assignment_return_outlined, 'Resubmit', colorResubmission, () => _openReview(user)),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: _buildActionButton(IconlyLight.show, 'Review', colorTotal, () => _openReview(user))),
+                        ],
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: _buildActionButton(IconlyLight.show, 'Review', colorTotal, () => _openReview(user))),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildActionButton(
+                            IconlyLight.time_circle, 'History', colorRoleTransporter, () => _openReview(user)),
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -893,13 +682,14 @@ class KycUsersScreen extends StatelessWidget {
   Widget _buildActionButton(IconData icon, String label, Color color, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-          borderRadius: BorderRadius.circular(8),
-          color: color.withValues(alpha: 0.05),
+          border: Border.all(color: color.withValues(alpha: 0.45)),
+          borderRadius: BorderRadius.circular(12),
+          color: color.withValues(alpha: 0.06),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -907,9 +697,9 @@ class KycUsersScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: color, size: 14),
-              const SizedBox(width: 4),
-              Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+              Icon(icon, color: color, size: 16),
+              const SizedBox(width: 6),
+              Text(label, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600)),
             ],
           ),
         ),

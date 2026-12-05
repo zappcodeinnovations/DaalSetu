@@ -59,7 +59,7 @@ void main() {
 
     // Verify HeroHeader
     expect(find.byType(HeroHeader), findsOneWidget);
-    expect(find.text('Admin Offers'), findsOneWidget);
+    expect(find.text('Seller Products'), findsOneWidget);
     expect(find.text('Live commodity trading offers & deal approvals'), findsOneWidget);
 
     // Verify Offer Card
