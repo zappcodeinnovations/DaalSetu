@@ -17,6 +17,7 @@ import '../../admin_catalog/view/admin_module_list_screen.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../nav_bar/controller/nav_controller.dart';
 import 'admin_overview_kpis_view.dart';
+import '../../../utils/app_preferences.dart';
 import '../../../utils/money_format.dart';
 import '../../../widgets/app_shell.dart';
 import '../../../widgets/hero_header.dart';
@@ -265,6 +266,13 @@ class AdminDashboardScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// As the web dashboard: Branch Master is the Super Admin's page, everyone else goes to the branches
+  /// page of their own menu (an Admin: Branch Requests).
+  Future<void> _openBranches() async {
+    final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+    Get.toNamed(AppRoutes.adminModule(role == 'super_admin' ? 'branches' : 'branch_requests'));
   }
 
   Widget _buildHeroSection(BuildContext context) {
@@ -712,8 +720,7 @@ class AdminDashboardScreen extends StatelessWidget {
             value: '${kpis.branches}',
             subtitle: 'Admins active: ${kpis.adminsActive}',
             icon: IconlyLight.category,
-            // Navigates directly to the Branch Master screen.
-            onTap: () => Get.toNamed(AppRoutes.adminModule('branches')),
+            onTap: _openBranches,
           ),
           (
             title: 'Deals in Negotiation',
