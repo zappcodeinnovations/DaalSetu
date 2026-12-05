@@ -658,7 +658,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Seller Action",
+                    "Admin Action",
                     style: TextStyle(
                       color: textDark.withValues(alpha: 0.85),
                       fontWeight: FontWeight.bold,

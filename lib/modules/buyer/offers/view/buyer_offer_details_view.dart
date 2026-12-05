@@ -15,6 +15,7 @@ import 'package:daalsetu/services/realtime_socket.dart';
 import 'package:daalsetu/utils/money_format.dart';
 import 'package:daalsetu/widgets/rfq_buyer_counter_sheet.dart';
 import 'package:daalsetu/widgets/rfq_terms.dart';
+import '../../../shared/view/offer_interest_negotiation_chat_view.dart';
 
 /// "18 Nov 13:10" in local time; empty when there is nothing usable.
 String _logTime(dynamic raw) {
@@ -1212,6 +1213,9 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
         thread['can_reject'] == true ||
         thread['status']?.toString().toLowerCase() == 'seller_confirmed';
 
+    // While the server lets the buyer answer, a counter can follow, in the negotiation chat.
+    final canBuyerCounter = thread['deal_expired'] != true && thread['can_reply'] == true;
+
     final messages = ((thread['messages'] as List?) ?? const [])
         .whereType<Map>()
         .map(Map<String, dynamic>.from)
@@ -1298,7 +1302,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
         ),
 
         const SizedBox(height: 24),
-        _sectionTitle("Negotiation Log"),
+        // The card carries its own "Negotiation Log" header, as on the web.
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
@@ -1456,7 +1460,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
         ),
 
         // Buyer Actions
-        if (canBuyerAccept || canBuyerReject) ...[
+        if (canBuyerAccept || canBuyerReject || canBuyerCounter) ...[
           const SizedBox(height: 24),
           _sectionTitle("Buyer Action"),
           Row(
@@ -1530,9 +1534,45 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                 ),
             ],
           ),
+          if (canBuyerCounter) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                key: const Key('requirement-counter-offer'),
+                onPressed: () => _openCounterOffer(thread),
+                icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                label: const Text(
+                  "Make a counter offer",
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
         ],
       ],
     );
+  }
+
+  /// The ids of the negotiation on screen, from the route or the thread itself.
+  (int, int) _negotiationIds(Map<String, dynamic> thread) => (
+        widget.productId ??
+            int.tryParse((thread['product_id'] ?? thread['product']?['id'] ?? '').toString()) ??
+            widget.offerId,
+        widget.interestId ?? int.tryParse((thread['interest_id'] ?? thread['id'] ?? '').toString()) ?? 0,
+      );
+
+  Future<void> _openCounterOffer(Map<String, dynamic> thread) async {
+    final (pId, iId) = _negotiationIds(thread);
+    if (pId <= 0 || iId <= 0) return;
+    await Get.to(() => OfferInterestNegotiationChatView(
+          productId: pId,
+          interestId: iId,
+          isBuyer: true,
+          title: thread['product_title']?.toString(),
+        ));
+    if (mounted) await _reload(silent: true);
   }
 
   Future<void> _handleBuyerDecision({
@@ -1566,18 +1606,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
 
     if (confirmed != true) return;
 
-    final pId =
-        widget.productId ??
-        int.tryParse(
-          (thread['product_id'] ?? thread['product']?['id'] ?? '').toString(),
-        ) ??
-        widget.offerId;
-    final iId =
-        widget.interestId ??
-        int.tryParse(
-          (thread['interest_id'] ?? thread['id'] ?? '').toString(),
-        ) ??
-        0;
+    final (pId, iId) = _negotiationIds(thread);
 
     if (pId <= 0 || iId <= 0) {
       AppSnackbar.showError(

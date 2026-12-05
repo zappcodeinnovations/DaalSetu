@@ -111,6 +111,10 @@ class _OfferInterestNegotiationChatViewState
   bool _loading = true;
   bool _sending = false;
   bool _loadingInBackground = false;
+  // A reload asked for while one was running (a sent counter, a live event): it runs right after.
+  bool _reloadQueued = false;
+  // Until the server answers, the values handed over by the list are not shown as the negotiation.
+  bool _threadLoaded = false;
   bool _showPacking = false;
   int _decisionRevision = 0;
   // The counter-offer form lives in a bottom sheet; _tick makes it rebuild with the page.
@@ -198,7 +202,10 @@ class _OfferInterestNegotiationChatViewState
   }
 
   Future<void> _load({bool silent = false}) async {
-    if (_loadingInBackground) return;
+    if (_loadingInBackground) {
+      _reloadQueued = true;
+      return;
+    }
     _loadingInBackground = true;
     final revision = _decisionRevision;
     if (!silent && mounted) setState(() => _loading = true);
@@ -232,9 +239,11 @@ class _OfferInterestNegotiationChatViewState
         newThread['quantity_unit'] ??= productMap['quantity_unit'];
       }
 
-      if (widget.productId > 0 &&
-          (newThread['seller_price'] == null ||
-              newThread['available_quantity'] == null)) {
+      // Only an older response without the seller's figures needs the extra product request.
+      final lacksPrice = newThread['seller_offer_amount'] == null && newThread['seller_price'] == null;
+      final lacksQuantity = '${newThread['seller_offer_quantity'] ?? ''}'.trim().isEmpty &&
+          newThread['available_quantity'] == null;
+      if (widget.productId > 0 && (lacksPrice || lacksQuantity)) {
         try {
           final productDetail = await ProductService.getProductDetail(
             widget.productId,
@@ -261,7 +270,10 @@ class _OfferInterestNegotiationChatViewState
 
       final newCount = (newThread['messages'] as List?)?.length ?? 0;
       if (!mounted || revision != _decisionRevision) return;
-      setState(() => _thread = newThread);
+      setState(() {
+        _thread = newThread;
+        _threadLoaded = true;
+      });
       if (!silent || newCount > oldCount) _scrollToLatest();
     } catch (error) {
       if (!silent) {
@@ -273,7 +285,22 @@ class _OfferInterestNegotiationChatViewState
     } finally {
       _loadingInBackground = false;
       if (!silent && mounted) setState(() => _loading = false);
+      if (_reloadQueued && mounted) {
+        _reloadQueued = false;
+        _load(silent: true);
+      }
     }
+  }
+
+  /// The thread the server returned with an action: shown at once, and an older load still running
+  /// is not allowed to put the previous state back.
+  void _applyReturnedThread(Object? data) {
+    if (data is! Map || !mounted) return;
+    _decisionRevision++;
+    setState(() {
+      _thread = {...?_thread, ...Map<String, dynamic>.from(data)};
+      _threadLoaded = true;
+    });
   }
 
   void _scrollToLatest() {
@@ -315,7 +342,7 @@ class _OfferInterestNegotiationChatViewState
     _setComposerError(null);
     setState(() => _sending = true);
     try {
-      await BuyerServices.sendOfferInterestMessage(
+      final sent = await BuyerServices.sendOfferInterestMessage(
         widget.productId,
         widget.interestId,
         counterPrice: price,
@@ -325,6 +352,7 @@ class _OfferInterestNegotiationChatViewState
         counterDeliveryFrom: deliveryFrom == null ? '' : DeliveryPeriodPicker.apiDate(deliveryFrom),
         counterDeliveryTo: deliveryTo == null ? '' : DeliveryPeriodPicker.apiDate(deliveryTo),
       );
+      _applyReturnedThread(sent['data']);
       _priceController.clear();
       _quantityController.clear();
       _bagsController.clear();
@@ -403,10 +431,7 @@ class _OfferInterestNegotiationChatViewState
         accept: accept,
       );
       if (!mounted) return;
-      final data = result['data'];
-      if (data is Map) {
-        setState(() => _thread = {...?_thread, ...Map<String, dynamic>.from(data)});
-      }
+      _applyReturnedThread(result['data']);
       AppSnackbar.showSuccess(
         title: accept ? 'Accepted' : 'Rejected',
         message: result['message']?.toString() ?? 'Your response is recorded.',
@@ -580,7 +605,7 @@ class _OfferInterestNegotiationChatViewState
           tooltip: 'Refresh negotiation',
         ),
       ),
-      body: _loading && thread == null
+      body: _loading && !_threadLoaded
           ? const Center(child: CircularProgressIndicator())
           : thread == null
           ? const Center(child: Text('Negotiation is not available.'))
@@ -643,6 +668,16 @@ class _OfferInterestNegotiationChatViewState
               ],
             ),
     );
+  }
+
+  /// "150 bags × 30 kg" for the quantity being negotiated; empty without a bag count.
+  static String _bagsLine(Object? rawBags, Object? rawWeight) {
+    final bags = int.tryParse('${rawBags ?? ''}');
+    if (bags == null || bags <= 0) return '';
+    final count = '${NumberFormat('#,##0', 'en_IN').format(bags)} bags';
+    final weight = double.tryParse('${rawWeight ?? ''}');
+    if (weight == null || weight <= 0) return count;
+    return '$count × ${weight == weight.roundToDouble() ? weight.toStringAsFixed(0) : weight} kg';
   }
 
   /// Price, quantity and delivery at a glance: the current offer big, the seller's side small.
@@ -711,6 +746,7 @@ class _OfferInterestNegotiationChatViewState
       required String value,
       required String reference,
       required bool changed,
+      String detail = '',
     }) {
       return Expanded(
         child: Container(
@@ -753,6 +789,13 @@ class _OfferInterestNegotiationChatViewState
                   color: changed ? accent : inkColor,
                 ),
               ),
+              if (detail.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: inkColor),
+                ),
+              ],
               if (reference.isNotEmpty) ...[
                 const SizedBox(height: 3),
                 Text(
@@ -850,6 +893,7 @@ class _OfferInterestNegotiationChatViewState
                     icon: Icons.inventory_2_outlined,
                     label: 'Quantity',
                     value: currentQty == '-' ? '-' : '$currentQty $qtyUnit',
+                    detail: _bagsLine(thread['required_bag_count'], thread['packing_weight_kg']),
                     reference: available == '-' ? '' : (hasSellerQty ? 'Seller offered $available' : 'Available $available'),
                     changed: false,
                   ),
