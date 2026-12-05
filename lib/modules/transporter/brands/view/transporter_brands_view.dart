@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -433,14 +434,16 @@ class TransporterBrandsView extends StatelessWidget {
                   ),
                   child: Center(
                     child: brand.logoUrl != null && brand.logoUrl!.isNotEmpty
-                        ? ClipRRect(
+                        ? TapToZoomImage(
+                            url: brand.logoUrl!,
+                            child: ClipRRect(
                             borderRadius: BorderRadius.circular(14),
                             child: Image.network(
                               brand.logoUrl!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => _buildBrandInitial(brand),
                             ),
-                          )
+                          ))
                         : _buildBrandInitial(brand),
                   ),
                 ),

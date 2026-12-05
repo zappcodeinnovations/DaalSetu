@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
@@ -16,6 +17,8 @@ import '../model/product_model.dart';
 import './add_product.dart';
 import './edit_product.dart';
 import './product_detail.dart';
+import './product_filter_bar.dart';
+import '../model/product_filters.dart';
 
 class ProductScreen extends StatelessWidget {
   ProductScreen({super.key});
@@ -76,6 +79,10 @@ class ProductScreen extends StatelessWidget {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: ProductFilterBar(controller: controller),
+          ),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value) {
@@ -98,11 +105,21 @@ class ProductScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        "No offers available",
+                        controller.filters.value.activeCount > 0 || controller.filters.value.search.isNotEmpty
+                            ? "No offers match these filters"
+                            : "No offers available",
                         style: GoogleFonts.inter(
                           color: theme.textTheme.bodyMedium?.color,
                         ),
                       ),
+                      if (controller.filters.value.activeCount > 0)
+                        TextButton(
+                          onPressed: () => controller.applyFilters(ProductFilters(
+                            search: controller.filters.value.search,
+                            sort: controller.filters.value.sort,
+                          )),
+                          child: const Text('Clear filters'),
+                        ),
                     ],
                   ),
                 );
@@ -187,7 +204,19 @@ class ProductScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ClipRRect(
+                    GestureDetector(
+                      // The photo opens the offer's photos and videos full screen (zoomable).
+                      onTap: imageUrl == null
+                          ? null
+                          : () {
+                              final opened = openOfferMedia(
+                                imageUrls: [for (final image in product.images) image.imageUrl],
+                                videoUrls: [for (final video in product.videos) video.videoUrl],
+                                title: product.title,
+                              );
+                              if (!opened) openImageViewer(imageUrl, title: product.title);
+                            },
+                      child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: imageUrl != null
                           ? AuthenticatedNetworkImage(
@@ -198,6 +227,7 @@ class ProductScreen extends StatelessWidget {
                               fallback: _imageFallback(theme),
                             )
                           : _imageFallback(theme),
+                    ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

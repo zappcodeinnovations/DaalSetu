@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'dart:io';
 
@@ -263,7 +264,12 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ],
             ),
-            child: ClipOval(
+            child: TapToZoomImage(
+              url: user.profileImage != null && user.profileImage!.isNotEmpty
+                  ? controller.profileImageUrl(user.profileImage)
+                  : '',
+              title: 'Profile photo',
+              child: ClipOval(
               child: user.profileImage != null && user.profileImage!.isNotEmpty
                   ? Image.network(
                       controller.profileImageUrl(user.profileImage),
@@ -274,6 +280,7 @@ class ProfileScreen extends StatelessWidget {
                           _buildInitialsAvatar(user),
                     )
                   : _buildInitialsAvatar(user),
+            ),
             ),
           ),
 

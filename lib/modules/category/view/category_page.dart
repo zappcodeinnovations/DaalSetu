@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:iconly/iconly.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -449,13 +450,16 @@ class CategoryPageView extends StatelessWidget {
       child: CircleAvatar(
         backgroundColor: _accent.withValues(alpha: 0.1),
         child: row.image.isNotEmpty
-            ? ClipOval(
+            ? TapToZoomImage(
+                url: row.image,
+                title: row.title,
+                child: ClipOval(
                 child: Image.network(
                   row.image,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => const Icon(IconlyLight.category, color: _accent),
                 ),
-              )
+              ))
             : const Icon(IconlyLight.category, color: _accent),
       ),
     );

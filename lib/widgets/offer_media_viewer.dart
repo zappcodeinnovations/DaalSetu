@@ -94,9 +94,45 @@ void openOfferVideoPage(String url, {String title = 'Offer video'}) {
   );
 }
 
-/// Full-screen photo viewer: swipe between photos, two-finger zoom.
+/// Full-screen photo viewer: swipe between photos, two-finger zoom, double-tap to zoom in and out.
+/// The photo is the original file (full resolution), drawn at high quality.
 void openOfferImagePage(List<String> urls, {int initialIndex = 0, String title = 'Offer photos'}) {
-  Get.to<void>(() => _OfferImagePage(urls: urls, initialIndex: initialIndex, title: title));
+  final photos = urls.where((u) => u.trim().isNotEmpty).toList();
+  if (photos.isEmpty) return;
+  Get.to<void>(() => _OfferImagePage(urls: photos, initialIndex: initialIndex, title: title));
+}
+
+/// Any photo in the app, opened large: the same full-screen viewer as offer photos.
+void openImageViewer(String url, {String title = 'Photo'}) => openOfferImagePage([url], title: title);
+
+/// Makes a photo open full screen (zoomable) when tapped.
+class TapToZoomImage extends StatelessWidget {
+  const TapToZoomImage({super.key, required this.url, required this.child, this.title = 'Photo', this.gallery});
+
+  final String url;
+  final Widget child;
+  final String title;
+
+  /// All photos to swipe through (this one first if it is among them).
+  final List<String>? gallery;
+
+  @override
+  Widget build(BuildContext context) {
+    if (url.trim().isEmpty) return child;
+    return Semantics(
+      button: true,
+      label: 'Open photo',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          final photos = gallery == null || gallery!.isEmpty ? [url] : gallery!;
+          final index = photos.indexOf(url);
+          openOfferImagePage(photos, initialIndex: index < 0 ? 0 : index, title: title);
+        },
+        child: child,
+      ),
+    );
+  }
 }
 
 class _OfferImagePage extends StatefulWidget {
@@ -115,6 +151,21 @@ class _OfferImagePageState extends State<_OfferImagePage> {
   late int _index = widget.initialIndex.clamp(0, widget.urls.length - 1);
   final Map<int, TransformationController> _zoom = {};
   bool _zoomed = false;
+  TapDownDetails? _doubleTap;
+
+  /// Double tap: zoom 2.5x on the tapped point, or back to the whole photo.
+  void _toggleZoom(int i) {
+    final c = _controllerFor(i);
+    if (c.value.getMaxScaleOnAxis() > 1.01) {
+      c.value = Matrix4.identity();
+      return;
+    }
+    final at = _doubleTap?.localPosition ?? Offset.zero;
+    const scale = 2.5;
+    c.value = Matrix4.identity()
+      ..translateByDouble(-at.dx * (scale - 1), -at.dy * (scale - 1), 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
 
   TransformationController _controllerFor(int i) {
     return _zoom.putIfAbsent(i, () {
@@ -153,22 +204,27 @@ class _OfferImagePageState extends State<_OfferImagePage> {
             _index = i;
             _zoomed = false;
           }),
-          itemBuilder: (context, i) => InteractiveViewer(
+          itemBuilder: (context, i) => GestureDetector(
+            onDoubleTapDown: (details) => _doubleTap = details,
+            onDoubleTap: () => _toggleZoom(i),
+            child: InteractiveViewer(
             key: Key('offer-image-zoom-$i'),
             transformationController: _controllerFor(i),
             minScale: 1,
-            maxScale: 5,
+            maxScale: 6,
             child: Center(
               child: AuthenticatedNetworkImage(
                 url: widget.urls[i],
                 width: MediaQuery.sizeOf(context).width,
                 height: MediaQuery.sizeOf(context).height,
                 fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
                 fallback: const Center(
                   child: Icon(Icons.broken_image_outlined, size: 56, color: Colors.white70),
                 ),
               ),
             ),
+          ),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'dart:io';
 import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'dart:ui';
@@ -287,14 +288,14 @@ class SellerCategoryView extends StatelessWidget {
           child: CircleAvatar(
             backgroundColor: primaryColor.withValues(alpha: 0.1),
             child: category.imageUrl != null && category.imageUrl!.isNotEmpty
-                ? ClipOval(
+                ? TapToZoomImage(url: category.imageUrl!, child: ClipOval(
                     child: Image.network(
                       category.imageUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           const Icon(IconlyLight.category, color: primaryColor),
                     ),
-                  )
+                  ))
                 : const Icon(IconlyLight.category, color: primaryColor),
           ),
         ),
@@ -468,7 +469,7 @@ class SellerCategoryView extends StatelessWidget {
             child: CircleAvatar(
               backgroundColor: primaryColor.withValues(alpha: 0.1),
               child: node.image != null && node.image!.isNotEmpty
-                  ? ClipOval(
+                  ? TapToZoomImage(url: node.image!, child: ClipOval(
                       child: Image.network(
                         node.image!,
                         fit: BoxFit.cover,
@@ -478,7 +479,7 @@ class SellerCategoryView extends StatelessWidget {
                               color: primaryColor,
                             ),
                       ),
-                    )
+                    ))
                   : const Icon(IconlyLight.category, color: primaryColor),
             ),
           ),

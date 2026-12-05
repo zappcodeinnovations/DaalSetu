@@ -203,10 +203,13 @@ class ProductService {
   /// ===============================
   /// GET PRODUCTS
   /// ===============================
-  static Future<List<ProductModel>> getProducts({bool silent = false}) async {
+  /// The offers this user may see; [filters] are the Offers page filters (status, seller, brand, category,
+  /// location, price / quantity range per quintal, created dates, sort), sent as query parameters.
+  static Future<List<ProductModel>> getProducts({bool silent = false, Map<String, String> filters = const {}}) async {
     try {
+      final query = {for (final e in filters.entries) if (e.value.trim().isNotEmpty) e.key: e.value.trim()};
       final dynamic response = await ApiClient.get(
-        endpoint: ApiUrls.products,
+        endpoint: query.isEmpty ? ApiUrls.products : Uri(path: ApiUrls.products, queryParameters: query).toString(),
         requireAuth: true,
         suppressErrorDialog: silent,
       );
@@ -379,6 +382,17 @@ class ProductService {
   /// ===============================
   /// OFFER INTERESTS & APPROVAL
   /// ===============================
+  /// What the offer filters can choose from: categories, brands and sellers that have offers in this list,
+  /// the statuses and the sort orders.
+  static Future<Map<String, dynamic>> getProductFilterOptions() async {
+    final response = await ApiClient.get(
+      endpoint: '${ApiUrls.products}?view=filter_options',
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    return response is Map ? Map<String, dynamic>.from(response) : <String, dynamic>{};
+  }
+
   static Future<List<OfferInterestModel>> getOfferInterests(
     int productId, {
     bool silent = false,

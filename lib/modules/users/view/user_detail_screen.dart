@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -283,7 +284,10 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                 ),
               ],
             ),
-            child: ClipOval(
+            child: TapToZoomImage(
+              url: avatarUrl ?? '',
+              title: 'Profile photo',
+              child: ClipOval(
               child: avatarUrl != null
                   ? Image.network(
                       avatarUrl,
@@ -291,6 +295,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                       errorBuilder: (_, __, ___) => _avatarFallback(),
                     )
                   : _avatarFallback(),
+            ),
             ),
           ),
           const SizedBox(height: 14),

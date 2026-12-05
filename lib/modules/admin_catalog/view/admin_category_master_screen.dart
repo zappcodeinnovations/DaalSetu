@@ -1,3 +1,4 @@
+import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
@@ -310,7 +311,10 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
             child: ListTile(
               contentPadding: const EdgeInsets.only(left: 12, right: 4, top: 4, bottom: 4),
             leading: node.image != null
-                ? ClipRRect(
+                ? TapToZoomImage(
+                    url: node.image!,
+                    title: node.name,
+                    child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: AuthenticatedNetworkImage(
                       url: node.image!,
@@ -319,7 +323,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                       fit: BoxFit.cover,
                       fallback: Icon(Icons.image, color: colorTextLight),
                     ),
-                  )
+                  ))
                 : Container(
                     width: 48,
                     height: 48,
@@ -894,7 +898,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                                 );
                               }
                               if (category != null && category.image != null) {
-                                return ClipRRect(
+                                return TapToZoomImage(
+                                  url: category.image!,
+                                  child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
                                   child: AuthenticatedNetworkImage(
                                     url: category.image!,
@@ -903,7 +909,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                                     fit: BoxFit.cover,
                                     fallback: Icon(Icons.image_outlined, color: colorTextLight),
                                   ),
-                                );
+                                ));
                               }
                               return Container(
                                 width: 56, height: 56,

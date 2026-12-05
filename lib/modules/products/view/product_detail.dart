@@ -306,7 +306,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         itemCount: total,
         itemBuilder: (context, index) {
           final Widget slide = index < product.images.length
-              ? _imageSlide(product.images[index].imageUrl)
+              ? _imageSlide(product.images[index].imageUrl, gallery: [for (final i in product.images) i.imageUrl])
               : OfferVideoSlide(
                   posterUrl: product.images.isNotEmpty ? product.images.first.imageUrl : null,
                   video: product.videos[index - product.images.length],
@@ -363,19 +363,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       height: 240,
       child: PageView.builder(
         itemCount: product.images.length,
-        itemBuilder: (context, index) => _imageSlide(product.images[index].imageUrl),
+        itemBuilder: (context, index) => _imageSlide(
+          product.images[index].imageUrl,
+          gallery: [for (final i in product.images) i.imageUrl],
+        ),
       ),
     );
   }
 
-  Widget _imageSlide(String imageUrl) {
+  Widget _imageSlide(String imageUrl, {List<String> gallery = const []}) {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => _showImagePreview(imageUrl),
+                // Every photo of the offer, full screen: swipe, pinch or double-tap to zoom.
+                onTap: () => gallery.isEmpty
+                    ? openImageViewer(imageUrl)
+                    : openOfferImagePage(gallery, initialIndex: gallery.indexOf(imageUrl), title: 'Offer photos'),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -417,57 +423,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ),
           );
-  }
-
-  void _showImagePreview(String imageUrl) {
-    showDialog<void>(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.92),
-      builder: (dialogContext) => Dialog(
-        insetPadding: EdgeInsets.zero,
-        backgroundColor: Colors.black,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: InteractiveViewer(
-                  minScale: 1,
-                  maxScale: 5,
-                  child: Center(
-                    child: AuthenticatedNetworkImage(
-                      url: imageUrl,
-                      width: MediaQuery.sizeOf(dialogContext).width,
-                      height: MediaQuery.sizeOf(dialogContext).height,
-                      fit: BoxFit.contain,
-                      fallback: const Center(
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          size: 56,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: IconButton.filled(
-                  tooltip: 'Close image',
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black.withValues(alpha: 0.65),
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _header(ProductModel product) {

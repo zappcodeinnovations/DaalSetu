@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../services/product_services.dart';
 import '../model/product_model.dart';
+import '../model/product_filters.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 
@@ -21,12 +22,35 @@ class ProductController extends GetxController with RealtimeRefresh {
   final errorMessage = "".obs;
   bool _fetchingProducts = false;
 
+  /// The Offers page filters (as on the web) and what they can choose from.
+  final filters = const ProductFilters().obs;
+  final filterOptions = const ProductFilterOptions().obs;
+
+  Future<void> loadFilterOptions() async {
+    try {
+      filterOptions.value = ProductFilterOptions.fromJson(await ProductService.getProductFilterOptions());
+    } catch (e) {
+      debugPrint('Product filter options error: $e');
+    }
+  }
+
+  /// New filters: the list reloads with them.
+  Future<void> applyFilters(ProductFilters next) async {
+    filters.value = next;
+    // A load already running would skip this one; wait for it, then load with the new filters.
+    while (_fetchingProducts) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    await fetchProducts();
+  }
+
   /// ===============================
   /// INIT
   /// ===============================
   @override
   void onInit() {
     fetchProducts();
+    loadFilterOptions();
     super.onInit();
     // Live updates: reload quietly when the server says this data changed.
     refreshOnRealtime({RealtimeSocket.offerCreated, RealtimeSocket.offerUpdated, RealtimeSocket.notificationCreated}, () => fetchProducts(silent: true));
@@ -43,7 +67,7 @@ class ProductController extends GetxController with RealtimeRefresh {
 
       debugPrint("🚀 Fetching Products...");
 
-      final data = await ProductService.getProducts(silent: silent);
+      final data = await ProductService.getProducts(silent: silent, filters: filters.value.toQuery());
       if (isClosed) return;
       errorMessage.value = "";
 
@@ -94,7 +118,7 @@ class ProductController extends GetxController with RealtimeRefresh {
 
       debugPrint("🔄 Refreshing products...");
 
-      final data = await ProductService.getProducts();
+      final data = await ProductService.getProducts(filters: filters.value.toQuery());
 
       products.assignAll(data);
 

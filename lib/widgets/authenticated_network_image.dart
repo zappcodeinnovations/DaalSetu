@@ -11,6 +11,7 @@ class AuthenticatedNetworkImage extends StatefulWidget {
     this.width,
     this.fit = BoxFit.cover,
     required this.fallback,
+    this.filterQuality = FilterQuality.medium,
   });
 
   final String url;
@@ -18,6 +19,9 @@ class AuthenticatedNetworkImage extends StatefulWidget {
   final double? width;
   final BoxFit fit;
   final Widget fallback;
+
+  /// FilterQuality.high in the full-screen viewer, so a zoomed photo stays sharp.
+  final FilterQuality filterQuality;
 
   @override
   State<AuthenticatedNetworkImage> createState() =>
@@ -81,6 +85,8 @@ class _AuthenticatedNetworkImageState extends State<AuthenticatedNetworkImage> {
               height: widget.height,
               width: widget.width,
               fit: widget.fit,
+              filterQuality: widget.filterQuality,
+              gaplessPlayback: true,
               errorBuilder: (context, error, stackTrace) => widget.fallback,
             );
           },
