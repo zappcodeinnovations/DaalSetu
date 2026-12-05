@@ -120,8 +120,29 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
   /// Only the latest request may fill the list (an older, slower answer must not overwrite it).
   int _requestId = 0;
 
+  /// The last answer per status chip and search: a chip never filters another chip's records.
+  final _cache = <String, List<Map<String, dynamic>>>{};
+
+  String get _cacheKey => '$_workflow|${_searchController.text.trim()}';
+
+  void _selectWorkflow(String value) {
+    setState(() => _workflow = value);
+    final cached = _cache[_cacheKey];
+    if (cached == null) {
+      _load();
+      return;
+    }
+    _allConsignments
+      ..clear()
+      ..addAll(cached);
+    setState(() => _error = '');
+    _applyFilter();
+    _load(silent: true);
+  }
+
   Future<void> _load({bool silent = false}) async {
     final requestId = ++_requestId;
+    final cacheKey = _cacheKey;
     if (!silent) {
       setState(() {
         _loading = true;
@@ -141,10 +162,12 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
                   )
                 : const <Map<String, dynamic>>[])
             .toList();
+        _cache[cacheKey] = list;
         _allConsignments
           ..clear()
           ..addAll(list);
         _applyFilter();
+        if (_error.isNotEmpty) setState(() => _error = '');
       }
     } catch (error) {
       if (mounted && requestId == _requestId && !silent) {
@@ -153,7 +176,8 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
         );
       }
     } finally {
-      if (mounted && requestId == _requestId && !silent) {
+      // The latest request ends the spinner, also when it replaced a visible one quietly.
+      if (mounted && requestId == _requestId && _loading) {
         setState(() => _loading = false);
       }
     }
@@ -195,6 +219,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
         title: 'Updated',
         message: response['message'] ?? 'Consignment updated successfully.',
       );
+      _cache.clear();
       _load();
     } catch (error) {
       AppSnackbar.showError(
@@ -264,11 +289,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
                   label: Text(_label(value)),
                   selected: _workflow == value,
                   onSelected: (_) {
-                    if (_workflow != value) {
-                      setState(() => _workflow = value);
-                      _applyFilter();
-                      _load(silent: true);
-                    }
+                    if (_workflow != value) _selectWorkflow(value);
                   },
                 );
               },
