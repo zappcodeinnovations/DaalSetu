@@ -112,7 +112,7 @@ class BuyerMyInterestsView extends StatelessWidget {
           offer.myDeliveryTo ?? offer.myDeliveryFrom ?? offer.deliveryTo,
         ) ??
         deliveryFrom;
-    final offerPeriodText = DeliveryPeriodPicker.periodText(offer.deliveryFrom, offer.deliveryTo);
+    final offerPeriodText = DeliveryPeriodPicker.rangeText(offer.deliveryFrom, offer.deliveryTo);
 
     Get.dialog(
       Dialog(

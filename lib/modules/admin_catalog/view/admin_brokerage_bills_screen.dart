@@ -17,6 +17,7 @@ import '../../../utils/app_snackbar.dart';
 import 'package:intl/intl.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/confirm_actions.dart';
 
 const _billingEndpoint = '/api/admin/brokerage-bills/';
 
@@ -1881,36 +1882,17 @@ class _AdminBrokerageBillDetailScreenState
             ],
           ],
         ),
-        actions: [
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFF7A00),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-            ),
-            onPressed: () {
-              if (needsReason && reason.text.trim().isEmpty) return;
-              Navigator.pop(dialogContext, true);
-            },
-            child: Text(
-              confirmLabel,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                height: 1.0,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Back'),
-          ),
-        ],
+        actionsAlignment: MainAxisAlignment.center,
+        actions: confirmActions(
+          confirmText: confirmLabel,
+          cancelText: 'Back',
+          color: const Color(0xFFFF7A00),
+          onConfirm: () {
+            if (needsReason && reason.text.trim().isEmpty) return;
+            Navigator.pop(dialogContext, true);
+          },
+          onCancel: () => Navigator.pop(dialogContext),
+        ),
       ),
     );
     final value = reason.text.trim();

@@ -22,6 +22,7 @@ import '../../../utils/money_format.dart';
 import '../../../widgets/app_shell.dart';
 import '../../../widgets/hero_header.dart';
 import '../../../theme/app_theme.dart';
+import 'package:daalsetu/modules/dashboard/view/my_branches_sheet.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   AdminDashboardScreen({super.key});
@@ -268,11 +269,18 @@ class AdminDashboardScreen extends StatelessWidget {
     );
   }
 
-  /// As the web dashboard: Branch Master is the Super Admin's page, everyone else goes to the branches
-  /// page of their own menu (an Admin: Branch Requests).
+  /// Branch Master is the Super Admin's page. Everyone else sees the branches the card counts
+  /// (their own), with the way on to Branch Requests.
   Future<void> _openBranches() async {
-    final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
-    Get.toNamed(AppRoutes.adminModule(role == 'super_admin' ? 'branches' : 'branch_requests'));
+    var role = '';
+    try {
+      role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+    } catch (_) {}
+    if (role.isEmpty || role == 'super_admin') {
+      Get.toNamed(AppRoutes.adminModule('branches'));
+      return;
+    }
+    Get.bottomSheet(const MyBranchesSheet(), isScrollControlled: true);
   }
 
   Widget _buildHeroSection(BuildContext context) {
@@ -727,7 +735,7 @@ class AdminDashboardScreen extends StatelessWidget {
             value: '${kpis.dealsInNegotiation}',
             subtitle: 'Avg time-to-close: ${_webNum(kpis.avgTtcDays)} days',
             icon: IconlyLight.swap,
-            onTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements')),
+            onTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements', initialFilter: 'negotiation_in_progress')),
           ),
         ];
 
@@ -2942,6 +2950,8 @@ class AdminDashboardScreen extends StatelessWidget {
     }
     const gtvColor = Color(0xFFEA7C1C);
     const dealsColor = Color(0xFF4CC9A6);
+    // Axis text must stay readable on the dark card.
+    final axisColor = theme.brightness == Brightness.dark ? const Color(0xFFE2E8F0) : theme.textTheme.bodySmall?.color;
 
     return GlassCard(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
@@ -3015,121 +3025,11 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(height: 12),
           SizedBox(
             height: 230,
-            child: Stack(
+            child: LayoutBuilder(builder: (context, box) {
+              // About 42 px per date inside the plot (the two side axes take about 90).
+              final labelStep = math.max(1, (labels.length / math.max(1, ((box.maxWidth - 90) / 42).floor())).ceil());
+              return Stack(
               children: [
-                BarChart(
-                  BarChartData(
-                    maxY: dealsTop,
-                    alignment: BarChartAlignment.spaceAround,
-                    barTouchData: BarTouchData(
-                      touchTooltipData: BarTouchTooltipData(
-                        getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                          return BarTooltipItem(
-                            '${deals[groupIndex].toInt()} deals',
-                            const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    gridData: const FlGridData(show: false),
-                    borderData: FlBorderData(show: false),
-                    titlesData: FlTitlesData(
-                      topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      // Mirror the LineChart's left axis layout for pixel-perfect plot synchronization
-                      leftTitles: AxisTitles(
-                        axisNameWidget: Text(
-                          '₹ Lakhs',
-                          style: GoogleFonts.inter(
-                            fontSize: 9,
-                            color: Colors.transparent,
-                          ),
-                        ),
-                        sideTitles: const SideTitles(
-                          showTitles: true,
-                          reservedSize: 34,
-                          getTitlesWidget: _emptyAxisLabel,
-                        ),
-                      ),
-                      rightTitles: AxisTitles(
-                        axisNameWidget: Text(
-                          'Deals',
-                          style: GoogleFonts.inter(fontSize: 9),
-                        ),
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 32,
-                          interval: dealsInterval,
-                          getTitlesWidget: (value, meta) {
-                            if (value < -0.01 || value > dealsTop + 0.01) {
-                              return const SizedBox.shrink();
-                            }
-                            if (dealsTop <= 1.0) {
-                              return Text(
-                                value <= 0.0001 ? '0' : value.toStringAsFixed(1),
-                                style: GoogleFonts.inter(
-                                  fontSize: 8,
-                                  color: theme.textTheme.bodySmall?.color,
-                                ),
-                              );
-                            }
-                            return value % 1 != 0
-                                ? const SizedBox.shrink()
-                                : Text(
-                                    value.toInt().toString(),
-                                    style: GoogleFonts.inter(
-                                      fontSize: 8,
-                                      color: theme.textTheme.bodySmall?.color,
-                                    ),
-                                  );
-                          },
-                        ),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 28,
-                          getTitlesWidget: (value, meta) {
-                            final index = value.toInt();
-                            if (index < 0 || index >= labels.length) {
-                              return const SizedBox.shrink();
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 7),
-                              child: Text(
-                                labels[index],
-                                style: GoogleFonts.inter(
-                                  fontSize: 9,
-                                  color: theme.textTheme.bodySmall?.color,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    barGroups: List.generate(count, (index) {
-                      return BarChartGroupData(
-                        x: index,
-                        barRods: [
-                          BarChartRodData(
-                            toY: deals[index],
-                            width: count > 8 ? 10 : 18,
-                            color: dealsColor.withValues(alpha: 0.82),
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(8),
-                            ),
-                          ),
-                        ],
-                      );
-                    }),
-                  ),
-                ),
                 Positioned.fill(
                   child: IgnorePointer(
                     child: LineChart(
@@ -3169,7 +3069,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           leftTitles: AxisTitles(
                             axisNameWidget: Text(
                               '₹ Lakhs',
-                              style: GoogleFonts.inter(fontSize: 9),
+                              style: GoogleFonts.inter(fontSize: 9, color: axisColor),
                             ),
                             sideTitles: SideTitles(
                               showTitles: true,
@@ -3179,7 +3079,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                 lakhsLabel(value),
                                 style: GoogleFonts.inter(
                                   fontSize: 8,
-                                  color: theme.textTheme.bodySmall?.color,
+                                  color: axisColor,
                                 ),
                               ),
                             ),
@@ -3213,8 +3113,125 @@ class AdminDashboardScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                BarChart(
+                  BarChartData(
+                    maxY: dealsTop,
+                    alignment: BarChartAlignment.spaceAround,
+                    barTouchData: BarTouchData(
+                      touchTooltipData: BarTouchTooltipData(
+                        fitInsideHorizontally: true,
+                        fitInsideVertically: true,
+                        getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                          return BarTooltipItem(
+                            '${deals[groupIndex].toInt()} deals',
+                            const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    gridData: const FlGridData(show: false),
+                    borderData: FlBorderData(show: false),
+                    titlesData: FlTitlesData(
+                      topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      // Mirror the LineChart's left axis layout for pixel-perfect plot synchronization
+                      leftTitles: AxisTitles(
+                        axisNameWidget: Text(
+                          '₹ Lakhs',
+                          style: GoogleFonts.inter(
+                            fontSize: 9,
+                            color: Colors.transparent,
+                          ),
+                        ),
+                        sideTitles: const SideTitles(
+                          showTitles: true,
+                          reservedSize: 34,
+                          getTitlesWidget: _emptyAxisLabel,
+                        ),
+                      ),
+                      rightTitles: AxisTitles(
+                        axisNameWidget: Text(
+                          'Deals',
+                          style: GoogleFonts.inter(fontSize: 9, color: axisColor),
+                        ),
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 32,
+                          interval: dealsInterval,
+                          getTitlesWidget: (value, meta) {
+                            if (value < -0.01 || value > dealsTop + 0.01) {
+                              return const SizedBox.shrink();
+                            }
+                            if (dealsTop <= 1.0) {
+                              return Text(
+                                value <= 0.0001 ? '0' : value.toStringAsFixed(1),
+                                style: GoogleFonts.inter(
+                                  fontSize: 8,
+                                  color: axisColor,
+                                ),
+                              );
+                            }
+                            return value % 1 != 0
+                                ? const SizedBox.shrink()
+                                : Text(
+                                    value.toInt().toString(),
+                                    style: GoogleFonts.inter(
+                                      fontSize: 8,
+                                      color: axisColor,
+                                    ),
+                                  );
+                          },
+                        ),
+                      ),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 28,
+                          getTitlesWidget: (value, meta) {
+                            final index = value.toInt();
+                            // Every [labelStep]th date (counted back from the latest), so they never collide.
+                            if (index < 0 || index >= labels.length || (labels.length - 1 - index) % labelStep != 0) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 7),
+                              child: Text(
+                                labels[index],
+                                style: GoogleFonts.inter(
+                                  fontSize: 9,
+                                  color: axisColor,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    barGroups: List.generate(count, (index) {
+                      return BarChartGroupData(
+                        x: index,
+                        barRods: [
+                          BarChartRodData(
+                            toY: deals[index],
+                            width: count > 8 ? 10 : 18,
+                            color: dealsColor.withValues(alpha: 0.62),
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(8),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+                  ),
+                ),
               ],
-            ),
+              );
+            }),
           ),
         ],
       ),

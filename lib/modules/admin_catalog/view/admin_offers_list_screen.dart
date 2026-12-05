@@ -500,7 +500,10 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status.replaceAll('_', ' ').toUpperCase(),
+        status
+            .split('_')
+            .map((w) => w.isEmpty || w.toLowerCase() == 'of' ? w.toLowerCase() : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+            .join(' '),
         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
       ),
     );

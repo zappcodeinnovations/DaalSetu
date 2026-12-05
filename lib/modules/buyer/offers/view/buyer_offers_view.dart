@@ -1363,18 +1363,19 @@ class _OfferList extends StatelessWidget {
 
     // For active/today/all offers without interest:
     if (type == 'today' || type == 'all' || type.startsWith(BuyerCategoryOffersController.tagPrefix)) {
-      return Row(
-        children: [
+      return Obx(() {
+        // Read the live values first: an Obx that reads none throws.
+        final isSubmitted = controller.isOfferSubmitted(productId, offer: offer);
+        final negotiation = controller.negotiationByProduct[productId];
+        final open = !offer.isExpired && !offer.isOutOfStock;
+        return _actionRows([
           _ActionBtn(
             label: "View Details",
             color: Colors.blue,
             icon: IconlyLight.show,
             onTap: () => _openDetails(offer, type),
           ),
-          if (offer.isExpired || offer.isOutOfStock)
-            ...const <Widget>[]
-          else if (!offer.isActive) ...[
-            const SizedBox(width: 10),
+          if (open && !offer.isActive)
             _ActionBtn(
               label: "Unavailable",
               color: Colors.grey,
@@ -1385,23 +1386,24 @@ class _OfferList extends StatelessWidget {
                   message: "This offer is no longer active.",
                 );
               },
+            )
+          else if (open && offer.canSubmitOffer)
+            _ActionBtn(
+              label: isSubmitted ? "Resubmit" : "Submit Offer",
+              color: Theme.of(context).colorScheme.primary,
+              icon: IconlyLight.send,
+              onTap: () => _showInterestDialog(context, controller, productId, offer),
             ),
-          ] else if (offer.canSubmitOffer) ...[
-            const SizedBox(width: 10),
-            Obx(() {
-              final isSubmitted =
-                  controller.isOfferSubmitted(productId, offer: offer);
-              return _ActionBtn(
-                label: isSubmitted ? "Resubmit" : "Submit Offer",
-                color: Theme.of(context).colorScheme.primary,
-                icon: IconlyLight.send,
-                onTap: () =>
-                    _showInterestDialog(context, controller, productId, offer),
-              );
-            }),
-          ],
-        ],
-      );
+          // Straight into the running negotiation, without going through My Interests.
+          if (open && negotiation != null)
+            _ActionBtn(
+              label: "Negotiation",
+              color: const Color(0xFFE65100),
+              icon: Icons.chat_outlined,
+              onTap: () => Get.to(() => BuyerNegotiationView(offer: negotiation)),
+            ),
+        ]);
+      });
     }
 
     // For pending / interests tabs:
@@ -1635,7 +1637,7 @@ class _OfferList extends StatelessWidget {
           offer.myDeliveryTo ?? offer.myDeliveryFrom ?? offer.deliveryTo,
         ) ??
         deliveryFrom;
-    final offerPeriodText = DeliveryPeriodPicker.periodText(offer.deliveryFrom, offer.deliveryTo);
+    final offerPeriodText = DeliveryPeriodPicker.rangeText(offer.deliveryFrom, offer.deliveryTo);
 
     Get.dialog(
       Dialog(

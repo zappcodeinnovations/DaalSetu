@@ -85,6 +85,27 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
 
   final RxSet<int> submittedProductIds = <int>{}.obs;
 
+  /// The buyer's still running interest per product, so an offer card can open its negotiation.
+  final RxMap<int, BuyerOfferModel> negotiationByProduct = <int, BuyerOfferModel>{}.obs;
+
+  /// By the web's rule: no negotiation once the deal is confirmed, or the interest rejected / cancelled.
+  static Map<int, BuyerOfferModel> openNegotiations(List<dynamic> interests) {
+    final open = <int, BuyerOfferModel>{};
+    final seen = <int>{};
+    for (final item in interests) {
+      if (item is! Map) continue;
+      final raw = item['product_id'] ?? (item['product'] is Map ? item['product']['id'] : null);
+      final productId = int.tryParse('${raw ?? ''}');
+      // The list is newest first: only the latest interest on a product counts.
+      if (productId == null || productId <= 0 || !seen.add(productId)) continue;
+      final status = '${item['status'] ?? ''}'.trim().toLowerCase();
+      if (const {'deal_confirmed', 'rejected', 'cancelled'}.contains(status) || item['can_open_negotiation'] == false) continue;
+      final interest = BuyerOfferModel.fromJson(item);
+      if (interest.interestId != null) open[productId] = interest;
+    }
+    return open;
+  }
+
   bool isOfferSubmitted(int? productId, {BuyerOfferModel? offer}) {
     // Read the live set first: an Obx that returns without reading it throws (a grey box in the APK).
     final sentNow = submittedProductIds.contains(productId);
@@ -223,6 +244,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
   Future<void> _syncSubmittedInterests() async {
     try {
       final myInterests = await BuyerServices.getMyInterests(silent: true);
+      negotiationByProduct.assignAll(openNegotiations(myInterests));
       for (final item in myInterests) {
         if (item is Map) {
           final rawPid = item['product_id'] ?? (item['product'] is Map ? item['product']['id'] : null);

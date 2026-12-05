@@ -29,10 +29,14 @@ class AdminModuleListScreen extends StatefulWidget {
     super.key,
     required this.moduleKey,
     this.showAdminDrawer = true,
+    this.initialFilter,
   });
 
   final String moduleKey;
   final bool showAdminDrawer;
+
+  /// The status chip selected when the page opens (a dashboard card's link).
+  final String? initialFilter;
 
   @override
   State<AdminModuleListScreen> createState() => _AdminModuleListScreenState();
@@ -66,6 +70,10 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
       tag: 'admin_${widget.moduleKey}_${identityHashCode(this)}',
     );
     controller.resetSearch();
+    if (widget.initialFilter != null) {
+      controller.selectedFilter.value = widget.initialFilter!;
+      controller.load(refresh: true);
+    }
     scrollController = ScrollController()..addListener(_onScroll);
     if (widget.moduleKey == 'category_requests') {
       _fetchBuyers();

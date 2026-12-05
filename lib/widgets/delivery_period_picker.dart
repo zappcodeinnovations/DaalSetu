@@ -53,6 +53,13 @@ class DeliveryPeriodPicker extends StatelessWidget {
     return '${displayDate(start)} to ${displayDate(end)}';
   }
 
+  /// Both ends, "From to To", even for a one-day period; '' when not set.
+  static String rangeText(String? fromIso, String? toIso) {
+    final start = DateTime.tryParse(fromIso ?? '') ?? DateTime.tryParse(toIso ?? '');
+    if (start == null) return '';
+    return '${displayDate(start)} to ${displayDate(DateTime.tryParse(toIso ?? '') ?? start)}';
+  }
+
   Future<void> _pick(BuildContext context, {required bool isFrom}) async {
     final first = isFrom ? _today : (from ?? _today);
     final current = isFrom ? from : (to ?? from);

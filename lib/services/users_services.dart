@@ -1,6 +1,7 @@
 import '../comman/api_url.dart';
 import '../modules/users/model/user_model.dart';
 import '../network/api_client.dart';
+import '../utils/app_preferences.dart';
 
 class UserService {
   // ── List all users ───────────────────────────────────────────────────────
@@ -18,6 +19,16 @@ class UserService {
 
     // In web admin portal (/users/), User Management only shows branch client users.
     // Sub-admins and salesmen are managed separately under the "Salesman" section.
+    // As on the web, the signed-in account is not listed either.
+    int? myId;
+    try {
+      myId = int.tryParse(await AppPreferences.getUserId() ?? '');
+    } catch (_) {
+      // Without the stored id the list is only missing this one filter.
+    }
+    users.removeWhere((u) =>
+        u.id == myId ||
+        (!includeSubAdmins && const {'sub_admin', 'salesman'}.contains(u.role.trim().toLowerCase())));
     // Supplement sub admin accounts only when explicitly requested.
     if (includeSubAdmins) {
       try {
