@@ -6,6 +6,8 @@ import '../../../routes/app_routes.dart';
 import '../../../services/users_services.dart';
 import '../../admin_catalog/controller/drawer_controller.dart' as admin;
 import '../../admin_catalog/model/drawer_menu_model.dart';
+import '../../admin_catalog/repository/drawer_menu_service.dart';
+import '../../../utils/app_preferences.dart';
 import '../../users/controller/user_controller.dart';
 import '../../users/model/user_model.dart';
 import 'admin_dashboard_sections.dart';
@@ -20,7 +22,8 @@ class AdminGlobalSearchScreen extends StatefulWidget {
 
 class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
   final _field = TextEditingController();
-  late final admin.DrawerController _menu;
+  List<DrawerMenuItem> _menuItems = const [];
+  String _role = '';
   List<UserModel> _users = const [];
   bool _usersLoading = true;
   bool _usersFailed = false;
@@ -29,11 +32,35 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
   @override
   void initState() {
     super.initState();
-    _menu = Get.isRegistered<admin.DrawerController>()
-        ? Get.find<admin.DrawerController>()
-        : Get.put(admin.DrawerController());
+    _loadPages();
     _loadUsers();
   }
+
+  /// The side menu's pages this admin may open. Read here, not through the menu's controller: creating that
+  /// controller from this screen tied it to this screen, and the menu then rebuilt it mid-build later.
+  Future<void> _loadPages() async {
+    try {
+      final role = (await AppPreferences.getRole() ?? '').toLowerCase();
+      final sections = await DrawerMenuService().fetchMenu();
+      final menu = Get.isRegistered<admin.DrawerController>() ? Get.find<admin.DrawerController>() : null;
+      final codes = menu?.permissionCodes.toSet() ?? <String>{};
+      if (!mounted) return;
+      setState(() {
+        _role = role;
+        _menuItems = [
+          for (final section in sections)
+            for (final item in section.items)
+              if (item.route.isNotEmpty && item.isVisibleFor(role, codes)) item,
+        ];
+      });
+    } catch (_) {
+      // Without the menu the search still finds users.
+    }
+  }
+
+  /// Where a page opens (a Sub Admin's Buyer Requirements is its Deal Approvals tab, as in the menu).
+  String _routeFor(DrawerMenuItem item) =>
+      item.key == 'buyer_requirements' && _role == 'sub_admin' ? AppRoutes.adminModule('buyer_offers') : item.route;
 
   Future<void> _loadUsers() async {
     setState(() {
@@ -58,11 +85,8 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
     super.dispose();
   }
 
-  List<DrawerMenuItem> _pages(String q) => [
-        for (final section in _menu.menuSections)
-          for (final item in section.items)
-            if (_menu.canSee(item) && item.route.isNotEmpty && item.title.toLowerCase().contains(q)) item,
-      ];
+  List<DrawerMenuItem> _pages(String q) =>
+      [for (final item in _menuItems) if (item.title.toLowerCase().contains(q)) item];
 
   List<UserModel> _matchingUsers(String q) => _users
       .where((u) =>
@@ -115,7 +139,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
       ),
       body: q.isEmpty
           ? DashEmpty('Type a page name, or a user\'s name, mobile or email', icon: Icons.search_rounded)
-          : Obx(() {
+          : Builder(builder: (context) {
               final pages = _pages(q);
               final users = _matchingUsers(q);
               return ListView(
@@ -131,7 +155,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
                         leading: Icon(item.icon, color: p.muted),
                         title: Text(item.title, style: GoogleFonts.inter(fontSize: 14.5, color: p.ink)),
                         trailing: Icon(Icons.chevron_right_rounded, color: p.muted),
-                        onTap: () => Get.offNamed(_menu.routeFor(item)),
+                        onTap: () => Get.offNamed(_routeFor(item)),
                       ),
                   _heading(context, 'Users'),
                   if (_usersLoading)
