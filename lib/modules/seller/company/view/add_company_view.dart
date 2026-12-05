@@ -169,14 +169,16 @@ class _AddCompanyViewState extends State<AddCompanyView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
         title: controller.isEditing.value ? "Edit Company" : "Register Company",
         subtitle: "Enterprise identity, GST & branch details",
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: () => goBackOrHome(context),
+          onPressed: () {
+            if (!controller.isSubmitting.value) goBackOrHome(context);
+          },
         ),
       ),
       body: SafeArea(
@@ -286,27 +288,35 @@ class _AddCompanyViewState extends State<AddCompanyView> {
               SizedBox(
                 width: double.infinity,
                 height: 55,
-                child: ElevatedButton(
-                  onPressed: controller.saveCompany,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Obx(
-                    () => Text(
-                      controller.isEditing.value ? "UPDATE" : "SUBMIT",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        letterSpacing: 1.2,
+                child: Obx(() {
+                  final sending = controller.isSubmitting.value;
+                  final label = controller.isEditing.value ? "UPDATE" : "SUBMIT";
+                  return ElevatedButton(
+                    onPressed: sending ? null : controller.saveCompany,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
+                      elevation: 0,
                     ),
-                  ),
-                ),
+                    child: sending
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          )
+                        : Text(
+                            label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                  );
+                }),
               ),
               const SizedBox(height: 40),
             ],
@@ -314,6 +324,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
         ),
       ),
     );
+    // The form stays until the server answers, so its error never lands on another screen.
+    return Obx(() => PopScope(canPop: !controller.isSubmitting.value, child: page));
   }
 
   Widget _buildCityDropdown(ThemeData theme) {

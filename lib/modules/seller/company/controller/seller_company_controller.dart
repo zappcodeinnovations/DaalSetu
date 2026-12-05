@@ -28,6 +28,9 @@ class SellerCompanyController extends GetxController {
   };
 
   var isLoading = true.obs;
+
+  /// A company being sent: a second tap would create it again ("PAN already exists").
+  var isSubmitting = false.obs;
   var companies = <SellerCompanyModel>[].obs;
 
   // Filters on the user's own companies (all of them are loaded, so they filter on the phone).
@@ -197,12 +200,17 @@ class SellerCompanyController extends GetxController {
   }
 
   Future<void> saveCompany() async {
-    if (!_validateFields()) return;
+    if (isSubmitting.value || !_validateFields()) return;
 
-    if (isEditing.value) {
-      await updateCompany();
-    } else {
-      await createCompany();
+    isSubmitting(true);
+    try {
+      if (isEditing.value) {
+        await updateCompany();
+      } else {
+        await createCompany();
+      }
+    } finally {
+      isSubmitting(false);
     }
   }
 
