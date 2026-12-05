@@ -45,7 +45,7 @@ void main() {
   testWidgets('AdminDashboardScreen renders HeroHeader, greeting, platform overview and KPI section', (tester) async {
     final dashCtrl = Get.put<DashboardController>(_OfflineDashboardController());
     dashCtrl.isLoading.value = false;
-    dashCtrl.dashboardData.value = DashboardModel.fromJson({});
+    dashCtrl.dashboardData.value = DashboardModel.fromJson({'overview': {'registered_users': 5}});
 
     final profCtrl = Get.put<ProfileController>(_OfflineProfileController());
     profCtrl.profile.value = ProfileModel.fromJson({

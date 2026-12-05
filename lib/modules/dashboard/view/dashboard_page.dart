@@ -136,15 +136,19 @@ class AdminDashboardScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                 ],
 
-                PlatformOverviewPanel(overview: data.overview, onOpen: _openOverview),
-                const SizedBox(height: 24),
+                if (data.hasOverview) ...[
+                  PlatformOverviewPanel(overview: data.overview, onOpen: _openOverview),
+                  const SizedBox(height: 24),
+                ],
 
                 _buildSectionHeader(context, "Trading KPIs"),
                 const SizedBox(height: 12),
                 _buildKpiGrid(context, data.kpis),
 
-                const SizedBox(height: 24),
-                GrowthPanel(growth: data.growth),
+                if (data.hasOverview) ...[
+                  const SizedBox(height: 24),
+                  GrowthPanel(growth: data.growth),
+                ],
 
                 const SizedBox(height: 24),
                 _buildWebGtvDealsSection(context, controller, data),

@@ -43,6 +43,8 @@ void main() {
     final old = DashboardModel.fromJson({});
     expect(old.approvals, isEmpty);
     expect(old.overview.registeredUsers, 0);
+    expect(old.hasOverview, isFalse);
+    expect(data.hasOverview, isTrue);
   });
 
   testWidgets('approvals list each queue with its count and the total waiting', (tester) async {

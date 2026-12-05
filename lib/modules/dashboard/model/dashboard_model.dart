@@ -25,6 +25,9 @@ class DashboardModel {
   final GrowthModel growth;
   final List<AdminActionModel> adminActions;
 
+  /// False on a server that does not send the overview yet: its panels stay hidden instead of showing zeros.
+  final bool hasOverview;
+
   /// Who is signed in and their branch (the line under the web dashboard title).
   final String identityName;
   final String branchCode;
@@ -40,6 +43,7 @@ class DashboardModel {
     this.approvals = const [],
     this.growth = const GrowthModel(),
     this.adminActions = const [],
+    this.hasOverview = false,
     this.identityName = '',
     this.branchCode = '',
     this.branchLocation = '',
@@ -67,6 +71,7 @@ class DashboardModel {
       recentContracts: (json['recent_contracts'] as List? ?? [])
           .map((e) => ContractModel.fromJson(e as Map<String, dynamic>? ?? {}))
           .toList(),
+      hasOverview: json['overview'] is Map,
       overview: OverviewModel.fromJson(json['overview'] is Map ? Map<String, dynamic>.from(json['overview'] as Map) : null),
       approvals: [
         for (final item in (json['approvals'] is List ? json['approvals'] as List : const []))
