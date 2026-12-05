@@ -38,6 +38,8 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
     TextInputType keyboardType = TextInputType.text,
     Widget? suffixIcon,
     List<TextInputFormatter>? inputFormatters,
+    /// The name stays above the field once something is typed (as the web form's labels do).
+    bool labelled = false,
   }) {
     final bool isMultiLine = maxLines > 1 || (minLines != null && minLines > 1);
     final effectiveKeyboardType =
@@ -72,8 +74,10 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
         constraints: isMultiLine
             ? const BoxConstraints(minHeight: 96)
             : const BoxConstraints(minHeight: 48),
-        hintText: hint,
-        hintMaxLines: hintMaxLines ?? maxLines,
+        hintText: labelled ? null : hint,
+        labelText: labelled ? hint : null,
+        alignLabelWithHint: labelled && isMultiLine,
+        hintMaxLines: labelled ? null : hintMaxLines ?? maxLines,
         hintStyle: TextStyle(
           fontSize: 14,
           color: Get.theme.hintColor.withValues(alpha: 0.8),
@@ -113,7 +117,8 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          // A floated label sits on the border, so a labelled field shows one.
+          borderSide: labelled ? BorderSide(color: Get.theme.dividerColor) : BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

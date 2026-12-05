@@ -78,6 +78,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 controller.descController,
                 "Detailed Description",
                 IconlyLight.document,
+                labelled: true,
                 minLines: 3,
                 maxLines: 3,
                 keyboardType: TextInputType.multiline,
@@ -204,6 +205,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       controller.amountController,
                       "Price *",
                       Icons.currency_rupee,
+                      labelled: true,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
@@ -242,6 +244,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       controller.quantityController,
                       "Quantity *",
                       Icons.inventory_2_outlined,
+                      labelled: true,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
@@ -284,6 +287,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       controller.packingWeightController,
                       "Package Weight *",
                       Icons.monitor_weight_outlined,
+                      labelled: true,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
@@ -402,8 +406,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 builder: (context, value, _) {
                   return buildTextField(
                     controller.locationController,
-                    "Enter Loading Location",
+                    "Loading Location",
                     IconlyLight.location,
+                    labelled: true,
                     minLines: 1,
                     maxLines: 2,
                     hintMaxLines: 2,
@@ -422,8 +427,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ),
               buildTextField(
                 controller.remarkController,
-                "Add Remark",
+                "Remark",
                 IconlyLight.edit,
+                labelled: true,
                 maxLines: 2,
               ),
 
