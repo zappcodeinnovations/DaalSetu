@@ -119,6 +119,24 @@ class AdminDCService {
     return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
   }
 
+  /// "Find Accepted Bid" of the Create Delivery Challan form: active contracts whose transport bid is accepted
+  /// and that have no challan yet, with the parties, item and the transporter's assigned vehicle and driver.
+  static Future<List<Map<String, dynamic>>> getAcceptedBids() async {
+    final headers = await _buildHeaders();
+    final url = Uri.parse("${ApiUrls.baseUrl}${ApiUrls.adminDeliveryChallans}")
+        .replace(queryParameters: {'view': 'accepted_bids'});
+    final res = await http.get(url, headers: headers).timeout(_timeout);
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception(extractResponseMessage(res.body, fallback: "Could not load accepted transport bids (${res.statusCode})."));
+    }
+    final decoded = jsonDecode(res.body);
+    final rows = decoded is Map ? decoded['contracts'] : null;
+    return [
+      for (final row in (rows is List ? rows : const []))
+        if (row is Map) Map<String, dynamic>.from(row),
+    ];
+  }
+
   /// ============================================================
   /// CREATE DELIVERY CHALLAN
   /// Sends payload to backend developer's live endpoint.

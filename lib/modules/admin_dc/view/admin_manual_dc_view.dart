@@ -10,8 +10,8 @@ import '../../../widgets/searchable_selection_sheet.dart';
 import '../controller/admin_dc_list_controller.dart';
 import '../service/admin_dc_service.dart';
 
-/// Create Delivery Challan by hand, as on the web page: Parties, Items, Transport Details and Narration.
-/// "Find Accepted Bid" opens the contract flow, where everything is filled from the accepted bid.
+/// Create Delivery Challan, as on the web page: Parties, Items, Transport Details and Narration, typed in by hand
+/// or filled from an accepted transport bid ("Find Accepted Bid"); either way the same form saves the challan.
 class AdminManualChallanView extends StatefulWidget {
   const AdminManualChallanView({super.key});
 
@@ -51,6 +51,11 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
 
   bool _loading = true;
   bool _saving = false;
+  bool _bidsLoading = false;
+
+  /// The contract this challan is for, when it was filled from an accepted bid (sent as interest_id).
+  int? _interestId;
+  String _linkedContract = '';
   String _error = '';
   List<_Option> _sellers = const [];
   List<_Option> _buyers = const [];
@@ -162,6 +167,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
     final payload = <String, dynamic>{
       'seller_id': _seller!.id,
       'buyer_id': _buyer!.id,
+      if (_interestId != null) 'interest_id': _interestId,
       if (_transporter != null) 'transporter_id': _transporter!.id,
       'truck_number': _truck.text.trim(),
       'driver_name': _driverName.text.trim(),
@@ -205,6 +211,136 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
     AppSnackbar.showSuccess(message: '${result['message'] ?? 'Challan saved as draft successfully.'}');
   }
 
+  static String _unitFor(dynamic raw) {
+    final unit = '${raw ?? ''}'.trim().toLowerCase();
+    if (const ['qtl', 'qtl.', 'quintal', 'quintals'].contains(unit)) return 'qtl';
+    if (const ['ton', 'tons', 'tonne', 'tonnes'].contains(unit)) return 'ton';
+    return 'kg';
+  }
+
+  /// The option with this id, added to the list first when the form's options do not have it (as on the web).
+  _Option? _ensure(List<_Option> options, dynamic rawId, String label, void Function(List<_Option>) store) {
+    final id = int.tryParse('${rawId ?? ''}') ?? 0;
+    if (id <= 0) return null;
+    for (final option in options) {
+      if (option.id == id) return option;
+    }
+    final added = _Option(id, label);
+    store([...options, added]);
+    return added;
+  }
+
+  static String _text(dynamic value) {
+    final text = '${value ?? ''}'.trim();
+    return text == 'null' ? '' : text;
+  }
+
+  Future<void> _findAcceptedBid() async {
+    setState(() => _bidsLoading = true);
+    List<Map<String, dynamic>> bids;
+    try {
+      bids = await AdminDCService.getAcceptedBids();
+    } catch (error) {
+      if (mounted) {
+        setState(() => _bidsLoading = false);
+        AppSnackbar.showError(message: error.toString().replaceFirst('Exception: ', ''));
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _bidsLoading = false);
+    final picked = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).cardColor,
+      builder: (context) => _AcceptedBidsSheet(bids: bids),
+    );
+    if (picked != null && mounted) _applyBid(picked);
+  }
+
+  /// Fills the form from an accepted bid, as the web form does: parties, the contract's item, the transporter's
+  /// vehicle and driver, and the contract's details added to the narration.
+  void _applyBid(Map<String, dynamic> bid) {
+    String name(String full, String user) => _text(bid[full]).isNotEmpty ? _text(bid[full]) : _text(bid[user]);
+    final sellerLabel = name('seller_full_name', 'seller_name');
+    final buyerLabel = name('buyer_full_name', 'buyer_name');
+    final transporterLabel = name('transporter_full_name', 'transporter_name');
+    setState(() {
+      _seller = _ensure(_sellers, bid['seller_id'], sellerLabel, (list) => _sellers = list) ?? _seller;
+      _buyer = _ensure(_buyers, bid['buyer_id'], buyerLabel, (list) => _buyers = list) ?? _buyer;
+      _transporter =
+          _ensure(_transporters, bid['transporter_id'], transporterLabel, (list) => _transporters = list) ?? _transporter;
+      _interestId = int.tryParse(_text(bid['interest_id']));
+      _linkedContract = _text(bid['contract_id']);
+
+      for (final extra in _items.skip(1)) {
+        extra.dispose();
+      }
+      _items.removeRange(1, _items.length);
+      final item = _items.first;
+      item.offer = _ensure(_offers, bid['product_id'], _text(bid['product_title']), (list) => _offers = list);
+      item.quantity.text = _text(bid['deal_quantity']);
+      item.bags.text = _text(bid['bag_count']);
+      item.packing.text = _text(bid['packing_weight_kg']);
+      item.unit = _unitFor(bid['quantity_unit']);
+      final rate = double.tryParse(_text(bid['deal_amount'])) ?? 0;
+      item.rate.text = rate > 0 ? rate.toStringAsFixed(2) : '';
+
+      _truck.text = _text(bid['truck_number']);
+      _driverName.text = _text(bid['driver_name']);
+      _driverMobile.text = _text(bid['driver_mobile']);
+      _driverLicense.text = _text(bid['driver_license']);
+
+      final contract = _linkedContract;
+      if (contract.isNotEmpty && !_narration.text.contains('Contract: $contract')) {
+        String or(String value) => value.isEmpty ? '-' : value;
+        final details = 'Selected Contract Details:\n'
+            'Contract: $contract\n'
+            'Seller: ${or(sellerLabel)}\n'
+            'Buyer: ${or(buyerLabel)}\n'
+            'Product: ${or(_text(bid['product_title']))}\n'
+            'Quantity: ${or(_text(bid['deal_quantity']))} ${_text(bid['quantity_unit'])}\n'
+            'Deal Amount: Rs. ${or(_text(bid['deal_amount']))}\n'
+            'Transporter: ${or(transporterLabel)}\n'
+            'Accepted Bid Amount: Rs. ${or(_text(bid['bid_amount']))}\n'
+            'Route: ${or(_text(bid['loading_from']))} to ${or(_text(bid['loading_to']))}';
+        _narration.text = '${_narration.text}\n\n$details'.trim();
+      }
+    });
+    AppSnackbar.showSuccess(message: 'Filled from accepted bid $_linkedContract.');
+  }
+
+  Widget _linkedBanner(bool isDark) => Container(
+        key: const Key('linked-contract'),
+        padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
+        decoration: BoxDecoration(
+          color: AppTheme.primaryGold.withValues(alpha: isDark ? 0.15 : 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppTheme.primaryGold.withValues(alpha: 0.6)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.link_rounded, size: 18, color: AppTheme.secondaryOrange),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'From accepted bid, contract ${_linkedContract.isEmpty ? '-' : _linkedContract}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Remove the link to this contract',
+              icon: const Icon(Icons.link_off_rounded),
+              onPressed: () => setState(() {
+                _interestId = null;
+                _linkedContract = '';
+              }),
+            ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -245,9 +381,11 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                           alignment: Alignment.centerRight,
                           child: OutlinedButton.icon(
                             key: const Key('find-accepted-bid'),
-                            // The contract flow takes this page's place, so saving there returns to the list.
-                            onPressed: () => Get.offNamed(AppRoutes.adminCreateDC),
-                            icon: const Icon(Icons.search_rounded, size: 18),
+                            onPressed: _bidsLoading ? null : _findAcceptedBid,
+                            icon: _bidsLoading
+                                ? const SizedBox(
+                                    width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.search_rounded, size: 18),
                             label: const Text('Find Accepted Bid'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppTheme.secondaryOrange,
@@ -258,6 +396,10 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                           ),
                         ),
                         const SizedBox(height: 12),
+                        if (_interestId != null) ...[
+                          _linkedBanner(isDark),
+                          const SizedBox(height: 12),
+                        ],
                         _section('Parties', isDark, [
                           _picker('Seller', _seller, isDark, () async {
                             final picked = await _pick('Select Seller', _sellers, _seller);
@@ -572,6 +714,145 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The accepted transport bids (the web form's "Accepted Transport Bids" dialog). A bid whose transporter has not
+/// assigned a vehicle yet cannot make a challan: it says whom to contact instead.
+class _AcceptedBidsSheet extends StatelessWidget {
+  const _AcceptedBidsSheet({required this.bids});
+
+  final List<Map<String, dynamic>> bids;
+
+  static String _t(dynamic value) {
+    final text = '${value ?? ''}'.trim();
+    return text.isEmpty || text == 'null' ? '-' : text;
+  }
+
+  static String _name(Map<String, dynamic> bid, String role) {
+    final full = '${bid['${role}_full_name'] ?? ''}'.trim();
+    return full.isNotEmpty ? full : _t(bid['${role}_name']);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.color;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Accepted Transport Bids', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            ),
+            if (bids.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.local_shipping_outlined, size: 40, color: AppTheme.secondaryOrange),
+                      SizedBox(height: 10),
+                      Text('No accepted transport bids found.'),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  itemCount: bids.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final bid = bids[index];
+                    final vehicleMissing = bid['vehicle_assigned'] == false;
+                    return Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppTheme.primaryGold.withValues(alpha: 0.5)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(_t(bid['contract_id']),
+                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                              ),
+                              Text('₹${_t(bid['bid_amount'])}',
+                                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.secondaryOrange)),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(_t(bid['product_title']), style: const TextStyle(fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 6),
+                          Text('Seller: ${_name(bid, 'seller')}', style: TextStyle(color: muted)),
+                          Text('Buyer: ${_name(bid, 'buyer')}', style: TextStyle(color: muted)),
+                          Text('Transporter: ${_name(bid, 'transporter')} (${_t(bid['transporter_mobile'])})',
+                              style: TextStyle(color: muted)),
+                          Text(
+                            vehicleMissing
+                                ? 'Truck: not assigned'
+                                : 'Truck: ${_t(bid['truck_number'])}, driver ${_t(bid['driver_name'])} '
+                                    '(${_t(bid['driver_mobile'])})',
+                            style: TextStyle(color: vehicleMissing ? AppTheme.errorRed : muted),
+                          ),
+                          Text('Route: ${_t(bid['loading_from'])} to ${_t(bid['loading_to'])}',
+                              style: TextStyle(color: muted)),
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: vehicleMissing
+                                ? OutlinedButton.icon(
+                                    onPressed: () => showDialog<void>(
+                                      context: context,
+                                      builder: (dialogContext) => AlertDialog(
+                                        title: const Text('Vehicle not assigned yet'),
+                                        content: Text(_t(bid['vehicle_missing_message']) == '-'
+                                            ? 'The transporter has not assigned a vehicle yet.'
+                                            : _t(bid['vehicle_missing_message'])),
+                                        actions: [
+                                          FilledButton(
+                                            onPressed: () => Navigator.of(dialogContext).pop(),
+                                            child: const Text('OK'),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.phone_outlined, size: 18),
+                                    label: const Text('Contact Transporter'),
+                                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                                  )
+                                : FilledButton.icon(
+                                    key: Key('select-bid-$index'),
+                                    onPressed: () => Navigator.of(context).pop(bid),
+                                    icon: const Icon(Icons.check_rounded, size: 18),
+                                    label: const Text('Select'),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: AppTheme.secondaryOrange,
+                                      minimumSize: const Size(0, 44),
+                                    ),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
