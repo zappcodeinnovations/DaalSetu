@@ -1,6 +1,7 @@
 import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/refreshable_empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -630,7 +631,9 @@ class _OfferList extends StatelessWidget {
             if (offers.isEmpty) {
               final isSearching = controller.searchQuery.value.isNotEmpty;
               if (!isSearching && emptyBuilder != null) return emptyBuilder!(context);
-              return Center(
+              return RefreshableEmptyState(
+                onRefresh: () => controller.fetchOffers(),
+                child: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Column(
@@ -665,22 +668,18 @@ class _OfferList extends StatelessWidget {
                           color: theme.textTheme.bodyMedium?.color,
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      if (offerType == 'requirements' && !isSearching)
+                      if (offerType == 'requirements' && !isSearching) ...[
+                        const SizedBox(height: 20),
                         ElevatedButton.icon(
                           onPressed: () =>
                               Get.to(() => const AddBuyerOfferScreen()),
                           icon: const Icon(IconlyLight.plus),
                           label: const Text("Post New Requirement"),
-                        )
-                      else
-                        ElevatedButton.icon(
-                          onPressed: () => controller.fetchOffers(),
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text("Refresh"),
                         ),
+                      ],
                     ],
                   ),
+                ),
                 ),
               );
             }

@@ -12,6 +12,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/refreshable_empty_state.dart';
 
 class BuyerDeliveryChallanView extends StatelessWidget {
   const BuyerDeliveryChallanView({super.key});
@@ -189,7 +190,9 @@ class BuyerDeliveryChallanView extends StatelessWidget {
         }
 
         if (controller.challans.isEmpty) {
-          return Center(
+          return RefreshableEmptyState(
+            onRefresh: () => controller.fetchChallans(isRefresh: true),
+            child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
@@ -218,14 +221,9 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                       color: theme.textTheme.bodyMedium?.color,
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  ElevatedButton.icon(
-                    onPressed: () => controller.fetchChallans(isRefresh: true),
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text("Refresh"),
-                  ),
                 ],
               ),
+            ),
             ),
           );
         }
