@@ -22,6 +22,10 @@ class BuyerOfferModel {
   final String? pickupTo;
   final String? expiryDate;
   final String? status;
+
+  /// The product's own state as the server stores it (for the list's Status filter).
+  final String? dealStatus;
+  final String? productStatus;
   final String? createdAt;
   final String? imageUrl;
   final String? interestCount;
@@ -62,6 +66,8 @@ class BuyerOfferModel {
     this.pickupTo,
     this.expiryDate,
     this.status,
+    this.dealStatus,
+    this.productStatus,
     this.createdAt,
     this.imageUrl,
     this.interestCount,
@@ -189,6 +195,8 @@ class BuyerOfferModel {
     String? pickupTo,
     String? expiryDate,
     String? status,
+    String? dealStatus,
+    String? productStatus,
     String? createdAt,
     String? imageUrl,
     String? interestCount,
@@ -235,6 +243,8 @@ class BuyerOfferModel {
       pickupTo: pickupTo ?? this.pickupTo,
       expiryDate: expiryDate ?? this.expiryDate,
       status: status ?? this.status,
+      dealStatus: dealStatus ?? this.dealStatus,
+      productStatus: productStatus ?? this.productStatus,
       createdAt: createdAt ?? this.createdAt,
       imageUrl: imageUrl ?? this.imageUrl,
       interestCount: interestCount ?? this.interestCount,
@@ -1207,6 +1217,15 @@ class BuyerOfferModel {
           : (detectedOutOfStock
               ? 'out_of_stock'
               : (!detectedActive ? 'inactive' : rawStatus)),
+      dealStatus: pickStr([
+        json['deal_status'],
+        if (json['product'] is Map) json['product']['deal_status'],
+      ]).toLowerCase(),
+      productStatus: pickStr([
+        json['product_status'],
+        if (json['product'] is Map) json['product']['status'],
+        json['status'],
+      ]).toLowerCase(),
       createdAt: formatDateDisplay(
         pickStr([
           json['created_at'],

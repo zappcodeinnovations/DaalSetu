@@ -38,6 +38,48 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     _applyFilter();
   }
 
+  /// Status filter of the offer list, the web list's choices; 'all' = no filter.
+  static const statusOptions = <String, String>{
+    'all': 'All Status',
+    'active': 'Active',
+    'inactive': 'Inactive',
+    'deal_expired': 'Deal Expired',
+    'partially_sold': 'Partially Sold',
+    'seller_confirmed': 'Seller Confirmed',
+    'deal_confirmed': 'Deal Confirmed',
+    'out_of_stock': 'Out of Stock',
+    'sold': 'Sold',
+  };
+
+  var selectedStatus = 'all'.obs;
+
+  void filterByStatus(String key) {
+    selectedStatus.value = key;
+    _applyFilter();
+  }
+
+  bool _hasSelectedStatus(BuyerOfferModel o) {
+    final wanted = selectedStatus.value;
+    switch (wanted) {
+      case 'active':
+        return o.isActive && !o.isExpired && !o.isOutOfStock;
+      case 'inactive':
+        return !o.isActive;
+      case 'deal_expired':
+        return o.isExpired;
+      case 'out_of_stock':
+        return o.dealStatus == wanted || o.productStatus == wanted;
+      case 'sold':
+        return o.productStatus == wanted;
+      case 'partially_sold':
+      case 'seller_confirmed':
+      case 'deal_confirmed':
+        return o.dealStatus == wanted;
+      default:
+        return true;
+    }
+  }
+
   // The type of offers to fetch (e.g., 'all', 'today', 'pending', 'previous', 'interests')
   final String offerType;
 
@@ -69,9 +111,10 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
     if (selectedCategory.value.isNotEmpty && !categoryOptions.contains(selectedCategory.value)) {
       selectedCategory.value = '';
     }
-    final inCategory = selectedCategory.value.isEmpty
-        ? allOffersList.toList()
-        : allOffersList.where((o) => (o.category ?? '').trim() == selectedCategory.value).toList();
+    final inCategory = allOffersList
+        .where((o) => selectedCategory.value.isEmpty || (o.category ?? '').trim() == selectedCategory.value)
+        .where(_hasSelectedStatus)
+        .toList();
     if (searchQuery.value.trim().isEmpty) {
       offersList.assignAll(inCategory);
     } else {

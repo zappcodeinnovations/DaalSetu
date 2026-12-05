@@ -314,14 +314,32 @@ class _OffersSubTabsView extends StatefulWidget {
 class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
   int _selectedSubTab = 0; // 0: All, 1: Today, 2: Pending, 3: Previous
   final _searchController = TextEditingController();
+  String _status = 'all';
 
   final List<String> _subTabTypes = const ['all', 'today', 'pending', 'previous'];
   final List<String> _subTabLabels = const ['All', 'Today', 'Pending', 'Previous'];
 
   @override
+  void initState() {
+    super.initState();
+    // A list that outlived an earlier visit starts with the filter shown here.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _applyStatus();
+    });
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _applyStatus() {
+    for (final tag in _subTabTypes) {
+      if (Get.isRegistered<BuyerOffersController>(tag: tag)) {
+        Get.find<BuyerOffersController>(tag: tag).filterByStatus(_status);
+      }
+    }
   }
 
   void _onSearchChanged(String query) {
@@ -371,9 +389,11 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
                       setState(() {
                         _selectedSubTab = index;
                       });
-                      // A list opened for the first time gets what is already typed in the search box.
+                      // A list opened for the first time gets what is already typed and picked.
                       WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) _onSearchChanged(_searchController.text);
+                        if (!mounted) return;
+                        _onSearchChanged(_searchController.text);
+                        _applyStatus();
                       });
                     },
                     borderRadius: BorderRadius.circular(10),
@@ -415,6 +435,48 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
                 ),
               );
             }),
+          ),
+        ),
+
+        // Status filter (as on the web list)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: _status == 'all'
+                      ? (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0))
+                      : primaryColor,
+                ),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  key: const Key('offer-status-filter'),
+                  value: _status,
+                  isDense: true,
+                  borderRadius: BorderRadius.circular(14),
+                  style: GoogleFonts.inter(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  ),
+                  items: [
+                    for (final option in BuyerOffersController.statusOptions.entries)
+                      DropdownMenuItem(value: option.key, child: Text(option.value)),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _status = value ?? 'all');
+                    _applyStatus();
+                  },
+                ),
+              ),
+            ),
           ),
         ),
 
@@ -630,7 +692,9 @@ class _OfferList extends StatelessWidget {
 
             if (offers.isEmpty) {
               final isSearching = controller.searchQuery.value.isNotEmpty;
-              if (!isSearching && emptyBuilder != null) return emptyBuilder!(context);
+              final status = controller.selectedStatus.value;
+              final isFiltered = isSearching || status != 'all';
+              if (!isFiltered && emptyBuilder != null) return emptyBuilder!(context);
               return RefreshableEmptyState(
                 onRefresh: () => controller.fetchOffers(),
                 child: Center(
@@ -646,7 +710,7 @@ class _OfferList extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isSearching ? "No Matching Offers" : "No Offers Found",
+                        isFiltered ? "No Matching Offers" : "No Offers Found",
                         style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -657,6 +721,8 @@ class _OfferList extends StatelessWidget {
                       Text(
                         isSearching
                             ? "No offers match '${controller.searchQuery.value}'"
+                            : status != 'all'
+                            ? "No ${BuyerOffersController.statusOptions[status]} offers."
                             : (offerType == 'requirements'
                                   ? "You haven't posted any requirements yet."
                                   : (offerType == 'all'
@@ -668,7 +734,7 @@ class _OfferList extends StatelessWidget {
                           color: theme.textTheme.bodyMedium?.color,
                         ),
                       ),
-                      if (offerType == 'requirements' && !isSearching) ...[
+                      if (offerType == 'requirements' && !isFiltered) ...[
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
                           onPressed: () =>
