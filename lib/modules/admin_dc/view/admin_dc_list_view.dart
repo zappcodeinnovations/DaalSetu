@@ -92,7 +92,7 @@ class AdminChallanListView extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(30),
             onTap: () {
-              Get.toNamed(AppRoutes.adminCreateDC)?.then((value) {
+              Get.toNamed(AppRoutes.adminCreateManualDC)?.then((value) {
                 if (value == true) {
                   controller.fetchChallans(isRefresh: true);
                 }

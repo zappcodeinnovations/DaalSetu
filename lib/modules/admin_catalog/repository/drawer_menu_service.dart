@@ -220,7 +220,7 @@ class DrawerMenuService {
             key: 'create_challan',
             title: 'Create Challan',
             icon: Icons.post_add_rounded,
-            route: AppRoutes.adminCreateDC,
+            route: AppRoutes.adminCreateManualDC,
             requiredPermissions: const ['create_challans', 'manage_challans', 'manage_contracts'],
           ),
         ],

@@ -69,6 +69,7 @@ import '../modules/users/view/user_detail_screen.dart';
 import '../modules/users/view/user_view.dart';
 import '../modules/admin_dc/view/admin_dc_list_view.dart';
 import '../modules/admin_dc/view/admin_create_dc_view.dart';
+import '../modules/admin_dc/view/admin_manual_dc_view.dart';
 import '../modules/admin_dc/view/admin_dc_details_view.dart';
 import '../modules/admin_dc/binding/admin_dc_binding.dart';
 import '../modules/admin_reports/view/admin_branch_reports_view.dart';
@@ -319,6 +320,11 @@ class AppPages {
     GetPage(
       name: AppRoutes.adminCreateDC,
       page: () => const AdminCreateChallanView(),
+      binding: AdminDCBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.adminCreateManualDC,
+      page: () => const AdminManualChallanView(),
       binding: AdminDCBinding(),
     ),
     GetPage(

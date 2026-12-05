@@ -106,6 +106,19 @@ class AdminDCService {
     return null;
   }
 
+  /// The sellers, buyers, transporters and offers of the manual Create Delivery Challan form.
+  static Future<Map<String, dynamic>> getManualChallanOptions() async {
+    final headers = await _buildHeaders();
+    final url = Uri.parse("${ApiUrls.baseUrl}${ApiUrls.adminDeliveryChallans}")
+        .replace(queryParameters: {'view': 'form_options'});
+    final res = await http.get(url, headers: headers).timeout(_timeout);
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception(extractResponseMessage(res.body, fallback: "Could not load the challan form (${res.statusCode})."));
+    }
+    final decoded = jsonDecode(res.body);
+    return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+  }
+
   /// ============================================================
   /// CREATE DELIVERY CHALLAN
   /// Sends payload to backend developer's live endpoint.

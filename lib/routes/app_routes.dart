@@ -104,6 +104,8 @@ abstract class AppRoutes {
   // ADMIN DELIVERY CHALLANS
   static const adminDeliveryChallans = '/admin/delivery-challans';
   static const adminCreateDC = '/admin/delivery-challans/create';
+  // Create Challan by hand (the web Create Delivery Challan page); it links to the contract flow above.
+  static const adminCreateManualDC = '/admin/delivery-challans/create-manual';
   static const adminDCDetails = '/admin/delivery-challans/details';
 
   // ADMIN REPORTS
