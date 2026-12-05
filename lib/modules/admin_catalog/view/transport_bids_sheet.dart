@@ -1,6 +1,7 @@
 import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
 import '../../../utils/app_snackbar.dart';
+import '../../../widgets/confirm_actions.dart';
 
 Future<bool> showTransportBidsSheet(
   BuildContext context,
@@ -124,7 +125,13 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
             TextField(
               controller: amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(prefixText: '₹ ', labelText: 'Amount', border: OutlineInputBorder()),
+              // The label stays raised so the ₹ shows even while the box is empty.
+              decoration: const InputDecoration(
+                prefixText: '₹ ',
+                labelText: 'Amount (₹)',
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                border: OutlineInputBorder(),
+              ),
             ),
             if (withNote) ...[
               const SizedBox(height: 10),
@@ -136,10 +143,13 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
             ],
           ],
         ),
-        actions: [
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
-          OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-        ],
+        actionsAlignment: MainAxisAlignment.center,
+        actions: confirmActions(
+          confirmText: 'Save',
+          cancelText: 'Cancel',
+          onConfirm: () => Navigator.pop(dialogContext, true),
+          onCancel: () => Navigator.pop(dialogContext, false),
+        ),
       ),
     );
     if (result != true) return null;
@@ -592,11 +602,13 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                           alignment: Alignment.centerLeft,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 2),
+                            // Who did what first, the date and time at the end.
                             child: Text(
-                              '${step['at'] ?? ''} • ${step['by'] == 'admin' ? 'Admin' : 'Transporter'}: '
+                              '${step['by'] == 'admin' ? 'Admin' : 'Transporter'}: '
                               '${'${step['action'] ?? ''}'.replaceAll('_', ' ')} '
                               '${'${step['amount'] ?? ''}'.isEmpty ? '' : '₹${step['amount']}'}'
-                              '${'${step['note'] ?? ''}'.isEmpty ? '' : ' – ${step['note']}'}',
+                              '${'${step['note'] ?? ''}'.isEmpty ? '' : ' – ${step['note']}'}'
+                              '${'${step['at'] ?? ''}'.isEmpty ? '' : ' • ${step['at']}'}',
                               style: const TextStyle(fontSize: 12),
                             ),
                           ),

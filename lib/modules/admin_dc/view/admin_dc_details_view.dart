@@ -11,6 +11,7 @@ import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import '../../../widgets/confirm_actions.dart';
 
 class AdminChallanDetailsView extends StatelessWidget {
   const AdminChallanDetailsView({super.key});
@@ -623,6 +624,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                     title: 'Cancel Challan',
                     message: 'Cancel this draft challan? Its truck and driver become free again.',
                     confirmText: 'Cancel Challan',
+                    cancelText: 'Back', // "Cancel" would read as cancelling the challan
                     onConfirm: () => controller.runAction('cancel'),
                   )),
               const SizedBox(width: 8),
@@ -690,6 +692,7 @@ class AdminChallanDetailsView extends StatelessWidget {
     required String message,
     required String confirmText,
     required VoidCallback onConfirm,
+    String cancelText = 'Cancel',
   }) {
     showDialog(
       context: context,
@@ -697,16 +700,16 @@ class AdminChallanDetailsView extends StatelessWidget {
         title: Text(title),
         content: Text(message),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        actions: [
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              onConfirm();
-            },
-            child: Text(confirmText),
-          ),
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Back')),
-        ],
+        actionsAlignment: MainAxisAlignment.center,
+        actions: confirmActions(
+          confirmText: confirmText,
+          cancelText: cancelText,
+          onConfirm: () {
+            Navigator.pop(dialogContext);
+            onConfirm();
+          },
+          onCancel: () => Navigator.pop(dialogContext),
+        ),
       ),
     );
   }
@@ -799,37 +802,13 @@ class AdminChallanDetailsView extends StatelessWidget {
     });
   }
 
-  void _confirmDispatch(BuildContext context, AdminDCDetailsController controller) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Confirm Dispatch"),
-          content: const Text(
-            "Are you sure you want to mark this shipment as Dispatched? The status will update to In-Transit.",
-          ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          actions: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                controller.dispatchShipment();
-              },
-              child: const Text("Yes, Dispatch", style: TextStyle(color: Colors.white)),
-            ),
-            OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  void _confirmDispatch(BuildContext context, AdminDCDetailsController controller) => _confirm(
+        context,
+        title: 'Confirm Dispatch',
+        message: 'Are you sure you want to mark this shipment as Dispatched? The status will update to In-Transit.',
+        confirmText: 'Mark Dispatched',
+        onConfirm: controller.dispatchShipment,
+      );
 
   void _callNumber(String phone) async {
     final uri = Uri.parse("tel:$phone");
