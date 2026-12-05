@@ -544,9 +544,47 @@ class KycUsersScreen extends StatelessWidget {
             .toUpperCase()
         : "U";
 
-    String submittedStr = user.kycSubmittedAt != null
-        ? DateFormat('dd MMM yyyy').format(DateTime.parse(user.kycSubmittedAt!))
-        : "-";
+    String day(String? raw) {
+      final parsed = DateTime.tryParse((raw ?? '').trim());
+      return parsed == null ? '-' : DateFormat('dd MMM yyyy').format(parsed.toLocal());
+    }
+    String filled(String? value) => (value ?? '').trim();
+
+    final submittedStr = day(user.kycSubmittedAt);
+    final registeredStr = day(user.dateJoined);
+    // What the web KYC list shows, and the details an admin checks before approving.
+    final branchText = [
+      if (filled(user.branchName).isNotEmpty) filled(user.branchName),
+      if (filled(user.branchCode).isNotEmpty) '(${filled(user.branchCode)})',
+    ].join(' ');
+    final branchStatus = user.branchStatus.toLowerCase();
+    final gst = filled(user.companyGst).isNotEmpty ? filled(user.companyGst) : filled(user.gstNumber);
+    final pan = user.panMasked.isNotEmpty ? user.panMasked : filled(user.panNumber);
+    final location = [filled(user.city), filled(user.state), filled(user.pincode)].where((part) => part.isNotEmpty).join(', ');
+    final reason = filled(user.kycRejectionReason).isNotEmpty ? filled(user.kycRejectionReason) : user.adminRemarks;
+    Widget detail(IconData icon, String label, String value) => Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 14, color: textLight),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: TextStyle(color: textLight, fontSize: 10.5)),
+                    Text(
+                      value.isEmpty ? '-' : value,
+                      style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -613,17 +651,31 @@ class KycUsersScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: roleColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: roleColor.withValues(alpha: 0.3), width: 0.8),
-                        ),
-                        child: Text(
-                          user.role.toUpperCase(),
-                          style: TextStyle(color: roleColor, fontSize: 10, fontWeight: FontWeight.bold),
-                        ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: roleColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: roleColor.withValues(alpha: 0.3), width: 0.8),
+                            ),
+                            child: Text(
+                              user.role.replaceAll('_', ' ').toUpperCase(),
+                              style: TextStyle(color: roleColor, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          if (user.username.isNotEmpty)
+                            Text('ID: ${user.username}', style: TextStyle(color: textLight, fontSize: 11)),
+                          if (user.accountStatus.isNotEmpty && user.accountStatus.toLowerCase() != 'active')
+                            Text(
+                              user.accountStatus[0].toUpperCase() + user.accountStatus.substring(1),
+                              style: TextStyle(color: colorRejected, fontSize: 11, fontWeight: FontWeight.w600),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -692,34 +744,40 @@ class KycUsersScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.storefront_outlined, size: 14, color: textLight),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          (user.branchName != null && user.branchName!.trim().isNotEmpty)
-                              ? user.branchName!
-                              : "Branch: General",
-                          style: TextStyle(color: textDark, fontSize: 12),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(Icons.business_outlined, size: 14, color: textLight),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          (user.companyName != null && user.companyName!.trim().isNotEmpty)
-                              ? user.companyName!
-                              : "Company: Individual",
-                          style: TextStyle(color: textDark, fontSize: 12),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      detail(Icons.business_outlined, 'Company', filled(user.companyName)),
+                      const SizedBox(width: 10),
+                      detail(Icons.storefront_outlined, 'Branch',
+                          branchText.isEmpty ? '' : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText · ${branchStatus[0].toUpperCase()}${branchStatus.substring(1)}')),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      detail(Icons.badge_outlined, 'PAN', pan),
+                      const SizedBox(width: 10),
+                      detail(Icons.receipt_long_outlined, 'GST', gst),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(children: [detail(Icons.location_on_outlined, 'Location', location)]),
+                  if (reason.isNotEmpty && (isRejected || user.kycStatus.toLowerCase() == 'resubmission_required')) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, size: 14, color: colorRejected),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(reason, style: TextStyle(color: colorRejected, fontSize: 12)),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -768,10 +826,10 @@ class KycUsersScreen extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      Text("Role", style: TextStyle(color: textLight, fontSize: 11)),
+                      Text("Registered", style: TextStyle(color: textLight, fontSize: 11)),
                       const SizedBox(height: 2),
                       Text(
-                        user.role.toUpperCase(),
+                        registeredStr,
                         style: TextStyle(color: textDark, fontSize: 11, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

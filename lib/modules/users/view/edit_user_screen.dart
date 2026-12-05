@@ -1,18 +1,20 @@
+import 'dart:io';
+
 import 'package:daalsetu/utils/email_input.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../network/api_client.dart';
-import '../../../services/tag_services.dart';
-import '../../../services/users_services.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/hero_header.dart';
+import '../controller/add_user_controller.dart';
 import '../controller/user_controller.dart';
-import '../model/tag_model.dart';
+import 'add_user_screen.dart' show UserDocumentPicker;
+import 'user_form_parts.dart';
 
-/// Admin / Super Admin: edit a user (User Management). Same server update as the web panel's Edit User
-/// (`/api/users/<id>/update/`). The server replaces what it is sent, so everything this screen does not show
-/// (role, branches, company, brand, a buyer's categories, a sub admin's roles) is sent back unchanged.
+/// Admin / Super Admin: edit a user (User Management) with the fields of the web panel's Edit User form,
+/// through the same server update (`/api/users/<id>/update/`, multipart so the documents can be replaced).
 class EditUserScreen extends StatefulWidget {
   const EditUserScreen({super.key, required this.userId});
 
@@ -34,13 +36,25 @@ class _EditUserScreenState extends State<EditUserScreen> {
   final _lastName = TextEditingController();
   final _email = TextEditingController();
   final _mobile = TextEditingController();
+  final _branch = TextEditingController();
   final _pan = TextEditingController();
   final _gst = TextEditingController();
+  final _company = TextEditingController();
+  final _brand = TextEditingController();
   final _password = TextEditingController();
 
+  final _tagIds = <int>{}.obs;
+  final _accessRoleIds = <int>{}.obs;
+  final _categoryIds = <int>{}.obs;
+  final _profileImage = Rx<File?>(null);
+  final _panImage = Rx<File?>(null);
+  final _gstImage = Rx<File?>(null);
+  final _shopActImage = Rx<File?>(null);
+  final _aadhaarImage = Rx<File?>(null);
+
   Map<String, dynamic> _user = const {};
-  List<Tag> _userTags = const [];
-  final Set<int> _tagIds = {};
+  UserFormOptions _options = const UserFormOptions();
+  String _role = '';
   String _gender = '';
   String _dob = '';
   bool _loading = true;
@@ -56,7 +70,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_firstName, _lastName, _email, _mobile, _pan, _gst, _password]) {
+    for (final controller in [_firstName, _lastName, _email, _mobile, _branch, _pan, _gst, _company, _brand, _password]) {
       controller.dispose();
     }
     super.dispose();
@@ -67,42 +81,6 @@ class _EditUserScreenState extends State<EditUserScreen> {
     return value == null || '$value' == 'null' ? '' : '$value';
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final results = await Future.wait([
-        ApiClient.get(endpoint: '/api/users/${widget.userId}/', requireAuth: true),
-        TagService.fetchTags().catchError((_) => <Tag>[]),
-      ]);
-      final raw = results[0];
-      if (raw is! Map) throw Exception('User not found.');
-      _user = Map<String, dynamic>.from(raw);
-      _userTags = results[1] as List<Tag>;
-      _firstName.text = _text('first_name');
-      _lastName.text = _text('last_name');
-      _email.text = _text('email');
-      _mobile.text = _text('mobile');
-      _pan.text = _text('pan_number');
-      _gst.text = _text('gst_number');
-      _password.text = _text('char_password');
-      _gender = _text('gender').toLowerCase();
-      _dob = _text('dob');
-      _tagIds
-        ..clear()
-        ..addAll([
-          for (final tag in (_user['tags'] is List ? _user['tags'] as List : const []))
-            if (tag is Map && int.tryParse('${tag['id']}') != null) int.parse('${tag['id']}'),
-        ]);
-    } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
   List<int> _ids(dynamic list) => [
         for (final item in (list is List ? list : const []))
           if (item is Map && int.tryParse('${item['id']}') != null)
@@ -111,51 +89,101 @@ class _EditUserScreenState extends State<EditUserScreen> {
             int.parse('$item'),
       ];
 
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final results = await Future.wait([
+        ApiClient.get(endpoint: '/api/users/${widget.userId}/', requireAuth: true),
+        UserFormOptions.load().catchError((_) => const UserFormOptions()),
+      ]);
+      final raw = results[0];
+      if (raw is! Map) throw Exception('User not found.');
+      _user = Map<String, dynamic>.from(raw);
+      _options = results[1] as UserFormOptions;
+      _firstName.text = _text('first_name');
+      _lastName.text = _text('last_name');
+      _email.text = _text('email');
+      _mobile.text = _text('mobile');
+      final branchCodes = _user['branch_codes'] is List ? (_user['branch_codes'] as List).join(',') : '';
+      _branch.text = branchCodes.isNotEmpty ? branchCodes : _text('branch_code');
+      _pan.text = _text('pan_number');
+      _gst.text = _text('gst_number');
+      _company.text = _text('company_name');
+      _brand.text = _text('brand');
+      _password.text = _text('char_password');
+      _role = _text('role');
+      _gender = _text('gender').toLowerCase();
+      _dob = _text('dob');
+      _tagIds
+        ..clear()
+        ..addAll(_ids(_user['tags']));
+      _accessRoleIds
+        ..clear()
+        ..addAll(_ids(_user['access_roles']));
+      _categoryIds
+        ..clear()
+        ..addAll(_ids(_user['assigned_category_ids']));
+    } catch (e) {
+      _error = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  bool get _isBuyerRole => _role == 'buyer' || _role == 'both_sellerandbuyer';
+
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false)) return;
+    if (_role == 'sub_admin' && _accessRoleIds.isEmpty) {
+      AppSnackbar.showError(message: 'Select at least one custom role for Sub Admin.');
+      return;
+    }
     setState(() => _saving = true);
-    final branchCodes = (_user['branch_codes'] is List) ? (_user['branch_codes'] as List).join(',') : '';
-    final payload = <String, dynamic>{
-      // Shown on this screen.
+    final fields = <String, String>{
       'first_name': _firstName.text.trim(),
       'last_name': _lastName.text.trim(),
       'email': _email.text.trim(),
       'mobile': _mobile.text.trim(),
+      'role': _role,
+      'branch_code': _branch.text.trim().toUpperCase(),
       'pan_number': _pan.text.trim().toUpperCase(),
       'gst_number': _gst.text.trim().toUpperCase(),
+      'company_name': _company.text.trim(),
+      'brand': _brand.text.trim(),
       'gender': _gender,
       'dob': _dob,
       'char_password': _password.text.trim(),
-      'tag_ids': _tagIds.toList(),
-      // Not shown here: sent back as they are, so the save does not clear them.
-      'role': _text('role'),
-      'branch_code': branchCodes.isNotEmpty ? branchCodes : _text('branch_code'),
-      'company_name': _text('company_name'),
-      'brand': _text('brand'),
-      'assigned_category_ids': _ids(_user['assigned_category_ids']),
-      'access_role_ids': _ids(_user['access_roles']),
+      'tag_ids': commaIds(_tagIds),
+      'access_role_ids': _role == 'sub_admin' ? commaIds(_accessRoleIds) : '',
+      'assigned_category_ids': jsonIds(_isBuyerRole ? _categoryIds : const <int>[]),
+    };
+    final files = <String, String>{
+      if (_profileImage.value != null) 'profile_image': _profileImage.value!.path,
+      if (_panImage.value != null) 'pan_image': _panImage.value!.path,
+      if (_gstImage.value != null) 'gst_image': _gstImage.value!.path,
+      if (_shopActImage.value != null) 'shopact_image': _shopActImage.value!.path,
+      if (_aadhaarImage.value != null) 'adharcard_image': _aadhaarImage.value!.path,
     };
     try {
-      final response = await UserService.updateUser(widget.userId, payload);
+      final response = await ApiClient.postMultipart(
+        endpoint: '/api/users/${widget.userId}/update/',
+        fields: fields,
+        files: files,
+        method: 'PATCH',
+        requireAuth: true,
+      );
       if (response['success'] == false) {
         throw Exception('${response['message'] ?? 'Could not save the user.'}');
       }
       if (Get.isRegistered<UserController>()) Get.find<UserController>().fetchUsers();
       if (!mounted) return;
-      AppSnackbar.showSnackBar(
-        context,
-        SnackBar(content: Text('${response['message'] ?? 'User updated successfully.'}')),
-      );
+      AppSnackbar.showSuccess(message: '${response['message'] ?? 'User updated successfully.'}');
       Navigator.of(context).pop(true);
     } catch (e) {
-      if (!mounted) return;
-      AppSnackbar.showSnackBar(
-        context,
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+      AppSnackbar.showError(message: e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -177,24 +205,43 @@ class _EditUserScreenState extends State<EditUserScreen> {
   }
 
   Widget _field(TextEditingController controller, String label,
-      {TextInputType? keyboard, String? Function(String?)? validator, Widget? suffix, bool obscure = false}) {
+      {TextInputType? keyboard,
+      String? Function(String?)? validator,
+      Widget? suffix,
+      bool obscure = false,
+      bool readOnly = false,
+      List<TextInputFormatter>? formatters}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
-        inputFormatters: keyboard == TextInputType.emailAddress ? [lowerCaseEmailFormatter] : null,
+        inputFormatters: formatters ?? (keyboard == TextInputType.emailAddress ? [lowerCaseEmailFormatter] : null),
         obscureText: obscure,
+        readOnly: readOnly,
         validator: validator,
         decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), suffixIcon: suffix),
       ),
     );
   }
 
+  String _kycLabel(String status) => {
+        'incomplete': 'Incomplete',
+        'pending': 'Pending',
+        'approved': 'Approved',
+        'rejected': 'Rejected',
+        'resubmission_required': 'Resubmission Required',
+      }[status] ??
+      (status.isEmpty ? '-' : status);
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isBuyerOrSeller = const {'buyer', 'seller', 'both_sellerandbuyer'}.contains(_text('role'));
+    final roles = [
+      ..._options.roles,
+      // A role this admin cannot give (e.g. Super Admin) still shows as it is.
+      if (_role.isNotEmpty && !_options.roles.any((role) => role.value == _role))
+        UserFormOption(_role, UserController.roleLabel(_role)),
+    ];
     return Scaffold(
       appBar: HeroHeader(
         leading: IconButton(
@@ -213,14 +260,39 @@ class _EditUserScreenState extends State<EditUserScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
-                      _field(_firstName, 'First name *',
-                          validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the first name' : null),
-                      _field(_lastName, 'Last name'),
+                      const UserFormSection('Account'),
+                      ReadOnlyUserField(label: 'Username', value: _text('username')),
                       _field(_email, 'Email', keyboard: TextInputType.emailAddress),
-                      _field(_mobile, 'Mobile number *', keyboard: TextInputType.phone,
+                      _field(_mobile, 'Mobile number *',
+                          keyboard: TextInputType.phone,
+                          formatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
                           validator: (v) => RegExp(r'^\d{10}$').hasMatch((v ?? '').trim())
                               ? null
                               : 'Enter a valid 10-digit mobile number'),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: DropdownButtonFormField<String>(
+                          initialValue: roles.any((role) => role.value == _role) ? _role : null,
+                          decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder()),
+                          items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(role.label))],
+                          onChanged: (value) => setState(() => _role = value ?? _role),
+                        ),
+                      ),
+                      _field(_branch, 'Branch Code(s)',
+                          readOnly: _options.activeBranchCode.isNotEmpty, formatters: [UpperCaseTextFormatter()]),
+                      if (_role == 'sub_admin')
+                        UserChoiceChips(
+                          title: 'Custom Roles *',
+                          options: _options.accessRoles,
+                          selected: _accessRoleIds,
+                          emptyText: 'Create roles from Settings > Roles first.',
+                          keyPrefix: 'edit-user-access-role',
+                        ),
+
+                      const UserFormSection('Personal Information'),
+                      _field(_firstName, 'First name *',
+                          validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the first name' : null),
+                      _field(_lastName, 'Last name'),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
@@ -248,8 +320,6 @@ class _EditUserScreenState extends State<EditUserScreen> {
                           ),
                         ),
                       ),
-                      _field(_pan, 'PAN number'),
-                      _field(_gst, 'GST number'),
                       _field(
                         _password,
                         'Password',
@@ -259,33 +329,56 @@ class _EditUserScreenState extends State<EditUserScreen> {
                           onPressed: () => setState(() => _showPassword = !_showPassword),
                         ),
                       ),
-                      if (isBuyerOrSeller) ...[
-                        const SizedBox(height: 4),
-                        Text('User Tags', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Buyers and sellers with the same tag see each other\'s offers.',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 8),
-                        if (_userTags.isEmpty)
-                          const Text('No User Tags yet. Create them under User Tags.')
-                        else
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              for (final tag in _userTags)
-                                FilterChip(
-                                  key: Key('edit-user-tag-${tag.id}'),
-                                  label: Text(tag.tagName),
-                                  selected: _tagIds.contains(tag.id),
-                                  onSelected: (on) => setState(() => on ? _tagIds.add(tag.id) : _tagIds.remove(tag.id)),
-                                ),
-                            ],
+
+                      const UserFormSection('Business Information'),
+                      _field(_pan, 'PAN number', formatters: [UpperCaseTextFormatter()]),
+                      _field(_gst, 'GST number', formatters: [UpperCaseTextFormatter()]),
+                      _field(_company, 'Company name'),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Autocomplete<String>(
+                          initialValue: TextEditingValue(text: _brand.text),
+                          optionsBuilder: (value) {
+                            final query = value.text.trim().toLowerCase();
+                            return _options.brands.where((brand) => brand.toLowerCase().contains(query));
+                          },
+                          onSelected: (brand) => _brand.text = brand,
+                          fieldViewBuilder: (context, controller, focusNode, onSubmit) => TextFormField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            onChanged: (value) => _brand.text = value,
+                            decoration: const InputDecoration(labelText: 'Brand', border: OutlineInputBorder()),
                           ),
-                      ],
-                      const SizedBox(height: 20),
+                        ),
+                      ),
+                      ReadOnlyUserField(label: 'KYC Status', value: _kycLabel(_text('kyc_status'))),
+                      if (_text('kyc_rejection_reason').isNotEmpty)
+                        ReadOnlyUserField(label: 'KYC Remarks', value: _text('kyc_rejection_reason')),
+                      if (_isBuyerRole)
+                        UserChoiceChips(
+                          title: 'Assigned Categories (Buyer)',
+                          options: _options.categories,
+                          selected: _categoryIds,
+                          emptyText: 'No categories yet.',
+                          keyPrefix: 'edit-user-category',
+                        ),
+                      UserChoiceChips(
+                        title: 'Tags (Optional, max ${_options.maxTags})',
+                        options: _options.tags,
+                        selected: _tagIds,
+                        max: _options.maxTags,
+                        emptyText: 'No User Tags yet. Create them under User Tags.',
+                        keyPrefix: 'edit-user-tag',
+                      ),
+
+                      const UserFormSection('Documents'),
+                      UserDocumentPicker(label: 'Profile Image', image: _profileImage, currentUrl: _text('profile_image')),
+                      UserDocumentPicker(label: 'PAN Image', image: _panImage, currentUrl: _text('pan_image')),
+                      UserDocumentPicker(label: 'GST Image', image: _gstImage, currentUrl: _text('gst_image')),
+                      UserDocumentPicker(label: 'Shop Act Image', image: _shopActImage, currentUrl: _text('shopact_image')),
+                      UserDocumentPicker(
+                          label: 'Aadhaar Card Image', image: _aadhaarImage, currentUrl: _text('adharcard_image')),
+                      const SizedBox(height: 12),
                       SizedBox(
                         height: 48,
                         child: FilledButton.icon(

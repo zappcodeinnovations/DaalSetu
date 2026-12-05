@@ -27,6 +27,12 @@ class KycUserModel {
   final String branchStatus;
   final String? branchCode;
 
+  /// The web KYC list's User ID, masked PAN and admin remarks; the company's pincode.
+  final String username;
+  final String panMasked;
+  final String adminRemarks;
+  final String? pincode;
+
   KycUserModel({
     required this.id,
     required this.name,
@@ -53,6 +59,10 @@ class KycUserModel {
     this.fullAddress,
     this.branchStatus = 'none',
     this.branchCode,
+    this.username = '',
+    this.panMasked = '',
+    this.adminRemarks = '',
+    this.pincode,
   });
 
   factory KycUserModel.fromJson(Map<String, dynamic> json) {
@@ -77,6 +87,7 @@ class KycUserModel {
     final email = (json['email'] ?? userObj?['email'] ?? '').toString().trim();
     final role = (json['role'] ?? userObj?['role'] ?? '').toString().trim();
     final dateJoined = (json['date_joined'] ??
+            json['registration_date'] ??
             json['created_at'] ??
             userObj?['date_joined'] ??
             userObj?['created_at'] ??
@@ -107,7 +118,8 @@ class KycUserModel {
       kycRejectionReason: (json['kyc_rejection_reason'] ?? json['rejection_reason'])?.toString(),
       accountStatus: (json['account_status'] ?? (json['is_active'] == true ? 'active' : (json['is_active'] == false ? 'inactive' : ''))).toString().trim(),
       dateJoined: dateJoined,
-      branchName: json['branch_name']?.toString(),
+      // The list sends the branch inside branch_membership.
+      branchName: (json['branch_name'] ?? branch?['branch_name'])?.toString(),
       companyName: (json['company_name'] ?? company?['legal_name'])?.toString(),
       companyGst: company?['gst_number']?.toString(),
       country: company?['country']?.toString(),
@@ -116,6 +128,10 @@ class KycUserModel {
       fullAddress: company?['address']?.toString(),
       branchStatus: (branch?['status'] ?? 'none').toString(),
       branchCode: branch?['branch_code']?.toString(),
+      username: (json['username'] ?? userObj?['username'] ?? '').toString().trim(),
+      panMasked: (json['pan_number_masked'] ?? '').toString().trim(),
+      adminRemarks: (json['admin_remarks'] ?? '').toString().trim(),
+      pincode: company?['pincode']?.toString(),
     );
   }
 

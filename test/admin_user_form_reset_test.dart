@@ -38,7 +38,7 @@ void main() {
       state.panController.text = 'ABCDE1234F';
       state.gstController.text = '27ABCDE1234F1Z5';
       state.selectedRole.value = 'seller';
-      state.selectedGender.value = 'male';
+      state.controller.selectedTagIds.add(5);
 
       expect(state.firstNameController.text, 'Rajesh');
       expect(state.lastNameController.text, 'Sharma');
@@ -49,7 +49,6 @@ void main() {
       expect(state.panController.text, 'ABCDE1234F');
       expect(state.gstController.text, '27ABCDE1234F1Z5');
       expect(state.selectedRole.value, 'seller');
-      expect(state.selectedGender.value, 'male');
 
       // 2. Trigger resetForm
       state.resetForm();
@@ -64,19 +63,25 @@ void main() {
       expect(state.panController.text, isEmpty);
       expect(state.gstController.text, isEmpty);
       expect(state.selectedRole.value, 'buyer');
-      expect(state.selectedGender.value, isEmpty);
+      expect(state.controller.selectedTagIds, isEmpty);
       expect(state.panImage.value, isNull);
       expect(state.gstImage.value, isNull);
+      expect(state.shopActImage.value, isNull);
+      expect(state.aadhaarImage.value, isNull);
     });
 
     testWidgets('AddUserController reset method clears tag selection and loading state', (tester) async {
       final controller = Get.put(AddUserController());
-      controller.selectedTagId.value = 5;
+      controller.selectedTagIds.addAll([5, 7]);
+      controller.selectedAccessRoleIds.add(2);
+      controller.selectedCategoryIds.add(3);
       controller.isLoading.value = true;
 
       controller.reset();
 
-      expect(controller.selectedTagId.value, isNull);
+      expect(controller.selectedTagIds, isEmpty);
+      expect(controller.selectedAccessRoleIds, isEmpty);
+      expect(controller.selectedCategoryIds, isEmpty);
       expect(controller.isLoading.value, isFalse);
     });
 
