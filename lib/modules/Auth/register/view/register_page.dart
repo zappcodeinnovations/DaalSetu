@@ -1,16 +1,22 @@
 import 'package:daalsetu/utils/mobile_number_formatter.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../comman/api_url.dart';
+import '../../../../network/api_client.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../../theme/glass_widgets.dart';
 import '../../../../utils/app_snackbar.dart';
 import '../../../../utils/input_validators.dart';
+import '../../widgets/auth_ui.dart';
 import '../controller/register_controller.dart';
 
+/// Create account: the website's sign-up fields and rules (POST /api/auth/register/). Fields are checked as
+/// they are filled in and again on submit; the server's answers appear under their fields.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -22,581 +28,66 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final RegisterController _controller = RegisterController();
   bool _showPassword = false;
   bool _showConfirmPassword = false;
+  bool _submitted = false;
+  String _banner = '';
+
+  /// The server's errors per field (cleared when that field changes).
+  final Map<String, String> _serverErrors = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.passwordController.addListener(_refresh);
+  }
 
   @override
   void dispose() {
+    _controller.passwordController.removeListener(_refresh);
     _controller.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: Container(
-        color: theme.scaffoldBackgroundColor,
-        child: Stack(
-          children: [
-            Positioned(
-              top: -120,
-              right: -90,
-              child: _Glow(
-                size: 280,
-                color: AppTheme.primaryGold,
-                isDark: isDark,
-              ),
-            ),
-            Positioned(
-              bottom: -100,
-              left: -100,
-              child: _Glow(
-                size: 260,
-                color: AppTheme.secondaryOrange,
-                isDark: isDark,
-              ),
-            ),
-            SafeArea(
-              child: LayoutBuilder(
-                builder: (context, viewport) => SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1080),
-                      child: viewport.maxWidth >= 820
-                          ? _desktopLayout(context)
-                          : _mobileLayout(context),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
-  Widget _desktopLayout(BuildContext context) {
-    final border = Theme.of(context).brightness == Brightness.dark
-        ? AppTheme.borderColor
-        : AppTheme.primaryGold.withValues(alpha: .55);
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .08),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(width: 360, child: _BrandPanel()),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(42, 38, 42, 34),
-                child: _registrationForm(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  List<String> get _personal => [
+        _controller.firstNameController.text,
+        _controller.lastNameController.text,
+        _controller.emailController.text.split('@').first,
+        _controller.mobileController.text,
+      ];
+
+  /// The field's own check, or what the server said about it.
+  FormFieldValidator<String> _check(String name, String? Function(String value) rule) =>
+      (value) => _serverErrors[name] ?? rule(value ?? '');
+
+  void _changed(String name) {
+    if (_serverErrors.remove(name) != null || _banner.isNotEmpty) {
+      setState(() => _banner = '');
+    }
   }
 
-  Widget _mobileLayout(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: 'Back to sign in',
-              onPressed: () => Get.offNamed(AppRoutes.login),
-              icon: const Icon(Icons.arrow_back_rounded),
-            ),
-            const Spacer(),
-          ],
-        ),
-        const _MobileBrandHeader(),
-        const SizedBox(height: 22),
-        GlassCard(
-          borderRadius: 24,
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-          borderColor: AppTheme.primaryGold.withValues(alpha: .38),
-          glowColor: AppTheme.primaryGold,
-          child: _registrationForm(context),
-        ),
-      ],
-    );
-  }
+  String? _required(String value, String label) => value.trim().isEmpty ? '$label is required.' : null;
 
-  Widget _registrationForm(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final textColor = isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight;
-    final subtextColor = isDark
-        ? AppTheme.textSecondary
-        : const Color(0xFF8A6429);
-
-    return Form(
-      key: _controller.formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Create Account',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w900,
-              fontSize: 27,
-              letterSpacing: -.7,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Join DaalSetu and connect with verified buyers, sellers and transporters.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: subtextColor,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 22),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final twoColumns = constraints.maxWidth >= 580;
-              final width = twoColumns
-                  ? (constraints.maxWidth - 16) / 2
-                  : constraints.maxWidth;
-              return Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                children: [
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'First Name',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.firstNameController,
-                        hintText: 'Enter first name',
-                        prefixIcon: IconlyLight.profile,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.givenName],
-                        validator: (value) =>
-                            _required(value, 'First name') ??
-                            InputValidators.personName(
-                              value,
-                              label: 'First name',
-                            ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Last Name',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.lastNameController,
-                        hintText: 'Enter last name',
-                        prefixIcon: IconlyLight.profile,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.familyName],
-                        validator: (value) =>
-                            _required(value, 'Last name') ??
-                            InputValidators.personName(
-                              value,
-                              label: 'Last name',
-                            ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Email',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.emailController,
-                        hintText: 'Enter email address',
-                        prefixIcon: IconlyLight.message,
-                        keyboardType: TextInputType.emailAddress,
-                        textCapitalization: TextCapitalization.none,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.deny(RegExp(r'\s')),
-                          TextInputFormatter.withFunction((oldValue, newValue) {
-                            return newValue.copyWith(
-                              text: newValue.text.toLowerCase(),
-                            );
-                          }),
-                        ],
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.email],
-                        validator: (value) =>
-                            InputValidators.email(value, required: true),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Mobile',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.mobileController,
-                        hintText: 'Enter 10-digit number',
-                        prefixIcon: IconlyLight.call,
-                        keyboardType: TextInputType.phone,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.telephoneNumber],
-                        // 10 digits only: an autofilled / pasted +91 or 0 is dropped, never kept.
-                        inputFormatters: const [MobileNumberFormatter()],
-                        validator: mobileNumberError,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Company Name',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.companyNameController,
-                        hintText: 'Enter company name',
-                        prefixIcon: IconlyLight.work,
-                        textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.organizationName],
-                        validator: (value) => _required(value, 'Company name'),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Role',
-                      required: true,
-                      child: _dropdown(
-                        value: _controller.selectedRole,
-                        icon: IconlyLight.profile,
-                        hint: 'Select role',
-                        items: RegisterController.roles,
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _controller.selectedRole = value);
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Branch Code',
-                      // Every new user signs up under a branch (the server refuses a missing code too).
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.branchCodeController,
-                        validator: (value) => _required(value, 'Branch code'),
-                        hintText: 'Enter branch code',
-                        prefixIcon: IconlyLight.home,
-                        textCapitalization: TextCapitalization.characters,
-                        textInputAction: TextInputAction.next,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[A-Za-z0-9_-]'),
-                          ),
-                          LengthLimitingTextInputFormatter(20),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Gender',
-                      child: _dropdown(
-                        value: _controller.selectedGender,
-                        icon: Icons.wc_outlined,
-                        hint: 'Select gender',
-                        items: const {
-                          'male': 'Male',
-                          'female': 'Female',
-                          'other': 'Other',
-                        },
-                        onChanged: (value) =>
-                            setState(() => _controller.selectedGender = value),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Password',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.passwordController,
-                        hintText: 'Min 8 chars (letters, numbers & symbol)',
-                        prefixIcon: IconlyLight.lock,
-                        obscureText: !_showPassword,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.newPassword],
-                        suffixIcon: _passwordToggle(
-                          visible: _showPassword,
-                          onPressed: () =>
-                              setState(() => _showPassword = !_showPassword),
-                        ),
-                        validator: (value) {
-                          final v = value ?? '';
-                          if (v.length < 8) {
-                            return 'Password must be at least 8 characters';
-                          }
-                          if (!RegExp(r'[A-Za-z]').hasMatch(v)) {
-                            return 'Include at least 1 letter';
-                          }
-                          if (!RegExp(r'[0-9]').hasMatch(v)) {
-                            return 'Include at least 1 number';
-                          }
-                          if (!RegExp(r'[^A-Za-z0-9]').hasMatch(v)) {
-                            return 'Include at least 1 special symbol';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _field(
-                      label: 'Confirm Password',
-                      required: true,
-                      child: GlassTextField(
-                        controller: _controller.confirmPasswordController,
-                        hintText: 'Confirm password',
-                        prefixIcon: IconlyLight.lock,
-                        obscureText: !_showConfirmPassword,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.newPassword],
-                        suffixIcon: _passwordToggle(
-                          visible: _showConfirmPassword,
-                          onPressed: () => setState(
-                            () => _showConfirmPassword = !_showConfirmPassword,
-                          ),
-                        ),
-                        onFieldSubmitted: (_) => _submit(),
-                        validator: (value) =>
-                            value == _controller.passwordController.text
-                            ? null
-                            : 'Passwords do not match',
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryGold.withValues(alpha: isDark ? .12 : .08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppTheme.primaryGold.withValues(alpha: .42),
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.shield_outlined,
-                  color: AppTheme.primaryGold,
-                  size: 18,
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Password guidelines:',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: theme.textTheme.bodyLarge?.color,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '• At least 8 characters\n• Include letters & numbers\n• At least 1 special symbol (e.g. @, #, !)',
-                        style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          GlassButton(
-            isLoading: _controller.isLoading,
-            onPressed: _submit,
-            height: 54,
-            borderRadius: 13,
-            gradientColors: const [AppTheme.primaryGold, Color(0xFFFF5722)],
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('Create Account'),
-                SizedBox(width: 10),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text('or', style: theme.textTheme.bodySmall),
-              ),
-              const Expanded(child: Divider()),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton(
-              onPressed: () => Get.offNamed(AppRoutes.login),
-              child: const Text.rich(
-                TextSpan(
-                  text: 'Already have an account? ',
-                  children: [
-                    TextSpan(
-                      text: 'Sign in',
-                      style: TextStyle(
-                        color: AppTheme.secondaryOrange,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _field({
-    required String label,
-    bool required = false,
-    required Widget child,
-  }) {
-    final color = Theme.of(context).brightness == Brightness.dark
-        ? AppTheme.textSecondary
-        : const Color(0xFF704D18);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text.rich(
-          TextSpan(
-            text: label,
-            children: required
-                ? const [
-                    TextSpan(
-                      text: ' *',
-                      style: TextStyle(color: AppTheme.errorRed),
-                    ),
-                  ]
-                : const [],
-          ),
-          style: TextStyle(
-            color: color,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 7),
-        child,
-      ],
-    );
-  }
-
-  Widget _dropdown({
-    required String? value,
-    required IconData icon,
-    required String hint,
-    required Map<String, String> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      isExpanded: true,
-      dropdownColor: theme.cardColor,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: isDark ? AppTheme.bgSecondary : const Color(0xFFF1F5F9),
-        prefixIcon: Icon(icon, color: AppTheme.primaryGold, size: 20),
-        hintText: hint,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 11,
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      items: items.entries
-          .map(
-            (entry) =>
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-          )
-          .toList(),
-      onChanged: onChanged,
-    );
-  }
-
-  Widget _passwordToggle({
-    required bool visible,
-    required VoidCallback onPressed,
-  }) {
-    return IconButton(
-      tooltip: visible ? 'Hide password' : 'Show password',
-      onPressed: onPressed,
-      icon: Icon(
-        visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-      ),
-    );
-  }
-
-  String? _required(String? value, String label) {
-    return (value?.trim().isEmpty ?? true) ? '$label is required' : null;
+  Future<void> _openLink(String path) async {
+    final uri = Uri.parse('${ApiUrls.baseUrl}$path');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      AppSnackbar.showError(message: 'Could not open the page.');
+    }
   }
 
   Future<void> _submit() async {
     if (_controller.isLoading) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() {});
+    setState(() {
+      _submitted = true;
+      _banner = '';
+    });
+    final valid = _controller.formKey.currentState?.validate() ?? false;
+    if (!valid || !_controller.acceptTerms) return;
     try {
+      // register() marks itself busy before its first await: one request at a time, the button shows it.
       final registration = _controller.register();
       setState(() {});
       final message = await registration;
@@ -605,255 +96,326 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final mobile = _controller.mobileController.text.trim();
       await Future<void>.delayed(const Duration(milliseconds: 700));
       if (mounted) {
-        Get.offAllNamed(
-          AppRoutes.login,
-          arguments: {'mobile': mobile, 'registered': true},
-        );
+        Get.offAllNamed(AppRoutes.login, arguments: {'mobile': mobile, 'registered': true});
       }
+    } on ApiRequestException catch (error) {
+      if (!mounted) return;
+      final fields = error.fieldErrors ?? const {};
+      setState(() {
+        for (final entry in fields.entries) {
+          final key = entry.key.split('.').first;
+          if (const {
+            'first_name', 'last_name', 'email', 'mobile', 'company_name', 'role', 'branch_code', 'gender',
+            'password', 'confirm_password', 'accept_terms',
+          }.contains(key)) {
+            _serverErrors[key] = entry.value;
+          }
+        }
+        final general = fields.keys.every(_serverErrors.containsKey) && fields.isNotEmpty ? '' : error.message;
+        _banner = general.isNotEmpty ? general : 'Please correct the highlighted fields.';
+      });
+      _controller.formKey.currentState?.validate();
     } catch (error) {
-      if (mounted) AppSnackbar.showError(message: error.toString());
+      if (mounted) setState(() => _banner = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() {});
     }
   }
-}
-
-class _MobileBrandHeader extends StatelessWidget {
-  const _MobileBrandHeader();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Column(
-      children: [
-        Container(
-          width: 88,
-          height: 88,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppTheme.primaryGold.withValues(alpha: .7),
-              width: 2.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.primaryGold.withValues(alpha: .28),
-                blurRadius: 24,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: ClipOval(
-            child: Image.asset(
-              'assets/images/app_icon.jpeg',
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'DaalSetu',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF2A2010) : const Color(0xFFFFF3E0),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0xFFFFB300).withValues(alpha: 0.4),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+    final c = _controller;
+    final password = c.passwordController.text;
+    return AuthScaffold(
+      title: 'Create account',
+      subtitle: 'Your account opens under your branch. Complete KYC after signing in to start trading.',
+      onBack: () => Get.offNamed(AppRoutes.login),
+      maxWidth: 560,
+      child: AutofillGroup(
+        child: Form(
+          key: c.formKey,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.verified_rounded,
-                size: 13,
-                color: Color(0xFFE65100),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                "Pulse Trading Platform",
-                style: TextStyle(
-                  fontSize: 9.5,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
-                  fontWeight: FontWeight.w500,
+              if (_banner.isNotEmpty) AuthBanner(_banner),
+              _pair(
+                AuthField(
+                  label: 'First name',
+                  required: true,
+                  controller: c.firstNameController,
+                  maxLength: 100,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.givenName],
+                  onChanged: (_) => _changed('first_name'),
+                  validator: _check('first_name', (v) =>
+                      _required(v, 'First name') ?? InputValidators.personName(v, label: 'First name')),
+                ),
+                AuthField(
+                  label: 'Last name',
+                  required: true,
+                  controller: c.lastNameController,
+                  maxLength: 100,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.familyName],
+                  onChanged: (_) => _changed('last_name'),
+                  validator: _check('last_name', (v) =>
+                      _required(v, 'Last name') ?? InputValidators.personName(v, label: 'Last name')),
                 ),
               ),
+              const SizedBox(height: 16),
+              AuthField(
+                label: 'Email',
+                required: true,
+                controller: c.emailController,
+                prefixIcon: IconlyLight.message,
+                keyboardType: TextInputType.emailAddress,
+                maxLength: 254,
+                inputFormatters: [
+                  FilteringTextInputFormatter.deny(RegExp(r'\s')),
+                  TextInputFormatter.withFunction(
+                      (oldValue, newValue) => newValue.copyWith(text: newValue.text.toLowerCase())),
+                ],
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                onChanged: (_) => _changed('email'),
+                validator: _check('email', (v) => InputValidators.email(v, required: true)),
+              ),
+              const SizedBox(height: 16),
+              AuthField(
+                label: 'Mobile number',
+                required: true,
+                controller: c.mobileController,
+                prefixIcon: IconlyLight.call,
+                prefixText: '+91  ',
+                keyboardType: TextInputType.phone,
+                // 10 digits only: an autofilled / pasted +91 or 0 is dropped, never kept.
+                inputFormatters: const [MobileNumberFormatter()],
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                onChanged: (_) => _changed('mobile'),
+                validator: _check('mobile', (v) => mobileNumberError(v)),
+              ),
+              const SizedBox(height: 16),
+              AuthField(
+                label: 'Company name',
+                required: true,
+                controller: c.companyNameController,
+                prefixIcon: IconlyLight.work,
+                maxLength: 200,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.organizationName],
+                onChanged: (_) => _changed('company_name'),
+                validator: _check('company_name', (v) => _required(v, 'Company name')),
+              ),
+              const SizedBox(height: 16),
+              _pair(
+                _dropdown(
+                  label: 'I am a',
+                  required: true,
+                  value: c.selectedRole,
+                  hint: 'Choose your role',
+                  icon: IconlyLight.profile,
+                  items: RegisterController.roles,
+                  validator: (v) => _serverErrors['role'] ?? (v == null ? 'Choose your role.' : null),
+                  onChanged: (v) => setState(() {
+                    c.selectedRole = v;
+                    _serverErrors.remove('role');
+                  }),
+                ),
+                _dropdown(
+                  label: 'Gender',
+                  optional: true,
+                  value: c.selectedGender,
+                  hint: 'Prefer not to say',
+                  icon: Icons.wc_outlined,
+                  items: const {'male': 'Male', 'female': 'Female', 'other': 'Other'},
+                  validator: (_) => _serverErrors['gender'],
+                  onChanged: (v) => setState(() => c.selectedGender = v),
+                ),
+              ),
+              const SizedBox(height: 16),
+              AuthField(
+                label: 'Branch code',
+                required: true,
+                controller: c.branchCodeController,
+                prefixIcon: IconlyLight.home,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_-]')),
+                  TextInputFormatter.withFunction(
+                      (oldValue, newValue) => newValue.copyWith(text: newValue.text.toUpperCase())),
+                ],
+                maxLength: 20,
+                onChanged: (_) => _changed('branch_code'),
+                validator: _check('branch_code', (v) => _required(v, 'Branch code')),
+              ),
+              const SizedBox(height: 16),
+              AuthField(
+                label: 'Password',
+                required: true,
+                controller: c.passwordController,
+                prefixIcon: IconlyLight.lock,
+                obscure: !_showPassword,
+                maxLength: 128,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.newPassword],
+                onChanged: (_) => _changed('password'),
+                suffix: _toggle(_showPassword, () => setState(() => _showPassword = !_showPassword)),
+                validator: _check('password', (v) => PasswordRules.error(v, _personal)),
+              ),
+              PasswordStrength(password: password, personal: _personal),
+              const SizedBox(height: 16),
+              AuthField(
+                label: 'Confirm password',
+                required: true,
+                controller: c.confirmPasswordController,
+                prefixIcon: IconlyLight.lock,
+                obscure: !_showConfirmPassword,
+                maxLength: 128,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                onChanged: (_) => _changed('confirm_password'),
+                onSubmitted: (_) => _submit(),
+                suffix: _toggle(
+                    _showConfirmPassword, () => setState(() => _showConfirmPassword = !_showConfirmPassword)),
+                validator: _check('confirm_password', (v) {
+                  if (v.isEmpty) return 'Confirm your password.';
+                  return v == c.passwordController.text ? null : 'Password and confirm password must match.';
+                }),
+              ),
+              const SizedBox(height: 14),
+              _terms(),
+              const SizedBox(height: 18),
+              AuthButton(
+                label: 'Create account',
+                busyLabel: 'Creating account…',
+                loading: c.isLoading,
+                onPressed: _submit,
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Already have an account?', style: GoogleFonts.inter(fontSize: 14.5, color: AuthColors.muted)),
+                  AuthLink('Sign in', onTap: () => Get.offNamed(AppRoutes.login)),
+                ],
+              ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _BrandPanel extends StatelessWidget {
-  const _BrandPanel();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.bgSecondary : const Color(0xFFFFFBF2),
-        border: Border(
-          right: BorderSide(color: AppTheme.primaryGold.withValues(alpha: .45)),
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 170,
-            height: 170,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppTheme.primaryGold.withValues(alpha: .7),
-                width: 3,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.primaryGold.withValues(alpha: .30),
-                  blurRadius: 28,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+    );
+  }
+
+  Widget _terms() {
+    final error = _serverErrors['accept_terms'] ??
+        (_submitted && !_controller.acceptTerms ? 'Please accept the Terms & Conditions.' : null);
+    final link = GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AuthColors.action);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Checkbox(
+              key: const Key('register_accept_terms'),
+              value: _controller.acceptTerms,
+              onChanged: (v) => setState(() {
+                _controller.acceptTerms = v ?? false;
+                _serverErrors.remove('accept_terms');
+              }),
+              activeColor: AuthColors.action,
+              side: BorderSide(color: error != null ? AuthColors.error : AuthColors.fieldLine, width: 1.5),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
             ),
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/app_icon.jpeg',
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF2A2010) : const Color(0xFFFFF3E0),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFFFFB300).withValues(alpha: 0.4),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.verified_rounded,
-                  size: 14,
-                  color: Color(0xFFE65100),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  "Pulse Trading Platform",
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
-                    fontWeight: FontWeight.w500,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text.rich(
+                  TextSpan(
+                    style: GoogleFonts.inter(fontSize: 14, height: 1.45, color: AuthColors.ink),
+                    children: [
+                      const TextSpan(text: 'I accept the '),
+                      TextSpan(
+                        text: 'Terms & Conditions',
+                        style: link,
+                        recognizer: TapGestureRecognizer()..onTap = () => _openLink('/terms-and-conditions/'),
+                      ),
+                      const TextSpan(text: ' and the '),
+                      TextSpan(
+                        text: 'Privacy Policy',
+                        style: link,
+                        recognizer: TapGestureRecognizer()..onTap = () => _openLink('/privacy-policy/'),
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'A trusted platform connecting buyers, sellers and transporters for a better trade experience.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              height: 1.55,
-            ),
-          ),
-          const SizedBox(height: 34),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _TrustItem(
-                icon: Icons.shield_outlined,
-                label: 'Secure\nPlatform',
-              ),
-              _TrustItem(
-                icon: Icons.person_outline_rounded,
-                label: 'Verified\nUsers',
-              ),
-              _TrustItem(
-                icon: Icons.handshake_outlined,
-                label: 'Trusted\nMarketplace',
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TrustItem extends StatelessWidget {
-  const _TrustItem({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            color: AppTheme.primaryGold.withValues(alpha: .12),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppTheme.secondaryOrange),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 11.5, height: 1.3),
-        ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 2),
+            child: Text(error, style: GoogleFonts.inter(fontSize: 13, color: AuthColors.error)),
+          ),
       ],
     );
   }
-}
 
-class _Glow extends StatelessWidget {
-  const _Glow({required this.size, required this.color, required this.isDark});
-  final double size;
-  final Color color;
-  final bool isDark;
+  /// Two fields side by side on a wide screen, one under the other on a phone.
+  Widget _pair(Widget left, Widget right) => LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= 480
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: left), const SizedBox(width: 14), Expanded(child: right)],
+              )
+            : Column(children: [left, const SizedBox(height: 16), right]),
+      );
 
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              color.withValues(alpha: isDark ? .12 : .10),
-              Colors.transparent,
-            ],
-          ),
+  Widget _toggle(bool visible, VoidCallback onPressed) => IconButton(
+        tooltip: visible ? 'Hide password' : 'Show password',
+        onPressed: onPressed,
+        icon: Icon(visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            color: AuthColors.muted, size: 20),
+      );
+
+  Widget _dropdown({
+    required String label,
+    required String? value,
+    required String hint,
+    required IconData icon,
+    required Map<String, String> items,
+    required ValueChanged<String?> onChanged,
+    FormFieldValidator<String>? validator,
+    bool required = false,
+    bool optional = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AuthLabel(label, required: required, optional: optional),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<String>(
+          initialValue: value,
+          isExpanded: true,
+          dropdownColor: AuthColors.paper,
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AuthColors.muted),
+          style: GoogleFonts.inter(fontSize: 15.5, color: AuthColors.ink),
+          decoration: authInputDecoration(hint: hint, prefixIcon: icon),
+          validator: validator,
+          items: [
+            for (final entry in items.entries) DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+          ],
+          onChanged: onChanged,
         ),
-      ),
+      ],
     );
   }
 }

@@ -6,7 +6,6 @@ import '../../../../services/auth_services.dart';
 import '../../../../services/realtime_notification_service.dart';
 import '../../../../utils/app_preferences.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../../utils/app_snackbar.dart';
 
 class LoginController extends GetxController {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -23,6 +22,22 @@ class LoginController extends GetxController {
   var isLoading = false.obs;
   final RxBool isPasswordVisible = false.obs;
 
+  /// "Remember my number": the mobile number is kept on this phone for the next sign in (never the password).
+  final rememberMobile = true.obs;
+
+  /// Why the last sign in failed, shown above the form ('' when none).
+  final errorMessage = ''.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    AppPreferences.getSavedMobile().then((saved) {
+      if (saved != null && saved.isNotEmpty && _usernameController.text.isEmpty && !isClosed) {
+        _usernameController.text = saved;
+      }
+    });
+  }
+
   void togglePasswordVisibility() {
     isPasswordVisible.toggle();
     final text = passwordController.text;
@@ -38,9 +53,10 @@ class LoginController extends GetxController {
   Future<void> login() async {
     final form = formKey.currentState;
 
-    if (form == null || !form.validate()) return;
+    if (isLoading.value || form == null || !form.validate()) return;
 
     try {
+      errorMessage.value = '';
       isLoading.value = true;
 
       final LoginResponse response = await AuthService.login(
@@ -156,6 +172,8 @@ class LoginController extends GetxController {
         return;
       }
 
+      await AppPreferences.setSavedMobile(rememberMobile.value ? usernameController.text.trim() : null);
+
       // Save tokens
       await AppPreferences.saveLoginData(
         accessToken: response.access,
@@ -180,27 +198,17 @@ class LoginController extends GetxController {
         Get.offAllNamed(AppRoutes.mainNav);
       }
     } catch (e) {
-      _showMessage(title: "Unable to sign in", message: _friendlyError(e));
+      errorMessage.value = _friendlyError(e);
     } finally {
       isLoading.value = false;
     }
   }
 
-  void _showMessage({required String title, required String message}) {
-    AppSnackbar.snackbar(
-      title,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-      backgroundColor: const Color(0xFF1F2937),
-      colorText: Colors.white,
-      icon: const Icon(Icons.info_outline_rounded, color: Colors.white),
-      duration: const Duration(seconds: 4),
-    );
-  }
-
   String _friendlyError(Object error) {
     final text = error.toString().toLowerCase();
+    // Too many wrong passwords: the server says how long the number is locked.
+    if (text.contains('too many')) return error.toString();
+    if (text.contains('suspended') || text.contains('deactivated')) return error.toString();
     if (text.contains("unauthorized") || text.contains("401")) {
       return "The mobile number or password is incorrect.";
     }

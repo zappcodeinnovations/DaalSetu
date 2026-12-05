@@ -25,18 +25,16 @@ void main() {
     expect((imageWidget.image as AssetImage).assetName,
         'assets/images/app_icon.jpeg');
 
-    // Verify padding wraps the image inside ClipOval
+    // The full logo, with room around it (never clipped into a circle)
     final paddingFinder = find.ancestor(
       of: imageFinder,
       matching: find.byType(Padding),
     );
     expect(paddingFinder, findsWidgets);
-
-    final paddingWidget = tester.widget<Padding>(paddingFinder.first);
-    expect(paddingWidget.padding, const EdgeInsets.all(10));
+    expect(find.ancestor(of: imageFinder, matching: find.byType(ClipOval)), findsNothing);
   });
 
-  testWidgets('LoginScreen shows the tagline and Pulse Trading Platform beneath the title (no KISOR)',
+  testWidgets('LoginScreen shows Sign in with mobile, password, remember, forgot and create account (no KISOR)',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -45,8 +43,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Smarter Trading. Stronger Connections.'), findsOneWidget);
-    expect(find.text('Pulse Trading Platform'), findsOneWidget);
+    expect(find.text('Sign in'), findsNWidgets(2));   // title and button
+    expect(find.text('Mobile number'), findsOneWidget);
+    expect(find.text('Remember my number'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(find.text('Create an account'), findsOneWidget);
     expect(find.text('KISOR'), findsNothing);
     expect(find.text('Operations control centre'), findsNothing);
   });

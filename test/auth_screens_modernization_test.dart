@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/Auth/forgot_password/view/forgot_password_page.dart';
@@ -35,12 +36,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text("DaalSetu"), findsWidgets);
-    expect(find.text("Pulse Trading Platform"), findsWidgets);
-    expect(find.text("Create Account"), findsWidgets);
-    expect(find.textContaining("First Name"), findsOneWidget);
-    expect(find.textContaining("Last Name"), findsOneWidget);
-    expect(find.textContaining("Email"), findsOneWidget);
-    expect(find.textContaining("Mobile"), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);   // the DaalSetu logo
+    expect(find.text("Create account"), findsWidgets);
+    expect(find.textContaining("First name"), findsOneWidget);
+    expect(find.textContaining("Last name"), findsOneWidget);
+    expect(find.text("Email *"), findsOneWidget);
+    expect(find.text("Mobile number *"), findsOneWidget);
   });
 }

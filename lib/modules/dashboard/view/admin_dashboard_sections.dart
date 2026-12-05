@@ -217,8 +217,10 @@ class AdminGreeting extends StatelessWidget {
     required this.branchCode,
     required this.location,
     required this.quickActions,
+    this.isSuperAdmin = false,
   });
 
+  final bool isSuperAdmin;
   final String name;
   final String roleLabel;
   final String branchCode;
@@ -268,15 +270,18 @@ class AdminGreeting extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 18,
-          runSpacing: 4,
-          children: [
-            fact('Branch code', branchCode.isEmpty ? 'N/A' : branchCode),
-            fact('Location', location.isEmpty ? 'N/A' : location),
-          ],
-        ),
+        // A Super Admin is in no branch: no branch code or location.
+        if (!isSuperAdmin) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 18,
+            runSpacing: 4,
+            children: [
+              fact('Branch code', branchCode.isEmpty ? 'N/A' : branchCode),
+              fact('Location', location.isEmpty ? 'N/A' : location),
+            ],
+          ),
+        ],
         if (quickActions.isNotEmpty) ...[
           const SizedBox(height: 14),
           SizedBox(

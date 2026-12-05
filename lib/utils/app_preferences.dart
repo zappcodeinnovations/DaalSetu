@@ -153,6 +153,25 @@ class AppPreferences {
       _secureStorage.read(key: _activeBranchCodeKey);
 
   /// ===============================
+  /// REMEMBERED MOBILE NUMBER (Sign in "Remember my number"; never the password)
+  /// ===============================
+  static const _savedMobileKey = "saved_login_mobile";
+
+  static Future<String?> getSavedMobile() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_savedMobileKey);
+  }
+
+  static Future<void> setSavedMobile(String? mobile) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mobile == null || mobile.trim().isEmpty) {
+      await prefs.remove(_savedMobileKey);
+    } else {
+      await prefs.setString(_savedMobileKey, mobile.trim());
+    }
+  }
+
+  /// ===============================
   /// CHECK IF LOGGED IN
   /// ===============================
   static Future<bool> isLoggedIn() async {

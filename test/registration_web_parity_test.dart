@@ -19,6 +19,7 @@ void main() {
     controller.confirmPasswordController.text = 'password123';
     controller.selectedRole = 'buyer';
     controller.selectedGender = 'male';
+    controller.acceptTerms = true;
 
     expect(controller.buildFields(), {
       'mobile': '9876543210',
@@ -31,6 +32,7 @@ void main() {
       'gender': 'male',
       'password': 'password123',
       'confirm_password': 'password123',
+      'accept_terms': 'true',
     });
   });
 
@@ -47,31 +49,18 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Create Account'), findsNWidgets(2));
+    expect(find.text('Create account'), findsNWidgets(2));   // title and button
     expect(find.byType(TextFormField), findsNWidgets(8));
     expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(2));
-    final hints = tester
-        .widgetList<TextField>(find.byType(TextField))
-        .map((field) => field.decoration?.hintText)
-        .whereType<String>()
-        .toSet();
-    expect(
-      hints,
-      containsAll(<String>{
-        'Enter first name',
-        'Enter last name',
-        'Enter email address',
-        'Enter 10-digit number',
-        'Enter company name',
-        'Enter branch code',
-        'Min 8 chars (letters, numbers & symbol)',
-        'Confirm password',
-      }),
-    );
-    expect(
-      find.text('Already have an account? Sign in', findRichText: true),
-      findsOneWidget,
-    );
+    for (final label in [
+      'First name *', 'Last name *', 'Email *', 'Mobile number *', 'Company name *', 'I am a *',
+      'Branch code *', 'Password *', 'Confirm password *',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.text('Gender  (optional)'), findsOneWidget);
+    expect(find.text('Already have an account?'), findsOneWidget);
+    expect(find.byKey(const Key('register_accept_terms')), findsOneWidget);
     expect(find.textContaining('PAN'), findsNothing);
     expect(find.textContaining('GST'), findsNothing);
     expect(find.textContaining('Date of Birth'), findsNothing);
@@ -89,10 +78,11 @@ void main() {
       GetMaterialApp(theme: AppTheme.lightTheme, home: const RegisterScreen()),
     );
     await tester.pump();
-    final submit = find.text('Create Account').last;
+    final submit = find.text('Create account').last;
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pump();
-    expect(find.text('Branch code is required'), findsOneWidget);
+    expect(find.text('Branch code is required.'), findsOneWidget);
+    expect(find.text('Please accept the Terms & Conditions.'), findsOneWidget);
   });
 }

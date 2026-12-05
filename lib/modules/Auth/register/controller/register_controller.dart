@@ -26,6 +26,9 @@ class RegisterController {
   String? selectedGender;
   bool isLoading = false;
 
+  /// Terms & Conditions accepted (the server refuses the sign-up without it).
+  bool acceptTerms = false;
+
   Map<String, String> buildFields() => {
     'mobile': mobileController.text.trim(),
     'email': emailController.text.trim().toLowerCase(),
@@ -37,6 +40,7 @@ class RegisterController {
     'gender': selectedGender ?? '',
     'password': passwordController.text,
     'confirm_password': confirmPasswordController.text,
+    'accept_terms': acceptTerms ? 'true' : 'false',
   };
 
   Future<String?> register() async {

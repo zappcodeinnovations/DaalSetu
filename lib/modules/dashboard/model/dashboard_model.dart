@@ -33,6 +33,9 @@ class DashboardModel {
   final String branchCode;
   final String branchLocation;
 
+  /// The server says this account is the Super Admin (in no branch).
+  final bool isSuperAdmin;
+
   DashboardModel({
     required this.kpis,
     required this.charts,
@@ -47,6 +50,7 @@ class DashboardModel {
     this.identityName = '',
     this.branchCode = '',
     this.branchLocation = '',
+    this.isSuperAdmin = false,
   });
 
   factory DashboardModel.fromJson(Map<String, dynamic>? json) {
@@ -56,6 +60,7 @@ class DashboardModel {
       identityName: (header['name'] ?? '').toString(),
       branchCode: (header['branch_code'] ?? '').toString(),
       branchLocation: (header['branch_location'] ?? '').toString(),
+      isSuperAdmin: header['is_super_admin'] == true,
       kpis: KpiModel.fromJson(json['kpis'] as Map<String, dynamic>?),
       charts: ChartsModel.fromJson(json['charts'] as Map<String, dynamic>?),
       branchPerformance: (json['branch_performance'] as List? ?? [])
