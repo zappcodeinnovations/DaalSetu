@@ -462,25 +462,42 @@ class AddUserScreenState extends State<AddUserScreen> {
   }
 
   Widget _tagDropdown(BuildContext context) {
-    return Obx(
-      () => DropdownButtonFormField<int>(
-        initialValue: controller.selectedTagId.value,
-        items: controller.tags.map((tag) {
-          return DropdownMenuItem<int>(
-            value: tag.id,
-            child: Text(tag.tagName),
-          );
-        }).toList(),
-        onChanged: (value) {
-          controller.selectedTagId.value = value;
-        },
-        decoration: InputDecoration(
-          labelText: "Select Tag",
-          filled: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-      ),
-    );
+    return Obx(() {
+      final selected = controller.selectedTagId.value;
+      return Row(
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<int>(
+              // Rebuilt when the choice is cleared, so the field empties again.
+              key: ValueKey('add-user-tag-$selected'),
+              initialValue: selected,
+              isExpanded: true,
+              items: controller.tags.map((tag) {
+                return DropdownMenuItem<int>(
+                  value: tag.id,
+                  child: Text(tag.tagName, overflow: TextOverflow.ellipsis),
+                );
+              }).toList(),
+              onChanged: (value) {
+                controller.selectedTagId.value = value;
+              },
+              decoration: InputDecoration(
+                labelText: "Select Tag",
+                filled: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+          if (selected != null)
+            IconButton(
+              key: const Key('add-user-tag-clear'),
+              tooltip: "Remove tag",
+              onPressed: () => controller.selectedTagId.value = null,
+              icon: const Icon(Icons.close),
+            ),
+        ],
+      );
+    });
   }
 
   Widget _textField(
