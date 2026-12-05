@@ -1,10 +1,13 @@
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../controller/transporter_vehicle_controller.dart';
 import '../model/vehicle_model.dart';
+import '../../drivers/model/driver_model.dart';
+import 'create_driver_sheet.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../nav_bar/controller/nav_controller.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
@@ -60,6 +63,9 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
   String? _insuranceExpiry;
   String? _permitExpiry;
   String? _rcFilePath;
+  // Driver Assignment (web form section 4).
+  int? _driverId;
+  List<DriverModel> _drivers = [];
 
   @override
   void initState() {
@@ -88,6 +94,24 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
     if (TransporterVehicleController.statusLabels.containsKey(v?.vehicleStatus)) _status = v!.vehicleStatus;
     _insuranceExpiry = v?.insuranceExpiryDate;
     _permitExpiry = v?.permitExpiryDate;
+    _driverId = v?.assignedDriverProfileId;
+    _loadDrivers();
+  }
+
+  Future<void> _loadDrivers() async {
+    final drivers = await controller.fetchAssignableDrivers(widget.vehicle, quiet: true);
+    if (mounted) setState(() => _drivers = [...drivers, ..._drivers.where((d) => drivers.every((x) => x.id != d.id))]);
+  }
+
+  DriverModel? get _selectedDriver => _drivers.where((d) => d.id == _driverId).firstOrNull;
+
+  Future<void> _createDriver() async {
+    final created = await showCreateDriverSheet(context, onCreate: controller.createDriver);
+    if (created == null || !mounted) return;
+    setState(() {
+      _drivers = [..._drivers, created];
+      _driverId = created.id;
+    });
   }
 
   @override
@@ -151,6 +175,8 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
       "permit_type_other": _permit == 'other' ? text(_permitOtherCtrl) : '',
       "permit_expiry_date": _permitExpiry,
       "vehicle_status": _status,
+      // Sent only when the driver was changed here; null takes the driver off the vehicle.
+      if (_driverId != widget.vehicle?.assignedDriverProfileId) "driver_profile_id": _driverId,
     };
 
     final success = await controller.saveVehicle(id: widget.vehicle?.id, data: data, rcFilePath: _rcFilePath);
@@ -210,7 +236,7 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _sectionTitle("Basic Information"),
-                _textField("Vehicle Number * (e.g. MH31AB1234)", _numberCtrl, required: true),
+                _vehicleNumberField(),
                 _textField("Vehicle Type * (e.g. Truck, Trailer)", _typeCtrl, required: true),
                 _dropdown<String>("Brand *", _brand, _brands, (v) => setState(() => _brand = v), required: true),
                 if (_brand == 'other') _textField("Brand Name *", _brandOtherCtrl, required: true),
@@ -229,7 +255,7 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
                 _sectionTitle("Specifications"),
                 Row(
                   children: [
-                    Expanded(child: _textField("Capacity (Tons) *", _loadCapacityCtrl, required: true, number: true)),
+                    Expanded(child: _textField("Capacity (Tons) *", _loadCapacityCtrl, required: true, number: true, positive: true)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: _dropdown<int>("Axles *", _axles, {for (var a = 1; a <= 6; a++) a: '$a'},
@@ -262,6 +288,21 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
                 _dropdown<String>("Permit Type", _permit, _permits, (v) => setState(() => _permit = v)),
                 if (_permit == 'other') _textField("Permit Name", _permitOtherCtrl),
                 _dateTile("Permit Expiry", _permitExpiry, (v) => _permitExpiry = v),
+
+                _sectionTitle("Driver Assignment"),
+                _driverPicker(),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const ValueKey('vehicle-form-create-driver'),
+                    onPressed: _createDriver,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Create Driver'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _readOnlyField("Driver Phone Number", _driverDetail((d) => d.phoneNumber, widget.vehicle?.driverPhoneNumber)),
+                _readOnlyField("Driver License Number", _driverDetail((d) => d.licenseNumber, widget.vehicle?.driverLicenseNumber)),
 
                 _sectionTitle("Status"),
                 _dropdown<String>("Vehicle Status", _status, TransporterVehicleController.statusLabels,
@@ -373,7 +414,16 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
         ),
       );
 
-  Widget _textField(String label, TextEditingController controller, {bool required = false, bool number = false}) {
+  /// Capacity and dimensions are saved with up to 5 digits before the decimal point and 2 after.
+  static String? _numberError(String text, {required bool positive}) {
+    final number = double.tryParse(text);
+    if (number == null || number < 0 || (positive && number == 0)) return "Enter a valid number";
+    if (!RegExp(r'^\d{0,5}(\.\d{0,2})?$').hasMatch(text)) return "Maximum 99999.99";
+    return null;
+  }
+
+  Widget _textField(String label, TextEditingController controller,
+      {bool required = false, bool number = false, bool positive = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
@@ -383,11 +433,76 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
         buildCounter:
             (_, {required currentLength, required isFocused, maxLength}) =>
                 null,
-        decoration: _decoration(label),
-        validator: (value) => required && (value == null || value.trim().isEmpty) ? "Required" : null,
+        decoration: _decoration(label).copyWith(errorMaxLines: 2),
+        validator: (value) {
+          final text = (value ?? '').trim();
+          if (text.isEmpty) return required ? "Required" : null;
+          return number ? _numberError(text, positive: positive) : null;
+        },
       ),
     );
   }
+
+  /// A registration number such as MH31AB1234: at most 10 letters and digits (the backend's format).
+  Widget _vehicleNumberField() => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: TextFormField(
+          controller: _numberCtrl,
+          textCapitalization: TextCapitalization.characters,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+            LengthLimitingTextInputFormatter(10),
+            TextInputFormatter.withFunction((_, value) => value.copyWith(text: value.text.toUpperCase())),
+          ],
+          decoration: _decoration("Vehicle Number * (e.g. MH31AB1234)").copyWith(errorMaxLines: 2),
+          validator: (value) {
+            final text = (value ?? '').replaceAll(' ', '').toUpperCase();
+            if (text.isEmpty) return "Required";
+            return RegExp(r'^[A-Z]{2}\d{1,2}[A-Z]{1,2}\d{4}$').hasMatch(text) ? null : "Use the format MH31AB1234";
+          },
+        ),
+      );
+
+  Widget _driverPicker() {
+    final options = <int, String>{
+      0: 'No driver',
+      for (final d in _drivers) d.id: d.driverName,
+    };
+    // The vehicle's own driver is listed even before (or without) the list from the server.
+    final current = _driverId;
+    if (current != null && !options.containsKey(current)) {
+      options[current] = widget.vehicle?.assignedDriverName ?? 'Assigned driver';
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: DropdownButtonFormField<int>(
+        key: ValueKey('vehicle-driver-$current-${options.length}'),
+        initialValue: current ?? 0,
+        isExpanded: true,
+        decoration: _decoration("Assign Driver"),
+        items: options.entries
+            .map((e) => DropdownMenuItem<int>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
+            .toList(),
+        onChanged: (v) => setState(() => _driverId = v == 0 ? null : v),
+      ),
+    );
+  }
+
+  /// Phone / licence of the picked driver; the vehicle's saved ones while its driver is unchanged.
+  String _driverDetail(String Function(DriverModel) read, String? saved) {
+    final driver = _selectedDriver;
+    if (driver != null) return read(driver);
+    final unchanged = _driverId == widget.vehicle?.assignedDriverProfileId;
+    return unchanged ? (saved ?? '') : '';
+  }
+
+  Widget _readOnlyField(String label, String value) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: InputDecorator(
+          decoration: _decoration(label),
+          child: Text(value.isEmpty ? '-' : value, style: GoogleFonts.inter(fontSize: 13)),
+        ),
+      );
 
   Widget _dropdown<T>(String label, T? value, Map<T, String> options, ValueChanged<T?> onChanged, {bool required = false}) {
     return Padding(

@@ -150,7 +150,8 @@ class TransporterVehicleController extends GetxController {
           method: id == null ? 'POST' : 'PATCH',
           fields: {
             for (final e in payload.entries)
-              if (e.value != null) e.key: '${e.value}',
+              // An empty driver_profile_id unassigns the driver, so it is sent even without a value.
+              if (e.value != null || e.key == 'driver_profile_id') e.key: '${e.value ?? ''}',
           },
           files: {'rc_upload': rcFilePath},
           requireAuth: true,
@@ -176,6 +177,7 @@ class TransporterVehicleController extends GetxController {
         Colors.green,
       );
       await fetchVehicles();
+      if (data.containsKey('driver_profile_id')) _refreshDrivers();
       return true;
     } catch (e) {
       _snack('Error', _message(e), Colors.red);
@@ -217,12 +219,14 @@ class TransporterVehicleController extends GetxController {
     }
   }
 
-  /// Active drivers that are free or already on this vehicle (web "Assign Driver" list).
-  Future<List<DriverModel>> fetchAssignableDrivers(VehicleModel vehicle) async {
+  /// Active drivers that are free or already on this vehicle (web "Assign Driver" list); a new vehicle
+  /// (null) gets the free ones. [quiet]: no popup when the list cannot be loaded.
+  Future<List<DriverModel>> fetchAssignableDrivers(VehicleModel? vehicle, {bool quiet = false}) async {
     try {
       final response = await ApiClient.get(
         endpoint: "${ApiUrls.drivers}?status=active",
         requireAuth: true,
+        suppressErrorDialog: quiet,
       );
       return _listFrom(response)
           .whereType<Map<String, dynamic>>()
@@ -231,11 +235,11 @@ class TransporterVehicleController extends GetxController {
             (d) =>
                 d.status == 'active' &&
                 (d.assignedVehicle == null ||
-                    d.assignedVehicle!.id == vehicle.id),
+                    d.assignedVehicle!.id == vehicle?.id),
           )
           .toList();
     } catch (e) {
-      _snack('Error', 'Unable to load drivers: ${_message(e)}', Colors.red);
+      if (!quiet) _snack('Error', 'Unable to load drivers: ${_message(e)}', Colors.red);
       return [];
     }
   }

@@ -33,6 +33,9 @@ class VehicleModel {
   final int? assignedDriver;
   final String? assignedDriverName;
   final String? driverPhoneNumber;
+  final String? driverLicenseNumber;
+  /// The Driver record on this vehicle (what `driver_profile_id` sets).
+  final int? assignedDriverProfileId;
 
   VehicleModel({
     required this.id,
@@ -65,6 +68,8 @@ class VehicleModel {
     this.assignedDriver,
     this.assignedDriverName,
     this.driverPhoneNumber,
+    this.driverLicenseNumber,
+    this.assignedDriverProfileId,
   });
 
   factory VehicleModel.fromJson(Map<String, dynamic> json) {
@@ -100,6 +105,8 @@ class VehicleModel {
       // Driver profile assignments are mirrored into driver_name; assigned_driver_name is the legacy user link.
       assignedDriverName: _nonEmpty(json['driver_name']) ?? _nonEmpty(json['assigned_driver_name']),
       driverPhoneNumber: _nonEmpty(json['driver_phone_number']),
+      driverLicenseNumber: _nonEmpty(json['driver_license_number']),
+      assignedDriverProfileId: int.tryParse('${json['assigned_driver_profile_id'] ?? ''}'),
     );
   }
 
