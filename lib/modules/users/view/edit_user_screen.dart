@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/email_input.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -182,6 +183,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboard,
+        inputFormatters: keyboard == TextInputType.emailAddress ? [lowerCaseEmailFormatter] : null,
         obscureText: obscure,
         validator: validator,
         decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), suffixIcon: suffix),

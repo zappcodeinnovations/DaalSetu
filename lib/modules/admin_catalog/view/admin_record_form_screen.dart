@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/email_input.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_actions.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/modules/admin_catalog/model/admin_record.dart';
@@ -567,6 +568,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
             ? [IndianIdInputFormatter.vehicle()]
             : isLicenseField
             ? [IndianIdInputFormatter.license()]
+            : isEmailField
+            ? [lowerCaseEmailFormatter]
             : null,
         maxLength: field.key == 'gst_number'
             ? 15

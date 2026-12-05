@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/email_input.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -159,6 +160,7 @@ class _TransporterDriverFormState extends State<TransporterDriverForm> {
                     validator: (v) => (v ?? '').trim().length < 10 ? "Phone number must be 10-15 digits" : null),
                 _textField("Email", _emailCtrl,
                     keyboard: TextInputType.emailAddress,
+                    formatters: [lowerCaseEmailFormatter],
                     validator: (v) => (v ?? '').trim().isNotEmpty && !GetUtils.isEmail(v!.trim()) ? "Enter a valid email" : null),
 
                 _sectionTitle("License & Experience"),

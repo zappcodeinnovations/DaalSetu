@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/email_input.dart';
 import 'package:iconly/iconly.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -214,6 +215,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                             TextField(
                               controller: controller.emailController,
                               keyboardType: TextInputType.emailAddress,
+                              inputFormatters: [lowerCaseEmailFormatter],
                               decoration: InputDecoration(
                                 labelText: "Email Address",
                                 labelStyle: TextStyle(

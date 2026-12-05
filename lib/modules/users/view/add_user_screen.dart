@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/email_input.dart';
 import 'package:flutter/services.dart';
 import 'package:iconly/iconly.dart';
 import 'dart:io';
@@ -411,6 +412,7 @@ class AddUserScreenState extends State<AddUserScreen> {
             "Email",
             emailController,
             keyboardType: TextInputType.emailAddress,
+            inputFormatters: [lowerCaseEmailFormatter],
           ),
           _dropdown("Role *", roles, selectedRole),
           const SizedBox(height: 16),
