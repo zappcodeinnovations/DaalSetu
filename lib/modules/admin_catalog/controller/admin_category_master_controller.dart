@@ -403,7 +403,8 @@ class AdminCategoryMasterController extends GetxController {
         // The server derives is_active from the status (Pending / Inactive / Rejected are not active).
         'status': selectedStatus.value.toLowerCase(),
         if (selectedStatus.value.toLowerCase() == 'rejected') 'rejection_reason': rejectionReasonCtrl.text.trim(),
-        if (selectedParentId.value != null) 'parent': selectedParentId.value,
+        // An edit always names the parent (null = main category); the server keeps it when none is named.
+        if (selectedParentId.value != null || editingCategoryId.value != null) 'parent': selectedParentId.value,
         // The backend links brand_ids to top-level categories only (same as the web form).
         if (selectedParentId.value == null) 'brand_ids': selectedBrandIds.toList(),
       };

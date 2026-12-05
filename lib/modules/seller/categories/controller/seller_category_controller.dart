@@ -21,6 +21,9 @@ class SellerCategoryController extends GetxController {
   var selectedBrandIds = <int>[].obs;
   var isBrandsLoading = false.obs;
 
+  /// A SAVE is on its way to the server: the dialog's button waits, so it cannot be sent twice.
+  final isSaving = false.obs;
+
   /// Add-category form (same fields as the web Category Master).
   final selectedParentId = Rxn<int>();
   final pickedImagePath = RxnString();
@@ -144,15 +147,26 @@ class SellerCategoryController extends GetxController {
   /// A new main category, or one under a shared (admin) category, is for the city chosen here.
   bool needsCity(int? parentId) {
     if (parentId == null) return true;
+    return !(findNode(parentId)?.isMine ?? false);
+  }
+
+  CategoryTreeModel? findNode(int? id) {
     CategoryTreeModel? find(Iterable<CategoryTreeModel> nodes) {
       for (final node in nodes) {
-        if (node.id == parentId) return node;
+        if (node.id == id) return node;
         final inside = find(node.children);
         if (inside != null) return inside;
       }
       return null;
     }
-    return !(find(categoryTree)?.isMine ?? false);
+    return find(categoryTree);
+  }
+
+  /// Edit Category opens filled in with what the category has now.
+  void prepareEdit(int id, String name) {
+    categoryNameController.text = name;
+    pickedImagePath.value = null;
+    selectedBrandIds.assignAll(findNode(id)?.brands.map((brand) => brand.id) ?? const <int>[]);
   }
 
   String? cityFor(int? parentId) => needsCity(parentId) ? selectedCity.value : null;
@@ -382,8 +396,10 @@ class SellerCategoryController extends GetxController {
       AppSnackbar.snackbar("Validation", "Please enter a subcategory to add under this category.");
       return;
     }
+    if (isSaving.value) return;
+    var saved = false;
     try {
-      isLoading(true);
+      isSaving(true);
       final city = cityFor(parentId);
       final result = await SellerServices.createCategoryTree({
         // Under an existing category only the subcategories are new (its brands stay as they are).
@@ -404,9 +420,10 @@ class SellerCategoryController extends GetxController {
           imageNote = " The image could not be uploaded - add it again from the category.";
         }
       }
-      resetAddForm();
-      await fetchAllData();
+      // Saved: the form closes at once, the list refreshes behind it.
+      saved = true;
       closeTopDialog();
+      resetAddForm();
       final message = '${result['message'] ?? ''}'.trim();
       AppSnackbar.snackbar(
         "Success",
@@ -415,8 +432,9 @@ class SellerCategoryController extends GetxController {
     } catch (e) {
       AppSnackbar.snackbar("Error", ApiClient.userFriendlyErrorMessage(e.toString().replaceFirst('Exception: ', '')));
     } finally {
-      isLoading(false);
+      isSaving(false);
     }
+    if (saved) await fetchAllData();
   }
 
   /// A rejected category, corrected, goes back to the admin; the earlier rejection stays in the history.
@@ -434,42 +452,61 @@ class SellerCategoryController extends GetxController {
   }
 
   Future<void> addSubCategory(int parentId) async {
-    if (categoryNameController.text.isEmpty) return;
+    if (categoryNameController.text.isEmpty || isSaving.value) return;
+    var saved = false;
     try {
-      isLoading(true);
+      isSaving(true);
       final result = await SellerServices.createSubCategory(
         parentId,
         categoryNameController.text.trim(),
         city: cityFor(parentId),
       );
-      categoryNameController.clear();
-      await fetchAllData();
+      saved = true;
       closeTopDialog();
+      categoryNameController.clear();
       AppSnackbar.snackbar("Success", _savedMessage(result, "Sub-category"));
     } catch (e) {
       AppSnackbar.snackbar("Error", e.toString());
     } finally {
-      isLoading(false);
+      isSaving(false);
     }
+    if (saved) await fetchAllData();
   }
 
+  /// The web's Edit Category: name, the brands of a main category (a subcategory uses its main category's)
+  /// and the image.
   Future<void> updateCategory(int id) async {
-    if (categoryNameController.text.isEmpty) return;
+    final name = categoryNameController.text.trim();
+    if (name.isEmpty || isSaving.value) return;
+    final node = findNode(id);
+    var saved = false;
     try {
-      isLoading(true);
+      isSaving(true);
       await SellerServices.updateCategory(
         id,
-        categoryNameController.text.trim(),
+        name,
+        brandIds: node != null && node.parentId == null ? selectedBrandIds.toList() : null,
       );
-      categoryNameController.clear();
-      await fetchAllData();
+      final imagePath = pickedImagePath.value;
+      String? imageNote;
+      if (imagePath != null) {
+        try {
+          await SellerServices.uploadCategoryImage(id, imagePath);
+        } catch (_) {
+          imageNote = " The image could not be uploaded - add it again.";
+        }
+      }
+      saved = true;
       closeTopDialog();
-      AppSnackbar.snackbar("Success", "Category updated successfully");
+      categoryNameController.clear();
+      pickedImagePath.value = null;
+      AppSnackbar.snackbar("Success", "Category updated successfully${imageNote == null ? '' : '.$imageNote'}");
     } catch (e) {
-      AppSnackbar.snackbar("Error", e.toString());
+      AppSnackbar.snackbar("Error", ApiClient.userFriendlyErrorMessage(e.toString().replaceFirst('Exception: ', '')));
     } finally {
-      isLoading(false);
+      isSaving(false);
     }
+    if (saved) await fetchAllData();
   }
 
   Future<void> deleteCategory(int id, {bool force = false}) async {

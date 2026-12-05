@@ -402,13 +402,15 @@ class SellerServices {
   /// ============================================================
   /// UPDATE CATEGORY (PUT)
   /// ============================================================
+  /// [brandIds]: the main category's new brand mapping (an empty list unmaps all); null leaves it as it is.
   static Future<Map<String, dynamic>> updateCategory(
     int id,
-    String name,
-  ) async {
+    String name, {
+    List<int>? brandIds,
+  }) async {
     final response = await ApiClient.put(
       endpoint: ApiUrls.categoryDetails(id),
-      data: {"category_name": name},
+      data: {"category_name": name, if (brandIds != null) "brand_ids": brandIds},
       requireAuth: true,
     );
 

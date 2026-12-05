@@ -733,58 +733,14 @@ class SellerCategoryView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Obx(() {
-            // The image is the new main category's; under an existing one it is changed from that category.
-            if (controller.selectedParentId.value != null) return const SizedBox.shrink();
-            final path = controller.pickedImagePath.value;
-            return Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    color: Colors.grey.withValues(alpha: 0.15),
-                    child: path == null
-                        ? const Icon(Icons.image_outlined, color: Colors.grey)
-                        : Image.file(File(path), fit: BoxFit.cover),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: controller.pickCategoryImage,
-                        icon: const Icon(Icons.upload_outlined, size: 18),
-                        label: Text(path == null ? "Category Image" : "Change Image"),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        "Optional. JPG, PNG or WEBP, max 2MB.",
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ),
-                if (path != null)
-                  IconButton(
-                    onPressed: () => controller.pickedImagePath.value = null,
-                    icon: const Icon(Icons.close, color: Colors.red),
-                  ),
-              ],
-            );
-          }),
-          const SizedBox(height: 20),
+          // The image is the new main category's; under an existing one it is changed from that category.
           Obx(() => controller.selectedParentId.value != null
-              ? const Padding(
-                  padding: EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    "Brands are mapped on the parent category. A sub-category uses the parent mapping automatically.",
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                )
+              ? const SizedBox.shrink()
+              : _imageRow(controller)),
+          const SizedBox(height: 20),
+          // Under an existing category its main category's brands apply: shown, as on the web, not changed here.
+          Obx(() => controller.selectedParentId.value != null
+              ? _inheritedBrands(controller.findNode(controller.selectedParentId.value)?.brands ?? const [])
               : Row(
                   children: [
                     const Expanded(
@@ -869,45 +825,7 @@ class SellerCategoryView extends StatelessWidget {
               );
             }
 
-            return Container(
-              constraints: const BoxConstraints(maxHeight: 180),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  primary: false,
-                  physics: const ClampingScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  itemCount: controller.brandsList.length,
-                  itemBuilder: (context, index) {
-                    final brand = controller.brandsList[index];
-                    // Own Obx: list items are built lazily, outside the parent Obx,
-                    // so without it a tap never redraws the tick.
-                    return Obx(() => CheckboxListTile(
-                      title: Text(
-                        brand.brandName,
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                      value: controller.selectedBrandIds.contains(brand.id),
-                      onChanged: (val) =>
-                          controller.toggleBrandSelection(brand.id),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      side: BorderSide(color: Colors.grey.shade500, width: 1.5),
-                      activeColor: primaryColor,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                      dense: true,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ));
-                  },
-                ),
-              ),
-            );
+            return _brandChecklist(context, controller);
           }),
         ],
       ),
@@ -1103,25 +1021,178 @@ class SellerCategoryView extends StatelessWidget {
     });
   }
 
+  /// The web's Edit Category: name, parent (shown; it is not moved from here), mapped brands (chosen on a main
+  /// category, a subcategory shows its main category's) and image.
   void _showEditDialog(BuildContext context, int id, String currentName) {
     final controller = Get.find<SellerCategoryController>();
-    controller.categoryNameController.text = currentName;
-    _showGlossyDialog(
-      context: context,
-      title: "Edit Category",
-      content: TextField(
-        controller: controller.categoryNameController,
-        decoration: InputDecoration(
-          hintText: "Enter Category Name",
+    controller.prepareEdit(id, currentName);
+    final node = controller.findNode(id);
+    final parentId = node?.parentId;
+    InputDecoration box(String label) => InputDecoration(
+          labelText: label,
           filled: true,
           fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
-        ),
+        );
+    _showGlossyDialog(
+      context: context,
+      title: "Edit Category",
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            key: const Key('category-edit-name'),
+            controller: controller.categoryNameController,
+            decoration: box("Category Name"),
+          ),
+          if (parentId != null) ...[
+            const SizedBox(height: 14),
+            InputDecorator(
+              key: const Key('category-edit-parent'),
+              decoration: box("Parent Category"),
+              child: Text(
+                controller.findNode(parentId)?.displayName ?? '-',
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
+          ],
+          if (node != null) ...[
+            const SizedBox(height: 14),
+            if (parentId != null)
+              _inheritedBrands(node.brands)
+            else ...[
+              const Text("Mapped Brands", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              const SizedBox(height: 8),
+              Obx(() => controller.isBrandsLoading.value
+                  ? const Center(child: CircularProgressIndicator())
+                  : controller.brandsList.isEmpty
+                      ? const Text("No active brands found", style: TextStyle(color: Colors.grey))
+                      : _brandChecklist(context, controller)),
+            ],
+          ],
+          const SizedBox(height: 14),
+          Obx(() => _imageRow(controller, currentUrl: node?.image)),
+        ],
       ),
       onConfirm: () => controller.updateCategory(id),
+    );
+  }
+
+  /// Tick boxes for the brands of a main category.
+  Widget _brandChecklist(BuildContext context, SellerCategoryController controller) {
+    return Container(
+      constraints: const BoxConstraints(maxHeight: 180),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: ListView.builder(
+          shrinkWrap: true,
+          primary: false,
+          physics: const ClampingScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: controller.brandsList.length,
+          itemBuilder: (context, index) {
+            final brand = controller.brandsList[index];
+            // Own Obx: list items are built lazily, outside the parent Obx,
+            // so without it a tap never redraws the tick.
+            return Obx(() => CheckboxListTile(
+              title: Text(
+                brand.brandName,
+                style: const TextStyle(fontSize: 14),
+              ),
+              value: controller.selectedBrandIds.contains(brand.id),
+              onChanged: (val) =>
+                  controller.toggleBrandSelection(brand.id),
+              controlAffinity: ListTileControlAffinity.leading,
+              side: BorderSide(color: Colors.grey.shade500, width: 1.5),
+              activeColor: primaryColor,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              dense: true,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ));
+          },
+        ),
+      ),
+    );
+  }
+
+  /// A subcategory's brands are its main category's: listed, not changed here.
+  Widget _inheritedBrands(List<BrandModel> brands) {
+    return Column(
+      key: const Key('category-inherited-brands'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text("Brands (from the main category)", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        const SizedBox(height: 8),
+        if (brands.isEmpty)
+          const Text("The main category has no brands yet.", style: TextStyle(fontSize: 13, color: Colors.grey))
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [for (final brand in brands) Chip(label: Text(brand.brandName, style: const TextStyle(fontSize: 12)))],
+          ),
+      ],
+    );
+  }
+
+  /// Category image: the picked file, else the one the category has, with the choose / change button.
+  /// Read inside an Obx (it follows the picked file).
+  Widget _imageRow(SellerCategoryController controller, {String? currentUrl}) {
+    final path = controller.pickedImagePath.value;
+    const placeholder = Icon(Icons.image_outlined, color: Colors.grey);
+    final hasCurrent = currentUrl != null && currentUrl.isNotEmpty;
+    return Row(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: 52,
+            height: 52,
+            color: Colors.grey.withValues(alpha: 0.15),
+            child: path != null
+                ? Image.file(File(path), fit: BoxFit.cover)
+                : hasCurrent
+                    ? Image.network(currentUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder)
+                    : placeholder,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              OutlinedButton.icon(
+                key: const Key('category-image-pick'),
+                onPressed: controller.pickCategoryImage,
+                icon: const Icon(Icons.upload_outlined, size: 18),
+                label: Text(path == null && !hasCurrent ? "Category Image" : "Change Image"),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                "Optional. JPG, PNG or WEBP, max 2MB.",
+                style: TextStyle(fontSize: 11, color: Colors.grey),
+              ),
+            ],
+          ),
+        ),
+        if (path != null)
+          IconButton(
+            tooltip: "Remove picked image",
+            onPressed: () => controller.pickedImagePath.value = null,
+            icon: const Icon(Icons.close, color: Colors.red),
+          ),
+      ],
     );
   }
 
@@ -1183,27 +1254,24 @@ class SellerCategoryView extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      ElevatedButton(
-                        onPressed: onConfirm,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 10,
+                      Obx(() {
+                        final saving = Get.find<SellerCategoryController>().isSaving.value;
+                        return ElevatedButton(
+                          onPressed: saving ? null : onConfirm,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: const Text(
-                          "SAVE",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+                          child: saving
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Text(
+                                  "SAVE",
+                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                ),
+                        );
+                      }),
                       const SizedBox(width: 8),
                       OutlinedButton(
                         onPressed: closeTopDialog,
