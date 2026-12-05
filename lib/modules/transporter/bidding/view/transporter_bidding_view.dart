@@ -257,189 +257,195 @@ class TransporterBiddingView extends StatelessWidget {
                   ],
                 ),
               ),
-              // Body
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Contract Title
-                    Text(
-                      offer.productTitle.trim().isNotEmpty
-                          ? offer.productTitle.trim()
-                          : "Deal Contract",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.grey.shade800,
-                      ),
-                    ),
-                    // Contract number (like the web bid modal) so the transporter knows which deal this is.
-                    if (offer.contractId.trim().isNotEmpty) ...[
-                      const SizedBox(height: 2),
+              // Body: scrolls when the keyboard leaves little room; dragging it closes the keyboard.
+              Flexible(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Contract Title
                       Text(
-                        "Contract ID: ${offer.contractId}",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? Colors.white60 : Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                    if (offer.currentLowestBid != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        "Current lowest bid: ₹${offer.currentLowestBid}",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? Colors.white60 : Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                    if (offer.hasAdminPrice)
-                      acceptBox("Admin price", offer.maxBid!, "Accept this price or negotiate below.",
-                          "Accept ₹${offer.maxBid}", "accept_max", Colors.green.shade700),
-                    if (offer.hasCounterOffer)
-                      acceptBox("Admin counter offer", offer.counterAmount!, offer.counterNote,
-                          "Accept ₹${offer.counterAmount}", "accept_counter", Colors.blue.shade700),
-                    const SizedBox(height: 16),
-                    // Field label: "Bid Amount"
-                    Text(
-                      offer.hasAdminPrice ? "Or negotiate: your price" : "Bid Amount",
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.grey.shade800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Input field matching primary theme accents
-                    TextField(
-                      controller: amount,
-                      cursorColor: _gold,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: "Enter bid amount",
-                        hintStyle: TextStyle(
+                        offer.productTitle.trim().isNotEmpty
+                            ? offer.productTitle.trim()
+                            : "Deal Contract",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
                           fontSize: 13,
-                          color: isDark ? Colors.white38 : Colors.grey.shade400,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: isDark ? Colors.white24 : Colors.grey.shade300,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: isDark ? Colors.white24 : Colors.grey.shade300,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: _gold,
-                            width: 1.8,
-                          ),
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : Colors.grey.shade800,
                         ),
                       ),
-                    ),
-                    if (offer.hasAdminPrice) ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: note,
-                        maxLength: 500,
-                        // The limit still applies; the "n/500" counter under the field is not shown.
-                        buildCounter: (context, {required currentLength, required isFocused, required maxLength}) => null,
-                        maxLines: 2,
-                        decoration: const InputDecoration(
-                          labelText: "Note for admin (optional)",
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 24),
-                    // Action Buttons (Cancel and Submit matching app branding)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _gold,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          onPressed: () {
-                            final value = double.tryParse(amount.text.trim());
-                            if (value == null || value <= 0) {
-                              AppSnackbar.snackbar(
-                                "Error",
-                                "Enter a valid bid amount",
-                                snackPosition: SnackPosition.BOTTOM,
-                              );
-                              return;
-                            }
-                            Get.back();
-                            biddingController.placeBid(
-                              offer,
-                              amount.text.trim(),
-                              action: offer.hasAdminPrice ? "negotiate" : null,
-                              note: note.text,
-                            );
-                          },
-                          child: Text(
-                            offer.hasAdminPrice ? "Negotiate" : "Submit",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        OutlinedButton(
-                          onPressed: () => Get.back(),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor:
-                                isDark ? Colors.white70 : Colors.grey.shade700,
-                            side: BorderSide(
-                              color: isDark ? Colors.white24 : Colors.grey.shade300,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          child: const Text(
-                            "Cancel",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
+                      // Contract number (like the web bid modal) so the transporter knows which deal this is.
+                      if (offer.contractId.trim().isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          "Contract ID: ${offer.contractId}",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? Colors.white60 : Colors.grey.shade600,
                           ),
                         ),
                       ],
+                      if (offer.currentLowestBid != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          "Current lowest bid: ₹${offer.currentLowestBid}",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? Colors.white60 : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                      // The admin's latest word counts: an open counter offer replaces the admin price.
+                      if (offer.hasAdminPrice && !offer.hasCounterOffer)
+                        acceptBox("Admin price", offer.maxBid!, "Accept this price or negotiate below.",
+                            "Accept ₹${offer.maxBid}", "accept_max", Colors.green.shade700),
+                      if (offer.hasCounterOffer)
+                        acceptBox("Admin counter offer", offer.counterAmount!, offer.counterNote,
+                            "Accept ₹${offer.counterAmount}", "accept_counter", Colors.blue.shade700),
+                      const SizedBox(height: 16),
+                      // Field label: "Bid Amount"
+                      Text(
+                        offer.hasAdminPrice ? "Or negotiate: your price" : "Bid Amount",
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : Colors.grey.shade800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Input field matching primary theme accents
+                      TextField(
+                        controller: amount,
+                        cursorColor: _gold,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: "Enter bid amount",
+                          hintStyle: TextStyle(
+                            fontSize: 13,
+                            color: isDark ? Colors.white38 : Colors.grey.shade400,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(
+                              color: isDark ? Colors.white24 : Colors.grey.shade300,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(
+                              color: isDark ? Colors.white24 : Colors.grey.shade300,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: _gold,
+                              width: 1.8,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (offer.hasAdminPrice) ...[
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: note,
+                          maxLength: 500,
+                          // The limit still applies; the "n/500" counter under the field is not shown.
+                          buildCounter: (context, {required currentLength, required isFocused, required maxLength}) => null,
+                          maxLines: 2,
+                          decoration: const InputDecoration(
+                            labelText: "Note for admin (optional)",
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              // Action Buttons stay below the scrolling body, so the keyboard never hides them.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _gold,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      onPressed: () {
+                        final value = double.tryParse(amount.text.trim());
+                        if (value == null || value <= 0) {
+                          AppSnackbar.snackbar(
+                            "Error",
+                            "Enter a valid bid amount",
+                            snackPosition: SnackPosition.BOTTOM,
+                          );
+                          return;
+                        }
+                        Get.back();
+                        biddingController.placeBid(
+                          offer,
+                          amount.text.trim(),
+                          action: offer.hasAdminPrice ? "negotiate" : null,
+                          note: note.text,
+                        );
+                      },
+                      child: Text(
+                        offer.hasAdminPrice ? "Negotiate" : "Submit",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    OutlinedButton(
+                      onPressed: () => Get.back(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor:
+                            isDark ? Colors.white70 : Colors.grey.shade700,
+                        side: BorderSide(
+                          color: isDark ? Colors.white24 : Colors.grey.shade300,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      child: const Text(
+                        "Cancel",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
                   ],
                 ),
