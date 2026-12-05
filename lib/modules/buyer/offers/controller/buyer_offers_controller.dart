@@ -44,9 +44,9 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
   final RxSet<int> submittedProductIds = <int>{}.obs;
 
   bool isOfferSubmitted(int? productId, {BuyerOfferModel? offer}) {
-    if (offer != null && offer.hasSubmittedOffer) return true;
-    if (productId != null && submittedProductIds.contains(productId)) return true;
-    return false;
+    // Read the live set first: an Obx that returns without reading it throws (a grey box in the APK).
+    final sentNow = submittedProductIds.contains(productId);
+    return sentNow || (offer?.hasSubmittedOffer ?? false);
   }
 
   BuyerOffersController({required this.offerType});

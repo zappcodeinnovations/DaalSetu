@@ -1208,6 +1208,27 @@ class _OfferList extends StatelessWidget {
     );
   }
 
+  /// The card's buttons, two to a line. [_ActionBtn] fills its share of a Row, so it
+  /// must never sit in a Wrap (the APK then paints a grey box over the card).
+  Widget _actionRows(List<Widget> buttons) {
+    return Column(
+      children: [
+        for (var i = 0; i < buttons.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              buttons[i],
+              if (i + 1 < buttons.length) ...[
+                const SizedBox(width: 10),
+                buttons[i + 1],
+              ],
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildActionButtons(
     BuildContext context,
     BuyerOffersController controller,
@@ -1220,11 +1241,8 @@ class _OfferList extends StatelessWidget {
       final isRejected = offer.isRejected;
       final isActionable = !isConfirmed && !isRejected;
 
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.end,
-        children: [
+      return _actionRows(
+        [
           _ActionBtn(
             label: "View",
             color: Colors.blue,
@@ -1326,11 +1344,8 @@ class _OfferList extends StatelessWidget {
         (offer.id != null && offer.id != productId ? offer.id : null);
 
     if (offer.isConfirmed) {
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.end,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
@@ -1355,22 +1370,22 @@ class _OfferList extends StatelessWidget {
               ],
             ),
           ),
-          _ActionBtn(
-            label: "View",
-            color: Colors.blue,
-            icon: IconlyLight.show,
-            onTap: () => _openDetails(offer, type),
-          ),
+          const SizedBox(height: 8),
+          _actionRows([
+            _ActionBtn(
+              label: "View",
+              color: Colors.blue,
+              icon: IconlyLight.show,
+              onTap: () => _openDetails(offer, type),
+            ),
+          ]),
         ],
       );
     }
 
     if (offer.isRejected) {
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.end,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
@@ -1395,22 +1410,22 @@ class _OfferList extends StatelessWidget {
               ],
             ),
           ),
-          _ActionBtn(
-            label: "View",
-            color: Colors.blue,
-            icon: IconlyLight.show,
-            onTap: () => _openDetails(offer, type),
-          ),
+          const SizedBox(height: 8),
+          _actionRows([
+            _ActionBtn(
+              label: "View",
+              color: Colors.blue,
+              icon: IconlyLight.show,
+              onTap: () => _openDetails(offer, type),
+            ),
+          ]),
         ],
       );
     }
 
     if (resolvedInterestId == null) {
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.end,
-        children: [
+      return _actionRows(
+        [
           _ActionBtn(
             label: "View",
             color: Colors.blue,
@@ -1446,11 +1461,8 @@ class _OfferList extends StatelessWidget {
 
     final int effectiveInterestId = resolvedInterestId;
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.end,
-      children: [
+    return _actionRows(
+      [
         _ActionBtn(
           label: "View",
           color: Colors.blue,
