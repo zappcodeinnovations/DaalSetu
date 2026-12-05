@@ -368,7 +368,7 @@ class TransporterDashboardView extends StatelessWidget {
         () => Get.to(
           () => const TransporterBiddingView(
             myBidsOnly: true,
-            initialStatus: 'accepted',
+            initialStatus: 'active',
           ),
         ),
       ),
@@ -380,7 +380,7 @@ class TransporterDashboardView extends StatelessWidget {
         () => Get.to(
           () => const TransporterBiddingView(
             myBidsOnly: true,
-            initialStatus: 'all',
+            initialStatus: 'delivered',
           ),
         ),
       ),
@@ -392,7 +392,7 @@ class TransporterDashboardView extends StatelessWidget {
         () => Get.to(
           () => const TransporterBiddingView(
             myBidsOnly: true,
-            initialStatus: 'all',
+            initialStatus: 'in_transit',
           ),
         ),
       ),
@@ -404,7 +404,7 @@ class TransporterDashboardView extends StatelessWidget {
         () => Get.to(
           () => const TransporterBiddingView(
             myBidsOnly: true,
-            initialStatus: 'all',
+            initialStatus: 'delayed',
           ),
         ),
       ),

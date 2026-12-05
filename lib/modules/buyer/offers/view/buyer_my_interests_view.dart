@@ -15,7 +15,12 @@ import 'package:daalsetu/widgets/delivery_period_picker.dart';
 
 class BuyerMyInterestsView extends StatelessWidget {
   final bool showAppBar;
-  const BuyerMyInterestsView({super.key, this.showAppBar = true});
+
+  /// Only the interests that are not a deal yet: the buyer dashboard's Active Orders.
+  final bool openOnly;
+  const BuyerMyInterestsView({super.key, this.showAppBar = true, this.openOnly = false});
+
+  String get _type => openOnly ? 'interests_open' : 'interests';
 
   void _openDetails(BuyerOfferModel offer) {
     final pId = offer.productId ?? offer.id;
@@ -396,7 +401,7 @@ class BuyerMyInterestsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
-    onRefresh: () => Get.find<BuyerOffersController>(tag: 'interests').fetchOffers(silent: true),
+    onRefresh: () => Get.find<BuyerOffersController>(tag: _type).fetchOffers(silent: true),
     tabIndex: showAppBar ? null : 0,
     child: _buildPageContent(context),
   );
@@ -404,8 +409,8 @@ class BuyerMyInterestsView extends StatelessWidget {
   Widget _buildPageContent(BuildContext context) {
     final theme = Theme.of(context);
     final controller = Get.put(
-      BuyerOffersController(offerType: 'interests'),
-      tag: 'interests',
+      BuyerOffersController(offerType: _type),
+      tag: _type,
     );
 
     return Scaffold(
@@ -424,7 +429,7 @@ class BuyerMyInterestsView extends StatelessWidget {
                       )
                     : null,
               ),
-              title: "My Interests",
+              title: openOnly ? "Active Orders" : "My Interests",
               subtitle: "Submitted commodity interests & negotiation status",
             )
           : null,

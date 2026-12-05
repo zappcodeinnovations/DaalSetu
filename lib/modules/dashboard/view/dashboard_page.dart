@@ -13,10 +13,10 @@ import '../../profile/controller/profile_controller.dart';
 import '../../../theme/glass_widgets.dart';
 import '../../../routes/app_routes.dart';
 import '../../admin_notifications/controller/admin_notification_controller.dart';
-import '../../admin_catalog/view/admin_module_list_screen.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../nav_bar/controller/nav_controller.dart';
 import 'admin_overview_kpis_view.dart';
+import 'admin_deals_in_negotiation_view.dart';
 import '../../../utils/app_preferences.dart';
 import '../../../utils/money_format.dart';
 import '../../../widgets/app_shell.dart';
@@ -674,7 +674,7 @@ class AdminDashboardScreen extends StatelessWidget {
             value: '${kpis.pendingDispatches}',
             subtitle: 'On-time delivery: ${_webNum(kpis.otdPercent)}%',
             icon: IconlyLight.time_circle,
-            onTap: () => Get.toNamed(AppRoutes.adminDeliveryChallans),
+            onTap: () => Get.toNamed(AppRoutes.adminDeliveryChallans, arguments: {'status': 'pending'}),
           ),
           (
             title: 'Active Sellers',
@@ -747,7 +747,7 @@ class AdminDashboardScreen extends StatelessWidget {
             value: '${kpis.dealsInNegotiation}',
             subtitle: 'Avg time-to-close: ${_webNum(kpis.avgTtcDays)} days',
             icon: IconlyLight.swap,
-            onTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements', initialFilter: 'negotiation_in_progress')),
+            onTap: () => Get.to(() => const AdminDealsInNegotiationView()),
           ),
         ];
 

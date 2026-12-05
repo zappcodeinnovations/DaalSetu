@@ -5,6 +5,10 @@ import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 
 class SellerContractController extends GetxController with RealtimeRefresh {
+  SellerContractController({this.status});
+
+  /// Only contracts in this status (the dashboard's Active Deals / Active Contracts); null = all.
+  final String? status;
   var isLoading = false.obs;
   var contractsList = <SellerContractModel>[].obs;
   bool _fetchingContracts = false;
@@ -23,7 +27,7 @@ class SellerContractController extends GetxController with RealtimeRefresh {
     _fetchingContracts = true;
     try {
       if (!silent) isLoading.value = true;
-      final data = await SellerServices.getSellerContracts(silent: silent);
+      final data = await SellerServices.getSellerContracts(silent: silent, status: status);
       if (isClosed) return;
       contractsList.value = data.map((e) => SellerContractModel.fromJson(e as Map<String, dynamic>)).toList();
     } catch (e) {

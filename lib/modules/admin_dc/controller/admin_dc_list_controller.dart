@@ -23,6 +23,9 @@ class AdminDCListController extends GetxController with RealtimeRefresh {
     super.onInit();
     // Live updates: reload quietly when the server says this data changed.
     refreshOnRealtime({RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchChallans(isRefresh: true));
+    // The dashboard's Pending Dispatches card opens the draft challans it counts.
+    final args = Get.arguments;
+    if (args is Map && args['status'] is String) selectedStatus.value = args['status'] as String;
     fetchChallans();
   }
 

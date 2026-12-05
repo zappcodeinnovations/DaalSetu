@@ -704,7 +704,8 @@ class SellerDashboardView extends StatelessWidget {
     if (screen == 'contracts' ||
         screen == 'contract' ||
         title.contains('contract')) {
-      Get.to(() => const SellerContractsView());
+      // Active Deals and Active Contracts count active contracts only.
+      Get.to(() => SellerContractsView(statusFilter: title.contains('active') ? 'active' : null));
       return;
     }
     if (screen == 'challans' ||

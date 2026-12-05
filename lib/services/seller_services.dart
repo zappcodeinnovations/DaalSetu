@@ -844,20 +844,24 @@ class SellerServices {
   /// ============================================================
   /// CONTRACTS & DELIVERY CHALLANS
   /// ============================================================
-  static Future<List<dynamic>> getSellerContracts({bool silent = false}) async {
-    final response = await ApiClient.get(
-      endpoint: ApiUrls.mobileContracts,
-      requireAuth: true,
-      suppressErrorDialog: silent,
-    );
-    if (response is List) return response;
-    if (response is Map<String, dynamic> && response["results"] is List) {
-      return response["results"];
+  /// Every page of the contract list (it is paginated); [status] narrows it, e.g. 'active'.
+  static Future<List<dynamic>> getSellerContracts({bool silent = false, String? status}) async {
+    final rows = <dynamic>[];
+    for (var page = 1; page <= 50; page++) {
+      final query = {'page': '$page', if (status != null && status.isNotEmpty) 'status': status};
+      final response = await ApiClient.get(
+        endpoint: "${ApiUrls.mobileContracts}?${Uri(queryParameters: query).query}",
+        requireAuth: true,
+        suppressErrorDialog: silent,
+      );
+      if (response is List) return [...rows, ...response];
+      if (response is! Map<String, dynamic>) break;
+      final list = response["results"] ?? response["data"];
+      if (list is List) rows.addAll(list);
+      final pagination = response["pagination"];
+      if (pagination is! Map || pagination["has_next"] != true) break;
     }
-    if (response is Map<String, dynamic> && response["data"] is List) {
-      return response["data"];
-    }
-    return [];
+    return rows;
   }
 
   static Future<Map<String, dynamic>> getContractDetails(

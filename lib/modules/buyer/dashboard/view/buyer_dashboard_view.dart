@@ -13,6 +13,7 @@ import '../../../category/model/category_model.dart';
 import '../../../category/view/category_page.dart';
 import '../../orders/view/buyer_orders_view.dart';
 import '../../offers/view/buyer_offers_view.dart';
+import '../../offers/view/buyer_my_interests_view.dart';
 // import '../../delivery_challan/view/buyer_delivery_challan_view.dart';
 // import '../../consignment/view/buyer_consignment_view.dart';
 import '../../../contracts/view/contract_view.dart';
@@ -637,8 +638,9 @@ class BuyerDashboardView extends StatelessWidget {
                 value: activeOrders,
                 subtitle: "Open Requirements: $openReq",
                 icon: IconlyBold.buy,
+                // Active Orders counts the interests that are not a deal yet.
                 onTap: () =>
-                    Get.to(() => const BuyerOffersView(initialIndex: 0)),
+                    Get.to(() => const BuyerMyInterestsView(openOnly: true)),
               ),
             ),
           ],

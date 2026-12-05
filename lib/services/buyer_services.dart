@@ -812,10 +812,11 @@ class BuyerServices {
   /// ============================================================
   /// GET MY INTERESTS
   /// ============================================================
-  static Future<List<dynamic>> getMyInterests({bool silent = false}) async {
+  /// [status] 'open' = the interests that are not a deal yet (the dashboard's Active Orders).
+  static Future<List<dynamic>> getMyInterests({bool silent = false, String? status}) async {
     try {
       final response = await ApiClient.get(
-        endpoint: ApiUrls.buyerMyInterests,
+        endpoint: status == null ? ApiUrls.buyerMyInterests : '${ApiUrls.buyerMyInterests}?status=$status',
         requireAuth: true,
         suppressErrorDialog: true,
       );

@@ -10,16 +10,19 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 
 class SellerContractsView extends StatelessWidget {
-  const SellerContractsView({super.key});
+  const SellerContractsView({super.key, this.statusFilter});
+
+  /// 'active' when opened from an active-contract dashboard card: the list then matches its count.
+  final String? statusFilter;
 
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
-    onRefresh: () => Get.find<SellerContractController>().fetchContracts(silent: true),
+    onRefresh: () => Get.find<SellerContractController>(tag: statusFilter).fetchContracts(silent: true),
     child: _buildPageContent(context),
   );
 
   Widget _buildPageContent(BuildContext context) {
-    final controller = Get.put(SellerContractController());
+    final controller = Get.put(SellerContractController(status: statusFilter), tag: statusFilter);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     const primaryColor = Color(0xFFFFB300);
@@ -27,7 +30,7 @@ class SellerContractsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Deal Contracts",
+        title: statusFilter == 'active' ? "Active Contracts" : "Deal Contracts",
         subtitle: "Signed deals & legal trade agreements",
         leading: const AppBarLeading(showBack: false),
         trailing: IconButton(

@@ -64,15 +64,25 @@ class TransporterBiddingController extends GetxController with RealtimeRefresh {
   Future<void> fetchMyBids({bool silent = false}) async {
     try {
       if (!silent) isLoadingBids(true);
-      final response = await ApiClient.get(
-        endpoint: _query('mine', {
-          'status': bidStatus.value == 'all' ? '' : bidStatus.value,
-          'search': bidSearch.value.trim(),
-        }),
-        requireAuth: true,
-      );
-      final data = response is Map ? response : const {};
-      final parsedBids = (data['results'] as List? ?? []).whereType<Map<String, dynamic>>().map(MyBidModel.fromJson).toList();
+      // Every page (the list is paginated), so a card's count and this list agree.
+      Map data = const {};
+      final results = <Map<String, dynamic>>[];
+      for (var page = 1; page <= 50; page++) {
+        final response = await ApiClient.get(
+          endpoint: _query('mine', {
+            'status': bidStatus.value == 'all' ? '' : bidStatus.value,
+            'search': bidSearch.value.trim(),
+            'page': '$page',
+          }),
+          requireAuth: true,
+        );
+        final pageData = response is Map ? response : const {};
+        if (page == 1) data = pageData;
+        results.addAll((pageData['results'] as List? ?? []).whereType<Map<String, dynamic>>());
+        final pagination = pageData['pagination'];
+        if (pagination is! Map || pagination['has_next'] != true) break;
+      }
+      final parsedBids = results.map(MyBidModel.fromJson).toList();
       // Auto-elevate active/pending bids to the top
       parsedBids.sort((a, b) {
         if (a.isPending && !b.isPending) return -1;

@@ -166,6 +166,8 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
         return BuyerServices.getPreviousOffers(silent: silent);
       case 'interests':
         return BuyerServices.getMyInterests(silent: silent);
+      case 'interests_open':
+        return BuyerServices.getMyInterests(silent: silent, status: 'open');
       case 'requirements':
         return BuyerServices.getOffers(silent: silent);
       case 'all':
@@ -191,7 +193,7 @@ class BuyerOffersController extends GetxController with RealtimeRefresh {
           .where((offer) {
             // Buyer requirements (RFQs) belong to the Requirements screen only; the Offers screens
             // list seller offers and the buyer's own interests.
-            if (offerType != 'requirements' && offerType != 'interests' && offer.isRfq) {
+            if (offerType != 'requirements' && !offerType.startsWith('interests') && offer.isRfq) {
               return false;
             }
             // 1. When an offer's visibility is turned off from the panel or backend,

@@ -5,10 +5,10 @@ import 'package:iconly/iconly.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../routes/app_routes.dart';
-import '../../admin_catalog/view/admin_module_list_screen.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../nav_bar/controller/nav_controller.dart';
 import '../model/dashboard_model.dart';
+import 'admin_deals_in_negotiation_view.dart';
 import '../../../utils/money_format.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 
@@ -198,7 +198,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
                 accentColor: const Color(0xFFF59E0B),
                 isDark: isDark,
                 actionLabel: "View Delivery Challans",
-                onActionTap: () => Get.toNamed(AppRoutes.adminDeliveryChallans),
+                onActionTap: () => Get.toNamed(AppRoutes.adminDeliveryChallans, arguments: {'status': 'pending'}),
               ),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(
@@ -221,8 +221,8 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
                 icon: IconlyLight.swap,
                 accentColor: const Color(0xFF8B5CF6),
                 isDark: isDark,
-                actionLabel: "View Buyer Requirements",
-                onActionTap: () => Get.to(() => const AdminModuleListScreen(moduleKey: 'buyer_requirements', initialFilter: 'negotiation_in_progress')),
+                actionLabel: "View Deals in Negotiation",
+                onActionTap: () => Get.to(() => const AdminDealsInNegotiationView()),
               ),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(

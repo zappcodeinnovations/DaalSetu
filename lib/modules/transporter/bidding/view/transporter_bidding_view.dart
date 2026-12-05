@@ -927,6 +927,11 @@ class _MyDealsTab extends StatelessWidget {
     'pending': 'Pending',
     'accepted': 'Accepted',
     'rejected': 'Rejected',
+    // The dashboard cards' filters (as on the web My Contract Bids page).
+    'active': 'Active Shipments',
+    'in_transit': 'In Transit',
+    'delivered': 'Delivered',
+    'delayed': 'Delayed',
   };
 
   @override
