@@ -44,6 +44,9 @@ class ContractModel {
   final String? readyForLoadingAt;
   final bool? hasDeliveryChallan;
 
+  /// The server's rule: a dispatched challan not delivered yet. Null from an older server.
+  final bool? isInTransit;
+
   /// Contract Management timeline from the server: start, expected / actual completion, last update, duration.
   final Map<String, dynamic> timeline;
   int? get categoryId => int.tryParse('${timeline['_category_id'] ?? ''}');
@@ -90,6 +93,7 @@ class ContractModel {
     this.transporterVisibleAt,
     this.readyForLoadingAt,
     this.hasDeliveryChallan,
+    this.isInTransit,
     this.timeline = const {},
   });
 
@@ -148,6 +152,7 @@ class ContractModel {
       productId: number('product_id') ?? number('product') ?? number('offer_id') ?? number('offer'),
       interestId: number('interest_id') ?? number('interest'),
       productBrand: text('product_brand_name'),
+      isInTransit: json['is_in_transit'] is bool ? json['is_in_transit'] as bool : null,
       transporterVisibleAt: text('transporter_visible_at').isNotEmpty ? text('transporter_visible_at') : null,
       readyForLoadingAt: text('ready_for_loading_at').isNotEmpty ? text('ready_for_loading_at') : null,
       timeline: {

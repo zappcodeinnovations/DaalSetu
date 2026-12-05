@@ -90,7 +90,9 @@ class SellerContractsView extends StatelessWidget {
             itemCount: controller.contractsList.length,
             itemBuilder: (context, index) {
               final item = controller.contractsList[index];
-              final status = _statusPresentation(item.status);
+              final status = item.isInTransit
+                  ? const _ContractStatusPresentation('IN TRANSIT', Colors.indigo)
+                  : _statusPresentation(item.status);
               return GestureDetector(
                 onTap: item.id == null
                     ? null

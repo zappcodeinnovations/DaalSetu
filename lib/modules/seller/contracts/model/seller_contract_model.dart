@@ -23,7 +23,11 @@ class SellerContractModel {
     this.dealQuantity,
     this.status,
     this.createdAt,
+    this.isInTransit = false,
   });
+
+  /// An open contract with a dispatched challan that is not delivered yet.
+  final bool isInTransit;
 
   String? get contractNumber => contractId ?? id?.toString();
   String? get offerName => productTitle;
@@ -52,6 +56,7 @@ class SellerContractModel {
       dealAmount: text('deal_amount') ?? text('amount') ?? text('total_price'),
       dealQuantity: text('deal_quantity') ?? text('quantity'),
       status: text('status') ?? 'active',
+      isInTransit: json['is_in_transit'] == true,
       createdAt: text('confirmed_at') ?? text('created_at') ?? text('date'),
     );
   }

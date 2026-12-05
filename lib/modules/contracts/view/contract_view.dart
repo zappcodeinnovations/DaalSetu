@@ -24,6 +24,8 @@ class ContractsScreen extends StatefulWidget {
         statusNorm == 'received') {
       return false;
     }
+    // The server knows whether a challan is on the road; the signs below are for older responses.
+    if (item.isInTransit != null) return item.isInTransit!;
     return statusNorm == 'in_transit' ||
         statusNorm == 'transit' ||
         statusNorm == 'dispatched' ||
@@ -880,6 +882,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
   /// Mirrors the web panel: active contracts that have incoming transporter bids are Reserved.
   static String _effectiveStatus(ContractModel contract) {
     final raw = contract.status.trim().toLowerCase();
+    if (raw == 'active' && contract.isInTransit == true) return 'In Transit';
     if (raw == 'active' && contract.activeBidCount > 0) {
       return 'reserved';
     }
@@ -892,6 +895,8 @@ class _ContractsScreenState extends State<ContractsScreen> {
         return AppTheme.successGreen;
       case 'reserved':
         return Colors.amber.shade700;
+      case 'in transit':
+        return AppTheme.secondaryOrange;
       case 'pending':
         return AppTheme.secondaryOrange;
       case 'cancelled':
