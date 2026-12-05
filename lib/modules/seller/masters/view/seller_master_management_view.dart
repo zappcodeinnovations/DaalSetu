@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
 import '../controller/seller_master_controller.dart';
+import '../model/seller_brand_model.dart';
+import '../../../../utils/app_date.dart';
 import 'seller_add_brand_dialog.dart';
 import 'seller_add_tag_dialog.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
@@ -88,112 +90,15 @@ class SellerMasterManagementView extends StatelessWidget {
                         child: Center(child: Text("No brands found in master list", style: TextStyle(color: Colors.grey))),
                       )
                     else
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 2.2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
+                      for (final brand in controller.brandsList)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _BrandCard(
+                            brand: brand,
+                            onEdit: () => controller.editBrand(brand),
+                            onDelete: () => controller.deleteBrand(brand),
+                          ),
                         ),
-                        itemCount: controller.brandsList.length,
-                        itemBuilder: (context, index) {
-                          final brand = controller.brandsList[index];
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isDark ? const Color(0xFF333333) : const Color(0xFFFFE0B2),
-                                width: 1.2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isDark ? Colors.black26 : Colors.black.withValues(alpha: 0.03),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              borderRadius: BorderRadius.circular(14),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                onTap: () => Get.bottomSheet(
-                                  Container(
-                                    color: theme.cardColor,
-                                    child: SafeArea(
-                                      child: Wrap(
-                                        children: [
-                                          ListTile(
-                                            leading: const Icon(IconlyLight.edit),
-                                            title: const Text("Edit Brand"),
-                                            onTap: () {
-                                              Get.back();
-                                              controller.editBrand(brand);
-                                            },
-                                          ),
-                                          ListTile(
-                                            leading: const Icon(IconlyLight.delete, color: Colors.red),
-                                            title: const Text("Delete Brand", style: TextStyle(color: Colors.red)),
-                                            onTap: () {
-                                              Get.back();
-                                              controller.deleteBrand(brand);
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 18,
-                                        backgroundColor: primaryColor.withValues(alpha: 0.15),
-                                        child: Text(
-                                          (brand.name != null && brand.name!.isNotEmpty) ? brand.name![0].toUpperCase() : "B",
-                                          style: const TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              brand.name ?? 'Brand',
-                                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            if (brand.status != 'active')
-                                              Text(
-                                                brand.status == 'pending'
-                                                    ? 'Pending approval'
-                                                    : brand.status[0].toUpperCase() + brand.status.substring(1),
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: brand.status == 'pending' ? Colors.orange : Colors.red,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
                   ],
                 ),
               ),
@@ -387,6 +292,102 @@ class SellerMasterManagementView extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// One brand with what the web Brand Master row shows: Brand ID, mapped categories, products, date,
+/// status and its actions.
+class _BrandCard extends StatelessWidget {
+  final SellerBrandModel brand;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _BrandCard({
+    required this.brand,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final muted = isDark ? const Color(0xFFAAAAAA) : const Color(0xFF64748B);
+    final name = brand.name ?? 'Brand';
+    final (statusText, statusColor) = switch (brand.status) {
+      'active' => ('Approved', Colors.green),
+      'pending' => ('Pending', Colors.orange),
+      'rejected' => ('Rejected', Colors.red),
+      _ => ('Inactive', Colors.grey),
+    };
+    final detail = GoogleFonts.inter(fontSize: 12, color: muted);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 6),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? const Color(0xFF333333) : const Color(0xFFFFE0B2),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    statusText,
+                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: statusColor),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (brand.code.isNotEmpty) Text('Brand ID: ${brand.code}', style: detail),
+          const SizedBox(height: 4),
+          Text(
+            'Mapped Categories: ${brand.categoryNames.isEmpty ? '-' : brand.categoryNames.join(', ')}',
+            style: detail,
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Products: ${brand.productCount}  |  Created: ${AppDate.date(brand.createdAt)}',
+                  style: detail,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit Brand',
+                icon: const Icon(IconlyLight.edit, size: 20),
+                onPressed: onEdit,
+              ),
+              IconButton(
+                tooltip: 'Delete Brand',
+                icon: const Icon(IconlyLight.delete, size: 20, color: Colors.red),
+                onPressed: onDelete,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
