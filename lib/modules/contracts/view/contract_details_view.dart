@@ -124,12 +124,14 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 if (contract.productBrand.isNotEmpty)
                   _item('Brand', contract.productBrand),
                 _item('Category', contract.productCategory),
-                _item(
-                  'Deal amount',
-                  contract.amountUnit.isEmpty
-                      ? '₹${contract.dealAmount}'
-                      : '₹${contract.dealAmount}/${contract.amountUnit}',
-                ),
+                // No deal price is sent to a transporter.
+                if (contract.dealAmount.isNotEmpty)
+                  _item(
+                    'Deal amount',
+                    contract.amountUnit.isEmpty
+                        ? '₹${contract.dealAmount}'
+                        : '₹${contract.dealAmount}/${contract.amountUnit}',
+                  ),
                 if ((contract.tradeValue ?? '').isNotEmpty) _item('Trade value', '₹${contract.tradeValue}'),
                 if ((contract.sellerQuantity ?? '').isNotEmpty)
                   _item('Seller offered quantity', '${contract.sellerQuantity} ${contract.quantityUnit}'.trim()),

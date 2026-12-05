@@ -55,6 +55,9 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
 
   /// 'admin' or 'party' (seller / buyer / transporter), as the server reports it.
   String roleView = 'party';
+
+  /// The server sends no money to a user who is only a transporter.
+  bool priceHidden = false;
   List<Map<String, dynamic>> records = const [];
   List<Map<String, dynamic>> kpis = const [];
   List<Map<String, dynamic>> brandWise = const [];
@@ -161,6 +164,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       setState(() {
         if (reset) {
           roleView = '${response['role_view'] ?? 'party'}';
+          priceHidden = response['price_hidden'] == true;
           kpis = _maps(response['kpis']);
           brandWise = _maps(response['brand_wise']);
           categoryWise = _maps(response['category_wise']);
@@ -298,7 +302,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   const SizedBox(height: 12),
                   _overview(),
                 ],
-                if (_tradeGroups.isNotEmpty) ...[
+                if (!priceHidden && _tradeGroups.isNotEmpty) ...[
                   _heading('Trade by'),
                   _trade(),
                 ],
@@ -848,8 +852,10 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
             ),
             const LedgerRule(),
             _line('Quantity', '${record['deal_quantity'] ?? '-'} ${record['quantity_unit'] ?? ''}'),
-            _line('Rate', '₹${record['deal_amount'] ?? '-'} / ${record['amount_unit'] ?? ''}'),
-            _line('Trade value', formatInr(record['trade_value'])),
+            if (record['price_hidden'] != true) ...[
+              _line('Rate', '₹${record['deal_amount'] ?? '-'} / ${record['amount_unit'] ?? ''}'),
+              _line('Trade value', formatInr(record['trade_value'])),
+            ],
             const LedgerRule(),
             _line('Brand', record['brand']),
             _line('Category', _categoryText(record)),

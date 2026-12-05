@@ -104,7 +104,6 @@ class TransporterContractsView extends StatelessWidget {
                   final contractNum = contract.contractNumber ?? "Contract";
                   final commodity = contract.categoryName ?? contract.brandName ?? "Commodity";
                   final buyer = contract.buyerCompany ?? "Buyer";
-                  final amount = contract.dealAmount ?? contract.totalAmount ?? "0";
                   final quantity = contract.dealQuantity ?? contract.quantity ?? "0";
 
                   return Container(
@@ -184,21 +183,6 @@ class TransporterContractsView extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text("Deal Amount", style: GoogleFonts.inter(fontSize: 11, color: Colors.grey)),
-                                const SizedBox(height: 2),
-                                Text(
-                                  "₹$amount",
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: const Color(0xFFE65100),
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),

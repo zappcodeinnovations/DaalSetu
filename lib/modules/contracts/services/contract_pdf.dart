@@ -125,14 +125,17 @@ pw.Document buildContractPdf(
       ['Offer', dash(contract.productTitle)],
       if (contract.productBrand.isNotEmpty) ['Brand', dash(contract.productBrand)],
       ['Category', dash(contract.productCategory)],
-      ['Deal Amount', '${money(contract.dealAmount)}/${dash(contract.amountUnit)}'],
-      ['Trade Value', (contract.tradeValue ?? '').isNotEmpty ? 'Rs. ${pdfSafeText(contract.tradeValue).replaceAll('Rs.', '').trim()}' : money(contract.tradeValue)],
+      if (contract.dealAmount.isNotEmpty) ...[
+        ['Deal Amount', '${money(contract.dealAmount)}/${dash(contract.amountUnit)}'],
+        ['Trade Value', (contract.tradeValue ?? '').isNotEmpty ? 'Rs. ${pdfSafeText(contract.tradeValue).replaceAll('Rs.', '').trim()}' : money(contract.tradeValue)],
+      ],
       ['Seller Offered Quantity', dash('${contract.sellerQuantity ?? ''} ${contract.quantityUnit}'.trim())],
-      ['Buyer Offered Rate', money(contract.buyerOfferAmount)],
+      if (contract.dealAmount.isNotEmpty) ['Buyer Offered Rate', money(contract.buyerOfferAmount)],
       ['Buyer Required Qty', dash('${contract.buyerRequiredQuantity ?? ''} ${contract.quantityUnit}'.trim())],
       ['Deal Date', stamp(firstFilled([contract.dealDate, contract.confirmedAt]))],
       ['Deal Quantity', dash('${contract.dealQuantity} ${contract.quantityUnit}'.trim())],
-      ['Total Deal Price', money(firstFilled([contract.tradeValue, contract.dealAmount.isEmpty ? '' : _tradeFromRate(contract)]))],
+      if (contract.dealAmount.isNotEmpty)
+        ['Total Deal Price', money(firstFilled([contract.tradeValue, _tradeFromRate(contract)]))],
       if (contract.bagCount != null && contract.bagCount != 0)
         ['Bag Count', contract.bagCount.toString()],
       if (contract.packingWeightKg.isNotEmpty)
@@ -213,9 +216,11 @@ pw.Document buildContractPdf(
                     children: [
                       pw.Text('Status: ${statusLabel(contract.status)}',
                           style: const pw.TextStyle(fontSize: 10, color: PdfColors.white)),
-                      pw.SizedBox(height: 4),
-                      pw.Text('Total: $totalText',
-                          style: const pw.TextStyle(fontSize: 10, color: PdfColors.white)),
+                      if (contract.dealAmount.isNotEmpty || (contract.tradeValue ?? '').isNotEmpty) ...[
+                        pw.SizedBox(height: 4),
+                        pw.Text('Total: $totalText',
+                            style: const pw.TextStyle(fontSize: 10, color: PdfColors.white)),
+                      ],
                     ],
                   ),
                 ],

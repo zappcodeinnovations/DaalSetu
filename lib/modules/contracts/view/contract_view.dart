@@ -688,12 +688,14 @@ class _ContractsScreenState extends State<ContractsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _metric(
-                    'Deal amount',
-                    '₹${_text(contract.dealAmount)}'
-                        '${contract.amountUnit.isEmpty ? '' : '/${contract.amountUnit}'}',
-                    theme.colorScheme.primary,
-                  ),
+                  // No deal price is sent to a transporter.
+                  if (contract.dealAmount.isNotEmpty)
+                    _metric(
+                      'Deal amount',
+                      '₹${_text(contract.dealAmount)}'
+                          '${contract.amountUnit.isEmpty ? '' : '/${contract.amountUnit}'}',
+                      theme.colorScheme.primary,
+                    ),
                   _metric(
                     'Quantity',
                     '${_text(contract.dealQuantity)}'
