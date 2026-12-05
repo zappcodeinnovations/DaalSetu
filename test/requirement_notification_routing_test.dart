@@ -34,7 +34,7 @@ void main() {
   }
 
   testWidgets('a seller opens a new requirement notification on Buyer Requirements', (tester) async {
-    final route = await routeFor(tester, 'seller', '/rfq/RFQ-20261204-0001/', title: 'New Broadcast Requirement (RFQ)');
+    final route = await routeFor(tester, 'seller', '/rfq/RFQ-20261204-0001/', title: "Buyer's Requirement");
     expect(route, contains('SellerRfqListView'));
   });
 

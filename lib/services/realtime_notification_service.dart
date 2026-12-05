@@ -35,6 +35,10 @@ import '../modules/buyer/delivery_challan/view/buyer_delivery_challan_detail_vie
 import '../modules/seller/delivery/view/seller_challan_details_view.dart';
 import '../routes/app_routes.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import '../modules/admin_catalog/view/negotiation_page.dart';
+import '../modules/products/model/offer_interest_model.dart';
+import '../modules/shared/view/offer_interest_negotiation_chat_view.dart';
+import 'buyer_services.dart';
 
 class RealtimeNotificationService extends GetxService {
   static RealtimeNotificationService get to => Get.find<RealtimeNotificationService>();
@@ -449,6 +453,50 @@ class RealtimeNotificationService extends GetxService {
 
   static bool _isNavigating = false;
 
+  /// (offer id, interest id) of a `/products/<id>/interests/<id>/negotiation/` link.
+  static (int, int)? negotiationTarget(String url) {
+    final match = RegExp(r'/products/(\d+)/interests/(\d+)/negotiation').firstMatch(url);
+    if (match == null) return null;
+    return (int.parse(match.group(1)!), int.parse(match.group(2)!));
+  }
+
+  /// Opens one negotiation for whoever is signed in; the thread says which side the viewer is on.
+  /// False when it cannot be read (closed to this user, offline), so the usual routing can follow.
+  static Future<bool> openNegotiation(int productId, int interestId, String role) async {
+    try {
+      final raw = (await BuyerServices.getOfferInterestThread(productId, interestId))['data'];
+      if (raw is! Map) return false;
+      final thread = Map<String, dynamic>.from(raw);
+      final viewer = thread['viewer_role']?.toString() ?? '';
+      final offerTitle = thread['product_title']?.toString() ?? 'Offer';
+      if (viewer == 'admin') {
+        Get.to(
+          () => NegotiationPage(
+            offerId: '$productId',
+            offerTitle: offerTitle,
+            availableStock: thread['seller_offer_quantity']?.toString(),
+            sellerOfferAmount: thread['seller_offer_amount']?.toString(),
+            interest: OfferInterestModel.fromJson(thread),
+          ),
+          preventDuplicates: false,
+        );
+      } else {
+        Get.to(
+          () => OfferInterestNegotiationChatView(
+            productId: productId,
+            interestId: interestId,
+            isBuyer: viewer.isEmpty ? role != 'seller' : viewer == 'buyer',
+            title: offerTitle,
+          ),
+          preventDuplicates: false,
+        );
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Deep link and redirect the user to the relevant screen based on notification content
   static Future<void> navigateToTarget(AppNotificationModel notification) async {
     if (_isNavigating) return;
@@ -499,7 +547,9 @@ class RealtimeNotificationService extends GetxService {
       if (role != 'transporter' && RegExp(r'^/(rfqs?|buyer-offers)(/|\?|$)').hasMatch(link)) {
         final asSeller = role == 'seller' ||
             (role == 'both_sellerandbuyer' &&
-                (link.contains('tab=incoming') || title.contains('new broadcast requirement')));
+                (link.contains('tab=incoming') ||
+                    title == "buyer's requirement" ||
+                    title.contains('new broadcast requirement')));
         if (asSeller) {
           Get.to(() => const SellerRfqListView(), preventDuplicates: false);
         } else if (role == 'buyer' || role == 'both_sellerandbuyer') {
@@ -518,6 +568,19 @@ class RealtimeNotificationService extends GetxService {
           );
         }
         return;
+      }
+
+      // A negotiation link (counter offer, proposal answers) and a Buyer's "Offer Accepted" open that
+      // negotiation, not the offer's details.
+      if (role != 'transporter') {
+        var negotiation = negotiationTarget(url);
+        final interestId = notification.referenceId;
+        final offerId = notification.productTargetId;
+        if (negotiation == null && type == 'interest' && title == 'offer accepted' && role != 'seller' &&
+            offerId != null && interestId != null && interestId > 0) {
+          negotiation = (offerId, interestId);
+        }
+        if (negotiation != null && await openNegotiation(negotiation.$1, negotiation.$2, role)) return;
       }
 
       // 1. Try to extract contract or deal ID first if notification relates to contract, deal, or accepted offer

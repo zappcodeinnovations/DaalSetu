@@ -1,3 +1,4 @@
+import 'package:daalsetu/services/realtime_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../routes/app_routes.dart';
@@ -342,6 +343,15 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
     final offerId = extractOfferId(item);
 
     debugPrint("🔔 [ADMIN NOTIFICATIONS] Tapped on #${item.id} (Type: $t, Ref: ${item.referenceId}, RelProd: ${item.relatedProduct}, ExtractedOffer: $offerId, Url: $url)");
+
+    // A negotiation link opens that negotiation; the offer's interest list is the fallback.
+    final negotiation = RealtimeNotificationService.negotiationTarget(url);
+    if (negotiation != null) {
+      RealtimeNotificationService.openNegotiation(negotiation.$1, negotiation.$2, 'admin').then((opened) {
+        if (!opened) openOfferManagementModal('${negotiation.$1}', title: item.title);
+      });
+      return;
+    }
 
     // 1. High Priority: If notification is linked to an Offer or Deal, open the detailed Offer Management Modal
     if (offerId != null) {
