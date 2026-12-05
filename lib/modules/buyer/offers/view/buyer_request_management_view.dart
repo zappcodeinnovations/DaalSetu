@@ -3,6 +3,7 @@ import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/requirement_edit_lock.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -979,31 +980,38 @@ class _BuyerRequestManagementViewState
               children: [
                 if (canEdit) ...[
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        try {
-                          final details = await BuyerServices.getBuyerRequirementDetails(item['id']);
-                          if (!mounted) return;
-                          final saved = await Get.to<bool>(() => EditBuyerRequirementView(requirement: details));
-                          if (saved == true && mounted) await _refreshVisibleRows();
-                        } catch (error) {
-                          AppSnackbar.showError(message: error.toString());
-                        }
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        minimumSize: const Size(0, 36),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                    child: RequirementEditLock(
+                      permissions: permissions,
+                      builder: (context, lockLeft) => OutlinedButton(
+                        onPressed: lockLeft > 0 ? null : () async {
+                          try {
+                            final details = await BuyerServices.getBuyerRequirementDetails(item['id']);
+                            if (!mounted) return;
+                            final saved = await Get.to<bool>(() => EditBuyerRequirementView(requirement: details));
+                            if (saved == true && mounted) await _refreshVisibleRows();
+                          } catch (error) {
+                            AppSnackbar.showError(message: error.toString());
+                          }
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          minimumSize: const Size(0, 36),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          side: BorderSide(
+                            color: theme.brightness == Brightness.dark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFCBD5E1),
+                          ),
+                          foregroundColor: theme.textTheme.bodyLarge?.color,
                         ),
-                        side: BorderSide(
-                          color: theme.brightness == Brightness.dark
-                              ? const Color(0xFF334155)
-                              : const Color(0xFFCBD5E1),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(requirementEditLabel('Edit', lockLeft),
+                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                         ),
-                        foregroundColor: theme.textTheme.bodyLarge?.color,
                       ),
-                      child: const Text('Edit', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1067,6 +1075,17 @@ class _BuyerRequestManagementViewState
                 ),
               ],
             ),
+            if (canEdit)
+              RequirementEditLock(
+                permissions: permissions,
+                builder: (context, lockLeft) => lockLeft <= 0
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(requirementEditLockMessage,
+                            style: theme.textTheme.bodySmall?.copyWith(fontSize: 12)),
+                      ),
+              ),
             if (canCancel || canClose) ...[
               const SizedBox(height: 8),
               Row(

@@ -11,6 +11,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/ledger.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/requirement_edit_lock.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 import 'package:daalsetu/utils/money_format.dart';
 import 'package:daalsetu/widgets/rfq_buyer_counter_sheet.dart';
@@ -680,6 +681,8 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
           children: [
             Expanded(child: page),
             _actionBar(
+              // The server's own map (not the copy above), so the countdown keeps its end time.
+              lock: data['permissions'] is Map ? data['permissions'] as Map : permissions,
               onEdit: !canEdit
                   ? null
                   : () async {
@@ -702,8 +705,8 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
   }
 
   /// Edit and close, always within reach; closing is outlined in red and asks first.
-  Widget _actionBar({VoidCallback? onEdit, VoidCallback? onClose}) {
-    Widget button(String key, String text, Color color, Color border, VoidCallback onPressed) => Expanded(
+  Widget _actionBar({required Map lock, VoidCallback? onEdit, VoidCallback? onClose}) {
+    Widget button(String key, String text, Color color, Color border, VoidCallback? onPressed) => Expanded(
           child: OutlinedButton(
             key: Key(key),
             onPressed: onPressed,
@@ -711,7 +714,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               foregroundColor: color,
-              side: BorderSide(color: border, width: 1.4),
+              side: BorderSide(color: onPressed == null ? Theme.of(context).dividerColor : border, width: 1.4),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: FittedBox(fit: BoxFit.scaleDown, child: Text(text)),
@@ -726,15 +729,33 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: Row(
-            children: [
-              if (onEdit != null)
-                button('requirement-edit', 'Edit Requirement', const Color(0xFFB34700), const Color(0xFFF57C00), onEdit),
-              if (onEdit != null && onClose != null) const SizedBox(width: 12),
-              if (onClose != null)
-                button('requirement-close', widget.preferBuyerOffer ? 'Cancel Offer' : 'Close Requirement',
-                    const Color(0xFFC62828), const Color(0xFFC62828), onClose),
-            ],
+          child: RequirementEditLock(
+            permissions: lock,
+            builder: (context, secondsLeft) {
+              final lockLeft = onEdit == null ? 0 : secondsLeft;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (lockLeft > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(requirementEditLockMessage,
+                          textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                  Row(
+                    children: [
+                      if (onEdit != null)
+                        button('requirement-edit', requirementEditLabel('Edit Requirement', lockLeft),
+                            const Color(0xFFB34700), const Color(0xFFF57C00), lockLeft > 0 ? null : onEdit),
+                      if (onEdit != null && onClose != null) const SizedBox(width: 12),
+                      if (onClose != null)
+                        button('requirement-close', widget.preferBuyerOffer ? 'Cancel Offer' : 'Close Requirement',
+                            const Color(0xFFC62828), const Color(0xFFC62828), onClose),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
