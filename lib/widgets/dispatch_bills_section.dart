@@ -97,11 +97,23 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
           children: [
             Text(widget.message),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
+            // The upload area: a tall tinted box, so it reads apart from the dialog's buttons.
+            OutlinedButton(
               onPressed: _choose,
-              icon: const Icon(Icons.attach_file),
-              label: Text(hasFiles ? 'Change Files' : 'Choose Files'),
-              style: _outlined(),
+              style: _outlined().copyWith(
+                padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 18, horizontal: 12)),
+                backgroundColor: WidgetStatePropertyAll(const Color(0xFFF58220).withValues(alpha: 0.07)),
+                foregroundColor: const WidgetStatePropertyAll(Color(0xFFC2410C)),
+                side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFF58220), width: 1.4)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_upload_outlined, size: 30),
+                  const SizedBox(height: 6),
+                  Text(hasFiles ? 'Change Files' : 'Choose Files'),
+                ],
+              ),
             ),
             if (hasFiles) ...[
               const SizedBox(height: 12),
@@ -138,18 +150,21 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (hasFiles)
+            // A required file: the main button is there from the start, off until a file is chosen.
+            if (hasFiles || widget.confirmWithout == null)
               FilledButton(
-                onPressed: () => Get.back(result: _paths),
+                onPressed: hasFiles ? () => Get.back(result: _paths) : null,
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFF05A28),
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('${widget.confirmWithFiles} (${_paths.length} file${_paths.length == 1 ? '' : 's'})'),
+                child: Text(hasFiles
+                    ? '${widget.confirmWithFiles} (${_paths.length} file${_paths.length == 1 ? '' : 's'})'
+                    : widget.confirmWithFiles),
               )
-            else if (widget.confirmWithout != null)
+            else
               OutlinedButton(
                 onPressed: () => Get.back(result: const <String>[]),
                 style: _outlined().copyWith(
@@ -159,9 +174,9 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                 child: Text(widget.confirmWithout!),
               ),
             const SizedBox(height: 10),
-            OutlinedButton(
+            TextButton(
               onPressed: () => Get.back(),
-              style: _outlined(),
+              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(46)),
               child: const Text('Cancel'),
             ),
           ],
