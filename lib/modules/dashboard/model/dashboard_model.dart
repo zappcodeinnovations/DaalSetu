@@ -352,7 +352,9 @@ class PaymentsReceivablesChart {
 
 class CommodityMixChart {
   final List<String> labels;
-  final List<int> volumes;
+
+  /// Contract quantity per commodity, decimals included (as the web chart shows it).
+  final List<double> volumes;
 
   CommodityMixChart({required this.labels, required this.volumes});
 
@@ -362,7 +364,7 @@ class CommodityMixChart {
     return CommodityMixChart(
       labels: (json['labels'] as List? ?? []).map((e) => e.toString()).toList(),
       volumes: (json['volumes'] as List? ?? [])
-          .map((e) => _parseInt(e))
+          .map((e) => _parseDouble(e))
           .toList(),
     );
   }

@@ -24,6 +24,18 @@ import '../../../widgets/hero_header.dart';
 import '../../../theme/app_theme.dart';
 import 'package:daalsetu/modules/dashboard/view/my_branches_sheet.dart';
 
+/// A chart axis for values up to [peak]: a round step (1, 2 or 5 x 10^n, about five of them) and the first
+/// step at or above the peak as the top. [whole]: counts, never a fraction of a deal.
+({double top, double step}) chartAxis(double peak, {bool whole = false}) {
+  if (peak <= 0) return (top: 1, step: whole ? 1 : 0.2);
+  final raw = peak / 5;
+  final magnitude = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  final fraction = raw / magnitude;
+  var step = (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10) * magnitude;
+  if (whole && step < 1) step = 1;
+  return (top: (peak / step - 1e-9).ceil() * step, step: step);
+}
+
 class AdminDashboardScreen extends StatelessWidget {
   AdminDashboardScreen({super.key});
 
@@ -123,7 +135,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 _buildWebGtvDealsSection(context, controller, data),
 
                 const SizedBox(height: 24),
-                _buildAnalyticsGrid(context, data.charts, data.kpis),
+                _buildAnalyticsGrid(context, data.charts),
 
                 const SizedBox(height: 24),
                 _buildSectionHeader(
@@ -1089,25 +1101,11 @@ class AdminDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAnalyticsGrid(
-    BuildContext context,
-    ChartsModel charts, [
-    KpiModel? kpis,
-  ]) {
-    final pipelineLabels = List<String>.from(charts.pipelineByStage.labels);
-    final pipelineValues = List<int>.from(charts.pipelineByStage.values);
-
-    // Synchronize Deals in Negotiation count with authoritative live KPI
-    if (kpis != null && kpis.dealsInNegotiation > 0) {
-      final negIdx = pipelineLabels.indexWhere(
-        (l) => l.trim().toLowerCase().contains('negotiat'),
-      );
-      if (negIdx != -1) {
-        if (pipelineValues[negIdx] < kpis.dealsInNegotiation) {
-          pipelineValues[negIdx] = kpis.dealsInNegotiation;
-        }
-      }
-    }
+  Widget _buildAnalyticsGrid(BuildContext context, ChartsModel charts) {
+    // The server's stage counts as they are, so the chart matches the web one. (The Deals in Negotiation
+    // card counts more than the Negotiation stage: it includes the seller-confirmed ones.)
+    final pipelineLabels = charts.pipelineByStage.labels;
+    final pipelineValues = charts.pipelineByStage.values;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2514,7 +2512,7 @@ class AdminDashboardScreen extends StatelessWidget {
     String title,
     String subtitle,
     List<String> labels,
-    List<int> values, {
+    List<num> values, {
     List<Color>? customColors,
     Color Function(String label, int index)? colorResolver,
     // true: the legend shows each slice's real figure (e.g. 327), like the web card, not its percentage.
@@ -2556,7 +2554,7 @@ class AdminDashboardScreen extends StatelessWidget {
       );
     }
 
-    final total = values.fold<int>(0, (sum, item) => sum + item);
+    final total = values.fold<double>(0, (sum, item) => sum + item);
 
     // Compute normalized integer percentages that strictly sum to 100% (Largest Remainder Method)
     final List<int> roundedPercentages = List<int>.filled(labels.length, 0);
@@ -2602,7 +2600,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     sections: List.generate(labels.length, (index) {
                       return valuePieSection(
                         value: values[index].toDouble(),
-                        total: total.toDouble(),
+                        total: total,
                         color: getColor(index),
                         radius: 22,
                       );
@@ -2640,7 +2638,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            showValues ? '${values[index]}' : "${roundedPercentages[index]}%",
+                            showValues ? chartValueLabel(values[index].toDouble()) : "${roundedPercentages[index]}%",
                             style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: itemColor),
                           ),
                         ],
@@ -2909,45 +2907,16 @@ class AdminDashboardScreen extends StatelessWidget {
     final gtvLakhs = data.gtvValues.take(count).map((value) => value / 100000).toList();
     final deals = data.dealsValues.take(count).map((value) => value.toDouble()).toList();
 
-    // Scale to the data, matching web portal (7D view scale 0 - 0.07 with peak at ~0.065 Lakhs)
-    final gtvPeak = gtvLakhs.fold<double>(0, (max, value) => math.max(max, value));
-    final double gtvTop;
-    final double gtvInterval;
-    if (gtvPeak <= 0.07) {
-      gtvTop = 0.07;
-      gtvInterval = 0.01;
-    } else if (gtvPeak <= 0.5) {
-      gtvTop = 0.5;
-      gtvInterval = 0.1;
-    } else if (gtvPeak <= 1.0) {
-      gtvTop = 1.0;
-      gtvInterval = 0.2;
-    } else {
-      gtvTop = (gtvPeak * 1.15).ceilToDouble();
-      gtvInterval = gtvTop / 5;
-    }
+    // Round axis steps from the data, as the web chart's ticks.
+    final gtvAxis = chartAxis(gtvLakhs.fold<double>(0, math.max));
+    final dealsAxis = chartAxis(deals.fold<double>(0, math.max), whole: true);
+    final gtvTop = gtvAxis.top;
+    final gtvInterval = gtvAxis.step;
+    final dealsTop = dealsAxis.top;
+    final dealsInterval = dealsAxis.step;
+    final gtvDecimals = gtvInterval >= 1 ? 0 : (-(math.log(gtvInterval) / math.ln10).floor()).clamp(1, 4);
 
-    final maxDeals = deals.fold<double>(0, (max, value) => math.max(max, value));
-    final double dealsTop;
-    final double dealsInterval;
-    if (maxDeals <= 1.0) {
-      dealsTop = 1.0;
-      dealsInterval = 0.2;
-    } else if (maxDeals <= 5.0) {
-      dealsTop = 5.0;
-      dealsInterval = 1.0;
-    } else {
-      dealsTop = maxDeals.ceilToDouble();
-      dealsInterval = math.max(1, (dealsTop / 5).ceil()).toDouble();
-    }
-
-    String lakhsLabel(double v) {
-      if (v <= 0.0001) return '0';
-      if (gtvTop <= 0.1) return v.toStringAsFixed(2);
-      if (gtvTop <= 1.0) return v.toStringAsFixed(2);
-      if (gtvTop < 10) return v.toStringAsFixed(1);
-      return v.toStringAsFixed(0);
-    }
+    String lakhsLabel(double v) => v.abs() < gtvInterval / 100 ? '0' : v.toStringAsFixed(gtvDecimals);
     const gtvColor = Color(0xFFEA7C1C);
     const dealsColor = Color(0xFF4CC9A6);
     // Axis text must stay readable on the dark card.
@@ -3087,6 +3056,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                         gridData: FlGridData(
                           drawVerticalLine: false,
+                          horizontalInterval: gtvInterval,
                           getDrawingHorizontalLine: (_) => FlLine(
                             color: theme.dividerColor.withValues(alpha: 0.45),
                             strokeWidth: 1,
@@ -3166,15 +3136,6 @@ class AdminDashboardScreen extends StatelessWidget {
                           getTitlesWidget: (value, meta) {
                             if (value < -0.01 || value > dealsTop + 0.01) {
                               return const SizedBox.shrink();
-                            }
-                            if (dealsTop <= 1.0) {
-                              return Text(
-                                value <= 0.0001 ? '0' : value.toStringAsFixed(1),
-                                style: GoogleFonts.inter(
-                                  fontSize: 8,
-                                  color: axisColor,
-                                ),
-                              );
                             }
                             return value % 1 != 0
                                 ? const SizedBox.shrink()
