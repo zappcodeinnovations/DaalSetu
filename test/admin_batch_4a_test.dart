@@ -74,7 +74,7 @@ void main() {
     expect(find.byTooltip('Open navigation menu'), findsOneWidget);
 
     // Greeting: name and role, with the admin's shortcuts and a search for pages and users
-    expect(find.text('Admin User'), findsOneWidget);
+    expect(find.text('Hello, Admin User'), findsOneWidget);
     expect(find.text('Super Admin'), findsOneWidget);
     expect(find.text('Create offer'), findsOneWidget);
     expect(find.byTooltip('Search pages and users'), findsOneWidget);

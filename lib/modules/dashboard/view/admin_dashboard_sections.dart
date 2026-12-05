@@ -241,47 +241,68 @@ class AdminGreeting extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         );
+    // The intro box, like the buyer / seller / transporter dashboards: Hello and the name, role, branch.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w700, color: p.ink, height: 1.2),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: DashPalette.gold.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: DashPalette.gold.withValues(alpha: 0.6)),
-              ),
-              child: Text(
-                roleLabel,
-                style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: p.ink),
-              ),
-            ),
-          ],
-        ),
-        // A Super Admin is in no branch: no branch code or location.
-        if (!isSuperAdmin) ...[
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 18,
-            runSpacing: 4,
-            children: [
-              fact('Branch code', branchCode.isEmpty ? 'N/A' : branchCode),
-              fact('Location', location.isEmpty ? 'N/A' : location),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          decoration: BoxDecoration(
+            color: p.paper,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: dark ? p.line : const Color(0xFFFFE0B2), width: 1.2),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: dark ? .2 : .04), blurRadius: 8, offset: const Offset(0, 3)),
             ],
           ),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: 'Hello, ', style: TextStyle(color: p.ink)),
+                  TextSpan(text: name, style: const TextStyle(color: Color(0xFFE65100))),
+                ]),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700, height: 1.25),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: DashPalette.gold.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: DashPalette.gold.withValues(alpha: 0.6)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.verified_user_outlined, size: 14, color: p.ink),
+                        const SizedBox(width: 5),
+                        Text(roleLabel,
+                            style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: p.ink)),
+                      ],
+                    ),
+                  ),
+                  // A Super Admin is in no branch: no branch code or location.
+                  if (!isSuperAdmin) ...[
+                    fact('Branch code', branchCode.isEmpty ? 'N/A' : branchCode),
+                    fact('Location', location.isEmpty ? 'N/A' : location),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
         if (quickActions.isNotEmpty) ...[
           const SizedBox(height: 14),
           SizedBox(
