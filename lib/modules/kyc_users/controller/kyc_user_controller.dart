@@ -65,6 +65,10 @@ class KycController extends GetxController {
 
   @override
   void onInit() {
+    // Opened from the dashboard's approvals list: start on that status (for example Pending).
+    final args = Get.arguments;
+    final status = args is Map ? '${args['kyc_status'] ?? ''}' : '';
+    if (status.isNotEmpty) selectedFilter.value = status;
     fetchUsers();
     super.onInit();
   }

@@ -19,6 +19,12 @@ class DashboardModel {
   final List<ActivityModel> recentActivities;
   final List<ContractModel> recentContracts;
 
+  /// Platform totals, approvals waiting, six months of growth and the latest admin actions (app dashboard).
+  final OverviewModel overview;
+  final List<ApprovalItem> approvals;
+  final GrowthModel growth;
+  final List<AdminActionModel> adminActions;
+
   /// Who is signed in and their branch (the line under the web dashboard title).
   final String identityName;
   final String branchCode;
@@ -30,6 +36,10 @@ class DashboardModel {
     required this.branchPerformance,
     required this.recentActivities,
     required this.recentContracts,
+    this.overview = const OverviewModel(),
+    this.approvals = const [],
+    this.growth = const GrowthModel(),
+    this.adminActions = const [],
     this.identityName = '',
     this.branchCode = '',
     this.branchLocation = '',
@@ -57,8 +67,131 @@ class DashboardModel {
       recentContracts: (json['recent_contracts'] as List? ?? [])
           .map((e) => ContractModel.fromJson(e as Map<String, dynamic>? ?? {}))
           .toList(),
+      overview: OverviewModel.fromJson(json['overview'] is Map ? Map<String, dynamic>.from(json['overview'] as Map) : null),
+      approvals: [
+        for (final item in (json['approvals'] is List ? json['approvals'] as List : const []))
+          if (item is Map) ApprovalItem.fromJson(Map<String, dynamic>.from(item)),
+      ],
+      growth: GrowthModel.fromJson(json['growth'] is Map ? Map<String, dynamic>.from(json['growth'] as Map) : null),
+      adminActions: [
+        for (final item in (json['admin_actions'] is List ? json['admin_actions'] as List : const []))
+          if (item is Map) AdminActionModel.fromJson(Map<String, dynamic>.from(item)),
+      ],
     );
   }
+}
+
+/// Platform totals in the admin's scope (all branches for the Super Admin).
+class OverviewModel {
+  final int registeredUsers;
+  final int activeCompanies;
+  final int pendingKyc;
+  final int totalBuyers;
+  final int totalSellers;
+  final int totalTransporters;
+  final int totalTransactions;
+  final double platformRevenue;
+
+  const OverviewModel({
+    this.registeredUsers = 0,
+    this.activeCompanies = 0,
+    this.pendingKyc = 0,
+    this.totalBuyers = 0,
+    this.totalSellers = 0,
+    this.totalTransporters = 0,
+    this.totalTransactions = 0,
+    this.platformRevenue = 0,
+  });
+
+  factory OverviewModel.fromJson(Map<String, dynamic>? json) {
+    json ??= {};
+    return OverviewModel(
+      registeredUsers: _parseInt(json['registered_users']),
+      activeCompanies: _parseInt(json['active_companies']),
+      pendingKyc: _parseInt(json['pending_kyc']),
+      totalBuyers: _parseInt(json['total_buyers']),
+      totalSellers: _parseInt(json['total_sellers']),
+      totalTransporters: _parseInt(json['total_transporters']),
+      totalTransactions: _parseInt(json['total_transactions']),
+      platformRevenue: _parseDouble(json['platform_revenue']),
+    );
+  }
+}
+
+/// One list of things waiting for this admin's approval (only the lists they may open are sent).
+class ApprovalItem {
+  final String key;
+  final String label;
+  final int count;
+
+  const ApprovalItem({required this.key, required this.label, required this.count});
+
+  factory ApprovalItem.fromJson(Map<String, dynamic> json) => ApprovalItem(
+        key: '${json['key'] ?? ''}',
+        label: '${json['label'] ?? ''}',
+        count: _parseInt(json['count']),
+      );
+}
+
+/// The last six months, oldest first: registrations, companies, contracts and brokerage billed.
+class GrowthModel {
+  final List<String> labels;
+  final List<int> newUsers;
+  final List<int> newBuyers;
+  final List<int> newSellers;
+  final List<int> newCompanies;
+  final List<int> transactions;
+  final List<double> revenue;
+
+  const GrowthModel({
+    this.labels = const [],
+    this.newUsers = const [],
+    this.newBuyers = const [],
+    this.newSellers = const [],
+    this.newCompanies = const [],
+    this.transactions = const [],
+    this.revenue = const [],
+  });
+
+  static List<int> _ints(dynamic raw) => [for (final v in (raw is List ? raw : const [])) _parseInt(v)];
+
+  factory GrowthModel.fromJson(Map<String, dynamic>? json) {
+    json ??= {};
+    return GrowthModel(
+      labels: [for (final v in (json['labels'] is List ? json['labels'] as List : const [])) '$v'],
+      newUsers: _ints(json['new_users']),
+      newBuyers: _ints(json['new_buyers']),
+      newSellers: _ints(json['new_sellers']),
+      newCompanies: _ints(json['new_companies']),
+      transactions: _ints(json['transactions']),
+      revenue: [for (final v in (json['revenue'] is List ? json['revenue'] as List : const [])) _parseDouble(v)],
+    );
+  }
+}
+
+/// An admin action from the audit log (category / brand approvals, tags, buyer category requests).
+class AdminActionModel {
+  final String action;
+  final String object;
+  final String objectType;
+  final String actor;
+  final DateTime? at;
+
+  const AdminActionModel({
+    required this.action,
+    required this.object,
+    required this.objectType,
+    required this.actor,
+    this.at,
+  });
+
+  factory AdminActionModel.fromJson(Map<String, dynamic> json) => AdminActionModel(
+        action: '${json['action'] ?? ''}',
+        object: '${json['object'] ?? ''}',
+        objectType: '${json['object_type'] ?? ''}',
+        actor: '${json['actor'] ?? ''}',
+        at: DateTime.tryParse('${json['at'] ?? ''}')?.toLocal(),
+      );
 }
 
 class KpiModel {

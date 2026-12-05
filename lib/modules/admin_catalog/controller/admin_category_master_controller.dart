@@ -144,6 +144,10 @@ class AdminCategoryMasterController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Opened from the dashboard's approvals list: show that status first (for example pending).
+    final args = Get.arguments;
+    final status = args is Map ? '${args['category_status'] ?? ''}' : '';
+    if (status.isNotEmpty) filterStatus.value = status;
     fetchData();
   }
 

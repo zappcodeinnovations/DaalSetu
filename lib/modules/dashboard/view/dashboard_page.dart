@@ -17,11 +17,12 @@ import '../../contracts/view/contract_view.dart';
 import '../../nav_bar/controller/nav_controller.dart';
 import 'admin_overview_kpis_view.dart';
 import 'admin_deals_in_negotiation_view.dart';
+import 'admin_dashboard_sections.dart';
+import 'admin_global_search.dart';
 import '../../../utils/app_preferences.dart';
 import '../../../utils/money_format.dart';
 import '../../../widgets/app_shell.dart';
 import '../../../widgets/hero_header.dart';
-import '../../../theme/app_theme.dart';
 import 'package:daalsetu/modules/dashboard/view/my_branches_sheet.dart';
 
 /// A chart axis for values up to [peak]: a round step (1, 2 or 5 x 10^n, about five of them) and the first
@@ -119,7 +120,7 @@ class AdminDashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeroSection(context),
+                _buildGreeting(context, data),
                 const SizedBox(height: 14),
                 DashboardPeriodBar(
                   onChanged: controller.fetchDashboard,
@@ -127,9 +128,23 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
 
-                _buildSectionHeader(context, "Dashboard KPIs"),
-                const SizedBox(height: 16),
+                if (data.approvals.isNotEmpty) ...[
+                  ApprovalsPanel(
+                    items: data.approvals,
+                    onOpened: () => controller.fetchDashboard(silent: true),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
+                PlatformOverviewPanel(overview: data.overview, onOpen: _openOverview),
+                const SizedBox(height: 24),
+
+                _buildSectionHeader(context, "Trading KPIs"),
+                const SizedBox(height: 12),
                 _buildKpiGrid(context, data.kpis),
+
+                const SizedBox(height: 24),
+                GrowthPanel(growth: data.growth),
 
                 const SizedBox(height: 24),
                 _buildWebGtvDealsSection(context, controller, data),
@@ -138,23 +153,16 @@ class AdminDashboardScreen extends StatelessWidget {
                 _buildAnalyticsGrid(context, data.charts),
 
                 const SizedBox(height: 24),
-                _buildSectionHeader(
-                  context,
-                  "Branch Performance",
-                  trailingText: "View All",
-                  onTrailingTap: () =>
-                      Get.toNamed(AppRoutes.adminBranchReports),
+                BranchPerformancePanel(
+                  branches: data.branchPerformance,
+                  onViewAll: () => Get.toNamed(AppRoutes.adminBranchReports),
                 ),
-                const SizedBox(height: 16),
-                _buildBranchPerformance(context, data.branchPerformance),
 
                 const SizedBox(height: 24),
-                _buildSectionHeader(
-                  context,
-                  "Recent Activities",
+                ActivityPanel(
+                  activities: data.recentActivities,
+                  adminActions: data.adminActions,
                 ),
-                const SizedBox(height: 16),
-                _buildRecentActivity(context, data.recentActivities),
 
                 const SizedBox(height: 24),
                 _buildWebPaymentsChart(
@@ -169,14 +177,10 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 24),
-                _buildSectionHeader(
-                  context,
-                  "Recent Contracts",
-                  trailingText: "View All",
-                  onTrailingTap: _navigateToContracts,
+                RecentContractsPanel(
+                  contracts: data.recentContracts,
+                  onViewAll: _navigateToContracts,
                 ),
-                const SizedBox(height: 16),
-                _buildRecentContracts(context, data.recentContracts),
 
                 const SizedBox(height: 100),
               ],
@@ -208,6 +212,11 @@ class AdminDashboardScreen extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          IconButton(
+            tooltip: 'Search pages and users',
+            icon: const Icon(IconlyLight.search, color: Colors.white),
+            onPressed: () => Get.to(() => const AdminGlobalSearchScreen()),
+          ),
           GetBuilder<AdminNotificationController>(
             init: AdminNotificationController(),
             builder: (notifCtrl) {
@@ -295,168 +304,51 @@ class AdminDashboardScreen extends StatelessWidget {
     Get.bottomSheet(const MyBranchesSheet(), isScrollControlled: true);
   }
 
-  Widget _buildHeroSection(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
+  /// Name, role and branch (the web dashboard's identity line), with the admin's most used shortcuts.
+  Widget _buildGreeting(BuildContext context, DashboardModel data) {
     return Obx(() {
       final profile = profileController.profile.value;
-      final name = profile == null
-          ? "Admin"
-          : "${profile.firstName} ${profile.lastName}".trim();
-      final normalizedRole =
-          profile?.role
-              .trim()
-              .toLowerCase()
-              .replaceAll('-', '_')
-              .replaceAll(' ', '_') ??
-          '';
-      final accessLabel = normalizedRole == 'super_admin'
-          ? 'Super Admin Access'
-          : 'Admin Access';
-
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isDark ? AppTheme.cardColor : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isDark ? AppTheme.borderColor : const Color(0xFFFFE0B2),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Builder(builder: (context) {
-              final imgUrl = profile != null
-                  ? profileController.profileImageUrl(profile.profileImage)
-                  : '';
-              if (imgUrl.isNotEmpty) {
-                return Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFFF9800), width: 2),
-                    image: DecorationImage(
-                      image: NetworkImage(imgUrl),
-                      fit: BoxFit.cover,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFF9800).withValues(alpha: 0.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF9800), Color(0xFFF57C00)],
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF9800).withValues(alpha: 0.3),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(IconlyBold.shield_done, color: Colors.white, size: 20),
-              );
-            }),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        "Hello, ",
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: theme.textTheme.bodyLarge?.color,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          name,
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFFE65100),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Text(" 👋", style: TextStyle(fontSize: 16)),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    accessLabel,
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  // Same identity line as the web dashboard: Name, Branch Code and Location.
-                  ..._identityLines(context, controller.dashboardData.value, fallbackName: name),
-                ],
-              ),
-            ),
-          ],
-        ),
+      final profileName = profile == null ? '' : "${profile.firstName} ${profile.lastName}".trim();
+      final name = data.identityName.isNotEmpty ? data.identityName : (profileName.isEmpty ? 'Admin' : profileName);
+      final role = (profile?.role ?? '').trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+      return AdminGreeting(
+        name: name,
+        roleLabel: role == 'super_admin' ? 'Super Admin' : role == 'sub_admin' ? 'Sub Admin' : 'Admin',
+        branchCode: data.branchCode,
+        location: data.branchLocation,
+        quickActions: role == 'sub_admin'
+            ? const []
+            : [
+                QuickAction('Create offer', Icons.add_rounded, () => Get.toNamed(AppRoutes.adminCreateOffer)),
+                QuickAction('Create challan', Icons.local_shipping_outlined,
+                    () => Get.toNamed(AppRoutes.adminCreateManualDC)),
+                QuickAction('Users', Icons.people_alt_outlined, () => Get.toNamed(AppRoutes.users)),
+                const QuickAction('Contracts', Icons.description_outlined, _navigateToContracts),
+                QuickAction('Brokerage bills', Icons.receipt_long_outlined,
+                    () => Get.toNamed(AppRoutes.adminBrokerageBills)),
+              ],
       );
     });
   }
 
-  List<Widget> _identityLines(BuildContext context, DashboardModel? data, {required String fallbackName}) {
-    final theme = Theme.of(context);
-    final style = GoogleFonts.inter(
-      fontSize: 12,
-      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
-    );
-    final name = (data?.identityName ?? '').isNotEmpty ? data!.identityName : fallbackName;
-    final rows = <(String, String)>[
-      ('Name', name),
-      ('Branch Code', (data?.branchCode ?? '').isNotEmpty ? data!.branchCode : 'N/A'),
-      ('Location', (data?.branchLocation ?? '').isNotEmpty ? data!.branchLocation : 'N/A'),
-    ];
-    return [
-      const SizedBox(height: 6),
-      for (final row in rows)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Text.rich(
-            TextSpan(
-              style: style,
-              children: [
-                TextSpan(text: '${row.$1}: '),
-                TextSpan(text: row.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-    ];
+  /// Where each Platform overview figure opens.
+  void _openOverview(String key) {
+    switch (key) {
+      case 'users':
+      case 'buyers':
+      case 'sellers':
+      case 'transporters':
+        Get.toNamed(AppRoutes.users);
+      case 'companies':
+        Get.toNamed(AppRoutes.sellerCompany);
+      case 'kyc':
+        Get.toNamed(AppRoutes.adminModule('kyc'), arguments: {'kyc_status': 'pending'})
+            ?.then((_) => controller.fetchDashboard(silent: true));
+      case 'transactions':
+        _navigateToContracts();
+      case 'revenue':
+        Get.toNamed(AppRoutes.adminBrokerageBills);
+    }
   }
 
   Widget _buildSectionHeader(
@@ -469,14 +361,7 @@ class AdminDashboardScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: theme.textTheme.bodyLarge?.color,
-          ),
-        ),
+        Text(title, style: dashTitle(context)),
         if (trailingText != null)
           InkWell(
             onTap: onTrailingTap,
@@ -494,77 +379,6 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildEmptySectionCard({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    String? actionLabel,
-    VoidCallback? onAction,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE65100).withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 22, color: const Color(0xFFE65100)),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: theme.textTheme.bodyLarge?.color,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
-            ),
-          ),
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: onAction,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE65100),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                textStyle: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600),
-              ),
-              child: Text(actionLabel),
-            ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -927,44 +741,6 @@ class AdminDashboardScreen extends StatelessWidget {
     );
   }
 
-  ({Color color, Color bg}) _getKpiPalette(String title) {
-    final t = title.toLowerCase();
-    if (t.contains('contract')) {
-      return (color: const Color(0xFFEA580C), bg: const Color(0xFFFFF7ED));
-    }
-    if (t.contains('gross') || t.contains('gtv') || t.contains('trade')) {
-      return (color: const Color(0xFFD97706), bg: const Color(0xFFFEF3C7));
-    }
-    if (t.contains('brokerage')) {
-      return (color: const Color(0xFF059669), bg: const Color(0xFFECFDF5));
-    }
-    if (t.contains('dispatch') || t.contains('delivery')) {
-      return (color: const Color(0xFF2563EB), bg: const Color(0xFFEFF6FF));
-    }
-    if (t.contains('seller')) {
-      return (color: const Color(0xFF7C3AED), bg: const Color(0xFFF5F3FF));
-    }
-    if (t.contains('buyer')) {
-      return (color: const Color(0xFF0D9488), bg: const Color(0xFFF0FDFA));
-    }
-    if (t.contains('complaint') || t.contains('issue')) {
-      return (color: const Color(0xFFDC2626), bg: const Color(0xFFFEF2F2));
-    }
-    if (t.contains('payment') || t.contains('overdue') || t.contains('risk')) {
-      return (color: const Color(0xFFE11D48), bg: const Color(0xFFFFF1F2));
-    }
-    if (t.contains('transporter')) {
-      return (color: const Color(0xFF4F46E5), bg: const Color(0xFFEEF2FF));
-    }
-    if (t.contains('branch')) {
-      return (color: const Color(0xFF0F766E), bg: const Color(0xFFCCFBF1));
-    }
-    if (t.contains('negotiation')) {
-      return (color: const Color(0xFFF57C00), bg: const Color(0xFFFFF7ED));
-    }
-    return (color: const Color(0xFFEA580C), bg: const Color(0xFFFFF7ED));
-  }
-
   Widget _buildDynamicMetricCard(
     BuildContext context,
     String title,
@@ -974,124 +750,67 @@ class AdminDashboardScreen extends StatelessWidget {
     double width = 120,
     VoidCallback? onTap,
   }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final palette = _getKpiPalette(title);
-
+    final p = DashPalette.of(context);
     return Material(
-      color: Colors.transparent,
+      color: p.paper,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
           width: width,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           decoration: BoxDecoration(
-            color: isDark ? AppTheme.cardColor : Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            border: Border.all(color: p.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? palette.bg.withValues(alpha: 0.15)
-                          : palette.bg,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: palette.color.withValues(alpha: 0.25),
-                        width: 1,
+                  Icon(icon, size: 16, color: p.muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        height: 1.25,
+                        fontWeight: FontWeight.w600,
+                        color: p.muted,
                       ),
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 18,
-                      color: palette.color,
                     ),
                   ),
-                  if (onTap != null)
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF1E293B)
-                            : palette.bg.withValues(alpha: 0.7),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 9,
-                        color: palette.color,
-                      ),
-                    ),
+                  if (onTap != null) Icon(Icons.chevron_right_rounded, size: 18, color: p.muted),
                 ],
               ),
-              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
               Text(
-                title,
+                subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF334155)
-                        : const Color(0xFFE2E8F0),
-                    width: 0.8,
-                  ),
-                ),
-                child: Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? const Color(0xFFCBD5E1)
-                        : const Color(0xFF64748B),
-                  ),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: p.muted,
                 ),
               ),
             ],
@@ -3341,314 +3060,6 @@ class AdminDashboardScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildBranchPerformance(
-    BuildContext context,
-    List<BranchPerformanceModel> branches,
-  ) {
-    if (branches.isEmpty) {
-      return _buildEmptySectionCard(
-        context: context,
-        icon: Icons.storefront_outlined,
-        title: "No branch performance data",
-        subtitle: "Branch-level revenue and activity will appear here.",
-      );
-    }
-
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: branches.length > 5 ? 5 : branches.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final branch = branches[index];
-        final theme = Theme.of(context);
-
-        Color statusColor = Colors.green;
-        if (branch.status.toUpperCase().contains("WATCHLIST")) {
-          statusColor = Colors.orange;
-        }
-        if (branch.status.toUpperCase().contains("CRITICAL")) {
-          statusColor = Colors.red;
-        }
-
-        return GlassCard(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  IconlyLight.location,
-                  color: theme.colorScheme.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      branch.name,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "Admin: ${branch.admin}",
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        color: theme.textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatInr(branch.gtvMtd),
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      border: Border.all(color: statusColor.withValues(alpha: 0.5)),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      branch.status.toUpperCase(),
-                      style: GoogleFonts.inter(
-                        fontSize: 8,
-                        fontWeight: FontWeight.bold,
-                        color: statusColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRecentContracts(
-    BuildContext context,
-    List<ContractModel> contracts,
-  ) {
-    if (contracts.isEmpty) {
-      return _buildEmptySectionCard(
-        context: context,
-        icon: Icons.description_outlined,
-        title: "No recent contracts",
-        subtitle: "Executed contracts and legal agreements will be listed here.",
-      );
-    }
-
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: contracts.length > 5 ? 5 : contracts.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final contract = contracts[index];
-        final theme = Theme.of(context);
-
-        return GlassCard(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.secondary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  IconlyLight.document,
-                  color: theme.colorScheme.secondary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "${contract.seller} → ${contract.buyer}",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      [
-                        if (contract.bagCount.trim().isNotEmpty)
-                          '${contract.bagCount} bags',
-                        if (contract.packingWeightKg.trim().isNotEmpty)
-                          '${contract.packingWeightKg} kg',
-                        if (contract.quantity.trim().isNotEmpty)
-                          contract.quantity,
-                      ].join('  •  '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        color: theme.textTheme.bodySmall?.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    contract.commodity,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.1),
-                      border: Border.all(color: Colors.green.withValues(alpha: 0.5)),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      contract.paymentStatus.toUpperCase(),
-                      style: GoogleFonts.inter(
-                        fontSize: 8,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRecentActivity(
-    BuildContext context,
-    List<ActivityModel> activities,
-  ) {
-    if (activities.isEmpty) {
-      return _buildEmptySectionCard(
-        context: context,
-        icon: Icons.history_rounded,
-        title: "No recent activity",
-        subtitle: "Real-time system events, trades, and updates will be logged here.",
-      );
-    }
-
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: activities.length > 5 ? 5 : activities.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final activity = activities[index];
-        final theme = Theme.of(context);
-        final cleanedDesc = activity.description
-            .replaceAll(RegExp(r'\.{2,}\s*•'), ' •')
-            .replaceAll(RegExp(r'\.{2,}$'), '')
-            .replaceAll('  ', ' ')
-            .trim();
-
-        return GlassCard(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  IconlyLight.notification,
-                  color: Colors.orange,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      activity.title,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      cleanedDesc,
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        height: 1.4,
-                        color: theme.textTheme.bodyMedium?.color,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                activity.time,
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  color: theme.textTheme.bodyMedium?.color,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

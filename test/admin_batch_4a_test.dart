@@ -42,7 +42,7 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('AdminDashboardScreen renders HeroHeader with app logo and KPI section', (tester) async {
+  testWidgets('AdminDashboardScreen renders HeroHeader, greeting, platform overview and KPI section', (tester) async {
     final dashCtrl = Get.put<DashboardController>(_OfflineDashboardController());
     dashCtrl.isLoading.value = false;
     dashCtrl.dashboardData.value = DashboardModel.fromJson({});
@@ -73,13 +73,19 @@ void main() {
     expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.byTooltip('Open navigation menu'), findsOneWidget);
 
-    // Verify Hero greeting
-    expect(find.text('Hello, '), findsOneWidget);
+    // Greeting: name and role, with the admin's shortcuts and a search for pages and users
     expect(find.text('Admin User'), findsOneWidget);
-    expect(find.text('Super Admin Access'), findsOneWidget);
+    expect(find.text('Super Admin'), findsOneWidget);
+    expect(find.text('Create offer'), findsOneWidget);
+    expect(find.byTooltip('Search pages and users'), findsOneWidget);
 
-    // Verify Dashboard KPIs section
-    expect(find.text('Dashboard KPIs'), findsOneWidget);
+    // Platform overview and the trading KPI section
+    expect(find.text('Platform overview'), findsOneWidget);
+    expect(find.text('Registered users'), findsOneWidget);
+    expect(find.text('Trading KPIs'), findsOneWidget);
+
+    // Nothing to approve for this admin: no approvals panel
+    expect(find.text('Waiting for approval'), findsNothing);
   });
 
   testWidgets('AdminNotificationView renders HeroHeader, search, filters, and notification cards', (tester) async {
