@@ -7,6 +7,8 @@ import '../model/seller_product_model.dart';
 import '../service/seller_offer_export_service.dart';
 import '../../../../services/seller_services.dart';
 import '../../../../utils/app_preferences.dart';
+import '../../../../network/api_client.dart';
+import '../../../../comman/api_url.dart';
 import '../../common/seller_ui.dart';
 import '../offer_date_defaults.dart';
 import 'package:flutter/material.dart';
@@ -97,7 +99,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   /// Offer images chosen with multi-select (max 10).
   final selectedImagePaths = <String>[].obs;
   var selectedVideoPath = RxnString();
-  var sellerName = 'Seller'.obs;
+  var sellerName = '-'.obs;
   var loadingFrom = Rxn<DateTime>();
   var loadingTo = Rxn<DateTime>();
   // Delivery Period offered to buyers (MoM point 8).
@@ -436,7 +438,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final isAdmin = role == 'admin' || role == 'super_admin' || role == 'sub_admin';
     approvesCategoriesAtOnce.value = role == 'admin' || role == 'super_admin';
     canCreateBrand.value = !isAdmin;
-    sellerName.value = await AppPreferences.getUsername() ?? 'Seller';
+    _loadSellerName();
     try {
       // Sellers get the active product tags (Dhadha, Polish ...).
       final tags = await SellerServices.getTagsList();
@@ -461,7 +463,6 @@ class SellerProductController extends GetxController with RealtimeRefresh {
           orElse: () => companies.first,
         );
         selectedCompanyId.value = primary.id;
-        sellerName.value = primary.legalName;
       }
     } catch (e) {
       debugPrint("Error fetching companies: $e");
@@ -479,6 +480,28 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     } catch (e) {
       debugPrint("Error fetching branches: $e");
     }
+  }
+
+  /// The seller's own name, as on the web Create Offer (the company has its own picker). The login id
+  /// is a mobile number, so it is never shown as the name.
+  Future<void> _loadSellerName() async {
+    try {
+      final res = await ApiClient.get(endpoint: ApiUrls.profile, requireAuth: true, suppressErrorDialog: true);
+      if (res is! Map) return;
+      final user = res['data'] is Map ? res['data'] as Map : res;
+      final name = sellerDisplayName(user);
+      if (name.isNotEmpty) sellerName.value = name;
+    } catch (e) {
+      debugPrint("Error fetching the seller's name: $e");
+    }
+  }
+
+  static String sellerDisplayName(Map user) {
+    String read(String key) => (user[key] ?? '').toString().trim();
+    final own = '${read('first_name')} ${read('last_name')}'.trim();
+    if (own.isNotEmpty) return own;
+    final company = read('company_display_name');
+    return RegExp(r'^\+?\d+$').hasMatch(company) ? '' : company;
   }
 
   String categoryLabel(CategoryTreeModel category) =>

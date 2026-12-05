@@ -68,6 +68,9 @@ class AdminCatalogController extends GetxController {
   }
   int _page = 1;
   bool _hasNext = true;
+  // Only the latest load may write the list: an answer for an older filter or search is dropped.
+  int _generation = 0;
+  String _shownQuery = '';
   static const _pageSize = 20;
 
   @override
@@ -82,7 +85,8 @@ class AdminCatalogController extends GetxController {
   }
 
   Future<void> load({bool refresh = false, bool resetSearch = false}) async {
-    if (isLoading.value) return;
+    // A new filter, search or date starts over even while another load is still on its way.
+    if (isLoading.value && (!refresh || BackgroundRefresh.active)) return;
     // A background reload reads the first page again only while nothing more is loaded.
     if (BackgroundRefresh.active && (refresh == false || _page > 1 || isLoadingMore.value)) return;
     if (resetSearch) {
@@ -93,10 +97,15 @@ class AdminCatalogController extends GetxController {
       _hasNext = true;
     }
     final quiet = BackgroundRefresh.active;
+    final generation = ++_generation;
+    final query = '${selectedFilter.value}|${search.value}|$_dateFromParam|$_dateToParam';
     if (!quiet) {
       isLoading.value = true;
       error.value = null;
+      // Rows of the previous filter / search are not shown as if they matched the new one.
+      if (query != _shownQuery) records.clear();
     }
+    _shownQuery = query;
     try {
       var result = await repository.fetch(
         page: 1,
@@ -123,20 +132,22 @@ class AdminCatalogController extends GetxController {
         kept.addAll(result.records.where(_inRange));
         hasNext = result.hasNext || (result.total == null && result.records.length == _pageSize);
       }
+      if (generation != _generation) return;
       records.assignAll(kept);
       total.value = dateFilter.value.isActive ? null : result.total;
       _hasNext = hasNext;
       _page = page;
     } catch (exception) {
-      if (!quiet) error.value = _message(exception);
+      if (!quiet && generation == _generation) error.value = _message(exception);
     } finally {
-      isLoading.value = false;
+      if (generation == _generation) isLoading.value = false;
     }
   }
 
   Future<void> loadMore() async {
     if (!_hasNext || isLoading.value || isLoadingMore.value) return;
     isLoadingMore.value = true;
+    final generation = _generation;
     try {
       final nextPage = _page + 1;
       final result = await repository.fetch(
@@ -147,6 +158,7 @@ class AdminCatalogController extends GetxController {
         dateFrom: _dateFromParam,
         dateTo: _dateToParam,
       );
+      if (generation != _generation) return;
       records.addAll(result.records.where(_inRange));
       _page = nextPage;
       _hasNext = result.hasNext || (result.total == null && result.records.length == _pageSize);

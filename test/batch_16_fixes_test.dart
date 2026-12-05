@@ -41,7 +41,7 @@ void main() {
       expect(rejectAction.icon, Icons.cancel_outlined);
     });
 
-    test('Approve KYC is visible for every KYC status (like the web review page)', () {
+    test('Approve KYC is visible only for a Pending KYC (like the web review page)', () {
       final kycConfig = AdminModules.byKey('kyc');
       final approveAction = kycConfig.customActions.firstWhere(
         (a) => a.title == 'Approve',
@@ -52,11 +52,11 @@ void main() {
       final rejectedRecord = {'id': 175, 'kyc_status': 'rejected'};
 
       expect(approveAction.isVisible?.call(pendingRecord) ?? true, isTrue);
-      expect(approveAction.isVisible?.call(approvedRecord) ?? true, isTrue);
-      expect(approveAction.isVisible?.call(rejectedRecord) ?? true, isTrue);
+      expect(approveAction.isVisible?.call(approvedRecord) ?? true, isFalse);
+      expect(approveAction.isVisible?.call(rejectedRecord) ?? true, isFalse);
     });
 
-    test('Reject KYC is visible for every KYC status (like the web review page)', () {
+    test('Reject KYC is visible only for a Pending KYC (like the web review page)', () {
       final kycConfig = AdminModules.byKey('kyc');
       final rejectAction = kycConfig.customActions.firstWhere(
         (a) => a.title == 'Reject',
@@ -67,8 +67,8 @@ void main() {
       final rejectedRecord = {'id': 175, 'kyc_status': 'rejected'};
 
       expect(rejectAction.isVisible?.call(pendingRecord) ?? true, isTrue);
-      expect(rejectAction.isVisible?.call(approvedRecord) ?? true, isTrue);
-      expect(rejectAction.isVisible?.call(rejectedRecord) ?? true, isTrue);
+      expect(rejectAction.isVisible?.call(approvedRecord) ?? true, isFalse);
+      expect(rejectAction.isVisible?.call(rejectedRecord) ?? true, isFalse);
     });
   });
 

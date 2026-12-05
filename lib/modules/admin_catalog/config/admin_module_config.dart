@@ -214,6 +214,9 @@ Object? assignedAdminIdOf(Map<String, dynamic> record) {
   return ids is List && ids.isNotEmpty ? ids.first : null;
 }
 
+bool _kycAwaitsReview(Map<String, dynamic> record) =>
+    (record['kyc_status'] ?? record['status'] ?? '').toString().trim().toLowerCase() == 'pending';
+
 class AdminModules {
   AdminModules._();
 
@@ -659,7 +662,8 @@ class AdminModules {
           endpoint: (record) => '/api/kyc/${record['id']}/approve/',
           action: 'approve',
           confirmMessage: "Approve this user's KYC documents?",
-          // Like the web KYC Review page, Approve and Reject are there whatever the status is.
+          // Only a submitted (Pending) KYC can be reviewed, as on the web KYC Review page and the server.
+          isVisible: _kycAwaitsReview,
         ),
         adminPostAction(
           title: 'Reject',
@@ -671,6 +675,7 @@ class AdminModules {
           noteLabel: 'Rejection Reason',
           noteRequired: true,
           destructive: true,
+          isVisible: _kycAwaitsReview,
         ),
       ],
     ),

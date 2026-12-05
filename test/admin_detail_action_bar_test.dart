@@ -10,7 +10,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'access_token': 'dummy_token'}));
 
   for (final status in ['pending', 'approved', 'rejected']) {
-    testWidgets('User KYC details ($status) have Approve and Reject buttons', (tester) async {
+    testWidgets('User KYC details ($status): Approve and Reject only while Pending', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: AdminRecordDetailScreen(
@@ -30,8 +30,9 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.widgetWithText(ElevatedButton, 'Approve'), findsOneWidget);
-      expect(find.widgetWithText(ElevatedButton, 'Reject'), findsOneWidget);
+      final expected = status == 'pending' ? findsOneWidget : findsNothing;
+      expect(find.widgetWithText(ElevatedButton, 'Approve'), expected);
+      expect(find.widgetWithText(ElevatedButton, 'Reject'), expected);
     });
   }
 }
