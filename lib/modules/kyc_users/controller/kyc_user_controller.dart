@@ -12,6 +12,9 @@ class KycController extends GetxController {
   final selectedFilter = "all".obs;
   final selectedRole = "all".obs;
   final searchQuery = "".obs;
+
+  /// Registration date range (both ends included); null = all dates.
+  final dateRange = Rxn<DateTimeRange>();
   final searchController = TextEditingController();
 
   /// Status counts from the server (the whole list, not just the open tab).
@@ -88,7 +91,16 @@ class KycController extends GetxController {
     fetchUsers(search: '');
   }
 
+  void setDateRange(DateTimeRange? range) {
+    dateRange.value = range;
+    fetchUsers();
+  }
+
+  static String _day(DateTime value) =>
+      '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
   void resetFilters() {
+    dateRange.value = null;
     selectedRole.value = 'all';
     selectedFilter.value = 'all';
     searchController.clear();
@@ -103,6 +115,8 @@ class KycController extends GetxController {
         search: search ?? searchQuery.value,
         role: role ?? selectedRole.value,
         status: status ?? selectedFilter.value,
+        dateFrom: dateRange.value == null ? null : _day(dateRange.value!.start),
+        dateTo: dateRange.value == null ? null : _day(dateRange.value!.end),
       );
       kycUsers.value = data;
       summary.assignAll(KycService.lastSummary);

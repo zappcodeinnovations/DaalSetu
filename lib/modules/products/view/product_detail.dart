@@ -14,6 +14,7 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/modules/seller/products/view/edit_offer_view.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/utils/money_format.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -252,7 +253,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   // _item('Seller login', product.seller?.loginUsername),
                 ]),
                 _section('Pricing & inventory', [
-                  _item('Rate', '₹${product.amount} ${product.amountUnit}'),
+                  _item('Rate', formatPricePerUnit(product.amount, product.amountUnit)),
                   _item(
                     'Original quantity',
                     '${product.originalQuantity} ${product.quantityUnit}',
@@ -491,12 +492,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ],
               ),
             ),
-            Text(
-              '₹${product.amount}',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w900,
-              ),
+            // The price and the unit it is quoted in: "₹1,200.00" over "per Quintal".
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatInr(product.amount),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (priceUnitLabel(product.amountUnit).isNotEmpty)
+                  Text(
+                    'per ${priceUnitLabel(product.amountUnit)}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+              ],
             ),
           ],
         ),

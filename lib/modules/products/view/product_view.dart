@@ -8,6 +8,8 @@ import 'package:iconly/iconly.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../widgets/authenticated_network_image.dart';
+import '../../../utils/money_format.dart';
+import '../../../widgets/rfq_terms.dart';
 import '../../admin_catalog/view/offer_interests_dialog.dart';
 import '../controller/product_controller.dart';
 import '../model/product_model.dart';
@@ -59,51 +61,18 @@ class ProductScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Container(
+            child: SizedBox(
               width: double.infinity,
-              height: 52,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFFE65100),
-                    Color(0xFFF57C00),
-                    Color(0xFFFFA000),
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+              height: 48,
+              child: FilledButton.icon(
+                onPressed: () => Get.to(() => const AddProductScreen()),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.secondaryOrange,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFF57C00).withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => Get.to(() => const AddProductScreen()),
-                  child: const Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add_business_rounded, color: Colors.white, size: 22),
-                        SizedBox(width: 8),
-                        Text(
-                          'Create Offer',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                icon: const Icon(Icons.add_business_rounded, size: 21),
+                label: const Text('Create Offer', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               ),
             ),
           ),
@@ -163,227 +132,214 @@ class ProductScreen extends StatelessWidget {
   Widget _buildProductCard(BuildContext context, ProductModel product) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final imageUrl = product.images.isNotEmpty
-        ? product.images.first.imageUrl
-        : null;
-    final isAvailable = product.status.toLowerCase() == "available";
+    final imageUrl = product.images.isNotEmpty ? product.images.first.imageUrl : null;
+    final status = product.isExpired ? 'expired' : product.status;
+    final clean = status.trim().toLowerCase();
+    final statusColor = clean == 'available'
+        ? AppTheme.successGreen
+        : (clean.contains('out') || clean == 'expired' ? AppTheme.errorRed : AppTheme.secondaryOrange);
+    final lineColor = isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2);
+    final muted = theme.textTheme.bodySmall?.color;
+    final kind = [
+      if ((product.category?.name ?? '').trim().isNotEmpty) product.category!.name.trim(),
+      if ((product.brand?.name ?? '').trim().isNotEmpty) product.brand!.name.trim(),
+    ].join(', ');
+    final quantity = num.tryParse(product.availableQuantity.replaceAll(',', ''));
+    final seller = product.seller?.displayName ?? '-';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Get.to(() => ProductDetailScreen(productId: product.id)),
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
+    Widget meta(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(18),
-                    ),
-                    child: imageUrl != null
-                        ? ColoredBox(
-                            color: theme.colorScheme.surfaceContainerHighest
-                                .withValues(alpha: 0.35),
-                            child: AuthenticatedNetworkImage(
-                              url: imageUrl,
-                              height: 180,
-                              width: double.infinity,
-                              fit: BoxFit.contain,
-                              fallback: _imageFallback(theme),
-                            ),
-                          )
-                        : _imageFallback(theme),
-                  ),
-
-                  // Status Badge
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            (isAvailable
-                                    ? AppTheme.successGreen
-                                    : AppTheme.errorRed)
-                                .withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                (isAvailable
-                                        ? AppTheme.successGreen
-                                        : AppTheme.errorRed)
-                                    .withValues(alpha: 0.3),
-                            blurRadius: 8,
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        _formatStatus(product.status),
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              // Details
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: theme.textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      product.category?.name ?? "No Category",
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: theme.textTheme.bodySmall?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      "₹ ${product.amount}",
-                      style: GoogleFonts.poppins(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Location + Seller
-                    Row(
-                      children: [
-                        Icon(
-                          IconlyLight.location,
-                          size: 14,
-                          color: theme.textTheme.bodySmall?.color,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            product.loadingLocation,
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: theme.textTheme.bodySmall?.color,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Icon(
-                          IconlyLight.profile,
-                          size: 14,
-                          color: theme.textTheme.bodySmall?.color,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          product.seller?.username ?? "-",
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: theme.textTheme.bodySmall?.color,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Divider(color: theme.dividerColor),
-                    const SizedBox(height: 10),
-                    _buildDealActionButton(product, theme),
-                    Obx(() {
-                      final processing =
-                          controller.processingProductId.value == product.id;
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: processing
-                                  ? null
-                                  : () => Get.to(
-                                      () => EditProductScreen(product: product),
-                                    ),
-                              icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text('Edit'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: processing
-                                  ? null
-                                  : () => _confirmDelete(product),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: theme.colorScheme.error,
-                                side: BorderSide(
-                                  color: theme.colorScheme.error,
-                                ),
-                              ),
-                              icon: processing
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.delete_outline_rounded,
-                                      size: 18,
-                                    ),
-                              label: Text(
-                                processing ? 'Deleting...' : 'Delete',
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    }),
-                  ],
+              Icon(icon, size: 15, color: muted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  text.trim().isEmpty ? '-' : text.trim(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(fontSize: 12.5, color: theme.textTheme.bodyMedium?.color),
                 ),
               ),
             ],
+          ),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Get.to(() => ProductDetailScreen(productId: product.id)),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: lineColor, width: 1.2),
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The offer: photo, name, category and brand, and where it stands.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: imageUrl != null
+                          ? AuthenticatedNetworkImage(
+                              url: imageUrl,
+                              height: 76,
+                              width: 76,
+                              fit: BoxFit.cover,
+                              fallback: _imageFallback(theme),
+                            )
+                          : _imageFallback(theme),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                              color: theme.textTheme.bodyLarge?.color,
+                            ),
+                          ),
+                          if (kind.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              kind,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(fontSize: 12, color: muted),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              _formatStatus(status),
+                              style: GoogleFonts.inter(color: statusColor, fontSize: 11.5, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                // The price with its unit, and what is left to sell.
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1A2235) : const Color(0xFFFFF8EC),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: formatInr(product.amount),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.accentDeepSaffron,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                                if (priceUnitLabel(product.amountUnit).isNotEmpty)
+                                  TextSpan(
+                                    text: '  / ${priceUnitLabel(product.amountUnit)}',
+                                    style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: muted),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (quantity != null) ...[
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('Available', style: GoogleFonts.inter(fontSize: 11, color: muted)),
+                            Text(
+                              '${RfqTerms.trim(quantity)} QTL',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: theme.textTheme.bodyLarge?.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                meta(IconlyLight.location, product.loadingLocation),
+                meta(IconlyLight.profile, seller),
+                const SizedBox(height: 14),
+                _buildDealActionButton(product, theme),
+                Obx(() {
+                  final processing = controller.processingProductId.value == product.id;
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: processing ? null : () => Get.to(() => EditProductScreen(product: product)),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: const Text('Edit'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: processing ? null : () => _confirmDelete(product),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: theme.colorScheme.error,
+                            side: BorderSide(color: theme.colorScheme.error.withValues(alpha: 0.6)),
+                            minimumSize: const Size(0, 44),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          icon: processing
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: Text(processing ? 'Deleting...' : 'Delete'),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ],
+            ),
           ),
         ),
       ),
@@ -426,9 +382,9 @@ class ProductScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFFF58220),
                 side: const BorderSide(color: Color(0xFFF58220)),
-                padding: const EdgeInsets.symmetric(vertical: 11),
+                minimumSize: const Size(0, 44),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
               onPressed: () => openDialog(ctx),
@@ -456,9 +412,9 @@ class ProductScreen extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFF58220),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 11),
+              minimumSize: const Size(0, 46),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               elevation: 0,
             ),
@@ -482,14 +438,10 @@ class ProductScreen extends StatelessWidget {
 
   Widget _imageFallback(ThemeData theme) {
     return Container(
-      height: 180,
-      width: double.infinity,
+      height: 76,
+      width: 76,
       color: theme.colorScheme.primary.withValues(alpha: 0.08),
-      child: Icon(
-        IconlyLight.image,
-        size: 48,
-        color: theme.colorScheme.primary,
-      ),
+      child: Icon(IconlyLight.image, size: 28, color: theme.colorScheme.primary),
     );
   }
 
@@ -497,6 +449,7 @@ class ProductScreen extends StatelessWidget {
     final clean = status.trim().toLowerCase();
     if (clean == 'available') return 'Available';
     if (clean == 'out_of_stock' || clean == 'out of stock') return 'Out of Stock';
+    if (clean == 'expired') return 'Expired';
     return clean
         .split('_')
         .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')

@@ -16,3 +16,25 @@ String compactInr(num value) {
   if (value >= 1000) return '${(value / 1000).toStringAsFixed(value < 10000 ? 1 : 0)}k';
   return value.toStringAsFixed(0);
 }
+
+/// The unit a price is quoted in, as people say it: qtl -> "Quintal", kg -> "KG", ton -> "Ton".
+String priceUnitLabel(String? unit) {
+  switch ((unit ?? '').trim().toLowerCase()) {
+    case 'qtl':
+    case 'quintal':
+      return 'Quintal';
+    case 'kg':
+      return 'KG';
+    case 'ton':
+    case 'tonne':
+      return 'Ton';
+    default:
+      return (unit ?? '').trim().toUpperCase();
+  }
+}
+
+/// "₹1,200.00 / Quintal" (no unit part when the unit is unknown).
+String formatPricePerUnit(dynamic amount, String? unit) {
+  final label = priceUnitLabel(unit);
+  return label.isEmpty ? formatInr(amount) : '${formatInr(amount)} / $label';
+}

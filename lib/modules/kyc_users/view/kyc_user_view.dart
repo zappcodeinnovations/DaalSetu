@@ -73,6 +73,7 @@ class KycUsersScreen extends StatelessWidget {
         children: [
           const SizedBox(height: 12),
           _buildSearchAndFilter(context),
+          _buildDateFilter(context),
           _buildStatusRail(),
           const SizedBox(height: 4),
           Expanded(
@@ -338,6 +339,72 @@ class KycUsersScreen extends StatelessWidget {
         width: isSelected ? 1.5 : 1,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    );
+  }
+
+  /// Registration date range, as on the web KYC list.
+  Widget _buildDateFilter(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Obx(() {
+        final range = controller.dateRange.value;
+        final label = range == null
+            ? 'All dates'
+            : '${DateFormat('dd MMM yyyy').format(range.start)} – ${DateFormat('dd MMM yyyy').format(range.end)}';
+        return InkWell(
+          key: const Key('kyc-date-filter'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () async {
+            final now = DateTime.now();
+            final picked = await showDateRangePicker(
+              context: context,
+              firstDate: DateTime(2020),
+              lastDate: now,
+              initialDateRange: range,
+            );
+            if (picked != null) controller.setDateRange(picked);
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 46),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: range != null
+                    ? colorTotal
+                    : (isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2)),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(IconlyLight.calendar, size: 18, color: colorTotal),
+                const SizedBox(width: 10),
+                Text('Registered', style: TextStyle(color: textLight, fontSize: 13)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(color: textDark, fontSize: 13.5, fontWeight: FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (range != null)
+                  IconButton(
+                    tooltip: 'Clear dates',
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.close, size: 18, color: textLight),
+                    onPressed: () => controller.setDateRange(null),
+                  )
+                else
+                  Text('Change', style: TextStyle(color: colorTotal, fontWeight: FontWeight.w600, fontSize: 13)),
+              ],
+            ),
+          ),
+        );
+      }),
     );
   }
 

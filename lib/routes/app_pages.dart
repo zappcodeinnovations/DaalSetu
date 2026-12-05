@@ -16,6 +16,7 @@ import '../modules/admin_catalog/view/admin_complaints_view.dart';
 import '../modules/contracts/view/contract_view.dart';
 import '../modules/admin_catalog/view/admin_module_list_screen.dart';
 import '../modules/admin_catalog/view/admin_offers_list_screen.dart';
+import '../modules/kyc_users/view/kyc_user_view.dart';
 import '../modules/admin_catalog/view/admin_permissions_matrix_screen.dart';
 import '../modules/admin_catalog/view/admin_roles_screen.dart';
 import '../modules/buyer/dashboard/view/buyer_dashboard_view.dart';
@@ -276,6 +277,8 @@ class AppPages {
         name: AppRoutes.adminModule(key),
         page: () {
           if (key == 'offers') return const AdminOffersListScreen();
+          // One KYC screen everywhere (side menu, bottom bar, notifications).
+          if (key == 'kyc') return KycUsersScreen();
           if (key == 'categories') return const AdminCategoryMasterScreen();
           return AdminModuleListScreen(moduleKey: key);
         },

@@ -13,7 +13,7 @@ import '../../seller/products/view/seller_product_view.dart';
 import '../../seller/contracts/view/seller_contracts_view.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../dashboard/view/dashboard_page.dart';
-import '../../admin_catalog/view/admin_module_list_screen.dart';
+import '../../kyc_users/view/kyc_user_view.dart';
 import '../controller/nav_controller.dart';
 import '../../products/view/product_view.dart';
 import '../../transporter/dashboard/view/transporter_dashboard_view.dart';
@@ -64,8 +64,8 @@ class MainNavigationScreen extends StatelessWidget {
       return [
         () => AdminDashboardScreen(),
         () => ContractsScreen(),
-        // The same KYC screen as the side menu's KYC item.
-        () => const AdminModuleListScreen(moduleKey: 'kyc'),
+        // The same KYC screen as the side menu's KYC item and the KYC notifications.
+        () => KycUsersScreen(),
         () => ProductScreen(),
         () => SettingsScreen(),
       ];
