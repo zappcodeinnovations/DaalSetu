@@ -1052,6 +1052,12 @@ class _BuyerRequestManagementViewState
                       foregroundColor: theme.brightness == Brightness.dark
                           ? const Color(0xFFFB923C)
                           : const Color(0xFFC2410C),
+                      // Boxed like Edit and History beside it, in its own accent.
+                      side: BorderSide(
+                        color: theme.brightness == Brightness.dark
+                            ? const Color(0xFFFB923C)
+                            : const Color(0xFFEA580C),
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -1078,11 +1084,12 @@ class _BuyerRequestManagementViewState
                     ),
                   if (canClose) ...[
                     const SizedBox(width: 8),
-                    TextButton(
+                    OutlinedButton(
                       onPressed: () => _closeBuyerRequirement(item),
-                      style: TextButton.styleFrom(
+                      style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
                         minimumSize: const Size(0, 32),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       child: const Text('Close', style: TextStyle(fontSize: 12)),
                     ),
