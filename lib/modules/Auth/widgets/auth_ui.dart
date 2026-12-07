@@ -107,7 +107,7 @@ class _BrandBand extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(10),
-                child: Image.asset('assets/images/app_icon.jpeg', height: 132, fit: BoxFit.contain),
+                child: Image.asset('assets/images/thumb_logo.png', height: 132, fit: BoxFit.contain),
               ),
               const SizedBox(height: 12),
               Text(

@@ -83,36 +83,11 @@ class ForgotPasswordScreen extends StatelessWidget {
                     children: [
                       const SizedBox(height: 10),
 
-                      // Brand Logo & Platform Badge
-                      Container(
-                        width: 76,
-                        height: 76,
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: const Color(
-                              0xFFFFB300,
-                            ).withValues(alpha: 0.7),
-                            width: 2.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFFFFB300,
-                              ).withValues(alpha: 0.30),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/images/app_icon.jpeg',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
+                      // Brand logo
+                      Image.asset(
+                        'assets/images/thumb_logo.png',
+                        height: 96,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(height: 12),
                       Text(

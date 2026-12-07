@@ -36,7 +36,7 @@ void main() {
     final imageWidget = tester.widget<Image>(imageFinder);
     expect(imageWidget.fit, BoxFit.contain);
     expect((imageWidget.image as AssetImage).assetName,
-        'assets/images/app_icon.jpeg');
+        'assets/images/thumb_logo.png');
 
     // Verify branding text
     expect(find.text('Growing Together'), findsOneWidget);

@@ -202,42 +202,11 @@ class _SplashScreenState extends State<SplashScreen>
                                     opacity: _logoOpacity.value,
                                     child: Transform.scale(
                                       scale: _logoScale.value,
-                                      child: Container(
-                                        width: 160,
-                                        height: 160,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Colors.white,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: theme.colorScheme.primary
-                                                  .withValues(alpha: 0.25),
-                                              blurRadius: 30,
-                                              spreadRadius: 4,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                            BoxShadow(
-                                              color: Colors.black
-                                                  .withValues(alpha: 0.05),
-                                              blurRadius: 10,
-                                              spreadRadius: 1,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                          border: Border.all(
-                                            color: Colors.white,
-                                            width: 2.5,
-                                          ),
-                                        ),
-                                        child: ClipOval(
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(16),
-                                            child: Image.asset(
-                                              'assets/images/app_icon.jpeg',
-                                              fit: BoxFit.contain,
-                                            ),
-                                          ),
-                                        ),
+                                      child: Image.asset(
+                                        'assets/images/thumb_logo.png',
+                                        width: 180,
+                                        height: 180,
+                                        fit: BoxFit.contain,
                                       ),
                                     ),
                                   ),

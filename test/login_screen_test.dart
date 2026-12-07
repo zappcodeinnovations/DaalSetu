@@ -16,14 +16,14 @@ void main() {
 
     // Verify logo image
     final imageFinder = find.byWidgetPredicate(
-      (w) => w is Image && (w.image is AssetImage) && (w.image as AssetImage).assetName == 'assets/images/app_icon.jpeg',
+      (w) => w is Image && (w.image is AssetImage) && (w.image as AssetImage).assetName == 'assets/images/thumb_logo.png',
     );
     expect(imageFinder, findsOneWidget);
 
     final imageWidget = tester.widget<Image>(imageFinder);
     expect(imageWidget.fit, BoxFit.contain);
     expect((imageWidget.image as AssetImage).assetName,
-        'assets/images/app_icon.jpeg');
+        'assets/images/thumb_logo.png');
 
     // The full logo, with room around it (never clipped into a circle)
     final paddingFinder = find.ancestor(

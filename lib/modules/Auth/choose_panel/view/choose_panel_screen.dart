@@ -104,39 +104,14 @@ class _ChoosePanelScreenState extends State<ChoosePanelScreen> {
                       children: [
                         const SizedBox(height: 16),
 
-                        // ── Centered Logo Pod with Ambient Glow ────────
+                        // Logo
                         Center(
-                          child: Container(
-                            width: 100,
-                            height: 100,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF1E293B)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: isDark
-                                    ? const Color(0xFF334155)
-                                    : const Color(0xFFFFE0B2),
-                                width: 1.2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isDark
-                                      ? Colors.black.withValues(alpha: 0.35)
-                                      : AppTheme.secondaryOrange
-                                          .withValues(alpha: 0.12),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            child: Image.asset(
-                              'assets/images/thumb_logo.png',
-                              fit: BoxFit.contain,
-                              semanticLabel: 'Daalbroker logo',
-                            ),
+                          child: Image.asset(
+                            'assets/images/thumb_logo.png',
+                            width: 112,
+                            height: 112,
+                            fit: BoxFit.contain,
+                            semanticLabel: 'DaalSetu logo',
                           ),
                         ),
 
