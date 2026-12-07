@@ -65,9 +65,8 @@ class AdminDrawer extends StatelessWidget {
     return Drawer(
       backgroundColor: theme.scaffoldBackgroundColor,
       width: 265,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.horizontal(right: Radius.circular(22)),
-      ),
+      // Straight edges: set here because Material's own drawer shape is rounded.
+      shape: const RoundedRectangleBorder(),
       child: SafeArea(
         top: false,
         child: Column(
@@ -154,9 +153,6 @@ class AdminDrawer extends StatelessWidget {
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.only(
-            bottomRight: Radius.circular(24),
           ),
         ),
         padding: EdgeInsets.fromLTRB(18, topInset + 14, 14, 18),
