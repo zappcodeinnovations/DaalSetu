@@ -483,28 +483,6 @@ class SellerCategoryController extends GetxController {
     }
   }
 
-  Future<void> addSubCategory(int parentId) async {
-    if (categoryNameController.text.isEmpty || isSaving.value) return;
-    var saved = false;
-    try {
-      isSaving(true);
-      final result = await SellerServices.createSubCategory(
-        parentId,
-        categoryNameController.text.trim(),
-        city: cityFor(parentId),
-      );
-      saved = true;
-      closeTopDialog();
-      categoryNameController.clear();
-      AppSnackbar.snackbar("Success", _savedMessage(result, "Sub-category"));
-    } catch (e) {
-      AppSnackbar.snackbar("Error", e.toString());
-    } finally {
-      isSaving(false);
-    }
-    if (saved) await fetchAllData();
-  }
-
   /// The web's Edit Category: name, the brands of a main category (a subcategory uses its main category's)
   /// and the image.
   Future<void> updateCategory(int id) async {

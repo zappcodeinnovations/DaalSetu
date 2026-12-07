@@ -371,11 +371,11 @@ class SellerCategoryView extends StatelessWidget {
   }
 
   /// The actions the web page offers on this category: Add Sub-Category on the seller's own or an admin one
-  /// (first two levels, not a rejected one); Edit, Upload Image and Delete only where the server allows them.
+  /// (first two levels, approved); Edit, Upload Image and Delete only where the server allows them.
   Widget _categoryMenu(BuildContext context, CategoryTreeModel? node) {
     if (node == null) return const SizedBox.shrink();
     final controller = Get.find<SellerCategoryController>();
-    final canAdd = node.status.toLowerCase() != 'rejected' &&
+    final canAdd = node.status.toLowerCase() == 'active' &&
         node.level < 2 &&
         (node.isMine || node.ownerType.isEmpty || node.ownerType == 'admin');
     if (!canAdd && !node.canEdit) return const SizedBox.shrink();
@@ -395,7 +395,7 @@ class SellerCategoryView extends StatelessWidget {
       onSelected: (value) {
         switch (value) {
           case 'add':
-            _showAddSubDialog(context, node.id);
+            _showAddRootDialog(context, parentId: node.id);
             break;
           case 'edit':
             _showEditDialog(context, node.id, node.name);
@@ -640,14 +640,17 @@ class SellerCategoryView extends StatelessWidget {
     );
   }
 
-  void _showAddRootDialog(BuildContext context) {
+  /// The web's Create Category form. [parentId] is "Add Sub-Category" on a category: the form opens with
+  /// that category already chosen in "Add under", as the web page does.
+  void _showAddRootDialog(BuildContext context, {int? parentId}) {
     final controller = Get.find<SellerCategoryController>();
     controller.resetAddForm();
+    controller.selectedParentId.value = parentId;
     controller.fetchCities();
 
     _showGlossyDialog(
       context: context,
-      title: "Add Category",
+      title: parentId == null ? "Add Category" : "Add Sub-Category",
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -839,10 +842,97 @@ class SellerCategoryView extends StatelessWidget {
 
             return _brandChecklist(context, controller);
           }),
+          const SizedBox(height: 14),
+          _structurePreview(context, controller),
         ],
       ),
       onConfirm: controller.addRootCategory,
     );
+  }
+
+  /// "Category Structure (Preview)" of the web page: the tree as it will be saved, updated while typing.
+  Widget _structurePreview(BuildContext context, SellerCategoryController controller) {
+    return Obx(() {
+      final parentId = controller.selectedParentId.value;
+      final parentLabel = parentId == null
+          ? null
+          : controller.parentOptions.where((o) => o.key == parentId).map((o) => o.value).firstOrNull;
+      final subs = controller.subcategoryControllers.toList();
+      final kids = [for (final list in controller.subSubcategoryControllers) list.toList()];
+      final code = controller.cityOptions
+          .where((c) => '${c['city']}' == controller.selectedCity.value)
+          .map((c) => '${c['code'] ?? ''}')
+          .firstOrNull;
+      final brands = parentId != null
+          ? <String>[]
+          : controller.brandsList
+              .where((b) => controller.selectedBrandIds.contains(b.id))
+              .map((b) => b.brandName)
+              .toList();
+
+      return ListenableBuilder(
+        listenable: Listenable.merge([
+          controller.categoryNameController,
+          ...subs,
+          for (final list in kids) ...list,
+        ]),
+        builder: (context, _) {
+          Widget row(int depth, IconData icon, String name, String kind) => Padding(
+                padding: EdgeInsets.only(left: depth * 18.0, top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, size: 16, color: primaryColor),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text.rich(TextSpan(children: [
+                        TextSpan(text: name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        TextSpan(text: '  $kind', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                      ])),
+                    ),
+                  ],
+                ),
+              );
+
+          final typed = controller.categoryNameController.text.trim();
+          final main = '${typed.isEmpty ? 'Main Category' : typed}'
+              '${code == null || code.isEmpty ? '' : ' ($code)'}';
+          // Under an existing category the new rows are its subcategories (or sub-subcategories).
+          final parentDepth = parentLabel != null && parentLabel.contains(' > ') ? 1 : 0;
+          return Container(
+            key: const Key('category-structure-preview'),
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.withValues(alpha: 0.25)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text("Category Structure (Preview)", style: TextStyle(fontWeight: FontWeight.w700)),
+                row(0, Icons.folder_open_outlined, parentLabel ?? main,
+                    parentLabel != null ? 'Existing' : 'Main Category'),
+                for (var i = 0; i < subs.length; i++)
+                  if (subs[i].text.trim().isNotEmpty) ...[
+                    row(1, Icons.folder_outlined, subs[i].text.trim(),
+                        parentDepth == 1 ? 'Sub-Subcategory' : 'Subcategory'),
+                    if (i < kids.length)
+                      for (final kid in kids[i])
+                        if (kid.text.trim().isNotEmpty)
+                          row(2, Icons.eco_outlined, kid.text.trim(), 'Sub-Subcategory'),
+                  ],
+                if (brands.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text('Brands: ${brands.join(', ')}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    });
   }
 
   /// One subcategory box with its sub-subcategories underneath and "+ Add Sub-Subcategory".
@@ -953,39 +1043,6 @@ class SellerCategoryView extends StatelessWidget {
         ),
       ),
       onConfirm: controller.createBrand,
-    );
-  }
-
-  void _showAddSubDialog(BuildContext context, int parentId) {
-    final controller = Get.find<SellerCategoryController>();
-    controller.categoryNameController.clear();
-    if (controller.needsCity(parentId)) controller.fetchCities();
-    _showGlossyDialog(
-      context: context,
-      title: "Add Sub-Category",
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: controller.categoryNameController,
-            decoration: InputDecoration(
-              hintText: "Enter Sub-Category Name",
-              filled: true,
-              fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          // Under a shared (admin) category the subcategory is the seller's own, for one of their cities.
-          if (controller.needsCity(parentId)) ...[
-            const SizedBox(height: 14),
-            _cityField(context, controller),
-          ],
-        ],
-      ),
-      onConfirm: () => controller.addSubCategory(parentId),
     );
   }
 
