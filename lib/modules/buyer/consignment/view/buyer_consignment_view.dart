@@ -40,7 +40,10 @@ String consignmentStageLabel(Map<String, dynamic> item) {
 }
 
 class BuyerConsignmentView extends StatefulWidget {
-  const BuyerConsignmentView({super.key});
+  const BuyerConsignmentView({super.key, this.initialSearch});
+
+  /// A contract code to show only that consignment (from the dashboard's "Mark received").
+  final String? initialSearch;
 
   @override
   State<BuyerConsignmentView> createState() => _BuyerConsignmentViewState();
@@ -80,6 +83,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
   @override
   void initState() {
     super.initState();
+    _searchController.text = widget.initialSearch ?? '';
     _load();
   }
 

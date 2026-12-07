@@ -17,6 +17,7 @@ import '../../../../widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/widgets/dashboard_today.dart';
 
 /// Mirrors the web transporter dashboard: KPIs, trend, delivery status and routes.
 /// The web menu items (shipment offers, my deals, drivers, vehicles, company,
@@ -48,6 +49,7 @@ class TransporterDashboardView extends StatelessWidget {
           onRefresh: () async {
             await Future.wait([
               controller.fetchDashboardOverview(),
+              DashboardTodayController.reload('transporter'),
               companyController.fetchCompanies(),
               KycStatusGate.refreshAccount(),
             ]);
@@ -59,6 +61,12 @@ class TransporterDashboardView extends StatelessWidget {
               const AccountStatusCard(padding: EdgeInsets.only(top: 4, bottom: 12)),
               _buildHero(context),
               const SizedBox(height: 12),
+              const DashboardQuickActions(role: 'transporter'),
+              const SizedBox(height: 10),
+              const DashboardTodayBoard(role: 'transporter'),
+              const SizedBox(height: 18),
+              _sectionTitle(context, "Business summary"),
+              const SizedBox(height: 8),
               DashboardPeriodBar(onChanged: controller.fetchDashboardOverview),
               if (controller.errorMessage.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -80,8 +88,6 @@ class TransporterDashboardView extends StatelessWidget {
               _buildTransportTypesCard(context),
               const SizedBox(height: 16),
               _buildTopRoutesCard(context),
-              const SizedBox(height: 16),
-              _buildSlaDriversCard(context),
             ],
           ),
         );
@@ -369,9 +375,21 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
+        "Bids Waiting",
+        v('pendingBids', '0'),
+        "",
+        IconlyLight.time_circle,
+        () => Get.to(
+          () => const TransporterBiddingView(
+            myBidsOnly: true,
+            initialStatus: 'pending',
+          ),
+        ),
+      ),
+      (
         "Delivered (MTD)",
         v('delivered', '0'),
-        "On-time: ${v('onTime')}",
+        "Of dispatched loads: ${v('onTime')}",
         IconlyLight.tick_square,
         () => Get.to(
           () => const TransporterBiddingView(
@@ -383,7 +401,7 @@ class TransporterDashboardView extends StatelessWidget {
       (
         "In Transit",
         v('inTransit', '0'),
-        "Avg ETA: ${v('avgETA')}",
+        "Avg delivery time: ${v('avgTime')}",
         Icons.local_shipping_outlined,
         () => Get.to(
           () => const TransporterBiddingView(
@@ -393,37 +411,11 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
-        "Delayed / Exceptions",
-        v('delayed', '0'),
-        "Incidents: ${v('incidents', '0')}",
-        IconlyLight.danger,
-        () => Get.to(
-          () => const TransporterBiddingView(
-            myBidsOnly: true,
-            initialStatus: 'delayed',
-          ),
-        ),
-      ),
-      (
-        "Cost per KM",
-        v('costKm'),
-        "Fuel variance: ${v('fuelVar')}",
-        Icons.local_gas_station_outlined,
-        () => Get.to(() => const TransporterBiddingView(myBidsOnly: true)),
-      ),
-      (
         "Fleet Utilization",
         v('util', '0%'),
-        "Active vehicles: ${v('vehicles', '0')}",
+        "Vehicles: ${v('vehicles', '0')}",
         IconlyLight.chart,
         () => Get.toNamed(AppRoutes.transporterVehicles),
-      ),
-      (
-        "Avg Delivery Time",
-        v('avgTime'),
-        "SLA breach rate: ${v('breach')}",
-        IconlyLight.time_circle,
-        () => Get.to(() => const TransporterBiddingView(myBidsOnly: true)),
       ),
     ];
     return SingleChildScrollView(
@@ -1302,231 +1294,6 @@ class TransporterDashboardView extends StatelessWidget {
               ),
             ],
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSlaDriversCard(BuildContext context) {
-    final theme = Theme.of(context);
-    final series = controller.slaDrivers.value;
-    final k = controller.kpis;
-    final onTimeKpi = k['onTime']?.toString().trim() ?? '';
-    final hasDriverList = series.labels.isNotEmpty;
-    final hasKpi =
-        onTimeKpi.isNotEmpty && onTimeKpi != '—' && onTimeKpi != 'Not tracked';
-
-    return GlassCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.verified_rounded,
-                        size: 16,
-                        color: Color(0xFF10B981),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        "SLA: On-time % (Drivers)",
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: theme.textTheme.bodyLarge?.color,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  "Target: 90%",
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF10B981),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (hasDriverList) ...[
-            for (var i = 0; i < series.labels.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
-              Builder(
-                builder: (context) {
-                  final otd = series.values.length > i ? series.values[i] : 0.0;
-                  final progress = (otd / 100.0).clamp(0.0, 1.0);
-                  final slaColor = otd >= 90
-                      ? const Color(0xFF10B981)
-                      : (otd >= 70 ? Colors.orange : Colors.redAccent);
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.check_circle_rounded,
-                                size: 14,
-                                color: slaColor,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                series.labels[i],
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: slaColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              "${otd.toStringAsFixed(0)}% On-Time",
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: slaColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          backgroundColor: theme.dividerColor.withValues(
-                            alpha: 0.15,
-                          ),
-                          valueColor: AlwaysStoppedAnimation<Color>(slaColor),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ] else if (hasKpi) ...[
-            Builder(
-              builder: (context) {
-                final numericStr = onTimeKpi.replaceAll(RegExp(r'[^0-9.]'), '');
-                final double otd = double.tryParse(numericStr) ?? 100.0;
-                final progress = (otd / 100.0).clamp(0.0, 1.0);
-                final slaColor = otd >= 90
-                    ? const Color(0xFF10B981)
-                    : (otd >= 70 ? Colors.orange : Colors.redAccent);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.check_circle_rounded,
-                              size: 14,
-                              color: slaColor,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              "Fleet On-Time Performance",
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: slaColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            onTimeKpi.contains('%')
-                                ? onTimeKpi
-                                : "$onTimeKpi% On-Time",
-                            style: GoogleFonts.inter(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: slaColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 6,
-                        backgroundColor: theme.dividerColor.withValues(
-                          alpha: 0.15,
-                        ),
-                        valueColor: AlwaysStoppedAnimation<Color>(slaColor),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      "SLA target met • Deliveries running on schedule",
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        color: theme.textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ] else
-            _buildAnalyticsEmptyState(
-              context: context,
-              icon: Icons.verified_rounded,
-              title: "No driver SLA recorded yet",
-              subtitle: "On-time driver performance will be tracked here.",
-              height: 120,
-            ),
         ],
       ),
     );

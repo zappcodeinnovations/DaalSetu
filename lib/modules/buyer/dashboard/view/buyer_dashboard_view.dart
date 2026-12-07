@@ -28,6 +28,7 @@ import '../../offers/view/buyer_offer_details_view.dart';
 import '../../../products/view/product_detail.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/widgets/dashboard_today.dart';
 
 class BuyerDashboardView extends StatelessWidget {
   BuyerDashboardView({super.key});
@@ -114,6 +115,7 @@ class BuyerDashboardView extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: () => Future.wait([
             controller.fetchDashboardData(),
+            DashboardTodayController.reload('buyer'),
             KycStatusGate.refreshAccount(),
           ]),
           child: SingleChildScrollView(
@@ -130,6 +132,10 @@ class BuyerDashboardView extends StatelessWidget {
                     children: [
                       // KYC / company / branch message: inside the dashboard, under the header.
                       const AccountStatusCard(),
+                      const DashboardQuickActions(role: 'buyer'),
+                      const SizedBox(height: 10),
+                      const DashboardTodayBoard(role: 'buyer'),
+                      const SizedBox(height: 14),
                       _buildBannerSlider(context, data.recentRfqs),
                       const SizedBox(height: 16),
                       _buildSectionHeader(
@@ -142,7 +148,16 @@ class BuyerDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _buildCategoriesList(context, controller.categories),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
+                      Text(
+                        "Business summary",
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: theme.textTheme.bodyLarge?.color,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       DashboardPeriodBar(
                         margin: EdgeInsets.zero,
                         onChanged: () => controller.fetchDashboardData(),
@@ -566,17 +581,6 @@ class BuyerDashboardView extends StatelessWidget {
     String avgEta =
         kpis['avg_eta']?.toString() ?? kpis['eta']?.toString() ?? "—";
 
-    final paymentPendingRaw = kpis['pay_pending']?.toString() ?? '0';
-    final pendingAmountRaw = kpis['pending_amount']?.toString() ?? '₹0.00';
-    final paymentPending =
-        paymentPendingRaw.toLowerCase().contains('not tracked')
-        ? '₹0.00'
-        : paymentPendingRaw;
-    final pendingAmount = pendingAmountRaw.toLowerCase().contains('not tracked')
-        ? 'No pending payables'
-        : pendingAmountRaw;
-    // final issues = kpis['issues']?.toString() ?? '0';
-    // final openTickets = kpis['open_tickets']?.toString() ?? '0';
     final topSupplier = kpis['top_supplier']?.toString() ?? '—';
     final supplierShare = kpis['top_supplier_share']?.toString() ?? '—';
     final rawAvgPrice =
@@ -695,31 +699,6 @@ class BuyerDashboardView extends StatelessWidget {
                     Get.to(() => const BuyerOffersView(initialIndex: 0)),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _buildKPICard(
-                context,
-                title: "PAYMENT PENDING",
-                value: paymentPending,
-                subtitle: pendingAmount,
-                icon: Icons.receipt_long_outlined,
-              ),
-            ),
-            // ISSUES / COMPLAINTS is switched off (kept, commented out, in case it comes back).
-            // const SizedBox(width: 14),
-            // Expanded(
-            //   child: _buildKPICard(
-            //     context,
-            //     title: "ISSUES / COMPLAINTS",
-            //     value: issues,
-            //     subtitle: "Open tickets: $openTickets",
-            //     icon: Icons.report_problem_outlined,
-            //   ),
-            // ),
           ],
         ),
       ],

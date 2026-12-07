@@ -16,8 +16,7 @@ import '../../products/view/seller_product_view.dart';
 import '../../contracts/view/seller_contracts_view.dart';
 import '../../rfq/view/seller_rfq_list_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
-import '../../products/controller/seller_product_controller.dart';
-import '../../products/view/add_product_view.dart';
+import 'package:daalsetu/widgets/dashboard_today.dart';
 import '../../../../services/notification_services.dart';
 import '../../../../routes/app_routes.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
@@ -38,6 +37,7 @@ class SellerDashboardView extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: _buildAppBar(context),
+      floatingActionButton: const SellerCreateOfferButton(),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -56,7 +56,11 @@ class SellerDashboardView extends StatelessWidget {
         if (data == null) return const Center(child: Text("No Data Found"));
 
         return RefreshIndicator(
-          onRefresh: () => Future.wait([controller.fetchDashboardData(), KycStatusGate.refreshAccount()]),
+          onRefresh: () => Future.wait([
+            controller.fetchDashboardData(),
+            DashboardTodayController.reload('seller'),
+            KycStatusGate.refreshAccount(),
+          ]),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -65,7 +69,12 @@ class SellerDashboardView extends StatelessWidget {
               children: [
                 // KYC / company / branch message: inside the dashboard, under the header.
                 const AccountStatusCard(padding: EdgeInsets.only(top: 4, bottom: 12)),
-                _buildHeroSection(context, data.header),
+                const DashboardQuickActions(role: 'seller'),
+                const SizedBox(height: 10),
+                const DashboardTodayBoard(role: 'seller'),
+                const SizedBox(height: 18),
+                _buildSectionHeader(context, "Business summary"),
+                const SizedBox(height: 6),
                 DashboardPeriodBar(onChanged: controller.fetchDashboardData),
                 const SizedBox(height: 2),
                 Row(
@@ -179,7 +188,7 @@ class SellerDashboardView extends StatelessWidget {
                 const SizedBox(height: 16),
                 _buildRecentContracts(context, data.recentContracts),
 
-                const SizedBox(height: 100), // Bottom nav padding
+                const SizedBox(height: 164), // Clears the bottom bar and the floating button
               ],
             ),
           ),
@@ -291,64 +300,6 @@ class SellerDashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildHeroSection(BuildContext context, SellerHeader header) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFFFB300).withValues(alpha: 0.25),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFE65100).withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              "Post your offer here",
-              style: GoogleFonts.inter(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          FilledButton.icon(
-            onPressed: () {
-              if (!Get.isRegistered<SellerProductController>()) {
-                Get.put(SellerProductController());
-              }
-              Get.to(() => const AddProductView());
-            },
-            icon: const Icon(Icons.add_circle_outline, size: 16),
-            label: const Text(
-              "Add Offer",
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFE65100),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSectionHeader(
     BuildContext context,
     String title, {
@@ -420,8 +371,7 @@ class SellerDashboardView extends StatelessWidget {
         titleLower.contains('shipment')) {
       return Icons.local_shipping_outlined;
     }
-    if (titleLower.contains('conversion')) return Icons.percent_rounded;
-    if (titleLower.contains('top brand')) return Icons.star_outline_rounded;
+    if (titleLower.contains('top categor')) return Icons.star_outline_rounded;
     return IconlyLight.chart;
   }
 
@@ -686,7 +636,7 @@ class SellerDashboardView extends StatelessWidget {
     if (screen == 'contracts' ||
         screen == 'contract' ||
         title.contains('contract')) {
-      // Active Deals and Active Contracts count active contracts only.
+      // Active Contracts counts active contracts only.
       Get.to(() => SellerContractsView(statusFilter: title.contains('active') ? 'active' : null));
       return;
     }
@@ -699,6 +649,13 @@ class SellerDashboardView extends StatelessWidget {
       Get.to(() => const SellerDeliveryChallanView(statusFilter: 'dispatched'));
       return;
     }
+    if (screen == 'offers' ||
+        screen == 'offer' ||
+        title.contains('listing') ||
+        title.contains('product')) {
+      Get.to(() => const SellerProductView());
+      return;
+    }
     if (screen == 'buyer_requirements' ||
         screen == 'buyer_offers' ||
         screen == 'buyer_offer' ||
@@ -706,13 +663,6 @@ class SellerDashboardView extends StatelessWidget {
         title.contains('deal') ||
         title.contains('negotiat')) {
       Get.to(() => const SellerRfqListView());
-      return;
-    }
-    if (screen == 'offers' ||
-        screen == 'offer' ||
-        title.contains('listing') ||
-        title.contains('product')) {
-      Get.to(() => const SellerProductView());
       return;
     }
   }

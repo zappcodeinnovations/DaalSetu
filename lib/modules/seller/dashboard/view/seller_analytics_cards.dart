@@ -7,7 +7,7 @@ import '../../../../utils/money_format.dart';
 import '../../../../widgets/chart_tooltips.dart';
 import '../model/seller_dashboard_model.dart';
 
-/// The web seller dashboard's other analytics cards: Earnings & Deals Trend, Brand Performance (GTV)
+/// The web seller dashboard's other analytics cards: Earnings & Deals Trend, Top Categories (Value)
 /// and Transport Status.
 
 Widget _cardTitle(BuildContext context, String title) => Text(
@@ -162,7 +162,7 @@ class SellerBarListCard extends StatelessWidget {
   const SellerBarListCard({super.key, required this.title, required this.rows});
 
   factory SellerBarListCard.brands(List<SellerBrandGtv> brands) => SellerBarListCard(
-        title: 'Brand Performance (GTV)',
+        title: 'Top Categories (Value)',
         rows: [for (final b in brands) (label: b.name, value: b.gtv, text: formatInr(b.gtv))],
       );
 

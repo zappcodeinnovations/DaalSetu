@@ -137,7 +137,7 @@ void main() {
   });
 
   group('Transporter Dashboard Widgets Tests', () {
-    testWidgets('renders analytical cards including SLA and Top Routes (Trips)', (tester) async {
+    testWidgets('renders the analytical cards, without the driver SLA card the web dropped', (tester) async {
       Get.testMode = true;
       final controller = Get.put(TransporterDashboardController());
 
@@ -165,8 +165,7 @@ void main() {
       // Verify analytical card headers
       expect(find.text('Transport Types'), findsWidgets);
       expect(find.text('Top Routes (Trips)'), findsOneWidget);
-      expect(find.text('SLA: On-time % (Drivers)'), findsOneWidget);
-      expect(find.text('Target: 90%'), findsOneWidget);
+      expect(find.text('SLA: On-time % (Drivers)'), findsNothing);
     });
   });
 }
