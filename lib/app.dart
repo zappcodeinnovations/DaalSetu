@@ -5,7 +5,6 @@ import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 import 'services/realtime_notification_service.dart';
 import 'theme/app_theme.dart';
-import 'theme/theme_controller.dart';
 import 'widgets/realtime_notification_banner_overlay.dart';
 import 'widgets/page_auto_refresh.dart';
 import 'widgets/keyboard_dismiss_layer.dart';
@@ -15,18 +14,15 @@ class AgroBrokerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeController = Get.put(ThemeController(), permanent: true);
     Get.put(RealtimeNotificationService(), permanent: true);
 
-    return Obx(
-      () => GetMaterialApp(
+    return GetMaterialApp(
         title: 'Daal Setu',
         debugShowCheckedModeBanner: false,
 
+        // Light theme only: the phone's dark setting does not change the app.
         theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-
-        themeMode: themeController.themeMode.value,
+        themeMode: ThemeMode.light,
 
         initialRoute: AppRoutes.splash,
         getPages: AppPages.routes,
@@ -62,6 +58,6 @@ class AgroBrokerApp extends StatelessWidget {
           )),
         );
       },
-    ));
+    );
   }
 }

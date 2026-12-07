@@ -10,7 +10,6 @@ import 'package:daalsetu/modules/nav_bar/view/nav_page.dart';
 import 'package:daalsetu/modules/buyer/dashboard/view/buyer_dashboard_view.dart';
 import 'package:daalsetu/modules/buyer/dashboard/controller/buyer_dashboard_controller.dart';
 import 'package:daalsetu/modules/settings/view/settings_page.dart';
-import 'package:daalsetu/theme/theme_controller.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 
 void main() {
@@ -29,7 +28,6 @@ void main() {
         );
     SharedPreferences.setMockInitialValues({});
     Get.testMode = true;
-    Get.put(ThemeController());
   });
 
   tearDown(() {

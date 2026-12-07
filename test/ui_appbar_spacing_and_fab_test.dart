@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:daalsetu/theme/app_theme.dart';
-import 'package:daalsetu/theme/theme_controller.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_activity_view.dart';
 import 'package:daalsetu/modules/settings/view/settings_page.dart';
@@ -16,7 +15,6 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     Get.testMode = true;
-    Get.put(ThemeController());
   });
 
   tearDown(() {

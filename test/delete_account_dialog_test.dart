@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/settings/view/settings_page.dart';
-import 'package:daalsetu/theme/theme_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'role': 'seller'});
-    Get.put(ThemeController());
   });
 
   tearDown(() {

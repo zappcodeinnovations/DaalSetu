@@ -7,7 +7,6 @@ import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../theme/glass_widgets.dart';
-import '../../../theme/theme_controller.dart';
 import '../../../utils/app_preferences.dart';
 import '../../../services/realtime_notification_service.dart';
 import '../../../services/auth_services.dart';
@@ -25,9 +24,7 @@ import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart' show switchPanelFromMenu;
 
 class SettingsScreen extends StatelessWidget {
-  SettingsScreen({super.key});
-
-  final ThemeController themeController = Get.find<ThemeController>();
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -197,36 +194,6 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => _showDeleteAccountDialog(context),
                   ),
                 ],
-              ),
-            ),
-
-            const SizedBox(height: 26),
-
-            /// PREFERENCES SECTION
-            _sectionLabel(context, "PREFERENCES"),
-            const SizedBox(height: 10),
-            GlassCard(
-              padding: EdgeInsets.zero,
-              child: Obx(
-                () => _buildSwitchTile(
-                  context,
-                  icon: themeController.isDark
-                      ? Icons.dark_mode_rounded
-                      : Icons.light_mode_rounded,
-                  iconColor: AppTheme.secondaryOrange,
-                  title: "Dark Theme",
-                  subtitle: themeController.isDark
-                      ? "Dark background with high contrast"
-                      : "Light background with fresh tones",
-                  value: themeController.isDark,
-                  onChanged: (val) {
-                    if (val) {
-                      themeController.setDarkTheme();
-                    } else {
-                      themeController.setLightTheme();
-                    }
-                  },
-                ),
               ),
             ),
 
@@ -462,65 +429,6 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (_) => const _DeleteAccountDialog(),
-    );
-  }
-
-  Widget _buildSwitchTile(
-    BuildContext context, {
-    required IconData icon,
-    Color? iconColor,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required Function(bool) onChanged,
-  }) {
-    final theme = Theme.of(context);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => onChanged(!value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              GlassIconBox(icon: icon, color: iconColor),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.inter(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15,
-                        color: theme.textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: theme.textTheme.bodySmall?.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Switch(
-                value: value,
-                onChanged: onChanged,
-                activeThumbColor: AppTheme.secondaryOrange,
-                activeTrackColor: AppTheme.secondaryOrange.withValues(alpha: 0.38),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
