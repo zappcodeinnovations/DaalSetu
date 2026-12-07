@@ -74,8 +74,6 @@ class SellerDashboardView extends StatelessWidget {
                       child: _buildSectionHeader(
                         context,
                         "Overview KPIs",
-                        trailingText: "View All",
-                        onTrailingTap: () => _showKpiDetails(context, data.kpis),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -255,7 +253,7 @@ class SellerDashboardView extends StatelessWidget {
         final data = controller.dashboardData.value;
         final sellerName = data?.header.name.trim() ?? '';
         final branch = data?.header.branchName.trim() ?? '';
-        final kyc = (data?.header.kycStatus ?? '').trim().toUpperCase();
+        final kyc = (data?.header.kycStatus ?? '').trim().toUpperCase().replaceAll('_', ' ');
 
         return Padding(
           padding: const EdgeInsets.only(left: 12),
@@ -733,66 +731,6 @@ class SellerDashboardView extends StatelessWidget {
       Get.to(() => const SellerProductView());
       return;
     }
-  }
-
-  void _showKpiDetails(BuildContext context, List<SellerKpi> kpis) {
-    Get.bottomSheet(
-      SafeArea(
-        child: Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.72,
-          ),
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Overview KPIs',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: kpis.isEmpty
-                    ? const Center(child: Text('No KPI data is available yet.'))
-                    : ListView.separated(
-                        itemCount: kpis.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
-                        itemBuilder: (_, index) {
-                          final kpi = kpis[index];
-                          return ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(kpi.title),
-                            subtitle: Text(kpi.subtitle),
-                            trailing: Text(
-                              kpi.type == 'currency'
-                                  ? 'Rs ${kpi.value}'
-                                  : '${kpi.value}',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                            onTap: () {
-                              Get.back();
-                              _openKpi(kpi);
-                            },
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      isScrollControlled: true,
-    );
   }
 
   void _showAnalyticsDetails(BuildContext context, SellerCharts charts) {

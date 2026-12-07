@@ -286,7 +286,7 @@ class _SplashScreenState extends State<SplashScreen>
                         FadeTransition(
                           opacity: _taglineFade,
                           child: Text(
-                            "Cultivating Connections",
+                            "Growing Together",
                             style: GoogleFonts.inter(
                               fontSize: 14,
                               letterSpacing: 2.0,

@@ -157,7 +157,7 @@ class _ChoosePanelScreenState extends State<ChoosePanelScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Your account is a Buyer & Seller account. Pick the panel to use now; you can switch any time from the menu.',
+                          'You have access to both Buyer and Seller panels. Select one to continue, and switch anytime from the menu.',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.inter(
                             fontSize: 13,

@@ -14,10 +14,23 @@ Future<Uint8List?> showProfilePhotoCropper(Uint8List imageBytes) async {
   );
 }
 
+/// Full-screen cropper for a document photo (PAN card, Aadhaar): free shape, any part of the image.
+/// Returns the cropped image bytes, or null when the user cancels.
+Future<Uint8List?> showDocumentCropper(Uint8List imageBytes) async {
+  if (imageBytes.isEmpty) return null;
+  return await Get.to<Uint8List>(
+    () => _ProfilePhotoCropper(imageBytes: imageBytes, freeform: true),
+    fullscreenDialog: true,
+  );
+}
+
 class _ProfilePhotoCropper extends StatefulWidget {
-  const _ProfilePhotoCropper({required this.imageBytes});
+  const _ProfilePhotoCropper({required this.imageBytes, this.freeform = false});
 
   final Uint8List imageBytes;
+
+  /// A document: no fixed square or circle.
+  final bool freeform;
 
   @override
   State<_ProfilePhotoCropper> createState() => _ProfilePhotoCropperState();
@@ -37,7 +50,7 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crop photo'),
+        title: Text(widget.freeform ? 'Crop document' : 'Crop photo'),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Get.back(),
@@ -58,8 +71,8 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
                       key: const Key('profile-photo-crop'),
                       image: widget.imageBytes,
                       controller: _controller,
-                      aspectRatio: 1,
-                      withCircleUi: true,
+                      aspectRatio: widget.freeform ? null : 1,
+                      withCircleUi: !widget.freeform,
                       baseColor: Theme.of(context).scaffoldBackgroundColor,
                       maskColor: Colors.black.withValues(alpha: 0.6),
                       progressIndicator: const Center(
@@ -98,8 +111,8 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
                           height: 22,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(
-                          'Use cropped photo',
+                      : Text(
+                          widget.freeform ? 'Use cropped document' : 'Use cropped photo',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

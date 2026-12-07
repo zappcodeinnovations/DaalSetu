@@ -234,6 +234,8 @@ class SellerCompanyController extends GetxController {
     final legalName = legalNameController.text.trim();
     if (legalName.isEmpty) {
       errors['legal_name'] = "Please enter Legal Name.";
+    } else if (legalName.length < 2) {
+      errors['legal_name'] = "Company name must be at least 2 characters.";
     }
 
     final yearText = yearController.text.trim();

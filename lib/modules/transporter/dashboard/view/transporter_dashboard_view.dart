@@ -301,7 +301,7 @@ class TransporterDashboardView extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    "KYC: ${kyc.toUpperCase()}",
+                    "KYC: ${kyc.toUpperCase().replaceAll('_', ' ')}",
                     style: GoogleFonts.inter(
                       fontSize: 10,
                       color: kyc.toLowerCase() == 'approved'

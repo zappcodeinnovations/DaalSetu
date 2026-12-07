@@ -72,6 +72,8 @@ class KycDocumentTile extends StatelessWidget {
     this.onPick,
     this.onClearPicked,
     this.onToggleRemove,
+    this.onCrop,
+    this.busy = false,
     this.error,
   });
 
@@ -85,6 +87,12 @@ class KycDocumentTile extends StatelessWidget {
   final VoidCallback? onPick;
   final VoidCallback? onClearPicked;
   final VoidCallback? onToggleRemove;
+
+  /// Crop the picked image before submitting.
+  final VoidCallback? onCrop;
+
+  /// A photo is being brought in: a spinner shows at once.
+  final bool busy;
   final String? error;
 
   @override
@@ -100,12 +108,21 @@ class KycDocumentTile extends StatelessWidget {
             : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
 
     Widget preview;
-    if (picked != null) {
+    if (busy) {
+      preview = const SizedBox(
+        height: 70,
+        child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5))),
+      );
+    } else if (picked != null) {
+      // Tap the picked image to see it large (pinch to zoom) before it is submitted.
       preview = picked.toLowerCase().endsWith('.pdf')
           ? _pdfBox(context, picked.split(Platform.pathSeparator).last)
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.file(File(picked), height: 120, width: double.infinity, fit: BoxFit.contain),
+          : InkWell(
+              onTap: () => _openPicked(context, picked),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(File(picked), height: 120, width: double.infinity, fit: BoxFit.contain),
+              ),
             );
     } else if (hasStored) {
       preview = InkWell(
@@ -125,7 +142,7 @@ class KycDocumentTile extends StatelessWidget {
       );
     } else {
       preview = SizedBox(
-        height: 70,
+        height: 36,
         child: Center(child: Text('Not uploaded', style: TextStyle(color: theme.disabledColor))),
       );
     }
@@ -161,31 +178,103 @@ class KycDocumentTile extends StatelessWidget {
               child: Text(error!, style: TextStyle(fontSize: 12, color: theme.colorScheme.error)),
             ),
           if (editable) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
+            const SizedBox(height: 8),
+            // One balanced row of 44 px buttons; Upload is a real button (filled), the others are outlined.
+            Row(
               children: [
-                TextButton.icon(
-                  key: Key('kyc-pick-${label.toLowerCase().split(' ').first}'),
-                  onPressed: onPick,
-                  icon: const Icon(Icons.upload_file_rounded, size: 18),
-                  label: Text(picked != null || hasStored ? 'Replace' : 'Upload'),
+                Expanded(
+                  child: picked != null || hasStored
+                      ? OutlinedButton.icon(
+                          key: Key('kyc-pick-${label.toLowerCase().split(' ').first}'),
+                          onPressed: busy ? null : onPick,
+                          style: _buttonStyle,
+                          icon: const Icon(Icons.upload_file_rounded, size: 18),
+                          label: const Text('Replace'),
+                        )
+                      : FilledButton.icon(
+                          key: Key('kyc-pick-${label.toLowerCase().split(' ').first}'),
+                          onPressed: busy ? null : onPick,
+                          style: _buttonStyle,
+                          icon: const Icon(Icons.upload_file_rounded, size: 18),
+                          label: const Text('Upload'),
+                        ),
                 ),
-                if (picked != null)
-                  TextButton(onPressed: onClearPicked, child: const Text('Undo')),
-                if (!required && stored?.uploaded == true && picked == null)
-                  TextButton(
-                    onPressed: onToggleRemove,
-                    child: Text(removed ? 'Keep document' : 'Remove'),
+                if (picked != null && !picked.toLowerCase().endsWith('.pdf') && onCrop != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: busy ? null : onCrop,
+                      style: _buttonStyle,
+                      icon: const Icon(Icons.crop_rounded, size: 18),
+                      label: const Text('Crop'),
+                    ),
                   ),
+                ],
+                if (picked != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onClearPicked,
+                      style: _buttonStyle,
+                      icon: const Icon(Icons.undo_rounded, size: 18),
+                      label: const Text('Undo'),
+                    ),
+                  ),
+                ],
+                if (!required && stored?.uploaded == true && picked == null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onToggleRemove,
+                      style: _buttonStyle,
+                      child: Text(removed ? 'Keep' : 'Remove'),
+                    ),
+                  ),
+                ],
               ],
             ),
+            const SizedBox(height: 6),
             Text('JPG, PNG or PDF, up to 2 MB.', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
           ],
         ],
       ),
     );
   }
+
+  static final ButtonStyle _buttonStyle = ButtonStyle(
+    minimumSize: WidgetStateProperty.all(const Size(0, 44)),
+    padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 10)),
+    shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+  );
+
+  /// A newly picked photo, full screen with pinch zoom.
+  static Future<void> _openPicked(BuildContext context, String path) => showDialog<void>(
+        context: context,
+        barrierColor: Colors.black.withValues(alpha: 0.92),
+        builder: (dialogContext) => Dialog(
+          insetPadding: EdgeInsets.zero,
+          backgroundColor: Colors.black,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: InteractiveViewer(maxScale: 6, child: Center(child: Image.file(File(path), fit: BoxFit.contain))),
+                ),
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: IconButton.filled(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   Widget _pdfBox(BuildContext context, String text) => SizedBox(
         height: 70,

@@ -266,28 +266,36 @@ class KycMessageCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Row(
+      // The whole message is shown (it wraps); the button sits under it instead of squeezing it.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.badge_outlined, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.badge_outlined, color: color),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13, height: 1.35),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          FilledButton(
-            key: const Key('kyc-message-open'),
-            style: FilledButton.styleFrom(
-              backgroundColor: color,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              visualDensity: VisualDensity.compact,
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              key: const Key('kyc-message-open'),
+              style: FilledButton.styleFrom(
+                backgroundColor: color,
+                minimumSize: const Size(0, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              onPressed: onOpen,
+              child: Text(button, softWrap: false),
             ),
-            onPressed: onOpen,
-            child: Text(button),
           ),
         ],
       ),
@@ -323,12 +331,14 @@ class KycPopupDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-              child: Text(popup.badge, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
-            ),
-            const SizedBox(height: 12),
+            if (popup.badge.trim().isNotEmpty) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                child: Text(popup.badge, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(popup.message, textAlign: TextAlign.center),
             if (popup.remarks.isNotEmpty) ...[
               const SizedBox(height: 12),

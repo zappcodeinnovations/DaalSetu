@@ -209,7 +209,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.organizationName],
                 onChanged: (_) => _changed('company_name'),
-                validator: _check('company_name', (v) => _required(v, 'Company name')),
+                validator: _check('company_name', (v) =>
+                    _required(v, 'Company name') ??
+                    (v.trim().length < 2 ? 'Company name must be at least 2 characters.' : null)),
               ),
               const SizedBox(height: 16),
               _pair(

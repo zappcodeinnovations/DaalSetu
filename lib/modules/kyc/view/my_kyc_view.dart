@@ -1,4 +1,9 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
+import 'package:daalsetu/widgets/profile_photo_cropper.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:daalsetu/modules/seller/company/view/seller_company_view.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/routes/app_routes.dart';
@@ -63,6 +68,9 @@ class _MyKycViewState extends State<MyKycView> {
   final Map<String, String> _picked = {};
   final Set<String> _remove = {};
   Map<String, String> _errors = {};
+
+  /// The document slot being filled (a camera photo takes a moment to come back): shows a spinner at once.
+  String? _picking;
 
   @override
   void initState() {
@@ -132,16 +140,22 @@ class _MyKycViewState extends State<MyKycView> {
     );
     if (source == null) return;
     String? path;
-    if (source == 'pdf') {
-      final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf']);
-      path = result?.files.single.path;
-    } else {
-      final image = await ImagePicker().pickImage(
-        source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
-        imageQuality: 85,
-        maxWidth: 2000,
-      );
-      path = image?.path;
+    setState(() => _picking = field);
+    try {
+      if (source == 'pdf') {
+        final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf']);
+        path = result?.files.single.path;
+      } else {
+        // 1600 px / 80 % keeps a card readable and is much quicker to process than the full camera size.
+        final image = await ImagePicker().pickImage(
+          source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
+          imageQuality: 80,
+          maxWidth: 1600,
+        );
+        path = image?.path;
+      }
+    } finally {
+      if (mounted) setState(() => _picking = null);
     }
     if (path == null || !mounted) return;
     setState(() {
@@ -149,6 +163,19 @@ class _MyKycViewState extends State<MyKycView> {
       _remove.remove(field);
       _errors.remove(field);
     });
+  }
+
+  /// Crop the picked image (any part of it) before it is submitted.
+  Future<void> _crop(String field) async {
+    final path = _picked[field];
+    if (path == null || path.toLowerCase().endsWith('.pdf')) return;
+    final bytes = await File(path).readAsBytes();
+    final Uint8List? cropped = await showDocumentCropper(bytes);
+    if (cropped == null || !mounted) return;
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/kyc_${field}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+    await file.writeAsBytes(cropped);
+    if (mounted) setState(() => _picked[field] = file.path);
   }
 
   Future<void> _submit() async {
@@ -179,13 +206,12 @@ class _MyKycViewState extends State<MyKycView> {
         builder: (dialogContext) => AlertDialog(
           key: const Key('kyc-submitted-dialog'),
           icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 48),
-          title: const Text('KYC Submitted Successfully'),
+          title: const Text('KYC submitted'),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Your KYC documents have been submitted successfully and are waiting for Admin verification.\n\n'
-                'Please wait until your KYC is approved.',
+                'Your documents are with the Admin for approval.',
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 12),
@@ -245,7 +271,7 @@ class _MyKycViewState extends State<MyKycView> {
     return Scaffold(
       appBar: HeroHeader(
         title: 'My KYC',
-        subtitle: 'Verification before company registration',
+        subtitle: 'Verify your identity to register your company',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -338,9 +364,10 @@ class _MyKycViewState extends State<MyKycView> {
             decoration: InputDecoration(
               labelText: 'PAN Number *',
               hintText: 'ABCDE1234F',
-              counterText: editable ? null : '',
+              counterText: '',   // no 0/10 counter
               suffixIcon: !editable ? const Icon(Icons.lock_outline, size: 18) : null,
               errorText: _errors['pan_number'],
+              errorMaxLines: 3,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               disabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -367,7 +394,9 @@ class _MyKycViewState extends State<MyKycView> {
               removed: _remove.contains(field),
               editable: editable,
               error: _errors[field],
+              busy: _picking == field,
               onPick: () => _pick(field),
+              onCrop: () => _crop(field),
               onClearPicked: () => setState(() => _picked.remove(field)),
               onToggleRemove: () => setState(() => _remove.contains(field) ? _remove.remove(field) : _remove.add(field)),
             ),
@@ -414,16 +443,12 @@ class _MyKycViewState extends State<MyKycView> {
     // Approved and the company is registered: nothing left to tell the user.
     if (kyc.status == 'approved' && kyc.companyRegistered) return const SizedBox.shrink();
     final (String text, Color color) = switch (kyc.status) {
-      'pending' => (
-          'Your KYC was submitted${kyc.submission?.submittedAt != null ? ' on ${_date(kyc.submission!.submittedAt, time: true)}' : ''} '
-              'and is waiting for Admin verification. Company registration opens after approval.',
-          const Color(0xFF0284C7)
-        ),
+      'pending' => ('Your KYC is submitted and waiting for Admin approval.', const Color(0xFF0284C7)),
       'approved' => ('Your KYC is approved. You can now register your company.', const Color(0xFF16A34A)),
       'rejected' => ('Your KYC was rejected. Correct your details and resubmit.', const Color(0xFFDC2626)),
       'resubmission_required' => ('The Admin asked for corrections. Update the marked items and resubmit.', const Color(0xFFD97706)),
       _ => (
-          'Complete your KYC: enter your PAN number and upload your PAN card image. Aadhaar and GST images are optional.',
+          'Please enter your PAN number and upload your PAN card photo. Aadhaar and GST documents are optional.',
           const Color(0xFF64748B)
         ),
     };

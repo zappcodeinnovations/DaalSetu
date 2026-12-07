@@ -221,10 +221,16 @@ class _PeriodSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    Widget chip(String label, DashboardFilterValue value, {bool selected = false}) => ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          onSelected: (_) => Navigator.pop(context, value),
+    // Equal-width options in even rows of three, with the same gaps on every side.
+    Widget chip(String label, DashboardFilterValue value, {bool selected = false}) => SizedBox(
+          width: (MediaQuery.sizeOf(context).width - 40 - 16) / 3,
+          child: ChoiceChip(
+            label: SizedBox(width: double.infinity, child: Text(label, textAlign: TextAlign.center, maxLines: 1)),
+            selected: selected,
+            showCheckmark: false,
+            materialTapTargetSize: MaterialTapTargetSize.padded,
+            onSelected: (_) => Navigator.pop(context, value),
+          ),
         );
     return SafeArea(
       child: SingleChildScrollView(

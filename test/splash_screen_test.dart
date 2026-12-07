@@ -39,7 +39,7 @@ void main() {
         'assets/images/app_icon.jpeg');
 
     // Verify branding text
-    expect(find.text('Cultivating Connections'), findsOneWidget);
+    expect(find.text('Growing Together'), findsOneWidget);
 
     // Advance through the delayed animations and navigation
     await tester.pump(const Duration(milliseconds: 350));

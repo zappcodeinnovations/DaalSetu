@@ -86,7 +86,12 @@ class CategoryPageView extends StatelessWidget {
               fontSize: 13.5,
             ),
             tabs: [
-              const Tab(text: "New Categories"),
+              const Tab(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text("New Categories", softWrap: false),
+                ),
+              ),
               const Tab(text: "Approved"),
               Obx(() {
                 final count = controller.recentRequests.length;
