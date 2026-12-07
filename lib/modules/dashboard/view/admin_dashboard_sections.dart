@@ -215,12 +215,14 @@ class AdminGreeting extends StatelessWidget {
     required this.branchCode,
     required this.location,
     required this.quickActions,
+    this.branchName = '',
     this.isSuperAdmin = false,
   });
 
   final bool isSuperAdmin;
   final String name;
   final String roleLabel;
+  final String branchName;
   final String branchCode;
   final String location;
   final List<QuickAction> quickActions;
@@ -289,6 +291,7 @@ class AdminGreeting extends StatelessWidget {
                   ),
                   // A Super Admin is in no branch: no branch code or location.
                   if (!isSuperAdmin) ...[
+                    fact('Branch', branchName.isEmpty ? 'N/A' : branchName),
                     fact('Branch code', branchCode.isEmpty ? 'N/A' : branchCode),
                     fact('Location', location.isEmpty ? 'N/A' : location),
                   ],

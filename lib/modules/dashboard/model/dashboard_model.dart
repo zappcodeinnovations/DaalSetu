@@ -31,6 +31,7 @@ class DashboardModel {
   /// Who is signed in and their branch (the line under the web dashboard title).
   final String identityName;
   final String branchCode;
+  final String branchName;
   final String branchLocation;
 
   /// The server says this account is the Super Admin (in no branch).
@@ -49,6 +50,7 @@ class DashboardModel {
     this.hasOverview = false,
     this.identityName = '',
     this.branchCode = '',
+    this.branchName = '',
     this.branchLocation = '',
     this.isSuperAdmin = false,
   });
@@ -59,6 +61,10 @@ class DashboardModel {
     return DashboardModel(
       identityName: (header['name'] ?? '').toString(),
       branchCode: (header['branch_code'] ?? '').toString(),
+      // The location text starts with the branch name, for a server that sends no name of its own.
+      branchName: (header['branch_name'] ?? (header['branch_location'] ?? '').toString().split(',').first)
+          .toString()
+          .trim(),
       branchLocation: (header['branch_location'] ?? '').toString(),
       isSuperAdmin: header['is_super_admin'] == true,
       kpis: KpiModel.fromJson(json['kpis'] as Map<String, dynamic>?),

@@ -319,6 +319,7 @@ class AdminDashboardScreen extends StatelessWidget {
         name: name,
         roleLabel: role == 'super_admin' ? 'Super Admin' : role == 'sub_admin' ? 'Sub Admin' : 'Admin',
         isSuperAdmin: role == 'super_admin' || data.isSuperAdmin,
+        branchName: data.branchName,
         branchCode: data.branchCode,
         location: data.branchLocation,
         quickActions: role == 'sub_admin'

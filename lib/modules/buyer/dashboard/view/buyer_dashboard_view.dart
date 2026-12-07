@@ -29,6 +29,7 @@ import '../../../products/view/product_detail.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/widgets/dashboard_today.dart';
+import 'package:daalsetu/widgets/dashboard_identity.dart';
 
 class BuyerDashboardView extends StatelessWidget {
   BuyerDashboardView({super.key});
@@ -126,17 +127,17 @@ class BuyerDashboardView extends StatelessWidget {
               children: [
                 _buildHeroHeader(context),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // KYC / company / branch message: inside the dashboard, under the header.
                       const AccountStatusCard(),
+                      _buildBannerSlider(context, data.recentRfqs),
+                      const SizedBox(height: 12),
                       const DashboardQuickActions(role: 'buyer'),
                       const SizedBox(height: 10),
                       const DashboardTodayBoard(role: 'buyer'),
-                      const SizedBox(height: 14),
-                      _buildBannerSlider(context, data.recentRfqs),
                       const SizedBox(height: 16),
                       _buildSectionHeader(
                         context,
@@ -211,9 +212,11 @@ class BuyerDashboardView extends StatelessWidget {
   Widget _buildHeroHeader(BuildContext context) {
     return Obx(() {
       final profile = profileController.profile.value;
-      final name = profile == null
-          ? "Buyer"
-          : "${profile.firstName} ${profile.lastName}";
+      final fullName = profile == null
+          ? ''
+          : '${profile.firstName} ${profile.lastName}'.trim();
+      final branch = approvedBranch();
+      final branchText = branchLine(branch.name, branch.code);
       final count = Get.isRegistered<RealtimeNotificationService>()
           ? RealtimeNotificationService.to.unreadCount.value
           : 0;
@@ -273,10 +276,12 @@ class BuyerDashboardView extends StatelessWidget {
               ),
           ],
         ),
-        title: "Hello, $name 👋",
-        subtitle: "Welcome back! Here's what's happening today.",
-        bottomSpacing: 6,
-        preferredHeight: 140,
+        bottom: DashboardIdentity(
+          name: fullName.isEmpty ? 'Buyer' : fullName,
+          details: profile == null
+              ? ''
+              : (branchText.isEmpty ? 'No branch assigned' : branchText),
+        ),
       );
     });
   }

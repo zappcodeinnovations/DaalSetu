@@ -17,6 +17,7 @@ import '../../contracts/view/seller_contracts_view.dart';
 import '../../rfq/view/seller_rfq_list_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/dashboard_today.dart';
+import 'package:daalsetu/widgets/dashboard_identity.dart';
 import '../../../../services/notification_services.dart';
 import '../../../../routes/app_routes.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
@@ -259,42 +260,27 @@ class SellerDashboardView extends StatelessWidget {
         ),
       ),
       bottom: Obx(() {
-        final data = controller.dashboardData.value;
-        final sellerName = data?.header.name.trim() ?? '';
-        final branch = data?.header.branchName.trim() ?? '';
-        final kyc = (data?.header.kycStatus ?? '').trim().toUpperCase().replaceAll('_', ' ');
+        final header = controller.dashboardData.value?.header;
+        final sellerName = header?.name.trim() ?? '';
+        var branchName = header?.branchName.trim() ?? '';
+        var branchCode = header?.branchCode.trim() ?? '';
+        // A branch joined by request can be missing from the dashboard header: the profile has it.
+        if (branchName.isEmpty && branchCode.isEmpty) {
+          final branch = approvedBranch();
+          branchName = branch.name;
+          branchCode = branch.code;
+        }
+        final kyc = (header?.kycStatus ?? '').trim().toUpperCase().replaceAll('_', ' ');
+        final branchText = branchLine(branchName, branchCode);
 
-        return Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              sellerName.isNotEmpty
-                  ? "Hello, $sellerName 👋"
-                  : "Seller Dashboard",
-              style: GoogleFonts.poppins(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              branch.isNotEmpty && kyc.isNotEmpty
-                  ? "$branch • KYC: $kyc"
-                  : "Welcome back to your trading desk",
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: Colors.white.withValues(alpha: 0.92),
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
-          ),
+        return DashboardIdentity(
+          name: sellerName.isEmpty ? 'Seller' : sellerName,
+          details: header == null
+              ? ''
+              : [
+                  branchText.isEmpty ? 'No branch assigned' : branchText,
+                  if (kyc.isNotEmpty) 'KYC: $kyc',
+                ].join(' • '),
         );
       }),
     );

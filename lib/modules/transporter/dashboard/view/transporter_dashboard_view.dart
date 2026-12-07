@@ -18,6 +18,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/widgets/dashboard_today.dart';
+import 'package:daalsetu/widgets/dashboard_identity.dart';
 
 /// Mirrors the web transporter dashboard: KPIs, trend, delivery status and routes.
 /// The web menu items (shipment offers, my deals, drivers, vehicles, company,
@@ -172,6 +173,12 @@ class TransporterDashboardView extends StatelessWidget {
         ? 'Transporter'
         : controller.username.value;
     final kyc = controller.kycStatus.value.trim();
+    // Branch name and code from the profile; any other branches the account has follow by code.
+    final branch = approvedBranch();
+    final otherCodes = controller.branchCodes.where((code) => code != branch.code).join(', ');
+    final branchText = branch.name.isEmpty
+        ? (controller.branchCodes.isEmpty ? '' : 'Code: ${controller.branchCodes.join(', ')}')
+        : [branchLine(branch.name, branch.code), if (otherCodes.isNotEmpty) 'Also: $otherCodes'].join(' • ');
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -268,9 +275,7 @@ class TransporterDashboardView extends StatelessWidget {
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          controller.branchCodes.isEmpty
-                              ? 'No branch assigned'
-                              : 'Branch: ${controller.branchCodes.join(' - ')}',
+                          branchText.isEmpty ? 'No branch assigned' : 'Branch: $branchText',
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
