@@ -17,11 +17,14 @@ class ApproveDealResult {
 class ApproveDealDialog extends StatefulWidget {
   final String? buyerName;
   final String? offerTitle;
+  // False for a Sub Admin, who handles the contract themselves.
+  final bool requireSubAdmin;
 
   const ApproveDealDialog({
     super.key,
     this.buyerName,
     this.offerTitle,
+    this.requireSubAdmin = true,
   });
 
   @override
@@ -43,7 +46,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
   @override
   void initState() {
     super.initState();
-    _fetchSubAdmins();
+    if (widget.requireSubAdmin) _fetchSubAdmins();
   }
 
   @override
@@ -156,6 +159,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
               const SizedBox(height: 18),
 
               // ── Sub-Admin Dropdown Field (Assign Contract Under Sub Admin) ─
+              if (widget.requireSubAdmin) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -234,6 +238,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
               ],
 
               const SizedBox(height: 16),
+              ],
 
               // ── Admin Remark Field ────────────────────────────────────────
               Text(
@@ -274,7 +279,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
             final subAdminId = int.tryParse(_selectedSubAdminValue ?? '');
-            if (subAdminId == null) {
+            if (widget.requireSubAdmin && subAdminId == null) {
               AppSnackbar.snackbar(
                 'Sub Admin Required',
                 'Please select a Sub Admin before approval.',

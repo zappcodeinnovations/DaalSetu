@@ -10,6 +10,9 @@ import '../../../widgets/app_shell.dart';
 import '../../../widgets/hero_header.dart';
 import '../../../widgets/page_auto_refresh.dart';
 import '../../shared/view/offer_interest_negotiation_chat_view.dart';
+import '../../../services/buyer_services.dart';
+import '../../admin_catalog/view/negotiation_page.dart';
+import '../../products/model/offer_interest_model.dart';
 
 /// The offer interests behind the admin dashboard's "Deals in Negotiation" card: the server counts
 /// the card and lists these rows from one query, with the same dashboard date filter.
@@ -70,13 +73,34 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
     final productId = int.tryParse('${row['product_id']}');
     final interestId = int.tryParse('${row['id']}');
     if (productId == null || interestId == null) return;
-    await Get.to(() => OfferInterestNegotiationChatView(
-          productId: productId,
-          interestId: interestId,
-          isBuyer: false,
-          isAdmin: true,
-          title: '${row['product_title'] ?? ''}',
-        ));
+    // The Admin's negotiation page, where the actions for the Seller and the Buyer are.
+    Map<String, dynamic>? thread;
+    try {
+      final raw = (await BuyerServices.getOfferInterestThread(productId, interestId))['data'];
+      if (raw is Map) thread = Map<String, dynamic>.from(raw);
+    } catch (error) {
+      debugPrint('Could not open the negotiation: $error');
+    }
+    if (!mounted) return;
+    final title = '${row['product_title'] ?? ''}';
+    if (thread == null) {
+      await Get.to(() => OfferInterestNegotiationChatView(
+            productId: productId,
+            interestId: interestId,
+            isBuyer: false,
+            isAdmin: true,
+            title: title,
+          ));
+    } else {
+      final data = thread;
+      await Get.to(() => NegotiationPage(
+            offerId: '$productId',
+            offerTitle: title,
+            availableStock: data['seller_offer_quantity']?.toString(),
+            sellerOfferAmount: data['seller_offer_amount']?.toString(),
+            interest: OfferInterestModel.fromJson(data),
+          ));
+    }
     if (mounted) _load(silent: true);
   }
 

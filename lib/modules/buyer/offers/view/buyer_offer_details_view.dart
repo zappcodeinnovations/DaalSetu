@@ -68,7 +68,10 @@ List<({Map<String, dynamic> message, String heading, String time})> negotiationL
       final round = clean(m['round']);
       heading = round.isEmpty ? 'Admin proposal' : 'Admin proposal (Round $round)';
     } else if (hasCounter) {
-      heading = who.isEmpty ? 'Counter offer' : '$who counter offer';
+      final forParty = adminCounterLabel(m);
+      heading = forParty.isNotEmpty
+          ? forParty.replaceFirst('Admin', 'Admin counter offer')
+          : (who.isEmpty ? 'Counter offer' : '$who counter offer');
     } else if (event.isNotEmpty && !event.toLowerCase().contains('negotiation message')) {
       heading = title(event);
       if (who.isNotEmpty && !event.toLowerCase().contains(role)) heading = '$heading ($who)';

@@ -942,6 +942,8 @@ class BuyerServices {
     int interestId, {
     required String proposalId,
     required bool accept,
+    // An Admin answering for 'seller' or 'buyer'.
+    String? onBehalfOf,
   }) async {
     final response = await ApiClient.post(
       endpoint: ApiUrls.offerInterestProposalRespond(
@@ -949,7 +951,10 @@ class BuyerServices {
         interestId,
         proposalId,
       ),
-      body: <String, dynamic>{'decision': accept ? 'accept' : 'reject'},
+      body: <String, dynamic>{
+        'decision': accept ? 'accept' : 'reject',
+        if (onBehalfOf != null) 'on_behalf_of': onBehalfOf,
+      },
       requireAuth: true,
       suppressErrorDialog: true,
     );

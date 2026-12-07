@@ -597,6 +597,9 @@ class SellerServices {
     String? counterPackingWeightKg,
     String? counterDeliveryFrom,
     String? counterDeliveryTo,
+    // An Admin countering for 'seller' or 'buyer', and why.
+    String? onBehalfOf,
+    String reason = '',
   }) async {
     final cleanPrice =
         counterPrice.replaceAll('₹', '').replaceAll(',', '').trim();
@@ -604,6 +607,8 @@ class SellerServices {
     final cleanWeight = counterPackingWeightKg?.trim();
 
     final body = {
+      if (onBehalfOf != null && onBehalfOf.isNotEmpty) "on_behalf_of": onBehalfOf,
+      if (reason.trim().isNotEmpty) "reason": reason.trim(),
       // A new Delivery Period proposal (yyyy-MM-dd), MoM point 8.
       if (counterDeliveryFrom != null && counterDeliveryFrom.isNotEmpty)
         "counter_delivery_from": counterDeliveryFrom,
@@ -1239,6 +1244,32 @@ class SellerServices {
       requireAuth: true,
     );
     return _asMap(response, "Failed to reject buyer interest");
+  }
+
+  /// An Admin accepts or rejects for the Buyer. Only these two endpoints: nothing here may fall
+  /// back to the final deal approval.
+  static Future<Map<String, dynamic>> answerForBuyer(
+    int productId,
+    int interestId, {
+    required bool accept,
+    String proposalId = '',
+    String reason = '',
+  }) async {
+    final response = await ApiClient.post(
+      endpoint: accept ? ApiUrls.offerBuyerConfirm(productId) : ApiUrls.offerBuyerReject(productId),
+      body: {
+        "interest_id": interestId,
+        if (accept && proposalId.isNotEmpty) "proposal_id": proposalId,
+        if (reason.isNotEmpty) "buyer_remark": reason,
+      },
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    final result = _asMap(response, "Failed to answer for the Buyer");
+    if (result['success'] == false) {
+      throw Exception(result['message'] ?? "Failed to answer for the Buyer");
+    }
+    return result;
   }
 
   /// ============================================================

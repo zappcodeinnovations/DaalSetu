@@ -1899,7 +1899,10 @@ class _OfferInterestNegotiationChatViewState
       );
     }
 
-    final roleLabel = role.isEmpty
+    final forParty = adminCounterLabel(message);
+    final roleLabel = forParty.isNotEmpty
+        ? forParty
+        : role.isEmpty
         ? 'System'
         : role[0].toUpperCase() + role.substring(1);
     return Align(

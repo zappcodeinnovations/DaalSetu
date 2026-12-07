@@ -14,6 +14,7 @@ import 'package:daalsetu/modules/shared/view/offer_interest_negotiation_chat_vie
     show ReviseCountdownBar;
 
 import 'approve_deal_dialog.dart';
+import 'on_behalf_actions.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import '../../../utils/app_snackbar.dart';
@@ -46,6 +47,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
   final TextEditingController _negMessageCtrl = TextEditingController();
   DateTime? _negDeliveryFrom;
   DateTime? _negDeliveryTo;
+  // Whom the next proposal is sent as: '' = the Admin, 'seller' or 'buyer'.
+  String _sendAs = '';
   bool _proposalPrefilled = false;
   bool _isLoading = false;
   bool _isLoadingThread = false;
@@ -123,6 +126,50 @@ class _NegotiationPageState extends State<NegotiationPage> {
     super.dispose();
   }
 
+  /// Answers for the Buyer (or, on a pending Admin proposal, for either party) and shows the result.
+  Future<void> _answerFor(String party, bool accept, bool adminProposal) async {
+    if (_isLoading) return;
+    final reason = await askOnBehalfReason(context, party: party, accept: accept);
+    if (reason == null || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      final productId = int.parse(widget.offerId);
+      final proposalId = _thread?['latest_proposal_id']?.toString() ?? '';
+      final response = adminProposal
+          ? await BuyerServices.respondToOfferProposal(
+              productId,
+              widget.interest.interestId,
+              proposalId: proposalId,
+              accept: accept,
+              onBehalfOf: party,
+            )
+          : await SellerServices.answerForBuyer(
+              productId,
+              widget.interest.interestId,
+              accept: accept,
+              proposalId: proposalId,
+              reason: reason,
+            );
+      AppSnackbar.snackbar(
+        'Done',
+        response['message']?.toString() ?? 'Recorded.',
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      AppSnackbar.snackbar(
+        'Error',
+        e.toString().replaceFirst('Exception: ', ''),
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      _proposalPrefilled = false;
+      await _loadThread(silent: true);
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _approveDeal() async {
     if (_isLoading || !_canApprove) return;
     final result = await showDialog<ApproveDealResult>(
@@ -130,6 +177,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
       builder: (ctx) => ApproveDealDialog(
         buyerName: widget.interest.buyerName,
         offerTitle: widget.offerTitle,
+        requireSubAdmin: _thread?['needs_sub_admin_choice'] != false,
       ),
     );
 
@@ -372,17 +420,29 @@ class _NegotiationPageState extends State<NegotiationPage> {
       return;
     }
 
+    final sendAs = _selectedSendAs;
     setState(() => _isLoading = true);
     try {
-      final res = await BuyerServices.sendAdminProposal(
-        int.parse(widget.offerId),
-        widget.interest.interestId,
-        price: priceText,
-        quantity: qtyText,
-        deliveryFrom: DeliveryPeriodPicker.apiDate(deliveryFrom!),
-        deliveryTo: DeliveryPeriodPicker.apiDate(deliveryTo!),
-        message: _negMessageCtrl.text,
-      );
+      final res = sendAs.isEmpty
+          ? await BuyerServices.sendAdminProposal(
+              int.parse(widget.offerId),
+              widget.interest.interestId,
+              price: priceText,
+              quantity: qtyText,
+              deliveryFrom: DeliveryPeriodPicker.apiDate(deliveryFrom!),
+              deliveryTo: DeliveryPeriodPicker.apiDate(deliveryTo!),
+              message: _negMessageCtrl.text,
+            )
+          : await SellerServices.sendCounterOfferMessage(
+              int.parse(widget.offerId),
+              widget.interest.interestId,
+              counterPrice: priceText,
+              counterQuantity: qtyText,
+              counterDeliveryFrom: DeliveryPeriodPicker.apiDate(deliveryFrom!),
+              counterDeliveryTo: DeliveryPeriodPicker.apiDate(deliveryTo!),
+              onBehalfOf: sendAs,
+              reason: _negMessageCtrl.text,
+            );
 
       AppSnackbar.snackbar(
         'Proposal sent',
@@ -458,7 +518,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
   Widget _buildAdminFooter() {
     final thread = _thread;
     if (thread == null) return const SizedBox.shrink();
-    if (thread['can_send_admin_proposal'] == true) return _buildBottomForm();
+    if (sendAsOptions(thread).isNotEmpty) return _buildScrollableForm();
     if (thread['deal_expired'] == true) return _buildBottomForm();
     if (thread['pending_admin_proposal'] != true) return const SizedBox.shrink();
     if (thread['waiting_for_response'] == true) {
@@ -487,6 +547,18 @@ class _NegotiationPageState extends State<NegotiationPage> {
       ),
     );
   }
+
+  String get _selectedSendAs {
+    final options = sendAsOptions(_thread ?? const {});
+    if (options.contains(_sendAs)) return _sendAs;
+    return options.isEmpty ? '' : options.first;
+  }
+
+  /// The form leaves room for the log, and scrolls when the keyboard takes the space.
+  Widget _buildScrollableForm() => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
+        child: SingleChildScrollView(child: _buildBottomForm()),
+      );
 
   String get _currentQuantityUnit {
     final raw = _thread?['quantity_unit']?.toString().toUpperCase();
@@ -586,7 +658,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                     ),
                   ),
                   child: Text(
-                    (widget.interest.status ?? 'Interested').toUpperCase(),
+                    (_liveInterest.status ?? 'Interested').replaceAll('_', ' ').toUpperCase(),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFFEA580C),
@@ -613,12 +685,12 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 const SizedBox(height: 10),
                 _buildSummaryRow(
                   "Current Offer:",
-                  _formatPrice(widget.interest.buyerOfferedAmount),
+                  _formatPrice(_liveInterest.buyerOfferedAmount),
                 ),
                 const SizedBox(height: 10),
                 _buildSummaryRow(
                   "Current Qty:",
-                  _formatQty(widget.interest.requiredQuantity),
+                  _formatQty(_liveInterest.requiredQuantity),
                 ),
                 if (widget.interest.condition != null &&
                     widget.interest.condition!.isNotEmpty) ...[
@@ -660,7 +732,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Admin Action",
+                    _liveInterest.canAdminFinalAction ? "Final Approval" : "Seller Action (on behalf)",
                     style: TextStyle(
                       color: textDark.withValues(alpha: 0.85),
                       fontWeight: FontWeight.bold,
@@ -727,6 +799,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 ],
               ),
             ),
+          OnBehalfActions(thread: _thread ?? const {}, onAnswer: _answerFor),
         ],
       ),
     );
@@ -1156,7 +1229,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final role = (msg['actor_role'] ?? '').toString().toLowerCase();
     // The server says who wrote it: the Admin's own proposals sit on the right, everyone else's on the left.
     final mine = msg['is_mine'] is bool ? msg['is_mine'] as bool : role == 'admin';
-    final isAdminProposal = msg['is_admin_proposal'] == true || role == 'admin';
+    final forParty = adminCounterLabel(msg);
+    final isAdminProposal = msg['is_admin_proposal'] == true || (role == 'admin' && forParty.isEmpty);
     final proposalStatus = (msg['proposal_status'] ?? '').toString().toLowerCase();
     final waitingFor = (msg['waiting_for'] ?? '').toString();
     final round = msg['round'];
@@ -1196,7 +1270,9 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final cardBorder = mine
         ? const Color(0xFFFDBA74)
         : textLight.withValues(alpha: 0.2);
-    final who = role == 'seller'
+    final who = forParty.isNotEmpty
+        ? forParty
+        : role == 'seller'
         ? 'Seller'
         : role == 'admin'
         ? 'Admin'
@@ -1527,7 +1603,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Send Admin Proposal',
+            _selectedSendAs.isEmpty ? 'Send Admin Proposal' : 'Send Counter Offer',
             style: TextStyle(
               color: textDark,
               fontSize: 14,
@@ -1535,6 +1611,25 @@ class _NegotiationPageState extends State<NegotiationPage> {
             ),
           ),
           const SizedBox(height: 10),
+          if (sendAsOptions(_thread ?? const {}).any((option) => option.isNotEmpty)) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final option in sendAsOptions(_thread ?? const {}))
+                  ChoiceChip(
+                    label: Text(switch (option) {
+                      'seller' => 'For Seller',
+                      'buyer' => 'For Buyer',
+                      _ => 'As Admin',
+                    }),
+                    selected: _selectedSendAs == option,
+                    onSelected: (_) => setState(() => _sendAs = option),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               Expanded(
