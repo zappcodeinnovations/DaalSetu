@@ -34,7 +34,7 @@ class SellerCategoryView extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          "Categories",
+          "Category Master",
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -74,6 +74,7 @@ class SellerCategoryView extends StatelessWidget {
           return Column(
             children: [
               _buildDashboard(context),
+              _buildStatusTabs(context),
               _buildSearchBar(context),
               Expanded(
                 child: controller.isSearching.value
@@ -90,12 +91,9 @@ class SellerCategoryView extends StatelessWidget {
   Widget _buildDashboard(BuildContext context) {
     final controller = Get.find<SellerCategoryController>();
     final theme = Theme.of(context);
-    final data = controller.dashboardData.value;
-
-    if (data == null) return const SizedBox();
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: theme.cardColor,
@@ -108,34 +106,67 @@ class SellerCategoryView extends StatelessWidget {
           ),
         ],
       ),
+      // The same five counts as the web Category Master.
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _dashboardItem(
-            context,
-            "Total",
-            data.total.toString(),
-            Icons.inventory_2_outlined,
-          ),
-          _dashboardItem(
-            context,
-            "Root",
-            data.root.toString(),
-            Icons.account_tree_outlined,
-          ),
-          _dashboardItem(
-            context,
-            "Active",
-            data.active.toString(),
-            Icons.check_circle_outline,
-          ),
-          _dashboardItem(
-            context,
-            "Pending",
-            data.pending.toString(),
-            Icons.pending_actions,
-          ),
+          for (final item in [
+            ("Total", controller.allCategories.length, Icons.inventory_2_outlined),
+            ("Main", controller.categoryTree.length, Icons.account_tree_outlined),
+            ("Approved", controller.statusCount('active'), Icons.check_circle_outline),
+            ("Pending", controller.statusCount('pending'), Icons.pending_actions),
+            ("Rejected", controller.statusCount('rejected'), Icons.block),
+          ])
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _dashboardItem(context, item.$1, item.$2.toString(), item.$3),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+
+  /// All / Approved / Pending / Rejected / Available / My Categories, as the web page.
+  Widget _buildStatusTabs(BuildContext context) {
+    final controller = Get.find<SellerCategoryController>();
+    final theme = Theme.of(context);
+    final selected = controller.statusTab.value;
+    final tabs = <(String, String, int?)>[
+      ('all', 'All', controller.categoryTree.length),
+      ('active', 'Approved', controller.statusCount('active')),
+      ('pending', 'Pending', controller.statusCount('pending')),
+      ('rejected', 'Rejected', controller.statusCount('rejected')),
+      ('available', 'Available', null),
+      ('mine', 'My Categories', null),
+    ];
+    return SizedBox(
+      height: 48,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            for (final (key, label, count) in tabs)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  key: Key('seller-category-tab-$key'),
+                  label: Text(count == null ? label : '$label ($count)'),
+                  selected: selected == key,
+                  onSelected: (_) => controller.statusTab.value = key,
+                  selectedColor: primaryColor.withValues(alpha: 0.18),
+                  labelStyle: TextStyle(
+                    color: theme.textTheme.bodyLarge?.color,
+                    fontWeight: selected == key ? FontWeight.bold : FontWeight.w500,
+                    fontSize: 13,
+                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  side: BorderSide(color: selected == key ? primaryColor : Colors.grey.withValues(alpha: 0.35)),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -203,7 +234,13 @@ class SellerCategoryView extends StatelessWidget {
     final controller = Get.find<SellerCategoryController>();
     final theme = Theme.of(context);
 
-    if (controller.searchResults.isEmpty) {
+    // The search stays inside the chosen tab.
+    final results = controller.searchResults.where((result) {
+      final node = controller.findNode(result.id);
+      return controller.statusTab.value == 'all' || (node != null && controller.inTab(node));
+    }).toList();
+
+    if (results.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -238,9 +275,9 @@ class SellerCategoryView extends StatelessWidget {
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-      itemCount: controller.searchResults.length,
+      itemCount: results.length,
       itemBuilder: (context, index) {
-        final category = controller.searchResults[index];
+        final category = results[index];
         // Reusing the same node structure for search results
         return _buildSearchResultNode(context, category);
       },
@@ -327,68 +364,58 @@ class SellerCategoryView extends StatelessWidget {
             ),
           ],
         ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (value) {
-            switch (value) {
-              case 'add':
-                _showAddSubDialog(context, category.id);
-                break;
-              case 'edit':
-                _showEditDialog(context, category.id, category.name);
-                break;
-              case 'image':
-                controller.uploadImage(category.id);
-                break;
-              case 'delete':
-                _showDeleteConfirm(context, category.id);
-                break;
-            }
-          },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'add',
-              child: Row(
-                children: [
-                  Icon(Icons.add_circle_outline, size: 20),
-                  SizedBox(width: 8),
-                  Text("Add Sub-Category"),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'edit',
-              child: Row(
-                children: [
-                  Icon(IconlyLight.edit, size: 20),
-                  SizedBox(width: 8),
-                  Text("Edit Category"),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'image',
-              child: Row(
-                children: [
-                  Icon(IconlyLight.image, size: 20),
-                  SizedBox(width: 8),
-                  Text("Upload Image"),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'delete',
-              child: Row(
-                children: [
-                  Icon(IconlyLight.delete, size: 20, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text("Delete", style: TextStyle(color: Colors.red)),
-                ],
-              ),
-            ),
-          ],
-        ),
+        trailing: _categoryMenu(context, controller.findNode(category.id)),
         ),
       ),
+    );
+  }
+
+  /// The actions the web page offers on this category: Add Sub-Category on the seller's own or an admin one
+  /// (first two levels, not a rejected one); Edit, Upload Image and Delete only where the server allows them.
+  Widget _categoryMenu(BuildContext context, CategoryTreeModel? node) {
+    if (node == null) return const SizedBox.shrink();
+    final controller = Get.find<SellerCategoryController>();
+    final canAdd = node.status.toLowerCase() != 'rejected' &&
+        node.level < 2 &&
+        (node.isMine || node.ownerType.isEmpty || node.ownerType == 'admin');
+    if (!canAdd && !node.canEdit) return const SizedBox.shrink();
+
+    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) => PopupMenuItem(
+          value: value,
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: 8),
+              Text(label, style: TextStyle(color: color)),
+            ],
+          ),
+        );
+
+    return PopupMenuButton<String>(
+      onSelected: (value) {
+        switch (value) {
+          case 'add':
+            _showAddSubDialog(context, node.id);
+            break;
+          case 'edit':
+            _showEditDialog(context, node.id, node.name);
+            break;
+          case 'image':
+            controller.uploadImage(node.id);
+            break;
+          case 'delete':
+            _showDeleteConfirm(context, node.id);
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        if (canAdd) item('add', Icons.add_circle_outline, "Add Sub-Category"),
+        if (node.canEdit) ...[
+          item('edit', IconlyLight.edit, "Edit Category"),
+          item('image', IconlyLight.image, "Upload Image"),
+          item('delete', IconlyLight.delete, "Delete", color: Colors.red),
+        ],
+      ],
     );
   }
 
@@ -419,12 +446,50 @@ class SellerCategoryView extends StatelessWidget {
         ),
       );
     }
+    final tab = controller.statusTab.value;
+    final shown = controller.categoryTree.where(controller.inTab).toList();
+    if (shown.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text(
+              "No categories match",
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // On "All" the web groups them: what the admin added, then the seller's own, then the rest.
+    final rows = <Object>[];
+    final available = shown.where((n) => !n.isMine && n.ownerType == 'admin').toList();
+    final mine = shown.where((n) => n.isMine).toList();
+    if (tab == 'all' && (available.isNotEmpty || mine.isNotEmpty)) {
+      final other = shown.where((n) => !n.isMine && n.ownerType != 'admin').toList();
+      for (final (title, nodes) in [('Available Categories', available), ('My Categories', mine), ('Other', other)]) {
+        if (nodes.isNotEmpty) rows..add(title)..addAll(nodes);
+      }
+    } else {
+      rows.addAll(shown);
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
       physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: controller.categoryTree.length,
+      itemCount: rows.length,
       itemBuilder: (context, index) {
-        return _buildCategoryNode(context, controller.categoryTree[index]);
+        final row = rows[index];
+        if (row is String) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 10),
+            child: Text(row, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+          );
+        }
+        return _buildCategoryNode(context, row as CategoryTreeModel);
       },
     );
   }
@@ -459,6 +524,11 @@ class SellerCategoryView extends StatelessWidget {
         child: Theme(
         data: theme.copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          // Opens by itself when the tab's match is one of the subcategories below.
+          key: Key('category-tile-${controller.statusTab.value}-${node.id}'),
+          initiallyExpanded: const ['active', 'pending', 'rejected'].contains(controller.statusTab.value) &&
+              node.status.toLowerCase() != controller.statusTab.value &&
+              node.children.any(controller.inTab),
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           leading: Container(
             padding: const EdgeInsets.all(2),
@@ -530,66 +600,7 @@ class SellerCategoryView extends StatelessWidget {
             right: 12,
             bottom: 12,
           ),
-          trailing: PopupMenuButton<String>(
-            onSelected: (value) {
-              switch (value) {
-                case 'add':
-                  _showAddSubDialog(context, node.id);
-                  break;
-                case 'edit':
-                  _showEditDialog(context, node.id, node.name);
-                  break;
-                case 'image':
-                  controller.uploadImage(node.id);
-                  break;
-                case 'delete':
-                  _showDeleteConfirm(context, node.id);
-                  break;
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'add',
-                child: Row(
-                  children: [
-                    Icon(Icons.add_circle_outline, size: 20),
-                    SizedBox(width: 8),
-                    Text("Add Sub-Category"),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(IconlyLight.edit, size: 20),
-                    SizedBox(width: 8),
-                    Text("Edit Category"),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'image',
-                child: Row(
-                  children: [
-                    Icon(IconlyLight.image, size: 20),
-                    SizedBox(width: 8),
-                    Text("Upload Image"),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(IconlyLight.delete, size: 20, color: Colors.red),
-                    SizedBox(width: 8),
-                    Text("Delete", style: TextStyle(color: Colors.red)),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          trailing: _categoryMenu(context, node),
           children: node.children
               .map((child) => _buildCategoryNode(context, child))
               .toList(),

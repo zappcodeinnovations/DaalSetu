@@ -12,6 +12,12 @@ class CategoryTreeModel {
   /// Made by the signed-in seller (only those can be resubmitted).
   final bool isMine;
 
+  /// 'admin' (shared with every seller), 'seller' or 'unassigned'.
+  final String ownerType;
+
+  /// The server's answer to "may this user edit or delete it" (as the web Category Master).
+  final bool canEdit;
+
   /// "Chana Dal (NAG)": a seller's category carries the city of the seller's company registration, so
   /// same-named categories of different cities stay apart. [name] stays the plain name (for editing).
   final String displayName;
@@ -31,6 +37,8 @@ class CategoryTreeModel {
     required this.status,
     this.rejectionReason = '',
     this.isMine = false,
+    this.ownerType = '',
+    this.canEdit = true,
     String? displayName,
     this.city = '',
     this.cityCode = '',
@@ -50,6 +58,8 @@ class CategoryTreeModel {
       status: json['status'] ?? "active",
       rejectionReason: '${json['rejection_reason'] ?? ''}',
       isMine: json['is_mine'] == true,
+      ownerType: '${json['owner_type'] ?? ''}',
+      canEdit: json['can_edit'] != false,
       displayName: '${json['display_name'] ?? ''}',
       city: '${json['city'] ?? ''}',
       cityCode: '${json['city_code'] ?? ''}',

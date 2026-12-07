@@ -17,6 +17,38 @@ class SellerCategoryController extends GetxController {
   var searchResults = <CategoryDetailModel>[].obs;
   var isSearching = false.obs;
 
+  /// The tab of the Category Master: all, active (Approved), pending, rejected, available or mine.
+  final statusTab = 'all'.obs;
+
+  /// Every category of the tree, whatever its level (the counts on top).
+  List<CategoryTreeModel> get allCategories {
+    final all = <CategoryTreeModel>[];
+    void walk(Iterable<CategoryTreeModel> nodes) {
+      for (final node in nodes) {
+        all.add(node);
+        walk(node.children);
+      }
+    }
+    walk(categoryTree);
+    return all;
+  }
+
+  int statusCount(String status) => allCategories.where((node) => node.status.toLowerCase() == status).length;
+
+  /// Same rule as the web page: a status tab also keeps a main category that has such a subcategory.
+  bool inTab(CategoryTreeModel node) {
+    switch (statusTab.value) {
+      case 'all':
+        return true;
+      case 'available':
+        return !node.isMine && node.ownerType == 'admin';
+      case 'mine':
+        return node.isMine;
+      default:
+        return node.status.toLowerCase() == statusTab.value || node.children.any(inTab);
+    }
+  }
+
   var brandsList = <BrandModel>[].obs;
   var selectedBrandIds = <int>[].obs;
   var isBrandsLoading = false.obs;
