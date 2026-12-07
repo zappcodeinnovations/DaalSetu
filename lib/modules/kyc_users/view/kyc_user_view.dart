@@ -15,6 +15,7 @@ import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/load_more.dart';
+import 'package:daalsetu/widgets/app_calendar_picker.dart';
 
 class KycUsersScreen extends StatelessWidget {
   KycUsersScreen({super.key});
@@ -365,11 +366,12 @@ class KycUsersScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: () async {
             final now = DateTime.now();
-            final picked = await showDateRangePicker(
+            final picked = await showAppDateRangePicker(
               context: context,
               firstDate: DateTime(2020),
               lastDate: now,
-              initialDateRange: range,
+              initialStartDate: range?.start,
+              initialEndDate: range?.end,
             );
             if (picked != null) controller.setDateRange(picked);
           },

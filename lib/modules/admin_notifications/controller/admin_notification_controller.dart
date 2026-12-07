@@ -18,6 +18,10 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
   final hasMore = true.obs;
   final unreadCount = 0.obs;
 
+  /// Every notification the server has for this user (the All tab's number), not only those loaded.
+  final totalCount = 0.obs;
+  int _generation = 0;
+
   final notifications = <AdminNotificationModel>[].obs;
   final filteredNotifications = <AdminNotificationModel>[].obs;
 
@@ -59,8 +63,24 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
     });
   }
 
+  // The Unread tab asks the server for unread ones only, so it lists all of them, not just those loaded.
+  bool get _unreadOnly => selectedFilter.value == 'Unread';
+
+  Future<(List<AdminNotificationModel>, bool)> _readPage(int page) async {
+    final unreadOnly = _unreadOnly;
+    final response = await NotificationServices.getNotifications(page: page, pageSize: _pageSize, unreadOnly: unreadOnly);
+    final raw = response['results'] is List ? response['results'] as List : (response['data'] is List ? response['data'] as List : []);
+    final items = raw.map((item) => AdminNotificationModel.fromJson(item is Map<String, dynamic> ? item : {})).toList();
+    final pagination = response['pagination'];
+    final unread = response['unread_count'];
+    if (unread is int) unreadCount.value = unread;
+    if (!unreadOnly && pagination is Map && pagination['count'] is int) totalCount.value = pagination['count'] as int;
+    return (items, pagination is Map ? pagination['has_next'] == true : items.length >= _pageSize);
+  }
+
   // ── Fetch Notifications (Initial or Refresh) ──────────────────────────────
   Future<void> fetchNotifications({bool isRefresh = false}) async {
+    final generation = ++_generation;
     try {
       if (isRefresh) {
         isRefreshing.value = true;
@@ -68,33 +88,12 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
         isLoading.value = true;
       }
 
+      final (items, more) = await _readPage(1);
+      if (generation != _generation) return;
       _currentPage = 1;
-      hasMore.value = true;
-
-      debugPrint("🔔 [ADMIN NOTIFICATIONS] Fetching notifications from server (Page: 1)...");
-      final response = await NotificationServices.getNotifications(
-        page: 1,
-        pageSize: _pageSize,
-      );
-
-      final rawList = (response['results'] is List)
-          ? response['results'] as List
-          : ((response['data'] is List) ? response['data'] as List : []);
-
-      final parsed = rawList
-          .map((item) => AdminNotificationModel.fromJson(item is Map<String, dynamic> ? item : {}))
-          .toList();
-
-      notifications.assignAll(parsed);
+      hasMore.value = more;
+      notifications.assignAll(items);
       applyFilters();
-
-      // Check pagination boundary
-      final totalCount = response['count'] ?? response['total'] ?? parsed.length;
-      if (parsed.length >= (totalCount is int ? totalCount : parsed.length) || parsed.length < _pageSize) {
-        hasMore.value = false;
-      }
-
-      debugPrint("✅ [ADMIN NOTIFICATIONS] Successfully loaded ${parsed.length} notifications. Unread: ${unreadCount.value}");
     } catch (e) {
       debugPrint("❌ [ADMIN NOTIFICATIONS] Error fetching notifications: $e");
       AppSnackbar.snackbar(
@@ -107,45 +106,39 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
         duration: const Duration(seconds: 3),
       );
     } finally {
-      isLoading.value = false;
-      isRefreshing.value = false;
+      if (generation == _generation) {
+        isLoading.value = false;
+        isRefreshing.value = false;
+      }
     }
   }
 
   // ── Load More Notifications (Infinite Scroll) ─────────────────────────────
   Future<void> loadMoreNotifications() async {
-    if (isLoadingMore.value || !hasMore.value) return;
+    if (isLoading.value || isLoadingMore.value || !hasMore.value) return;
+    final generation = _generation;
 
     try {
       isLoadingMore.value = true;
-      final nextPage = _currentPage + 1;
-      debugPrint("🔔 [ADMIN NOTIFICATIONS] Loading page $nextPage...");
-
-      final response = await NotificationServices.getNotifications(
-        page: nextPage,
-        pageSize: _pageSize,
-      );
-
-      final rawList = (response['results'] is List)
-          ? response['results'] as List
-          : ((response['data'] is List) ? response['data'] as List : []);
-
-      final parsed = rawList
-          .map((item) => AdminNotificationModel.fromJson(item is Map<String, dynamic> ? item : {}))
-          .toList();
-
-      if (parsed.isEmpty) {
-        hasMore.value = false;
-      } else {
-        _currentPage = nextPage;
-        notifications.addAll(parsed);
-        if (parsed.length < _pageSize) {
-          hasMore.value = false;
-        }
-        applyFilters();
+      // On the Unread tab, reading one moves the rest up a place: the page is worked out from what is
+      // still unread so none is skipped.
+      final page = _unreadOnly
+          ? notifications.where((n) => !n.isRead).length ~/ _pageSize + 1
+          : _currentPage + 1;
+      var (items, more) = await _readPage(page);
+      if (generation != _generation) return;
+      final shown = {for (final n in notifications) n.id};
+      var added = items.where((n) => !shown.contains(n.id)).toList();
+      var last = page;
+      if (added.isEmpty && more) {
+        (items, more) = await _readPage(++last);
+        if (generation != _generation) return;
+        added = items.where((n) => !shown.contains(n.id)).toList();
       }
-
-      debugPrint("✅ [ADMIN NOTIFICATIONS] Appended ${parsed.length} more notifications. Total: ${notifications.length}");
+      _currentPage = last;
+      hasMore.value = more && added.isNotEmpty;
+      notifications.addAll(added);
+      applyFilters();
     } catch (e) {
       debugPrint("❌ [ADMIN NOTIFICATIONS] Error loading more: $e");
     } finally {
@@ -242,8 +235,10 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
 
   // ── Filter Selection ─────────────────────────────────────────────────────
   void setFilter(String filter) {
+    final wasUnreadOnly = _unreadOnly;
     selectedFilter.value = filter;
     applyFilters();
+    if (wasUnreadOnly != _unreadOnly) fetchNotifications();
   }
 
   void onSearchChanged(String query) {

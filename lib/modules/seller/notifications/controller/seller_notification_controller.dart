@@ -11,6 +11,11 @@ class SellerNotificationController extends GetxController with RealtimeRefresh {
   var notificationsList = <AppNotificationModel>[].obs;
   var unreadCount = 0.obs;
 
+  /// The list loads a page at a time.
+  var hasMore = false.obs;
+  var isLoadingMore = false.obs;
+  int _page = 1;
+
   @override
   void onInit() {
     super.onInit();
@@ -20,23 +25,45 @@ class SellerNotificationController extends GetxController with RealtimeRefresh {
     fetchUnreadCount();
   }
 
+  Future<(List<AppNotificationModel>, bool)> _readPage(int page) async {
+    final res = await NotificationServices.getNotifications(page: page);
+    final raw = res['results'] is List ? res['results'] as List : (res['data'] is List ? res['data'] as List : []);
+    final pagination = res['pagination'];
+    return (
+      raw.whereType<Map<String, dynamic>>().map((e) => AppNotificationModel.fromJson(e)).toList(),
+      pagination is Map && pagination['has_next'] == true,
+    );
+  }
+
   Future<void> fetchNotifications({bool silent = false}) async {
+    // A background reload leaves a list that was scrolled further as it is.
+    if (silent && (_page > 1 || isLoadingMore.value)) return;
     try {
       if (!silent) isLoading(true);
-      final res = await NotificationServices.getNotifications();
-      final rawList = (res['results'] is List)
-          ? res['results'] as List
-          : ((res['data'] is List)
-              ? res['data'] as List
-              : (res is List ? res as List : []));
-      notificationsList.value = rawList
-          .whereType<Map<String, dynamic>>()
-          .map((e) => AppNotificationModel.fromJson(e))
-          .toList();
+      final (items, more) = await _readPage(1);
+      _page = 1;
+      hasMore(more);
+      notificationsList.value = items;
     } catch (e) {
       // Keep quiet or log error
     } finally {
       isLoading(false);
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!hasMore.value || isLoading.value || isLoadingMore.value) return;
+    isLoadingMore(true);
+    try {
+      final (items, more) = await _readPage(_page + 1);
+      _page += 1;
+      hasMore(more);
+      final shown = {for (final n in notificationsList) n.id};
+      notificationsList.addAll(items.where((n) => !shown.contains(n.id)));
+    } catch (_) {
+      // Left as it is; the button stays for another try.
+    } finally {
+      isLoadingMore(false);
     }
   }
 

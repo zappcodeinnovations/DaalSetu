@@ -3,9 +3,10 @@ import '../comman/api_url.dart';
 
 class NotificationServices {
   /// [silent] for background polling: a failed poll must not open the global server-error popup.
-  static Future<Map<String, dynamic>> getNotifications({int page = 1, int pageSize = 10, bool silent = false}) async {
+  static Future<Map<String, dynamic>> getNotifications(
+      {int page = 1, int pageSize = 10, bool silent = false, bool unreadOnly = false}) async {
     final response = await ApiClient.get(
-      endpoint: "${ApiUrls.notifications}?page=$page&page_size=$pageSize",
+      endpoint: "${ApiUrls.notifications}?page=$page&page_size=$pageSize${unreadOnly ? '&read=unread' : ''}",
       requireAuth: true,
       suppressErrorDialog: silent,
     );

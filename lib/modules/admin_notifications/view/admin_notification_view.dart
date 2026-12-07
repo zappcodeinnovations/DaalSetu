@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/load_more.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
@@ -96,7 +97,9 @@ class AdminNotificationView extends StatelessWidget {
                     );
                   }
 
-                  if (controller.filteredNotifications.isEmpty) {
+                  final hasMore = controller.hasMore.value;
+                  final loadingMore = controller.isLoadingMore.value;
+                  if (controller.filteredNotifications.isEmpty && !hasMore) {
                     return _buildEmptyState(controller, isDark);
                   }
 
@@ -106,24 +109,11 @@ class AdminNotificationView extends StatelessWidget {
                     child: ListView.separated(
                       controller: controller.scrollController,
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                      itemCount: controller.filteredNotifications.length +
-                          (controller.isLoadingMore.value ? 1 : 0),
+                      itemCount: controller.filteredNotifications.length + (hasMore ? 1 : 0),
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
                         if (index == controller.filteredNotifications.length) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(16),
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Color(0xFFFF9800),
-                                ),
-                              ),
-                            ),
-                          );
+                          return LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMoreNotifications);
                         }
 
                         final item = controller.filteredNotifications[index];
@@ -206,7 +196,7 @@ class AdminNotificationView extends StatelessWidget {
                 children: [
                   _filterChip(
                     label: "All",
-                    count: controller.notifications.length,
+                    count: controller.totalCount.value > 0 ? controller.totalCount.value : controller.notifications.length,
                     isSelected: activeFilter == 'All',
                     onTap: () => controller.setFilter('All'),
                     isDark: isDark,

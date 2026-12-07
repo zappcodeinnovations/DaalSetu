@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/load_more.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
@@ -65,14 +66,21 @@ class SellerNotificationView extends StatelessWidget {
           );
         }
 
+        final hasMore = controller.hasMore.value;
+        final loadingMore = controller.isLoadingMore.value;
         return RefreshIndicator(
           onRefresh: controller.fetchNotifications,
           color: primaryColor,
-          child: ListView.separated(
+          child: LoadMoreOnScroll(
+            onLoadMore: controller.loadMore,
+            child: ListView.separated(
             padding: const EdgeInsets.all(16),
-            itemCount: controller.notificationsList.length,
+            itemCount: controller.notificationsList.length + (hasMore ? 1 : 0),
             separatorBuilder: (_, __) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
+              if (index == controller.notificationsList.length) {
+                return LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMore);
+              }
               final item = controller.notificationsList[index];
               final isRead = item.isRead == true;
 
@@ -171,6 +179,7 @@ class SellerNotificationView extends StatelessWidget {
                 ),
               );
             },
+          ),
           ),
         );
       }),
