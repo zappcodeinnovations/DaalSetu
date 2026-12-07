@@ -228,6 +228,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
 
   Future<void> _rejectDeal() async {
     if (_isLoading || !_canReject) return;
+    // Before the final approval stage only the rate on the table is rejected; the negotiation goes on.
+    final rateOnly = _liveInterest.status == 'interested' || _liveInterest.canSellerReject;
     final remarkCtrl = TextEditingController();
     String selectedReason = 'Price too low';
     final reasons = [
@@ -258,9 +260,9 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Reject Deal",
-                    style: TextStyle(
+                  Text(
+                    rateOnly ? "Reject Rate" : "Reject Deal",
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.errorRed,
@@ -268,7 +270,9 @@ class _NegotiationPageState extends State<NegotiationPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Rejecting deal with ${widget.interest.buyerName}",
+                    rateOnly
+                        ? "Rejecting the current rate"
+                        : "Rejecting deal with ${widget.interest.buyerName ?? 'Buyer'}",
                     style: TextStyle(color: textDark),
                   ),
                   const SizedBox(height: 16),
@@ -358,7 +362,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
     if (result == true && mounted) {
       setState(() => _isLoading = true);
       try {
-        if (_liveInterest.status == 'interested' || _liveInterest.canSellerReject) {
+        if (rateOnly) {
           final response = await SellerServices.rejectBuyerInterest(
             int.parse(widget.offerId),
             widget.interest.interestId,
@@ -369,6 +373,17 @@ class _NegotiationPageState extends State<NegotiationPage> {
               response['message'] ?? 'Could not reject interest.',
             );
           }
+          AppSnackbar.snackbar(
+            'Rejected',
+            response['message']?.toString() ?? 'Rate rejected.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          // The negotiation is still open: stay on it.
+          _proposalPrefilled = false;
+          await _loadThread(silent: true);
+          if (mounted) setState(() => _isLoading = false);
+          return;
         } else {
           await ProductService.confirmOfferDeal(
             productId: int.parse(widget.offerId),
@@ -732,7 +747,10 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _liveInterest.canAdminFinalAction ? "Final Approval" : "Seller Action (on behalf)",
+                    _liveInterest.canAdminFinalAction ||
+                            (_liveInterest.canAdminFinalReject && !_liveInterest.canSellerReject)
+                        ? "Final Approval"
+                        : "Seller Action (on behalf)",
                     style: TextStyle(
                       color: textDark.withValues(alpha: 0.85),
                       fontWeight: FontWeight.bold,

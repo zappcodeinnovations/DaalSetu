@@ -414,6 +414,9 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
 
   Future<void> _rejectDeal(OfferInterestModel interest) async {
     if (isLoading || !interest.canRejectForRole(isAdmin: _isAdminRole)) return;
+    // Before the final approval stage only the rate on the table is rejected; the negotiation goes on.
+    final rateOnly =
+        (interest.status ?? '').trim().toLowerCase() == 'interested' || interest.canSellerReject;
     final remarkCtrl = TextEditingController();
     String selectedReason = 'Price too low';
     final reasons = [
@@ -445,7 +448,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Reject Deal",
+                    rateOnly ? "Reject Rate" : "Reject Deal",
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -537,9 +540,10 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
     if (result == true && mounted) {
       setState(() => isLoading = true);
       try {
-        final status = (interest.status ?? '').trim().toLowerCase();
+        var newStatus = 'rejected';
+        var message = 'Deal rejected successfully';
         final remark = '$selectedReason. ${remarkCtrl.text}'.trim();
-        if (status == 'interested') {
+        if (rateOnly) {
           final response = await SellerServices.rejectBuyerInterest(
             int.parse(widget.offerId),
             interest.interestId,
@@ -550,6 +554,9 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
               response['message'] ?? 'Could not reject interest.',
             );
           }
+          final updated = response['interest'];
+          if (updated is Map) newStatus = updated['status']?.toString() ?? newStatus;
+          message = response['message']?.toString() ?? message;
         } else {
           await ProductService.confirmOfferDeal(
             productId: int.parse(widget.offerId),
@@ -558,10 +565,10 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
             superadminRemark: remark,
           );
         }
-        _recordDecision(interest, 'rejected');
+        _recordDecision(interest, newStatus);
         AppSnackbar.snackbar(
           'Rejected',
-          'Deal rejected successfully',
+          message,
           backgroundColor: Colors.red,
           colorText: Colors.white,
         );
