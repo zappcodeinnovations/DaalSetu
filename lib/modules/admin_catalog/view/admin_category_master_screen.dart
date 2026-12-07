@@ -274,7 +274,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
     );
   }
 
-  Widget _buildCategoryCard(CategoryTreeModel node, int depth) {
+  /// Whether a pending category sits anywhere under [node]: its list opens so Approve / Reject can be seen.
+  bool _hasPendingBelow(CategoryTreeModel node) =>
+      node.children.any((child) => child.status.toLowerCase() == 'pending' || _hasPendingBelow(child));
+
+  Widget _buildCategoryCard(CategoryTreeModel node, int depth, {bool parentPending = false}) {
     bool hasChildren = node.children.isNotEmpty;
     final nodeStatus = node.status.toLowerCase();
     final statusColor = nodeStatus == 'active'
@@ -282,8 +286,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         : nodeStatus == 'rejected'
             ? AppTheme.errorRed
             : AppTheme.secondaryOrange;
-    // A seller's request is decided on its main category (the subcategories sent with it follow it).
-    final awaitsDecision = nodeStatus == 'pending' && (node.level == 0 || node.parentId == null);
+    // A request is decided on its topmost pending category - a new main category, or a subcategory sent under
+    // an approved one. What was sent below it follows that decision.
+    final awaitsDecision = nodeStatus == 'pending' && !parentPending;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget cardContent = Container(
@@ -450,12 +455,15 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               child: Theme(
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
+                initiallyExpanded: _hasPendingBelow(node),
                 tilePadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: Text('View ${node.children.length} Sub Categories', style: TextStyle(color: colorPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
                 iconColor: colorPrimary,
                 collapsedIconColor: colorPrimary,
                 childrenPadding: const EdgeInsets.only(left: 24, right: 8, bottom: 8),
-                children: node.children.map((c) => _buildCategoryCard(c, depth + 1)).toList(),
+                children: node.children
+                    .map((c) => _buildCategoryCard(c, depth + 1, parentPending: nodeStatus == 'pending'))
+                    .toList(),
               ),
             ),
             ),
