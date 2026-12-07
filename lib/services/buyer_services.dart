@@ -935,8 +935,8 @@ class BuyerServices {
     return response;
   }
 
-  /// Seller / Buyer answers a proposal. [accept] false rejects it; the negotiation stays open and
-  /// a new counter proposal can follow.
+  /// Seller / Buyer answers a proposal. Their own reject closes the negotiation; an Admin's reject
+  /// ([onBehalfOf]) turns down only the proposal.
   static Future<Map<String, dynamic>> respondToOfferProposal(
     int productId,
     int interestId, {
@@ -1137,47 +1137,28 @@ class BuyerServices {
     };
   }
 
+  /// The Buyer's Reject closes the negotiation. A refusal by the server is thrown, never shown as done.
   static Future<Map<String, dynamic>> rejectInterest(
     int productId,
     int interestId,
     String remark,
   ) async {
-    final body = {
-      "interest_id": interestId,
-      "decision": "reject",
-      "action": "reject",
-      if (remark.isNotEmpty) "buyer_remark": remark,
-      if (remark.isNotEmpty) "remark": remark,
-    };
-
-    final endpoints = [
-      ApiUrls.offerBuyerReject(productId),
-      "/products/$productId/buyer-reject-interest/",
-      "/api/offers/$productId/confirm-deal/",
-    ];
-
-    dynamic lastError;
-    for (final ep in endpoints) {
-      try {
-        final response = await ApiClient.post(
-          endpoint: ep,
-          body: body,
-          requireAuth: true,
-          suppressErrorDialog: true,
-        );
-        if (response['success'] == true) {
-          return response;
-        }
-      } catch (e) {
-        lastError = e;
-      }
+    final response = await ApiClient.post(
+      endpoint: ApiUrls.offerBuyerReject(productId),
+      body: {
+        "interest_id": interestId,
+        "decision": "reject",
+        "action": "reject",
+        if (remark.isNotEmpty) "buyer_remark": remark,
+        if (remark.isNotEmpty) "remark": remark,
+      },
+      requireAuth: true,
+      suppressErrorDialog: true,
+    );
+    if (response['success'] != true) {
+      throw Exception(response['message'] ?? 'Could not reject this offer.');
     }
-
-    if (lastError != null) throw lastError;
-    return <String, dynamic>{
-      "success": true,
-      "message": "Interest rejected successfully",
-    };
+    return response;
   }
 
   static Future<Map<String, dynamic>> rejectOffer(

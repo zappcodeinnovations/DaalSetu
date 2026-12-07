@@ -394,7 +394,7 @@ class _OfferInterestNegotiationChatViewState
           proposal
               ? (accept
                     ? 'Your response is recorded. The negotiation completes once both Seller and Buyer accept.'
-                    : 'The negotiation stays open. You can send a new counter proposal.')
+                    : 'This negotiation will be closed. This action cannot be undone.')
               : accept
               ? 'This will move the negotiation to the next confirmation step.'
               : 'This action cannot be undone.',
@@ -418,8 +418,8 @@ class _OfferInterestNegotiationChatViewState
     return approved == true;
   }
 
-  /// Seller / Buyer answers a proposal. An Admin proposal needs both of them: it is rejected by any
-  /// rejection and completes when both accept.
+  /// Seller / Buyer answers a proposal. Their Reject closes this negotiation; an Admin proposal completes
+  /// when both of them accept.
   Future<void> _respondToProposal(String proposalId, {required bool accept}) async {
     if (_sending || proposalId.isEmpty) return;
     if (!await _confirmDecision(accept: accept, proposal: true)) return;
@@ -466,8 +466,7 @@ class _OfferInterestNegotiationChatViewState
       }
       return;
     }
-    // Rejecting a proposal never closes the negotiation: it goes through the proposal response,
-    // so a new counter can follow.
+    // Rejecting goes through the proposal response, which refuses a rate that has changed meanwhile.
     if (!accept && (_permission(_thread?['can_reject_proposal']) ?? false)) {
       await _respondToProposal(
         _thread?['latest_proposal_id']?.toString() ?? '',
