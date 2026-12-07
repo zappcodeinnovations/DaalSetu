@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/products/model/product_model.dart';
 import 'package:daalsetu/modules/admin_catalog/controller/admin_offers_controller.dart';
+import 'package:daalsetu/widgets/load_more.dart';
 import 'package:daalsetu/modules/admin_catalog/view/offer_interests_dialog.dart';
 import 'package:daalsetu/modules/admin_catalog/view/stock_history_dialog.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
@@ -79,7 +80,9 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
             ),
           );
         }
-        if (controller.offers.isEmpty) {
+        final hasMore = controller.hasMore.value;
+        final loadingMore = controller.isLoadingMore.value;
+        if (controller.offers.isEmpty && !hasMore) {
           return Center(
             child: Text(
               "No seller products yet",
@@ -92,14 +95,16 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
           onRefresh: controller.fetchOffers,
           color: Colors.white,
           backgroundColor: cardColor,
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
-            itemCount: controller.offers.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 14),
-            itemBuilder: (context, index) {
-              final offer = controller.offers[index];
-              return _buildOfferCard(offer);
-            },
+          child: LoadMoreOnScroll(
+            onLoadMore: controller.loadMore,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+              itemCount: controller.offers.length + (hasMore ? 1 : 0),
+              separatorBuilder: (context, index) => const SizedBox(height: 14),
+              itemBuilder: (context, index) => index == controller.offers.length
+                  ? LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMore)
+                  : _buildOfferCard(controller.offers[index]),
+            ),
           ),
         );
       }),

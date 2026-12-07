@@ -16,6 +16,12 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
   var offers = <ProductModel>[].obs;
   bool _fetchingOffers = false;
 
+  /// The list loads a page at a time.
+  static const pageSize = 20;
+  var hasMore = false.obs;
+  var isLoadingMore = false.obs;
+  int _page = 1;
+
   @override
   void onInit() {
     super.onInit();
@@ -26,12 +32,15 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
 
   Future<void> fetchOffers({bool silent = false}) async {
     if (_fetchingOffers || isClosed) return;
+    // A background reload leaves a list that was scrolled further as it is.
+    if (silent && (_page > 1 || isLoadingMore.value)) return;
     _fetchingOffers = true;
     try {
       if (!silent) isLoading(true);
       List<ProductModel> products = [];
+      var more = false;
       try {
-        products = await ProductService.getProducts(silent: silent);
+        (products, more) = await ProductService.getProductsPage(1, pageSize: pageSize, silent: silent);
       } catch (_) {
         if (silent) rethrow;
       }
@@ -61,6 +70,8 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
 
       if (isClosed) return;
       hasError(false);
+      _page = 1;
+      hasMore(more);
       offers.assignAll(products);
     } catch (e) {
       if (silent || isClosed) return;
@@ -69,6 +80,23 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
     } finally {
       _fetchingOffers = false;
       if (!silent && !isClosed) isLoading(false);
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!hasMore.value || isLoading.value || isLoadingMore.value || _fetchingOffers || isClosed) return;
+    isLoadingMore(true);
+    try {
+      final (products, more) = await ProductService.getProductsPage(_page + 1, pageSize: pageSize);
+      if (isClosed) return;
+      _page += 1;
+      hasMore(more);
+      final shown = {for (final offer in offers) offer.id};
+      offers.addAll(products.where((offer) => !shown.contains(offer.id)));
+    } catch (e) {
+      AppSnackbar.snackbar('Error', e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      isLoadingMore(false);
     }
   }
 
@@ -92,6 +120,8 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
     try {
       await ProductService.deleteProduct(productId);
       offers.removeWhere((o) => o.id == productId);
+      // The rows after it moved up a place: the next load reads that page again so none is skipped.
+      _page = offers.length ~/ pageSize;
       AppSnackbar.snackbar("Success", "Offer deleted successfully");
     } catch (e) {
       AppSnackbar.snackbar("Error", "Failed to delete offer");

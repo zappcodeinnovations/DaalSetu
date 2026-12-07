@@ -14,6 +14,7 @@ import 'package:daalsetu/theme/app_theme.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/load_more.dart';
 
 class KycUsersScreen extends StatelessWidget {
   KycUsersScreen({super.key});
@@ -85,17 +86,22 @@ class KycUsersScreen extends StatelessWidget {
               }
 
               final filteredUsers = controller.filteredUsers;
+              final hasMore = controller.hasMore.value;
+              final loadingMore = controller.isLoadingMore.value;
 
-              if (filteredUsers.isEmpty) {
+              if (filteredUsers.isEmpty && !hasMore) {
                 return Center(child: Text("No users found.", style: TextStyle(color: textLight)));
               }
 
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                itemCount: filteredUsers.length,
-                itemBuilder: (context, index) {
-                  return _buildUserCard(context, filteredUsers[index]);
-                },
+              return LoadMoreOnScroll(
+                onLoadMore: controller.loadMore,
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  itemCount: filteredUsers.length + (hasMore ? 1 : 0),
+                  itemBuilder: (context, index) => index == filteredUsers.length
+                      ? LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMore)
+                      : _buildUserCard(context, filteredUsers[index]),
+                ),
               );
             }),
           ),
@@ -118,7 +124,7 @@ class KycUsersScreen extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: controller.searchController,
-                onChanged: (val) => controller.searchQuery.value = val,
+                onChanged: controller.onSearchChanged,
                 style: TextStyle(color: textDark),
                 decoration: InputDecoration(
                   hintText: 'Search users',

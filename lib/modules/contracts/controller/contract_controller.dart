@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../model/contract_details_model.dart';
 import 'package:get/get.dart';
@@ -13,6 +15,58 @@ class ContractController extends GetxController with RealtimeRefresh {
 
   /// CONTRACT LIST
   var contracts = <ContractModel>[].obs;
+
+  /// The list loads a page at a time.
+  var hasMore = false.obs;
+  var isLoadingMore = false.obs;
+  int _page = 1;
+  int _generation = 0;
+
+  /// Text typed in the search box, and the one the list on screen was answered for (searched on the server).
+  String searchText = '';
+  String answeredSearch = '';
+  Timer? _searchDebounce;
+
+  void search(String text) {
+    searchText = text.trim();
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 450), () {
+      if (searchText != answeredSearch) fetchContracts();
+    });
+  }
+
+  @override
+  void onClose() {
+    _searchDebounce?.cancel();
+    super.onClose();
+  }
+
+  Future<List<ContractModel>> _readPage(int page, String term, {bool silent = false}) => ContractService.fetchContracts(
+        page: page,
+        silent: silent,
+        delivery: deliveryFilter,
+        // The In Transit chip lists every in-transit contract (the dashboard's rule), whatever the tab.
+        tab: deliveryFilter == null ? contractTab.value : null,
+        filters: {...contractFilters, if (term.isNotEmpty) 'search': term},
+      );
+
+  Future<void> loadMore() async {
+    if (!hasMore.value || _fetchingContracts || isLoadingMore.value || isClosed) return;
+    final generation = _generation;
+    isLoadingMore.value = true;
+    try {
+      final result = await _readPage(_page + 1, answeredSearch);
+      if (isClosed || generation != _generation) return;
+      _page += 1;
+      hasMore.value = ContractService.lastHasNext;
+      final shown = {for (final contract in contracts) contract.id};
+      contracts.addAll(result.where((contract) => !shown.contains(contract.id)));
+    } catch (e) {
+      if (!isClosed) AppSnackbar.snackbar("Error", e.toString());
+    } finally {
+      isLoadingMore.value = false;
+    }
+  }
 
   /// CONTRACT DETAIL
   Rxn<ContractDetailModel> contractDetail = Rxn<ContractDetailModel>();
@@ -83,19 +137,22 @@ class ContractController extends GetxController with RealtimeRefresh {
       return;
     }
     if (silent && isLoading.value) return;
+    // A background reload leaves a list that was scrolled further as it is.
+    if (silent && (_page > 1 || isLoadingMore.value)) return;
     _fetchingContracts = true;
+    _generation++;
+    final term = searchText;
     try {
       if (!silent) isLoading.value = true;
 
-      final result = await ContractService.fetchContracts(
-        silent: silent,
-        delivery: deliveryFilter,
-        // The In Transit chip lists every in-transit contract (the dashboard's rule), whatever the tab.
-        tab: deliveryFilter == null ? contractTab.value : null,
-        filters: Map<String, String>.from(contractFilters),
-      );
+      final result = await _readPage(1, term, silent: silent);
 
-      if (!isClosed) contracts.assignAll(result);
+      if (!isClosed) {
+        _page = 1;
+        answeredSearch = term;
+        hasMore.value = ContractService.lastHasNext;
+        contracts.assignAll(result);
+      }
     } catch (e) {
       if (!silent && !isClosed) AppSnackbar.snackbar("Error", e.toString());
     } finally {

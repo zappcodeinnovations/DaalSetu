@@ -6,6 +6,7 @@ import 'package:iconly/iconly.dart';
 
 import '../../../theme/app_theme.dart';
 import '../controller/contract_controller.dart';
+import 'package:daalsetu/widgets/load_more.dart';
 import '../model/contract_model.dart';
 import './contract_details_view.dart';
 import '../../admin_catalog/view/transport_bids_sheet.dart';
@@ -71,6 +72,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
   @override
   void initState() {
     super.initState();
+    searchController.text = controller.searchText; // the list kept from last time was searched for this
     selectedFilter = (widget.initialFilter ?? 'All').obs;
     // Dashboard links open the matching tab: Completed -> Completed tab, Cancelled -> All, others -> Active.
     final initialTab = switch (selectedFilter.value) {
@@ -123,7 +125,8 @@ class _ContractsScreenState extends State<ContractsScreen> {
       }
     }
     final query = searchController.text.trim().toLowerCase();
-    if (query.isNotEmpty) {
+    // The server has searched (company names too); what is typed since then narrows what is shown.
+    if (query.isNotEmpty && query != controller.answeredSearch.toLowerCase()) {
       contracts = contracts.where((item) {
         return item.productTitle.toLowerCase().contains(query) ||
             item.productCategory.toLowerCase().contains(query) ||
@@ -456,7 +459,10 @@ class _ContractsScreenState extends State<ContractsScreen> {
                       child: Center(
                         child: TextField(
                           controller: searchController,
-                          onChanged: (_) => selectedFilter.refresh(),
+                          onChanged: (text) {
+                            controller.search(text);
+                            selectedFilter.refresh();
+                          },
                           decoration: const InputDecoration(
                             hintText: 'Search contracts',
                             isDense: true,
@@ -514,15 +520,22 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final contracts = filteredContracts;
-                return contracts.isEmpty
+                final hasMore = controller.hasMore.value;
+                final loadingMore = controller.isLoadingMore.value;
+                return contracts.isEmpty && !hasMore
                     ? _emptyState()
                     : RefreshIndicator(
                         onRefresh: controller.fetchContracts,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
-                          itemCount: contracts.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
-                          itemBuilder: (_, index) => _contractCard(contracts[index]),
+                        child: LoadMoreOnScroll(
+                          onLoadMore: controller.loadMore,
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
+                            itemCount: contracts.length + (hasMore ? 1 : 0),
+                            separatorBuilder: (_, __) => const SizedBox(height: 12),
+                            itemBuilder: (_, index) => index == contracts.length
+                                ? LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMore)
+                                : _contractCard(contracts[index]),
+                          ),
                         ),
                       );
               }),

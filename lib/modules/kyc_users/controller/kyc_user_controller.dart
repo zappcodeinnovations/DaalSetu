@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../services/kyc_users_services.dart';
 import '../../../services/my_kyc_service.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +18,15 @@ class KycController extends GetxController {
   /// Registration date range (both ends included); null = all dates.
   final dateRange = Rxn<DateTimeRange>();
   final searchController = TextEditingController();
+
+  /// The list loads a page at a time.
+  final hasMore = false.obs;
+  final isLoadingMore = false.obs;
+  int _page = 1;
+  int _generation = 0;
+  // The search the list on screen was answered for: the server has already applied it.
+  String _serverSearch = '';
+  Timer? _searchDebounce;
 
   /// Status counts from the server (the whole list, not just the open tab).
   final summary = <String, int>{}.obs;
@@ -45,7 +56,7 @@ class KycController extends GetxController {
         }
       }
       // Filter by search query
-      if (searchQuery.value.trim().isNotEmpty) {
+      if (searchQuery.value.trim().isNotEmpty && searchQuery.value.trim() != _serverSearch) {
         final query = searchQuery.value.trim().toLowerCase();
         final matches = user.name.toLowerCase().contains(query) ||
             user.email.toLowerCase().contains(query) ||
@@ -75,6 +86,7 @@ class KycController extends GetxController {
 
   @override
   void onClose() {
+    _searchDebounce?.cancel();
     searchController.dispose();
     super.onClose();
   }
@@ -89,7 +101,14 @@ class KycController extends GetxController {
     fetchUsers(role: role);
   }
 
+  void onSearchChanged(String value) {
+    searchQuery.value = value;
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 450), () => fetchUsers());
+  }
+
   void clearSearch() {
+    _searchDebounce?.cancel();
     searchController.clear();
     searchQuery.value = '';
     fetchUsers(search: '');
@@ -112,24 +131,55 @@ class KycController extends GetxController {
     fetchUsers(search: '', role: 'all', status: 'all');
   }
 
-  Future<void> fetchUsers({String? search, String? role, String? status}) async {
-    try {
-      if (!BackgroundRefresh.active) isLoading.value = true;
-      final data = await KycService.fetchKycUsers(
-        search: search ?? searchQuery.value,
+  Future<List<KycUserModel>> _readPage(int page, String search, {String? role, String? status}) =>
+      KycService.fetchKycUsers(
+        search: search,
         role: role ?? selectedRole.value,
         status: status ?? selectedFilter.value,
         dateFrom: dateRange.value == null ? null : _day(dateRange.value!.start),
         dateTo: dateRange.value == null ? null : _day(dateRange.value!.end),
+        page: page,
       );
+
+  /// The first page, again.
+  Future<void> fetchUsers({String? search, String? role, String? status}) async {
+    // A background reload leaves a list that was scrolled further as it is.
+    if (BackgroundRefresh.active && (_page > 1 || isLoading.value || isLoadingMore.value)) return;
+    final generation = ++_generation;
+    final term = (search ?? searchQuery.value).trim();
+    try {
+      if (!BackgroundRefresh.active) isLoading.value = true;
+      final data = await _readPage(1, term, role: role, status: status);
+      if (generation != _generation) return; // an answer for an older filter or search
+      _page = 1;
+      _serverSearch = term;
+      hasMore.value = KycService.lastHasNext;
       kycUsers.value = data;
       summary.assignAll(KycService.lastSummary);
     } catch (e) {
-      if (Get.context != null) {
+      if (generation == _generation && Get.context != null) {
         AppSnackbar.snackbar("Error", e.toString());
       }
     } finally {
-      isLoading.value = false;
+      if (generation == _generation) isLoading.value = false;
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!hasMore.value || isLoading.value || isLoadingMore.value) return;
+    final generation = _generation;
+    isLoadingMore.value = true;
+    try {
+      final data = await _readPage(_page + 1, _serverSearch);
+      if (generation != _generation) return;
+      _page += 1;
+      hasMore.value = KycService.lastHasNext;
+      final shown = {for (final user in kycUsers) user.id};
+      kycUsers.addAll(data.where((user) => !shown.contains(user.id)));
+    } catch (e) {
+      if (Get.context != null) AppSnackbar.snackbar("Error", e.toString());
+    } finally {
+      isLoadingMore.value = false;
     }
   }
 

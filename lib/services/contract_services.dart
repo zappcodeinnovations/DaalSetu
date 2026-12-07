@@ -13,7 +13,11 @@ class ContractService {
   /// status: the same rule the dashboard cards count with.
   /// [tab] = "active" (in progress) / "completed" / null (every status, older behaviour); [filters] are the
   /// server filters: date_field (start / completion), date_from, date_to, category, branch, status, sort.
+  /// Whether the server has a page after the one read last.
+  static bool lastHasNext = false;
+
   static Future<List<ContractModel>> fetchContracts({
+    int page = 1,
     bool silent = false,
     String? delivery,
     String? tab,
@@ -24,6 +28,7 @@ class ContractService {
       if ((tab ?? '').isNotEmpty) 'tab': tab!,
       for (final entry in filters.entries)
         if (entry.value.trim().isNotEmpty) entry.key: entry.value.trim(),
+      if (page > 1) 'page': '$page',
     };
     final response = await ApiClient.get(
       endpoint: query.isEmpty ? ApiUrls.contracts : '${ApiUrls.contracts}?${Uri(queryParameters: query).query}',
@@ -40,6 +45,8 @@ class ContractService {
     }
 
     final List results = response["results"] ?? [];
+    final pagination = response["pagination"];
+    lastHasNext = pagination is Map && pagination["has_next"] == true;
 
     return results.map((e) => ContractModel.fromJson(e)).toList();
   }

@@ -244,6 +244,24 @@ class ProductService {
     }
   }
 
+  /// One page of the offers, and whether the server has more. An older server answers with the whole list.
+  static Future<(List<ProductModel>, bool)> getProductsPage(int page, {int pageSize = 20, bool silent = false}) async {
+    final response = await ApiClient.get(
+      endpoint: Uri(path: ApiUrls.products, queryParameters: {'page': '$page', 'page_size': '$pageSize'}).toString(),
+      requireAuth: true,
+      suppressErrorDialog: silent,
+    );
+    final raw = response is List
+        ? response
+        : (response is Map ? (response['results'] ?? response['data'] ?? response['products']) : null);
+    if (raw is! List) throw Exception('Invalid response from product API');
+    final pagination = response is Map ? response['pagination'] : null;
+    return (
+      raw.whereType<Map>().map((item) => ProductModel.fromJson(Map<String, dynamic>.from(item))).toList(),
+      pagination is Map && pagination['has_next'] == true,
+    );
+  }
+
   static Future<dynamic> uploadProductImage({
     required int productId,
     required String imagePath,
