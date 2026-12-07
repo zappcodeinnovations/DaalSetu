@@ -14,6 +14,7 @@ import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/requirement_edit_lock.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 import 'package:daalsetu/utils/money_format.dart';
+import 'package:daalsetu/utils/admin_on_behalf.dart';
 import 'package:daalsetu/widgets/rfq_buyer_counter_sheet.dart';
 import 'package:daalsetu/widgets/rfq_terms.dart';
 import '../../../shared/view/offer_interest_negotiation_chat_view.dart';
@@ -52,7 +53,10 @@ List<({Map<String, dynamic> message, String heading, String time})> negotiationL
     final event = status.isNotEmpty ? status : action;
     final rawAction = clean(m['action']);
     String heading;
-    if (rawAction == 'proposal_response') {
+    final onBehalf = adminOnBehalfTitle(m);
+    if (onBehalf.isNotEmpty) {
+      heading = onBehalf;
+    } else if (rawAction == 'proposal_response') {
       // "Seller accepted the Admin proposal (Round 3)"
       final responder = title(clean(m['responder_role']).isEmpty ? role : clean(m['responder_role']));
       final accepted = clean(m['decision']).toLowerCase().startsWith('accept');

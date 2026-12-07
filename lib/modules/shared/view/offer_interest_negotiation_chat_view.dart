@@ -11,6 +11,7 @@ import '../../../services/product_services.dart';
 import '../../../services/seller_services.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/global_error_handler.dart';
+import 'package:daalsetu/utils/admin_on_behalf.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
@@ -1591,8 +1592,11 @@ class _OfferInterestNegotiationChatViewState
         // One confirmation event can be logged twice with slightly different seconds / wording
         // ("buyer confirmed" status + "status changed to buyer confirmed" action). Same banner
         // text at the same displayed minute is the same event, so it is shown once.
-        final currentKey =
-            "${statusBannerTitle(role: role, status: status, action: action, remark: remark)}_${_formatNegotiationDateTime(timeRaw)}";
+        final onBehalf = adminOnBehalfTitle(msg);
+        final bannerTitle = onBehalf.isNotEmpty
+            ? onBehalf
+            : statusBannerTitle(role: role, status: status, action: action, remark: remark);
+        final currentKey = "${bannerTitle}_${_formatNegotiationDateTime(timeRaw)}";
 
         if (currentKey == lastStatusKey && statusDesc.isNotEmpty) {
           continue;
@@ -1607,6 +1611,7 @@ class _OfferInterestNegotiationChatViewState
             action: action,
             remark: remark,
             time: timeRaw,
+            onBehalfTitle: onBehalf,
           ),
         );
       }
@@ -1654,6 +1659,7 @@ class _OfferInterestNegotiationChatViewState
     required String action,
     String? remark,
     required String? time,
+    String onBehalfTitle = '',
   }) {
     final cleanStatus = status.isNotEmpty
         ? status
@@ -1704,6 +1710,8 @@ class _OfferInterestNegotiationChatViewState
           ? (cleanStatus[0].toUpperCase() + cleanStatus.substring(1))
           : 'System Notification';
     }
+
+    if (onBehalfTitle.isNotEmpty) displayTitle = onBehalfTitle;
 
     return Center(
       child: Container(
@@ -1785,6 +1793,11 @@ class _OfferInterestNegotiationChatViewState
     final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
     final round = msg['round'];
     final time = _formatNegotiationDateTime(msg['timestamp'] ?? msg['created_at']);
+    final onBehalf = adminOnBehalfTitle(msg);
+    final line = onBehalf.isNotEmpty
+        ? onBehalf
+        : '$who ${accepted ? 'accepted' : 'rejected'} $subject'
+              '${round != null ? ' (Round $round)' : ''}';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = accepted
         ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
@@ -1793,9 +1806,7 @@ class _OfferInterestNegotiationChatViewState
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Center(
         child: Text(
-          '$who ${accepted ? 'accepted' : 'rejected'} $subject'
-          '${round != null ? ' (Round $round)' : ''}'
-          '${time.isNotEmpty ? ' · $time' : ''}',
+          '$line${time.isNotEmpty ? ' · $time' : ''}',
           key: Key('negotiation-response-${msg['proposal_id'] ?? ''}-$role'),
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),

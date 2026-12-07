@@ -55,4 +55,29 @@ void main() {
       'Buyer rejected the Admin proposal (Round 2)',
     ]);
   });
+
+  test('an Admin answering for a party is not shown as the party itself', () {
+    final entries = negotiationLogEntries([
+      {
+        'actor_role': 'admin',
+        'action': 'proposal_response',
+        'responder_role': 'seller',
+        'on_behalf_of': 'seller',
+        'decision': 'accepted',
+        'to_status': 'seller_confirmed',
+        'timestamp': '2026-12-07T10:00:00+00:00',
+      },
+      {
+        'actor_role': 'admin',
+        'action': 'status_changed_to_seller_rejected',
+        'on_behalf_of': 'seller',
+        'to_status': 'rejected',
+        'timestamp': '2026-12-07T11:00:00+00:00',
+      },
+    ]);
+    expect(entries.map((e) => e.heading), [
+      'Accepted by Admin on behalf of Seller',
+      'Rejected by Admin on behalf of Seller',
+    ]);
+  });
 }

@@ -18,6 +18,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/utils/admin_on_behalf.dart';
 
 class NegotiationPage extends StatefulWidget {
   final String offerId;
@@ -1100,15 +1101,18 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
     final round = msg['round'];
     final time = _formatTimestamp((msg['timestamp'] ?? msg['created_at'])?.toString());
+    final onBehalf = adminOnBehalfTitle(msg);
+    final line = onBehalf.isNotEmpty
+        ? onBehalf
+        : '$who ${accepted ? 'accepted' : 'rejected'} $subject'
+              '${round != null ? ' (Round $round)' : ''}';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = accepted
         ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
         : (isDark ? const Color(0xFFE57373) : const Color(0xFFC62828));
     return Center(
       child: Text(
-        '$who ${accepted ? 'accepted' : 'rejected'} $subject'
-        '${round != null ? ' (Round $round)' : ''}'
-        '${time.isNotEmpty ? ' \u00b7 $time' : ''}',
+        '$line${time.isNotEmpty ? ' \u00b7 $time' : ''}',
         key: Key('admin-negotiation-response-${msg['proposal_id'] ?? ''}-$role'),
         textAlign: TextAlign.center,
         style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600),
@@ -1416,6 +1420,9 @@ class _NegotiationPageState extends State<NegotiationPage> {
           : 'Status Updated';
     }
 
+    final onBehalf = adminOnBehalfTitle(msg);
+    if (onBehalf.isNotEmpty) displayTitle = onBehalf;
+
     return Center(
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
@@ -1433,12 +1440,15 @@ class _NegotiationPageState extends State<NegotiationPage> {
               children: [
                 Icon(bannerIcon, size: 15, color: bannerColor),
                 const SizedBox(width: 6),
-                Text(
-                  displayTitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: bannerColor,
+                Flexible(
+                  child: Text(
+                    displayTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: bannerColor,
+                    ),
                   ),
                 ),
               ],
