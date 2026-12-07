@@ -1,10 +1,10 @@
-import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'dart:io';
 
 import 'package:iconly/iconly.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -69,24 +69,6 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         subtitle: "Account credentials & KYC verification",
-        trailing: PopupMenuButton<String>(
-          tooltip: 'More options',
-          icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-          onSelected: (value) {
-            if (value == 'edit') {
-              Get.toNamed(AppRoutes.editProfile);
-            } else if (value == 'terms') {
-              _openLegal(context, 'Terms & Conditions', 'https://www.daall-setu.com/terms-and-conditions/');
-            } else if (value == 'privacy') {
-              _openLegal(context, 'Privacy Policy', 'https://www.daall-setu.com/privacy-policy/');
-            }
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit Profile')),
-            PopupMenuItem(value: 'terms', child: Text('Terms & Conditions')),
-            PopupMenuItem(value: 'privacy', child: Text('Privacy Policy')),
-          ],
-        ),
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -249,38 +231,35 @@ class ProfileScreen extends StatelessWidget {
       child: Row(
         children: [
           // Glowing Avatar
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF2A2312), // Dark gold base
-              border: Border.all(color: accentGold.withValues(alpha: 0.3), width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: accentGold.withValues(alpha: 0.15),
-                  blurRadius: 30,
-                  spreadRadius: 5,
-                ),
-              ],
-            ),
-            child: TapToZoomImage(
-              url: user.profileImage != null && user.profileImage!.isNotEmpty
-                  ? controller.profileImageUrl(user.profileImage)
-                  : '',
-              title: 'Profile photo',
+          GestureDetector(
+            onTap: () => _showAvatarOptions(context),
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF2A2312), // Dark gold base
+                border: Border.all(color: accentGold.withValues(alpha: 0.3), width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentGold.withValues(alpha: 0.15),
+                    blurRadius: 30,
+                    spreadRadius: 5,
+                  ),
+                ],
+              ),
               child: ClipOval(
-              child: user.profileImage != null && user.profileImage!.isNotEmpty
-                  ? Image.network(
-                      controller.profileImageUrl(user.profileImage),
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _buildInitialsAvatar(user),
-                    )
-                  : _buildInitialsAvatar(user),
-            ),
+                child: user.profileImage != null && user.profileImage!.isNotEmpty
+                    ? Image.network(
+                        controller.profileImageUrl(user.profileImage),
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            _buildInitialsAvatar(user),
+                      )
+                    : _buildInitialsAvatar(user),
+              ),
             ),
           ),
 
@@ -307,14 +286,15 @@ class ProfileScreen extends StatelessWidget {
                   style: TextStyle(color: textLight, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     _buildPillBadge(
                       roleLabel.toUpperCase(),
                       accentGold,
                       _roleIcon(user.role),
                     ),
-                    const SizedBox(width: 8),
                     _buildPillBadge(
                       status,
                       status == 'ACTIVE' ? accentGreen : Colors.orange,
@@ -327,6 +307,59 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _pickAndUploadAvatar(ImageSource source) async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final success = await controller.updateProfileWithFiles(
+        fields: {},
+        files: {'profile_image': picked.path},
+      );
+      if (success) {
+        AppSnackbar.showSuccess(message: 'Profile photo updated');
+      }
+    } catch (e) {
+      AppSnackbar.showError(message: 'Failed to update profile photo: $e');
+    }
+  }
+
+  void _showAvatarOptions(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from Gallery'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndUploadAvatar(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text('Take a Photo'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndUploadAvatar(ImageSource.camera);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
@@ -420,23 +453,12 @@ class ProfileScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => Get.back(),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -594,48 +616,54 @@ class ProfileScreen extends StatelessWidget {
 
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildGridItem(
-                Icons.call,
-                "Mobile Number",
-                user.mobile.isEmpty ? "Not Provided" : user.mobile,
-                const Color(0xFF6366F1),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildGridItem(
+                  Icons.call,
+                  "Mobile Number",
+                  user.mobile.isEmpty ? "Not Provided" : user.mobile,
+                  const Color(0xFF6366F1),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildGridItem(
-                Icons.male,
-                "Gender",
-                displayGender,
-                const Color(0xFF3B82F6),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildGridItem(
+                  Icons.male,
+                  "Gender",
+                  displayGender,
+                  const Color(0xFF3B82F6),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildGridItem(
-                Icons.calendar_today,
-                "Date of Birth",
-                _formatDob(user.dob),
-                accentGreen,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildGridItem(
+                  Icons.calendar_today,
+                  "Date of Birth",
+                  _formatDob(user.dob),
+                  accentGreen,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildGridItem(
-                Icons.badge_outlined,
-                "PAN Number",
-                user.panNumber.isEmpty ? "Not Provided" : user.panNumber,
-                const Color(0xFFF97316),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildGridItem(
+                  Icons.badge_outlined,
+                  "PAN Number",
+                  user.panNumber.isEmpty ? "Not Provided" : user.panNumber,
+                  const Color(0xFFF97316),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -674,33 +702,41 @@ class ProfileScreen extends StatelessWidget {
               : AppTheme.borderLight,
         ),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: cardLighter,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: iconColor, size: 18),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(color: textLight, fontSize: 11)),
-                const SizedBox(height: 4),
-                Text(
-                  value,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: cardLighter,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: iconColor, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
                   style: TextStyle(
-                    color: textDark,
-                    fontSize: 13,
+                    color: textDark.withValues(alpha: 0.78),
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: TextStyle(
+              color: textDark,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

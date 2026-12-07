@@ -372,18 +372,30 @@ class KycPopupDialog extends StatelessWidget {
             Expanded(
               child: OutlinedButton(
                 key: const Key('kyc-popup-close'),
-                style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: color,
+                  side: BorderSide(color: color),
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
                 onPressed: () => Navigator.of(context).pop('close'),
-                child: const Text('Close'),
+                child: const Text('Close', maxLines: 1),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: FilledButton(
                 key: const Key('kyc-popup-action'),
-                style: FilledButton.styleFrom(backgroundColor: color),
+                style: FilledButton.styleFrom(
+                  backgroundColor: color,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
                 onPressed: () => Navigator.of(context).pop('go'),
-                child: Text(popup.button, textAlign: TextAlign.center),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(popup.button, maxLines: 1, textAlign: TextAlign.center),
+                ),
               ),
             ),
           ],

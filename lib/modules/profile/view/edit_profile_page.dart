@@ -126,9 +126,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       } catch (_) {}
     }
 
-    // Date of birth: future dates are not allowed, today is permitted.
+    // Date of birth: enforce a valid past birth date with minimum age of 18 years.
     final today = DateTime.now();
-    final lastAllowed = DateTime(today.year, today.month, today.day);
+    final lastAllowed = DateTime(today.year - 18, today.month, today.day);
     if (initial.isAfter(lastAllowed)) {
       initial = lastAllowed;
     }

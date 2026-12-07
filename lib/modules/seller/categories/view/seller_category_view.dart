@@ -654,6 +654,7 @@ class SellerCategoryView extends StatelessWidget {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const SizedBox(height: 8),
           // As on the web: a new main category, or "Add under" an approved category / subcategory - then only
           // the subcategories below are new.
           Obx(() {

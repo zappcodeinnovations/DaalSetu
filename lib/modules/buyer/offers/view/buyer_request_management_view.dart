@@ -316,9 +316,12 @@ class _BuyerRequestManagementViewState
   void _showFilters() {
     var selectedStatus = _status;
     var selectedBranch = _branch;
+    var statusExpanded = false;
     Get.bottomSheet(
       StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
+        builder: (context, setSheetState) {
+          final theme = Theme.of(context);
+          return SafeArea(
           child: Container(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             decoration: BoxDecoration(
@@ -339,23 +342,117 @@ class _BuyerRequestManagementViewState
                   ),
                 ),
                 const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  initialValue: selectedStatus,
-                  decoration: const InputDecoration(labelText: 'Status'),
-                  items: [
-                    const DropdownMenuItem(
-                      value: 'all',
-                      child: Text('All'),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: theme.dividerColor.withValues(alpha: 0.6),
                     ),
-                    ..._statuses.map(
-                      (value) => DropdownMenuItem(
-                        value: value,
-                        child: Text(_label(value)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => setSheetState(
+                          () => statusExpanded = !statusExpanded,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Status',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _label(selectedStatus),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Icon(
+                                statusExpanded
+                                    ? Icons.keyboard_arrow_up_rounded
+                                    : Icons.keyboard_arrow_down_rounded,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                  onChanged: (value) =>
-                      setSheetState(() => selectedStatus = value ?? 'all'),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeInOut,
+                        child: statusExpanded
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Divider(
+                                    height: 1,
+                                    color: theme.dividerColor.withValues(alpha: 0.4),
+                                  ),
+                                  for (final value in _statuses)
+                                    if (value != selectedStatus)
+                                      InkWell(
+                                      onTap: () => setSheetState(() {
+                                        selectedStatus = value;
+                                        statusExpanded = false;
+                                      }),
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 11,
+                                        ),
+                                        color: selectedStatus == value
+                                            ? theme.colorScheme.primary
+                                                .withValues(alpha: 0.1)
+                                            : Colors.transparent,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              _label(value),
+                                              style: TextStyle(
+                                                fontWeight:
+                                                    selectedStatus == value
+                                                        ? FontWeight.w700
+                                                        : FontWeight.w500,
+                                                color: selectedStatus == value
+                                                    ? theme.colorScheme.primary
+                                                    : null,
+                                              ),
+                                            ),
+                                            if (selectedStatus == value)
+                                              Icon(
+                                                Icons.check_rounded,
+                                                size: 18,
+                                                color:
+                                                    theme.colorScheme.primary,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
                 ),
                 if (!_isRequirement && _branches.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -432,7 +529,8 @@ class _BuyerRequestManagementViewState
               ],
             ),
           ),
-        ),
+        );
+        },
       ),
       isScrollControlled: true,
     );

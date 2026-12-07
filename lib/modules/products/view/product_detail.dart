@@ -426,27 +426,37 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Widget _header(ProductModel product) {
+    final categoryName = product.category?.name ?? '';
+    final displayTitle = (categoryName.isNotEmpty &&
+            product.title.endsWith(' > $categoryName'))
+        ? product.title
+            .substring(0, product.title.length - ' > $categoryName'.length)
+            .trim()
+        : product.title;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.title,
+                    displayTitle,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(product.category?.name ?? 'No category'),
+                  Text(categoryName.isNotEmpty ? categoryName : 'No category'),
                 ],
               ),
             ),
+            const SizedBox(width: 12),
             // The price and the unit it is quoted in: "₹1,200.00" over "per Quintal".
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,

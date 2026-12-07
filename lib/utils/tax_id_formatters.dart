@@ -8,7 +8,7 @@ class TaxIdInputFormatter extends TextInputFormatter {
   // Let users enter all 15 GST alphanumeric characters. The validator below
   // reports positional format errors instead of silently blocking input after
   // the first invalid position (which made the field appear capped at 12).
-  const TaxIdInputFormatter.gst() : _pattern = 'AAAAAAAAAAAAAAA';
+  const TaxIdInputFormatter.gst() : _pattern = 'DDLLLLLDDDDAZAA';
 
   final String _pattern;
 

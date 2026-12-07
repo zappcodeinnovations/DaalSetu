@@ -528,22 +528,39 @@ class KycUsersScreen extends StatelessWidget {
     final reason = filled(user.kycRejectionReason).isNotEmpty ? filled(user.kycRejectionReason) : user.adminRemarks;
     final lineColor = isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2);
 
-    Widget fact(String label, String value) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: TextStyle(color: textLight, fontSize: 11)),
-            const SizedBox(height: 2),
-            Text(
-              value.isEmpty ? '-' : value,
-              style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ],
+    Widget fact(String label, String value) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFFAF5F0),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(color: textLight, fontSize: 11, fontWeight: FontWeight.w600),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value.isEmpty ? '-' : value,
+                style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w700),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         );
     Widget factRow(Widget left, Widget right) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Expanded(child: left), const SizedBox(width: 16), Expanded(child: right)],
+          padding: const EdgeInsets.only(bottom: 10),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [Expanded(child: left), const SizedBox(width: 10), Expanded(child: right)],
+            ),
           ),
         );
 
