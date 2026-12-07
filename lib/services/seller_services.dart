@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/challan_filter.dart';
 import '../utils/dashboard_filter.dart';
 import '../network/api_client.dart';
 import '../comman/api_url.dart';
@@ -476,6 +477,16 @@ class SellerServices {
   /// ============================================================
   /// GET DELIVERY CHALLANS
   /// ============================================================
+  /// One page of the seller's challans, filtered by the server.
+  static Future<Map<String, dynamic>> getDeliveryChallanPage(int page, ChallanFilter filter) async {
+    final query = Uri(queryParameters: {'page': '$page', ...filter.query}).query;
+    final response = await ApiClient.get(endpoint: '${ApiUrls.sellerChallans}?$query', requireAuth: true);
+    if (response is! Map<String, dynamic>) {
+      throw Exception("Failed to fetch challans");
+    }
+    return response;
+  }
+
   static Future<List<dynamic>> getDeliveryChallans() async {
     final response = await ApiClient.get(
       endpoint: ApiUrls.sellerChallans,

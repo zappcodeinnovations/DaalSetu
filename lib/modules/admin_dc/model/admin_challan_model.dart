@@ -76,6 +76,12 @@ class AdminChallanModel {
     this.raw = const {},
   });
 
+  /// The company the challan shows.
+  String get companyName {
+    final company = raw['company'];
+    return company is Map ? (company['legal_name'] ?? '').toString().trim() : '';
+  }
+
   factory AdminChallanModel.fromJson(Map<String, dynamic> json) {
     // Parse nested items
     List<AdminChallanItem> itemsList = [];

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../model/admin_challan_model.dart';
 import '../service/admin_dc_service.dart';
 import '../../../utils/app_snackbar.dart';
+import '../../../utils/challan_filter.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 
 class AdminDCListController extends GetxController with RealtimeRefresh {
@@ -13,10 +14,7 @@ class AdminDCListController extends GetxController with RealtimeRefresh {
   final challans = <AdminChallanModel>[].obs;
   final filteredChallans = <AdminChallanModel>[].obs;
 
-  // Filter & Search states
-  final selectedStatus = 'all'.obs;
-  final searchQuery = ''.obs;
-  final searchController = TextEditingController();
+  final filter = const ChallanFilter().obs;
 
   @override
   void onInit() {
@@ -25,14 +23,17 @@ class AdminDCListController extends GetxController with RealtimeRefresh {
     refreshOnRealtime({RealtimeSocket.challanUpdated, RealtimeSocket.notificationCreated}, () => fetchChallans(isRefresh: true));
     // The dashboard's Pending Dispatches card opens the draft challans it counts.
     final args = Get.arguments;
-    if (args is Map && args['status'] is String) selectedStatus.value = args['status'] as String;
+    if (args is Map && args['status'] is String) {
+      final status = args['status'] == 'pending' ? 'draft' : args['status'] as String;
+      if (ChallanFilter.statuses.containsKey(status)) filter.value = ChallanFilter(status: status);
+    }
     fetchChallans();
   }
 
-  @override
-  void onClose() {
-    searchController.dispose();
-    super.onClose();
+  /// The companies the loaded challans show, for the company dropdown.
+  List<String> get companies {
+    final names = {for (final c in challans) c.companyName}..remove('');
+    return names.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
   // ── Reactive KPI Counts ──────────────────────────────────────────────────
@@ -116,65 +117,38 @@ class AdminDCListController extends GetxController with RealtimeRefresh {
     }
   }
 
-  // ── Status Filter Selection ──────────────────────────────────────────────
-  void setStatus(String status) {
-    selectedStatus.value = status;
+  void setFilter(ChallanFilter next) {
+    filter.value = next;
     applyFilter();
   }
 
-  // ── Search Query Changed ─────────────────────────────────────────────────
-  void onSearchChanged(String query) {
-    searchQuery.value = query.trim().toLowerCase();
-    applyFilter();
-  }
-
-  void clearSearch() {
-    searchController.clear();
-    searchQuery.value = '';
-    applyFilter();
-  }
-
-  // ── Apply Combined Status & Search Filters ───────────────────────────────
+  // ── Apply Combined Filters ───────────────────────────────────────────────
   void applyFilter() {
-    final status = selectedStatus.value.toLowerCase();
-    final query = searchQuery.value;
+    final f = filter.value;
+    final query = f.search.toLowerCase();
 
     filteredChallans.assignAll(
       challans.where((item) {
-        // Status Match
-        bool matchesStatus = true;
         final itemStatus = (item.status ?? 'pending').toLowerCase();
-        if (status != 'all') {
-          if (status == 'pending') {
-            matchesStatus = itemStatus == 'pending' || itemStatus == 'draft' || itemStatus.isEmpty;
-          } else if (status == 'dispatched') {
-            matchesStatus = itemStatus == 'dispatched' || itemStatus == 'in_transit';
-          } else if (status == 'delivered') {
-            matchesStatus = itemStatus == 'delivered' || itemStatus == 'received';
-          } else {
-            matchesStatus = itemStatus == status;
-          }
-        }
-
-        // Search Match
-        bool matchesQuery = true;
-        if (query.isNotEmpty) {
-          final challanNo = item.displayChallanNo.toLowerCase();
-          final truck = (item.truckNumber ?? '').toLowerCase();
-          final driver = (item.driverName ?? '').toLowerCase();
-          final seller = item.displaySeller.toLowerCase();
-          final buyer = item.displayBuyer.toLowerCase();
-          final commodity = item.displayCommodity.toLowerCase();
-
-          matchesQuery = challanNo.contains(query) ||
-              truck.contains(query) ||
-              driver.contains(query) ||
-              seller.contains(query) ||
-              buyer.contains(query) ||
-              commodity.contains(query);
-        }
-
-        return matchesStatus && matchesQuery;
+        final matchesStatus = switch (f.status) {
+          '' => true,
+          'draft' => itemStatus == 'pending' || itemStatus == 'draft' || itemStatus.isEmpty,
+          'dispatched' => itemStatus == 'dispatched' || itemStatus == 'in_transit',
+          'delivered' => itemStatus == 'delivered' || itemStatus == 'received',
+          _ => itemStatus == f.status,
+        };
+        if (!matchesStatus) return false;
+        if (f.company.isNotEmpty && item.companyName != f.company) return false;
+        if (!f.matchesDate(item.createdAt ?? item.challanDate)) return false;
+        if (query.isEmpty) return true;
+        return [
+          item.displayChallanNo,
+          item.truckNumber ?? '',
+          item.driverName ?? '',
+          item.displaySeller,
+          item.displayBuyer,
+          item.displayCommodity,
+        ].any((text) => text.toLowerCase().contains(query));
       }).toList(),
     );
   }

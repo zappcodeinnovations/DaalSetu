@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import '../../../../services/buyer_services.dart';
 import '../../../../utils/app_snackbar.dart';
+import '../../../../utils/challan_filter.dart';
 import '../model/buyer_delivery_challan_model.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 
@@ -12,18 +13,17 @@ class BuyerDeliveryChallanController extends GetxController {
   var currentChallan = Rxn<BuyerDeliveryChallanModel>();
   var errorMessage = "".obs;
   
-  var isSearching = false.obs;
-  var searchQuery = "".obs;
-  var selectedStatus = "All Statuses".obs;
+  var filter = const ChallanFilter().obs;
 
-  final List<String> statusOptions = const [
-    "All Statuses",
-    "Draft",
-    "Dispatched",
-    "Delivered",
-    "Cancelled",
-  ];
-  
+  /// The company names come from the server with the first page.
+  var companies = <String>[].obs;
+
+  /// False on a server without the company and date filters: they stay hidden instead of doing nothing.
+  var hasServerFilters = false.obs;
+
+  /// Only the latest load may fill the list: filters can change while one is still running.
+  int _load = 0;
+
   int currentPage = 1;
   bool hasNextPage = false;
   var isFetchingMore = false.obs;
@@ -34,16 +34,29 @@ class BuyerDeliveryChallanController extends GetxController {
     fetchChallans();
   }
 
-  void applyStatusFilter(String status) {
-    selectedStatus.value = status;
+  void applyFilter(ChallanFilter next) {
+    if (next == filter.value) return;
+    filter.value = next;
     fetchChallans(isRefresh: true);
   }
 
-  void clearFilter() {
-    selectedStatus.value = "All Statuses";
-    searchQuery.value = "";
-    isSearching.value = false;
-    fetchChallans(isRefresh: true);
+  Future<Map<String, dynamic>> _request(int page) {
+    final query = filter.value.query;
+    return BuyerServices.getDeliveryChallans(
+      page: page,
+      query: query['search'] ?? '',
+      status: query['status'] ?? '',
+      company: query['company'] ?? '',
+      dateFrom: query['date_from'] ?? '',
+      dateTo: query['date_to'] ?? '',
+    );
+  }
+
+  void _readCompanies(Map<String, dynamic> response) {
+    final names = response['companies'];
+    if (names is! List) return;
+    companies.assignAll(names.map((name) => name.toString()));
+    hasServerFilters.value = true;
   }
 
   Future<void> fetchChallans({bool isRefresh = false}) async {
@@ -62,14 +75,12 @@ class BuyerDeliveryChallanController extends GetxController {
     
     errorMessage.value = "";
 
+    final load = ++_load;
     try {
-      final statusParam = selectedStatus.value == "All Statuses" ? "" : selectedStatus.value;
-      final response = await BuyerServices.getDeliveryChallans(
-        page: currentPage, 
-        query: searchQuery.value,
-        status: statusParam,
-      );
-      
+      final response = await _request(currentPage);
+      if (load != _load) return;
+      _readCompanies(response);
+
       if (response['success'] == true && response['results'] != null) {
         List<BuyerDeliveryChallanModel> newChallans = (response['results'] as List)
             .map((item) => BuyerDeliveryChallanModel.fromJson(item))
@@ -88,24 +99,23 @@ class BuyerDeliveryChallanController extends GetxController {
         errorMessage.value = response['message'] ?? "Failed to fetch challans.";
       }
     } catch (e) {
-      errorMessage.value = e.toString();
+      if (load == _load) errorMessage.value = e.toString();
     } finally {
-      isLoading.value = false;
-      isFetchingMore.value = false;
+      if (load == _load) {
+        isLoading.value = false;
+        isFetchingMore.value = false;
+      }
     }
   }
   
   /// The first page again, without clearing the list or losing the pages scrolled in.
   Future<void> _refreshQuietly() async {
     if (isLoading.value || isFetchingMore.value) return;
-    final status = selectedStatus.value, query = searchQuery.value;
-    final response = await BuyerServices.getDeliveryChallans(
-      page: 1,
-      query: query,
-      status: status == "All Statuses" ? "" : status,
-    );
+    final load = _load;
+    final response = await _request(1);
     // Searched or filtered meanwhile: that load shows the right list.
-    if (status != selectedStatus.value || query != searchQuery.value || isLoading.value) return;
+    if (load != _load || isLoading.value) return;
+    _readCompanies(response);
     if (response['success'] != true || response['results'] == null) return;
     final fresh = (response['results'] as List).map((item) => BuyerDeliveryChallanModel.fromJson(item)).toList();
     if (currentPage == 1) {

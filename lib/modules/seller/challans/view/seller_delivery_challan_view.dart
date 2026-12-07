@@ -10,16 +10,36 @@ import '../../delivery/view/seller_challan_details_view.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/challan_filter_bar.dart';
+import '../../../../utils/challan_filter.dart';
 
-class SellerDeliveryChallanView extends StatelessWidget {
+class SellerDeliveryChallanView extends StatefulWidget {
   const SellerDeliveryChallanView({super.key, this.statusFilter});
 
   /// Show only challans with this status (e.g. 'dispatched' for the In Transit KPI).
   final String? statusFilter;
 
   @override
+  State<SellerDeliveryChallanView> createState() => _SellerDeliveryChallanViewState();
+}
+
+class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
+  late final SellerChallanController controller;
+
+  String? get statusFilter => widget.statusFilter;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.put(SellerChallanController());
+    // Each visit starts from this screen's own filters; In Transit asks for dispatched only.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controller.applyFilter(ChallanFilter(status: statusFilter ?? ''));
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final controller = Get.put(SellerChallanController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     const primaryColor = Color(0xFFFFB300);
@@ -41,7 +61,18 @@ class SellerDeliveryChallanView extends StatelessWidget {
           onPressed: controller.fetchChallans,
         ),
       ),
-      body: Obx(() {
+      body: Column(
+        children: [
+          Obx(
+            () => ChallanFilterBar(
+              value: controller.filter.value,
+              onChanged: controller.applyFilter,
+              companies: controller.companies.toList(),
+              showDateAndCompany: controller.hasServerFilters.value,
+              showStatus: statusFilter == null,
+            ),
+          ),
+          Expanded(child: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator(color: primaryColor));
         }
@@ -53,7 +84,9 @@ class SellerDeliveryChallanView extends StatelessWidget {
 
         if (visible.isEmpty) {
           return Center(
-            child: Column(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
@@ -71,11 +104,14 @@ class SellerDeliveryChallanView extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  "Delivery challans generated for confirmed deals will appear here.",
+                  controller.filter.value.isActive && statusFilter == null
+                      ? "No challan matches these filters."
+                      : "Delivery challans generated for confirmed deals will appear here.",
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade600),
                 ),
               ],
+            ),
             ),
           );
         }
@@ -83,10 +119,22 @@ class SellerDeliveryChallanView extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: controller.fetchChallans,
           color: primaryColor,
-          child: ListView.builder(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (scroll) {
+              if (scroll.metrics.pixels >= scroll.metrics.maxScrollExtent - 200) controller.fetchNextPage();
+              return false;
+            },
+            child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            itemCount: visible.length,
+            itemCount: visible.length + (controller.isFetchingMore.value ? 1 : 0),
             itemBuilder: (context, index) {
+              if (index == visible.length) {
+                return const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Center(child: CircularProgressIndicator(color: primaryColor)),
+                );
+              }
               final item = visible[index];
               final status = (item.status ?? 'draft').toLowerCase();
               // Only draft challans can be dispatched (same rule as the backend).
@@ -314,8 +362,11 @@ class SellerDeliveryChallanView extends StatelessWidget {
               );
             },
           ),
+          ),
         );
-      }),
+      })),
+        ],
+      ),
     );
   }
 

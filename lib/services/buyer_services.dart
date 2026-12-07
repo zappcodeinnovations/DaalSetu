@@ -1028,6 +1028,9 @@ class BuyerServices {
     int page = 1,
     String query = "",
     String status = "",
+    String company = "",
+    String dateFrom = "",
+    String dateTo = "",
   }) async {
     String endpoint = "${ApiUrls.buyerDeliveryChallans}?page=$page";
     if (query.isNotEmpty) {
@@ -1038,6 +1041,11 @@ class BuyerServices {
         status.toLowerCase() != "all statuses") {
       endpoint += "&status=${status.toLowerCase()}";
     }
+    if (company.isNotEmpty) {
+      endpoint += "&company=${Uri.encodeComponent(company)}";
+    }
+    if (dateFrom.isNotEmpty) endpoint += "&date_from=$dateFrom";
+    if (dateTo.isNotEmpty) endpoint += "&date_to=$dateTo";
 
     final response = await ApiClient.get(endpoint: endpoint, requireAuth: true);
 

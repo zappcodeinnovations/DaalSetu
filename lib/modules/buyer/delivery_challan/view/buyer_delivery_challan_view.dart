@@ -13,6 +13,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/refreshable_empty_state.dart';
+import 'package:daalsetu/widgets/challan_filter_bar.dart';
 
 class BuyerDeliveryChallanView extends StatelessWidget {
   const BuyerDeliveryChallanView({super.key});
@@ -28,121 +29,39 @@ class BuyerDeliveryChallanView extends StatelessWidget {
     // Initialize controller
     final controller = Get.put(BuyerDeliveryChallanController());
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight + 14),
-        child: Obx(() {
-          return HeroHeader(
-            leading: AppBarLeading(
-              child: Navigator.canPop(context)
-                  ? IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, size: 20, color: Colors.white),
-                      onPressed: () => Get.back(),
-                    )
-                  : null,
-            ),
-            titleWidget: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: controller.isSearching.value
-                  ? Container(
-                      key: const ValueKey('searchField'),
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isDark ? theme.cardColor : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: isDark ? Border.all(color: const Color(0xFF2C394F)) : null,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: TextField(
-                        autofocus: true,
-                        onChanged: (val) {
-                          controller.searchQuery.value = val;
-                          controller.fetchChallans(isRefresh: true);
-                        },
-                        decoration: InputDecoration(
-                          hintText: "Search challans",
-                          hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        ),
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          color: isDark ? Colors.white : const Color(0xFF0A0F1D),
-                        ),
-                      ),
-                    )
-                  : Align(
-                      key: const ValueKey('titleText'),
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Delivery Challans",
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!controller.isSearching.value)
-                  IconButton(
-                    icon: const Icon(IconlyLight.search, color: Colors.white),
-                    onPressed: () {
-                      controller.isSearching.value = true;
-                    },
-                  ),
-                if (controller.isSearching.value)
-                  IconButton(
-                    icon: const Icon(IconlyLight.close_square, color: Colors.white),
-                    onPressed: () {
-                      controller.isSearching.value = false;
-                      controller.searchQuery.value = '';
-                      controller.fetchChallans(isRefresh: true);
-                    },
-                  ),
-                if (!controller.isSearching.value)
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(IconlyLight.filter, color: Colors.white),
-                        onPressed: () => _showFilterBottomSheet(context, controller),
-                      ),
-                      if (controller.selectedStatus.value != "All Statuses")
-                        Positioned(
-                          top: 10,
-                          right: 10,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-              ],
-            ),
-          );
-        }),
+      appBar: HeroHeader(
+        leading: AppBarLeading(
+          child: Navigator.canPop(context)
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new, size: 20, color: Colors.white),
+                  onPressed: () => Get.back(),
+                )
+              : null,
+        ),
+        title: "Delivery Challans",
       ),
-      body: Obx(() {
+      body: Column(
+        children: [
+          Obx(
+            () => ChallanFilterBar(
+              value: controller.filter.value,
+              onChanged: controller.applyFilter,
+              companies: controller.companies.toList(),
+              showDateAndCompany: controller.hasServerFilters.value,
+            ),
+          ),
+          Expanded(child: _list(context, controller)),
+        ],
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context, BuyerDeliveryChallanController controller) {
+    final theme = Theme.of(context);
+    return Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -214,7 +133,9 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "There are no delivery challans available at this time.",
+                    controller.filter.value.isActive
+                        ? "No challan matches these filters."
+                        : "There are no delivery challans available at this time.",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.inter(
                       fontSize: 14,
@@ -228,236 +149,34 @@ class BuyerDeliveryChallanView extends StatelessWidget {
           );
         }
 
-        return Column(
-          children: [
-            if (controller.selectedStatus.value != "All Statuses")
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(IconlyLight.filter, size: 14, color: theme.colorScheme.primary),
-                          const SizedBox(width: 6),
-                          Text(
-                            "Status: ${controller.selectedStatus.value}",
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          GestureDetector(
-                            onTap: controller.clearFilter,
-                            child: Icon(Icons.close, size: 14, color: theme.colorScheme.primary),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: controller.clearFilter,
-                      child: Text("Clear", style: GoogleFonts.inter(fontSize: 12)),
-                    ),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () => controller.fetchChallans(isRefresh: true),
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (ScrollNotification scrollInfo) {
-                    if (scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
-                      controller.fetchNextPage();
-                    }
-                    return false;
-                  },
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                    itemCount: controller.challans.length + (controller.isFetchingMore.value ? 1 : 0),
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (index == controller.challans.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
+        return RefreshIndicator(
+          onRefresh: () => controller.fetchChallans(isRefresh: true),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (ScrollNotification scrollInfo) {
+              if (scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
+                controller.fetchNextPage();
+              }
+              return false;
+            },
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+              itemCount: controller.challans.length + (controller.isFetchingMore.value ? 1 : 0),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                if (index == controller.challans.length) {
+                  return const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
 
-                      final challan = controller.challans[index];
-                      return _buildChallanCard(context, challan);
-                    },
-                  ),
-                ),
-              ),
+                final challan = controller.challans[index];
+                return _buildChallanCard(context, challan);
+              },
             ),
-          ],
+          ),
         );
-      }),
-    );
-  }
-
-  void _showFilterBottomSheet(BuildContext context, BuyerDeliveryChallanController controller) {
-    final theme = Theme.of(context);
-    String tempStatus = controller.selectedStatus.value;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Container(
-              decoration: BoxDecoration(
-                color: theme.scaffoldBackgroundColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 20,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: theme.dividerColor.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "Filter Challans",
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: theme.textTheme.bodyLarge?.color,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          controller.clearFilter();
-                          Navigator.pop(ctx);
-                        },
-                        child: Text(
-                          "Clear All",
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w600,
-                            color: Colors.redAccent,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    "CHALLAN STATUS",
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.0,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 10,
-                    children: controller.statusOptions.map((status) {
-                      final isSelected = tempStatus == status;
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            tempStatus = status;
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(20),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? theme.colorScheme.primary
-                                : theme.cardColor,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isSelected
-                                  ? Colors.transparent
-                                  : theme.dividerColor.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          child: Text(
-                            status,
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isSelected ? Colors.white : theme.textTheme.bodyMedium?.color,
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(ctx);
-                            controller.applyStatusFilter(tempStatus);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.colorScheme.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: Text("Apply Filter", style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: Text("Cancel", style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+    });
   }
 
   Widget _buildChallanCard(BuildContext context, BuyerDeliveryChallanModel challan) {

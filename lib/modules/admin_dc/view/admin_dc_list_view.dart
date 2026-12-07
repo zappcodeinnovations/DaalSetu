@@ -8,6 +8,7 @@ import '../model/admin_challan_model.dart';
 import '../widgets/admin_challan_card.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/challan_filter_bar.dart';
 
 class AdminChallanListView extends StatelessWidget {
   const AdminChallanListView({super.key});
@@ -132,24 +133,21 @@ class AdminChallanListView extends StatelessWidget {
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    // ── Search & Filter Section ──────────────────────────────
+                    // ── KPI Summary Cards ────────────────────────────────────
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // ── KPI Summary Cards ────────────────────────────
-                            _buildKpiMetrics(context, controller, isDark),
-                            const SizedBox(height: 16),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: _buildKpiMetrics(context, controller, isDark),
+                      ),
+                    ),
 
-                            // ── Search Bar ───────────────────────────────────
-                            _buildSearchBar(context, controller, isDark),
-                            const SizedBox(height: 14),
-
-                            // ── Horizontal Filter Chips ──────────────────────
-                            _buildFilterChips(context, controller, isDark),
-                          ],
+                    // ── Search & Filter Section ──────────────────────────────
+                    SliverToBoxAdapter(
+                      child: Obx(
+                        () => ChallanFilterBar(
+                          value: controller.filter.value,
+                          onChanged: controller.setFilter,
+                          companies: controller.companies,
                         ),
                       ),
                     ),
@@ -301,110 +299,6 @@ class AdminChallanListView extends StatelessWidget {
     );
   }
 
-  // ── Search Bar Widget ────────────────────────────────────────────────────
-  Widget _buildSearchBar(
-    BuildContext context,
-    AdminDCListController controller,
-    bool isDark,
-  ) {
-    final searchBg = isDark ? const Color(0xFF1E2638) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF2C394F) : const Color(0xFFFFE0B2);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: searchBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor, width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: controller.searchController,
-        onChanged: controller.onSearchChanged,
-        style: TextStyle(
-          fontSize: 14,
-          color: isDark ? Colors.white : Colors.black87,
-        ),
-        decoration: InputDecoration(
-          hintText: "Search challans",
-          hintStyle: TextStyle(
-            fontSize: 13,
-            color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-          ),
-          prefixIcon: const Icon(IconlyLight.search, size: 20),
-          suffixIcon: Obx(() {
-            if (controller.searchQuery.value.isNotEmpty) {
-              return IconButton(
-                icon: const Icon(Icons.clear, size: 18),
-                onPressed: controller.clearSearch,
-              );
-            }
-            return const SizedBox.shrink();
-          }),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        ),
-      ),
-    );
-  }
-
-  // ── Filter Chips Bar ─────────────────────────────────────────────────────
-  Widget _buildFilterChips(
-    BuildContext context,
-    AdminDCListController controller,
-    bool isDark,
-  ) {
-    final filters = [
-      {'key': 'all', 'label': 'All'},
-      {'key': 'pending', 'label': 'Draft'},
-      {'key': 'dispatched', 'label': 'Dispatched'},
-      {'key': 'delivered', 'label': 'Delivered'},
-    ];
-
-    return Obx(() {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: filters.map((f) {
-            final isSelected = controller.selectedStatus.value == f['key'];
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(
-                  f['label']!,
-                  style: TextStyle(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 13,
-                    color: isSelected
-                        ? Colors.black
-                        : (isDark ? Colors.white70 : const Color(0xFF475569)),
-                  ),
-                ),
-                selected: isSelected,
-                selectedColor: AppTheme.primaryGold,
-                backgroundColor: isDark ? const Color(0xFF1E2638) : Colors.white,
-                side: BorderSide(
-                  color: isSelected
-                      ? AppTheme.primaryGold
-                      : (isDark ? const Color(0xFF2C394F) : const Color(0xFFE2E8F0)),
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                onSelected: (_) => controller.setStatus(f['key']!),
-              ),
-            );
-          }).toList(),
-        ),
-      );
-    });
-  }
-
   // ── Empty State ──────────────────────────────────────────────────────────
   Widget _buildEmptyState(
     BuildContext context,
@@ -431,7 +325,7 @@ class AdminChallanListView extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              controller.searchQuery.value.isNotEmpty
+              controller.filter.value.isActive
                   ? "No matching challans found"
                   : "No Delivery Challans Yet",
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -440,7 +334,7 @@ class AdminChallanListView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              controller.searchQuery.value.isNotEmpty
+              controller.filter.value.isActive
                   ? "Try changing your search terms or filters."
                   : "Delivery challans generated for contracts will appear here.",
               textAlign: TextAlign.center,

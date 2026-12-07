@@ -1,4 +1,6 @@
 import 'package:daalsetu/widgets/app_search_bar.dart';
+import 'package:daalsetu/widgets/status_filter_dropdown.dart';
+import 'package:daalsetu/widgets/filter_pills.dart';
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/refreshable_empty_state.dart';
@@ -352,10 +354,6 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.colorScheme.primary;
-
     return Column(
       children: [
         // Clean Search bar
@@ -375,108 +373,34 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
         // Sub-tabs under search bar
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Row(
-            children: List.generate(_subTabLabels.length, (index) {
-              final isSelected = _selectedSubTab == index;
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    left: index == 0 ? 0 : 4,
-                    right: index == _subTabLabels.length - 1 ? 0 : 4,
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        _selectedSubTab = index;
-                      });
-                      // A list opened for the first time gets what is already typed and picked.
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-                        _onSearchChanged(_searchController.text);
-                        _applyStatus();
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(10),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? primaryColor
-                            : (isDark
-                                ? const Color(0xFF1E293B)
-                                : const Color(0xFFF1F5F9)),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected
-                              ? primaryColor
-                              : (isDark
-                                  ? const Color(0xFF334155)
-                                  : const Color(0xFFE2E8F0)),
-                          width: 1,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        _subTabLabels[index],
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected
-                              ? Colors.white
-                              : (isDark
-                                  ? const Color(0xFFCBD5E1)
-                                  : const Color(0xFF475569)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
+          child: FilterPills(
+            labels: _subTabLabels,
+            selected: _selectedSubTab,
+            onSelected: (index) {
+              setState(() {
+                _selectedSubTab = index;
+              });
+              // A list opened for the first time gets what is already typed and picked.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                _onSearchChanged(_searchController.text);
+                _applyStatus();
+              });
+            },
           ),
         ),
 
         // Status filter (as on the web list)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: _status == 'all'
-                      ? (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0))
-                      : primaryColor,
-                ),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  key: const Key('offer-status-filter'),
-                  value: _status,
-                  isDense: true,
-                  borderRadius: BorderRadius.circular(14),
-                  style: GoogleFonts.inter(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  ),
-                  items: [
-                    for (final option in BuyerOffersController.statusOptions.entries)
-                      DropdownMenuItem(value: option.key, child: Text(option.value)),
-                  ],
-                  onChanged: (value) {
-                    setState(() => _status = value ?? 'all');
-                    _applyStatus();
-                  },
-                ),
-              ),
-            ),
+          child: StatusFilterDropdown(
+            dropdownKey: const Key('offer-status-filter'),
+            value: _status,
+            options: BuyerOffersController.statusOptions,
+            onChanged: (value) {
+              setState(() => _status = value);
+              _applyStatus();
+            },
           ),
         ),
 
