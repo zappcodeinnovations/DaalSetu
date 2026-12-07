@@ -13,6 +13,8 @@ class OfferInterestModel {
   final bool canSellerReject;
   final bool canOpenNegotiation;
   final bool canAdminFinalAction;
+  /// The Admin may reject a deal that is not ready to be approved yet.
+  final bool canAdminFinalReject;
   final bool isReadOnly;
 
   // Convenience getters used by offer_interests_dialog
@@ -38,6 +40,7 @@ class OfferInterestModel {
     this.canSellerReject = false,
     this.canOpenNegotiation = false,
     this.canAdminFinalAction = false,
+    this.canAdminFinalReject = false,
     this.isReadOnly = false,
     String? transactionId,
   }) : _transactionId = transactionId;
@@ -58,7 +61,9 @@ class OfferInterestModel {
 
   bool canRejectForRole({required bool isAdmin}) =>
       !isFinal &&
-      (canSellerReject || canSellerAction || (isAdmin && canAdminFinalAction));
+      (canSellerReject ||
+          canSellerAction ||
+          (isAdmin && (canAdminFinalAction || canAdminFinalReject)));
 
   OfferInterestModel withStatus(String value) => OfferInterestModel(
     id: id,
@@ -142,6 +147,7 @@ class OfferInterestModel {
         }.contains(json['status']?.toString().toLowerCase()),
       ),
       canAdminFinalAction: flag('can_admin_final_action'),
+      canAdminFinalReject: flag('can_admin_final_reject'),
       canSellerReject: flag('can_seller_reject'),
       isReadOnly: flag(
         'is_read_only',

@@ -136,7 +136,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
     if (result != null && mounted) {
       setState(() => _isLoading = true);
       try {
-        if (_liveInterest.status == 'interested') {
+        // Until both have accepted there is nothing to approve: "Accept" answers for the seller.
+        if (_liveInterest.status == 'interested' || !_liveInterest.canAdminFinalAction) {
           final response = await SellerServices.approveBuyerInterest(
             int.parse(widget.offerId),
             widget.interest.interestId,
@@ -309,7 +310,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
     if (result == true && mounted) {
       setState(() => _isLoading = true);
       try {
-        if (_liveInterest.status == 'interested') {
+        if (_liveInterest.status == 'interested' || _liveInterest.canSellerReject) {
           final response = await SellerServices.rejectBuyerInterest(
             int.parse(widget.offerId),
             widget.interest.interestId,

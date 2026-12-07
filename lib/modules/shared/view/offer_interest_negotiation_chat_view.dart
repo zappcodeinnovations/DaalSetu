@@ -644,7 +644,8 @@ class _OfferInterestNegotiationChatViewState
                   ),
                 ),
                 ),
-                if (thread['deal_expired'] == true)
+                if (thread['deal_expired'] == true ||
+                    thread['seller_confirmation_pending'] == true)
                   _waitingBar(thread['blocked_reason']?.toString()),
                 if (MediaQuery.of(context).size.height < 680 && (canAccept || canReject || canReply))
                   _compactActionBar(canAccept, canReject, canReply)

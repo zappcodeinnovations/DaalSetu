@@ -362,7 +362,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
     if (!mounted) return;
     setState(() => isLoading = true);
     try {
-      if (status == 'interested') {
+      // Until both have accepted there is nothing to approve: "Accept" answers for the seller.
+      if (status == 'interested' || !interest.canAdminFinalAction) {
         final response = await SellerServices.approveBuyerInterest(
           int.parse(widget.offerId),
           interest.interestId,

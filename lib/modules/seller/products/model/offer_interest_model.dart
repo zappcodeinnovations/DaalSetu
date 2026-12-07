@@ -24,6 +24,8 @@ class OfferInterestModel {
   final bool stockBlocked;
   final String? blockedReason;
   final bool canSellerReject;
+  /// The buyer accepted first; the seller still has to confirm.
+  final bool sellerConfirmationPending;
 
   /// The buyer as shown on cards: the company name, never the person when a
   /// company is known (MoM point 24); the person's name is only a fallback.
@@ -56,6 +58,7 @@ class OfferInterestModel {
     this.stockBlocked = false,
     this.blockedReason,
     this.canSellerReject = false,
+    this.sellerConfirmationPending = false,
   });
 
   factory OfferInterestModel.fromJson(Map<String, dynamic> json) {
@@ -133,6 +136,7 @@ class OfferInterestModel {
       // An expired deal is closed the same way: reason + Reject only.
       stockBlocked: flag('stock_blocked') || flag('deal_expired'),
       blockedReason: json['blocked_reason']?.toString(),
+      sellerConfirmationPending: flag('seller_confirmation_pending'),
       canSellerReject: flag(
         'can_seller_reject',
         fallback: flag(

@@ -239,6 +239,18 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                       // card.  Otherwise a seller has to discover the action inside
                       // the thread and it looks like the actions are missing.
                       if (item.canSellerAction) ...[
+                        if (item.sellerConfirmationPending &&
+                            (item.blockedReason ?? '').isNotEmpty) ...[
+                          Text(
+                            item.blockedReason!,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.orange.shade900,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         Row(
                           children: [
                             Expanded(
