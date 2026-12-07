@@ -63,12 +63,13 @@ void main() {
     expect(find.text('0'), findsOneWidget);
   });
 
-  testWidgets('an empty approvals queue says all clear', (tester) async {
+  testWidgets('an empty approvals queue adds no status text', (tester) async {
     await tester.pumpWidget(_host(ApprovalsPanel(
       items: const [ApprovalItem(key: 'kyc', label: 'KYC approvals', count: 0)],
       onOpened: () {},
     )));
-    expect(find.text('All clear'), findsOneWidget);
+    expect(find.text('All clear'), findsNothing);
+    expect(find.textContaining('pending'), findsNothing);
   });
 
   testWidgets('platform overview shows the eight figures and opens the tapped one', (tester) async {

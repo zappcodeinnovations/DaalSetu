@@ -1,4 +1,6 @@
+import 'kyc_resubmission_dialog.dart';
 import 'kyc_review_screen.dart';
+import 'package:daalsetu/services/my_kyc_service.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:iconly/iconly.dart';
@@ -541,15 +543,11 @@ class KycUsersScreen extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(color: textLight, fontSize: 11, fontWeight: FontWeight.w600),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 3),
               Text(
                 value.isEmpty ? '-' : value,
                 style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w700),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -729,7 +727,8 @@ class KycUsersScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _buildActionButton(
-                                Icons.assignment_return_outlined, 'Resubmit', colorResubmission, () => _openReview(user)),
+                                Icons.assignment_return_outlined, 'Resubmit', colorResubmission,
+                                () => _requestResubmission(context, user)),
                           ),
                           const SizedBox(width: 8),
                           Expanded(child: _buildActionButton(IconlyLight.show, 'Review', colorTotal, () => _openReview(user))),
@@ -751,6 +750,18 @@ class KycUsersScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _requestResubmission(BuildContext context, KycUserModel user) async {
+    final result = await askKycResubmission(context, kycCorrectionChoices);
+    if (result == null) return;
+    try {
+      final response = await MyKycService.requestResubmission(user.id, result.remarks, result.fields);
+      AppSnackbar.showSuccess(message: '${response['message'] ?? 'Saved.'}');
+      controller.fetchUsers();
+    } catch (e) {
+      AppSnackbar.showError(message: e.toString().replaceFirst('Exception: ', ''));
+    }
   }
 
   Future<void> _openReview(KycUserModel user) async {

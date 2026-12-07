@@ -1,3 +1,4 @@
+import 'kyc_resubmission_dialog.dart';
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/modules/kyc/view/kyc_document_tile.dart';
 import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart' show kycStatusColor;
@@ -103,80 +104,21 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
     final remarks = await _askRemarks(
       title: 'Reject KYC',
       label: 'Rejection reason',
-      hint: 'e.g. PAN card image is unclear. Please upload a clear and readable PAN card image.',
       action: 'Reject KYC',
     );
     if (remarks != null) await _act(() => MyKycService.reject(widget.userId, remarks));
   }
 
   Future<void> _requestResubmission() async {
-    final choices = _kyc?.correctionChoices ?? const {};
-    final selected = <String>{};
-    final controller = TextEditingController();
-    String? error;
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          key: const Key('kyc-resubmission-dialog'),
-          title: const Text('Request Resubmission'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('What needs correction?', style: TextStyle(fontWeight: FontWeight.w600)),
-                for (final entry in choices.entries)
-                  CheckboxListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    value: selected.contains(entry.key),
-                    title: Text(entry.value),
-                    onChanged: (on) => setDialogState(() => on == true ? selected.add(entry.key) : selected.remove(entry.key)),
-                  ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: controller,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    labelText: 'Remarks for the user *',
-                    hintText: 'e.g. The uploaded PAN document is not readable. Please upload a clearer image.',
-                    errorText: error,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () {
-                if (selected.isEmpty) {
-                  setDialogState(() => error = 'Choose what needs correction.');
-                } else if (controller.text.trim().isEmpty) {
-                  setDialogState(() => error = 'Enter the remarks for the user.');
-                } else {
-                  Navigator.pop(dialogContext, true);
-                }
-              },
-              child: const Text('Request Resubmission'),
-            ),
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          ],
-        ),
-      ),
-    );
-    final remarks = controller.text.trim();
-    controller.dispose();
-    if (result == true) {
-      await _act(() => MyKycService.requestResubmission(widget.userId, remarks, selected.toList()));
-    }
+    final choices = _kyc?.correctionChoices ?? const <String, String>{};
+    final result = await askKycResubmission(context, choices.isEmpty ? kycCorrectionChoices : choices);
+    if (result == null) return;
+    await _act(() => MyKycService.requestResubmission(widget.userId, result.remarks, result.fields));
   }
 
   Future<String?> _askRemarks({
     required String title,
     required String label,
-    required String hint,
     required String action,
   }) async {
     final controller = TextEditingController();
@@ -191,7 +133,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
             maxLines: 3,
             decoration: InputDecoration(
               labelText: '$label *',
-              hintText: hint,
+              alignLabelWithHint: true,
               errorText: error,
               border: const OutlineInputBorder(),
             ),

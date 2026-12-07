@@ -61,6 +61,9 @@ class MyKycView extends StatefulWidget {
 
 class _MyKycViewState extends State<MyKycView> {
   final _pan = TextEditingController();
+
+  /// Where each field is, so that Submit can scroll to the first one with an error.
+  final _fieldKeys = {for (final field in ['pan_number', ...MyKycModel.documentFields]) field: GlobalKey()};
   MyKycModel? _kyc;
   bool _loading = true;
   bool _submitting = false;
@@ -96,7 +99,8 @@ class _MyKycViewState extends State<MyKycView> {
       if (!mounted) return;
       setState(() {
         _kyc = kyc;
-        _pan.text = kyc.submission?.panNumber ?? '';
+        final submitted = kyc.submission?.panNumber ?? '';
+        _pan.text = submitted.isNotEmpty ? submitted : kyc.profilePanNumber;
         _picked.clear();
         _remove.clear();
         _errors = {};
@@ -188,6 +192,7 @@ class _MyKycViewState extends State<MyKycView> {
     if (!_picked.containsKey('pan_document') && !storedPan) errors['pan_document'] = 'PAN card image is required.';
     if (errors.isNotEmpty) {
       setState(() => _errors = errors);
+      _showFirstError();
       return;
     }
     setState(() {
@@ -253,11 +258,24 @@ class _MyKycViewState extends State<MyKycView> {
     } on ApiRequestException catch (e) {
       if (!mounted) return;
       setState(() => _errors = {...?e.fieldErrors, if ((e.fieldErrors ?? {}).isEmpty) 'non_field': e.message});
+      _showFirstError();
     } catch (e) {
       if (mounted) setState(() => _errors = {'non_field': e.toString()});
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  void _showFirstError() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final entry in _fieldKeys.entries) {
+        final target = entry.value.currentContext;
+        if (_errors.containsKey(entry.key) && target != null) {
+          Scrollable.ensureVisible(target, alignment: 0.1, duration: const Duration(milliseconds: 300));
+          return;
+        }
+      }
+    });
   }
 
   String _date(dynamic value, {bool time = false}) {
@@ -307,9 +325,10 @@ class _MyKycViewState extends State<MyKycView> {
     final editable = kyc.canSubmit;
     final statusColor = kycStatusColor(kyc.status);
     final registration = kyc.registration;
-    return ListView(
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-      children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(
           children: [
             Expanded(child: Text('KYC Status', style: theme.textTheme.titleMedium)),
@@ -351,6 +370,7 @@ class _MyKycViewState extends State<MyKycView> {
               style: TextStyle(fontSize: 12, color: theme.disabledColor)),
         ]),
         _section(context, 'B', 'Personal PAN Details', [
+          SizedBox(key: _fieldKeys['pan_number']),
           TextField(
             key: const Key('kyc-pan-number'),
             controller: _pan,
@@ -383,7 +403,8 @@ class _MyKycViewState extends State<MyKycView> {
           ),
         ]),
         _section(context, 'C', 'Documents', [
-          for (final field in MyKycModel.documentFields)
+          for (final field in MyKycModel.documentFields) ...[
+            SizedBox(key: _fieldKeys[field]),
             KycDocumentTile(
               key: Key('kyc-doc-$field'),
               label: MyKycModel.documentLabels[field]!,
@@ -400,6 +421,7 @@ class _MyKycViewState extends State<MyKycView> {
               onClearPicked: () => setState(() => _picked.remove(field)),
               onToggleRemove: () => setState(() => _remove.contains(field) ? _remove.remove(field) : _remove.add(field)),
             ),
+          ],
         ]),
         if (_errors['non_field'] != null)
           Padding(
@@ -435,7 +457,7 @@ class _MyKycViewState extends State<MyKycView> {
               ].join('\n')),
             ),
         ],
-      ],
+      ]),
     );
   }
 
@@ -513,7 +535,7 @@ class _MyKycViewState extends State<MyKycView> {
                 child: Text(step, style: const TextStyle(color: Color(0xFFE65100), fontSize: 12, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 8),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
             ],
           ),
           const SizedBox(height: 12),

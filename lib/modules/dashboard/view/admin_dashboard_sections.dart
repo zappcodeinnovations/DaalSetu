@@ -394,17 +394,15 @@ class ApprovalsPanel extends StatelessWidget {
     return DashPanel(
       title: 'Waiting for approval',
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-      trailing: Padding(
-        padding: const EdgeInsets.only(right: 10),
-        child: Text(
-          waiting == 0 ? 'All clear' : '$waiting pending',
-          style: GoogleFonts.inter(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: waiting == 0 ? DashPalette.good : p.accent,
-          ),
-        ),
-      ),
+      trailing: waiting == 0
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Text(
+                '$waiting pending',
+                style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.accent),
+              ),
+            ),
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[

@@ -165,7 +165,11 @@ class MyKycModel {
     required this.correctionChoices,
     this.submission,
     this.popup,
+    this.profilePanNumber = '',
   });
+
+  /// The PAN saved on the profile: the form starts from it until one is submitted.
+  final String profilePanNumber;
 
   final String status;
   final String statusLabel;
@@ -227,6 +231,7 @@ class MyKycModel {
       registration: registration is Map ? Map<String, dynamic>.from(registration) : const {},
       submission: submission is Map ? KycSubmission.fromJson(Map<String, dynamic>.from(submission)) : null,
       popup: popup is Map ? KycPopup.fromJson(Map<String, dynamic>.from(popup)) : null,
+      profilePanNumber: '${json['profile_pan_number'] ?? ''}',
       history: [
         for (final item in (json['history'] as List? ?? const []))
           if (item is Map) KycHistoryEntry.fromJson(Map<String, dynamic>.from(item)),
