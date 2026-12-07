@@ -918,8 +918,6 @@ class _BuyerRequestManagementViewState
                     ? const Color(0xFF94A3B8)
                     : const Color(0xFF64748B),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 12),
             Row(
@@ -1155,8 +1153,6 @@ class _BuyerRequestManagementViewState
               Expanded(
                 child: Text(
                   value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

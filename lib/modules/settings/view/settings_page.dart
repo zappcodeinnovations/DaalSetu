@@ -665,8 +665,6 @@ class SettingsScreen extends StatelessWidget {
                         color: AppTheme.secondaryOrange,
                         fontWeight: FontWeight.w600,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -886,7 +884,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   ),
                 )
               : const Icon(Icons.delete_outline_rounded, size: 18),
-          label: Text(_isDeleting ? "Deleting..." : "Delete Account"),
+          label: Text(_isDeleting ? "Deleting" : "Delete Account"),
         ),
         OutlinedButton(
           onPressed: _isDeleting ? null : () => Navigator.of(context).pop(),

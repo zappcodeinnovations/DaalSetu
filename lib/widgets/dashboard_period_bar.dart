@@ -96,15 +96,13 @@ class DashboardPeriodBar extends StatelessWidget {
                               ),
                             ),
                             Expanded(
-                              child: Text(
+                              child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                                 value.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13.5,
                                 ),
-                              ),
+                              )),
                             ),
                           ],
                         ),
@@ -171,12 +169,10 @@ class ListDateFilterBar extends StatelessWidget {
             Icon(Icons.calendar_month_outlined, size: 18, color: color),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                 value.isActive ? 'Date: ${value.label}' : 'Date: all dates',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
+              )),
             ),
             if (value.isActive)
               IconButton(

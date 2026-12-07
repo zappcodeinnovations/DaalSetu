@@ -23,7 +23,7 @@ class AppSearchBar extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.onClear,
-    this.hintText = "Search...",
+    this.hintText = "Search",
     this.suffixIcon,
     this.autofocus = false,
     this.height = 46,

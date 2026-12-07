@@ -395,7 +395,7 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
         ),
         child: Row(
           children: [
-            Expanded(child: Text(value, maxLines: 2, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(value,)),
             if (onClear != null)
               IconButton(tooltip: 'Clear', icon: const Icon(Icons.close_rounded, size: 18), onPressed: onClear)
             else

@@ -378,7 +378,7 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                                 ),
                           label: Text(
                             controller.isUploading.value
-                                ? "Uploading..."
+                                ? "Uploading"
                                 : "Upload Image",
                             style: GoogleFonts.poppins(
                               color: Colors.white,
@@ -489,7 +489,7 @@ class _SellerMediaGalleryViewState extends State<SellerMediaGalleryView> {
                               : const Icon(Icons.videocam, color: Colors.white),
                           label: Text(
                             controller.isUploading.value
-                                ? "Uploading..."
+                                ? "Uploading"
                                 : "Upload Video",
                             style: GoogleFonts.poppins(
                               color: Colors.white,

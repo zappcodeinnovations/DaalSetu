@@ -180,8 +180,6 @@ class TransporterDriverDetail extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 "Vehicle Assignment",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

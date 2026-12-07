@@ -373,9 +373,7 @@ class GlassNavBar extends StatelessWidget {
                       ? AppTheme.secondaryOrange
                       : theme.textTheme.bodySmall?.color,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                child: Text(item.label),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(item.label)),
               ),
             ],
           ),

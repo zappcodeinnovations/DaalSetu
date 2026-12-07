@@ -289,7 +289,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text(_saving ? 'Saving...' : 'Save Driver'),
+                  child: Text(_saving ? 'Saving' : 'Save Driver'),
                 ),
               ),
             ],

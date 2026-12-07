@@ -202,8 +202,6 @@ class _TransporterOfferList extends StatelessWidget {
                             fontSize: 15,
                             color: theme.textTheme.bodyLarge?.color,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 8),

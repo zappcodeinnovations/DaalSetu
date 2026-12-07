@@ -134,8 +134,6 @@ class _SellerOfferInterestsViewState extends State<SellerOfferInterestsView> {
                                     fontSize: 12,
                                     color: Colors.grey.shade600,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             ),

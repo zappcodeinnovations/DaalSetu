@@ -92,7 +92,7 @@ class TransporterDriversView extends StatelessWidget {
             child: TextField(
               onChanged: (v) => controller.searchQuery.value = v,
               decoration: InputDecoration(
-                hintText: "Search name, phone, license, vehicle...",
+                hintText: "Search drivers",
                 hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
                 prefixIcon: const Icon(IconlyLight.search, size: 20, color: Color(0xFFE65100)),
                 isDense: true,
@@ -306,8 +306,6 @@ class TransporterDriversView extends StatelessWidget {
                         Flexible(
                           child: Text(
                             driver.driverName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -424,8 +422,6 @@ class TransporterDriversView extends StatelessWidget {
                       icon: const Icon(Icons.local_shipping_outlined, size: 16),
                       label: Text(
                         vehicle == null ? "Assign Vehicle" : "Change Vehicle",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
@@ -615,7 +611,7 @@ class TransporterDriversView extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(24),
                       child: Text(
-                        "No available vehicles. Only vehicles with status Available and no driver can be assigned.",
+                        "No vehicle is free to assign.\nA vehicle needs the status Available and no driver.",
                         textAlign: TextAlign.center,
                         style: GoogleFonts.inter(color: Colors.grey),
                       ),
@@ -671,8 +667,6 @@ class TransporterDriversView extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
               fontSize: 12,
               color: theme.textTheme.bodyMedium?.color,
@@ -712,8 +706,6 @@ class TransporterDriversView extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.poppins(
             fontSize: 11,
             fontWeight: FontWeight.w600,

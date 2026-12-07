@@ -490,8 +490,6 @@ class _SimplifiedTradingDemoViewState extends State<SimplifiedTradingDemoView> {
                 child: Text(
                   "Chana Dal (Grade A Polished)",
                   style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               Container(
@@ -704,7 +702,7 @@ class _SimplifiedTradingDemoViewState extends State<SimplifiedTradingDemoView> {
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
-                      hintText: isBuyerMode ? "Search dal, mandi, seller or grade..." : "Search buyer demand by city...",
+                      hintText: isBuyerMode ? "Search offers" : "Search demand",
                       border: InputBorder.none,
                       hintStyle: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
                     ),

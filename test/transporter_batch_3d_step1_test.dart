@@ -83,7 +83,7 @@ void main() {
     expect(find.text('Brands in Use'), findsOneWidget);
 
     // Verify Search & Brand Card
-    expect(find.text('Search brands by name...'), findsOneWidget);
+    expect(find.text('Search brands by name'), findsOneWidget);
     expect(find.text('Shree Daal Brand'), findsOneWidget);
     expect(find.text('Shree Mills Pvt Ltd'), findsOneWidget);
     expect(find.text('ACTIVE'), findsOneWidget);

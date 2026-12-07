@@ -338,8 +338,8 @@ class AdminModules {
         listEndpoint: '/api/tags/',
         titleKeys: const ['tag_name', 'name'],
         subtitleKeys: tagType == 'user'
-            ? const ['assigned_users_count', 'owner_label', 'branch_code', 'is_active', 'created_at']
-            : const ['owner_label', 'branch_code', 'is_active', 'created_at'],
+            ? const ['assigned_users_count', 'owner_label', 'branch_code', 'created_by_name', 'is_active', 'created_at']
+            : const ['owner_label', 'branch_code', 'created_by_name', 'is_active', 'created_at'],
         staticQuery: {'tag_type': tagType},
         // User Tags: see who has the tag and assign / remove it (Admin and Super Admin).
         customActions: tagType == 'user'

@@ -158,11 +158,10 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                               const Text(
                                 "Stock History",
                                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                                overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _loading ? "Loading..." : "${_history.length} record(s)",
+                                _loading ? "Loading" : "${_history.length} record(s)",
                                 style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
                               ),
                             ],
@@ -321,7 +320,6 @@ class StockHistoryRecordCard extends StatelessWidget {
                     ),
                     child: Text(
                       record['actionType']?.toString() ?? '',
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12),
                     ),
                   ),

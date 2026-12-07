@@ -859,7 +859,6 @@ class AdminChallanDetailsView extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -905,7 +904,7 @@ class AdminChallanDetailsView extends StatelessWidget {
 
   Future<void> _downloadPdf(BuildContext context, AdminChallanModel challan) async {
     try {
-      AppSnackbar.showInfo(message: "Saving delivery challan PDF to Downloads...", duration: const Duration(seconds: 2));
+      AppSnackbar.showInfo(message: "Saving delivery challan PDF to Downloads", duration: const Duration(seconds: 2));
 
       final result = await AdminChallanPdfService.download(challan);
 

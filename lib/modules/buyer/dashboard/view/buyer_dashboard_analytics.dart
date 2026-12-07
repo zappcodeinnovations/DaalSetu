@@ -628,8 +628,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                               width: 82,
                               child: Text(
                                 data.labels[i],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,
@@ -796,8 +794,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                               Expanded(
                                 child: Text(
                                   data.labels[index],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 10),
                                 ),
                               ),
@@ -892,8 +888,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                               Expanded(
                                 child: Text(
                                   data.labels[index],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 10),
                                 ),
                               ),
@@ -1025,8 +1019,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                               Expanded(
                                 child: Text(
                                   contract.isNotEmpty ? contract : 'Shipment Tracking',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12.5,
@@ -1074,8 +1066,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                             const SizedBox(height: 4),
                             Text(
                               route,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
@@ -1086,8 +1076,6 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                           const SizedBox(height: 4),
                           Text(
                             subtitleText.isNotEmpty ? subtitleText : 'Status update pending',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 10.5,
                               color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,

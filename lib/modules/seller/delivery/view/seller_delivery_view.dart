@@ -105,8 +105,6 @@ class SellerDeliveryView extends StatelessWidget {
                   child: Text(
                     "Challan: #${challan.challanNumber}",
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -138,14 +136,10 @@ class SellerDeliveryView extends StatelessWidget {
                       Text(
                         "Driver: ${challan.driverName}",
                         style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         "Phone: ${challan.driverPhone}",
                         style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

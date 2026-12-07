@@ -224,6 +224,7 @@ class SellerCompanyView extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               ApprovalStatusChip(status: company.approvalStatus, label: company.approvalStatusLabel),
+              CompanyVerifiedPill(verified: company.isVerified),
               if (company.isPrimary) CompanyPrimaryPill(key: Key('company-primary-${company.id}')),
             ],
           ),
@@ -361,7 +362,7 @@ class SellerCompanyView extends StatelessWidget {
               key: const Key('approval-search'),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search company, GST, PAN, owner or mobile',
+                hintText: 'Search companies',
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),

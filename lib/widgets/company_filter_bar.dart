@@ -253,3 +253,26 @@ class ApprovalStatusChip extends StatelessWidget {
     );
   }
 }
+
+/// Verified / Unverified, shown beside the approval status as on the web.
+class CompanyVerifiedPill extends StatelessWidget {
+  const CompanyVerifiedPill({super.key, required this.verified});
+
+  final bool verified;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = verified ? const Color(0xFF1D6B34) : const Color(0xFFB45309);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        verified ? 'Verified' : 'Unverified',
+        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}

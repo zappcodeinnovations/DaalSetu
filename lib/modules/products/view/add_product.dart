@@ -446,7 +446,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.add_business_rounded),
-                label: Text(saving ? 'Creating offer...' : 'Create offer'),
+                label: Text(saving ? 'Creating offer' : 'Create offer'),
               ),
             ),
             const SizedBox(height: 24),
@@ -537,7 +537,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
               item.subtitle.isEmpty
                   ? item.name
                   : '${item.name} • ${item.subtitle}',
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         )

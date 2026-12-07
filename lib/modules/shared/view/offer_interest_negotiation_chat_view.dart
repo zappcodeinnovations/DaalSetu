@@ -770,8 +770,6 @@ class _OfferInterestNegotiationChatViewState
                   Flexible(
                     child: Text(
                       label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: mutedColor),
                     ),
                   ),
@@ -780,8 +778,6 @@ class _OfferInterestNegotiationChatViewState
               const SizedBox(height: 4),
               Text(
                 value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -800,8 +796,6 @@ class _OfferInterestNegotiationChatViewState
                 const SizedBox(height: 3),
                 Text(
                   reference,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 10, color: mutedColor),
                 ),
               ],
@@ -841,8 +835,6 @@ class _OfferInterestNegotiationChatViewState
                   Flexible(
                     child: Text(
                       'Deal summary',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: inkColor),
                     ),
                   ),
@@ -857,8 +849,6 @@ class _OfferInterestNegotiationChatViewState
                       ),
                       child: Text(
                         status.isEmpty ? 'Pending' : '${status[0].toUpperCase()}${status.substring(1)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.green),
                       ),
                     ),
@@ -1211,8 +1201,6 @@ class _OfferInterestNegotiationChatViewState
               Flexible(
                 child: Text(
                   "Negotiation Summary",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -2492,7 +2480,7 @@ class _OfferInterestNegotiationChatViewState
                       )
                     : const Icon(Icons.send_rounded, size: 18),
                 label: Text(
-                  _sending ? 'Submitting...' : 'Submit Negotiation',
+                  _sending ? 'Submitting' : 'Submit Negotiation',
                   style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,

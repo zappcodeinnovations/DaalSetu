@@ -395,8 +395,6 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                     Expanded(
                       child: Text(
                         text,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: picked.isEmpty || onTap == null ? theme.disabledColor : null,
                           fontWeight: picked.isEmpty ? FontWeight.w400 : FontWeight.w600,

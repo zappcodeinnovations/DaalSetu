@@ -632,7 +632,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
         ...options.map(
           (option) => DropdownMenuItem(
             value: valueOf(option),
-            child: Text(labelOf(option), overflow: TextOverflow.ellipsis),
+            child: Text(labelOf(option),),
           ),
         ),
       ],
@@ -710,8 +710,6 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       Text(
         '${kpi['label'] ?? ''}'.replaceAll(RegExp(r'\s*Contracts$'), ''),
         textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodySmall,
       ),
     ],
@@ -899,7 +897,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.expand_more_rounded),
-      label: Text(loadingMore ? 'Loading...' : 'Load more'),
+      label: Text(loadingMore ? 'Loading' : 'Load more'),
     ),
   );
 }

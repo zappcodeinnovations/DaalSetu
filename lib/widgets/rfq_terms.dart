@@ -370,7 +370,7 @@ Future<bool?> showRfqSheet(
                                 setSheetState(() => busy = false);
                               }
                             },
-                      child: Text(primaryLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: Text(primaryLabel,),
                     ),
                   ),
                   const SizedBox(width: 12),

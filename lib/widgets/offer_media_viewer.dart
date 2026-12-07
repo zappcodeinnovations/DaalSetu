@@ -73,7 +73,7 @@ PreferredSizeWidget _blackHeader(String title, {List<Widget>? actions}) => AppBa
       onPressed: () => goBackOrHome(context),
     ),
   ),
-  title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+  title: Text(title,),
   actions: actions,
 );
 

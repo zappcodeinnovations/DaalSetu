@@ -264,8 +264,6 @@ class AdminBranchReportsView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -351,7 +349,7 @@ class AdminBranchReportsView extends StatelessWidget {
           color: isDark ? Colors.white : Colors.black87,
         ),
         decoration: InputDecoration(
-          hintText: "Search branch city or manager name...",
+          hintText: "Search branches",
           hintStyle: TextStyle(
             fontSize: 12,
             color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),

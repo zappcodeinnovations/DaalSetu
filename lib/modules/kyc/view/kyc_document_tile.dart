@@ -284,7 +284,7 @@ class KycDocumentTile extends StatelessWidget {
             children: [
               const Icon(Icons.picture_as_pdf_rounded, color: Colors.red),
               const SizedBox(width: 6),
-              Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
+              Flexible(child: Text(text,)),
             ],
           ),
         ),

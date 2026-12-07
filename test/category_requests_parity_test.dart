@@ -33,6 +33,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // Verify "All Buyers" view is active and renders search bar for buyers
-    expect(find.text('Search buyer or category…'), findsOneWidget);
+    expect(find.text('Search buyer or category'), findsOneWidget);
   });
 }

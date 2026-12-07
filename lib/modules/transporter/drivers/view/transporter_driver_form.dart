@@ -190,7 +190,6 @@ class _TransporterDriverFormState extends State<TransporterDriverForm> {
                       _licenseFilePath != null
                           ? "License selected: ${_licenseFilePath!.split(RegExp(r'[\\/]')).last}"
                           : (widget.driver?.licenseUploadUrl != null ? "License uploaded (tap to replace)" : "Upload driving license"),
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Color(0xFFE65100), fontWeight: FontWeight.w600),
                     ),
                     style: OutlinedButton.styleFrom(

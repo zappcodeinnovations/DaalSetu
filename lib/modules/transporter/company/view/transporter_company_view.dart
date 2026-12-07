@@ -167,6 +167,7 @@ class TransporterCompanyView extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     ApprovalStatusChip(status: company.approvalStatus, label: company.approvalStatusLabel),
+                    CompanyVerifiedPill(verified: company.isVerified == true),
                     if (company.isPrimary) CompanyPrimaryPill(key: Key('company-primary-${company.id}')),
                   ],
                 ),

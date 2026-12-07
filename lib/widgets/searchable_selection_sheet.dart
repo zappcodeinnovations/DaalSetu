@@ -8,7 +8,7 @@ Future<T?> showSearchableSelectionSheet<T>({
   required List<T> options,
   required String Function(T option) labelBuilder,
   T? selectedValue,
-  String searchHint = 'Search...',
+  String searchHint = 'Search',
   T Function(String typed)? customOption,
 }) {
   // A keyboard left open by the previous field would push the page and the list around.

@@ -84,8 +84,6 @@ class AdminChallanCard extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                               if (challan.challanDate != null || challan.createdAt != null)
                                 Text(
@@ -166,8 +164,6 @@ class AdminChallanCard extends StatelessWidget {
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -199,8 +195,6 @@ class AdminChallanCard extends StatelessWidget {
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -239,8 +233,6 @@ class AdminChallanCard extends StatelessWidget {
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -282,8 +274,6 @@ class AdminChallanCard extends StatelessWidget {
                               fontWeight: FontWeight.w500,
                               color: textMuted,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -308,8 +298,6 @@ class AdminChallanCard extends StatelessWidget {
                               fontWeight: FontWeight.w500,
                               color: textMuted,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],

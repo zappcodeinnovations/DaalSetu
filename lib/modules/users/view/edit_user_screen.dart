@@ -249,7 +249,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: 'Edit User',
-        subtitle: _loading ? 'Loading...' : _text('full_name').isNotEmpty ? _text('full_name') : _text('username'),
+        subtitle: _loading ? 'Loading' : _text('full_name').isNotEmpty ? _text('full_name') : _text('username'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

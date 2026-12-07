@@ -260,8 +260,6 @@ class _DownloadsViewState extends State<DownloadsView> {
                   children: [
                     Text(
                       file.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

@@ -481,7 +481,7 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
         isExpanded: true,
         decoration: _decoration("Assign Driver"),
         items: options.entries
-            .map((e) => DropdownMenuItem<int>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
+            .map((e) => DropdownMenuItem<int>(value: e.key, child: Text(e.value,)))
             .toList(),
         onChanged: (v) => setState(() => _driverId = v == 0 ? null : v),
       ),
@@ -511,7 +511,7 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
         initialValue: options.containsKey(value) ? value : null,
         isExpanded: true,
         decoration: _decoration(label),
-        items: options.entries.map((e) => DropdownMenuItem<T>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis))).toList(),
+        items: options.entries.map((e) => DropdownMenuItem<T>(value: e.key, child: Text(e.value,))).toList(),
         onChanged: onChanged,
         validator: (v) => required && v == null ? "Required" : null,
       ),
@@ -545,7 +545,6 @@ class _TransporterVehicleFormState extends State<TransporterVehicleForm> {
         icon: const Icon(Icons.upload_file, color: Color(0xFFE65100)),
         label: Text(
           text,
-          overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: Color(0xFFE65100), fontWeight: FontWeight.w600),
         ),
         style: OutlinedButton.styleFrom(

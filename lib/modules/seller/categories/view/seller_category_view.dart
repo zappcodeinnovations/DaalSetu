@@ -173,7 +173,7 @@ class SellerCategoryView extends StatelessWidget {
             controller: controller.searchController,
             onChanged: controller.search,
             decoration: InputDecoration(
-              hintText: "Search Categories...",
+              hintText: "Search Categories",
               prefixIcon: const Icon(IconlyLight.search),
               suffixIcon: value.text.isNotEmpty
                   ? IconButton(
@@ -666,7 +666,7 @@ class SellerCategoryView extends StatelessWidget {
                 ...options.map(
                   (o) => DropdownMenuItem<int?>(
                     value: o.key,
-                    child: Text(o.value, overflow: TextOverflow.ellipsis),
+                    child: Text(o.value,),
                   ),
                 ),
               ],
@@ -984,7 +984,7 @@ class SellerCategoryView extends StatelessWidget {
     return Obx(() {
       final options = controller.cityOptions;
       final decoration = InputDecoration(
-        labelText: "City (from your company registration)",
+        labelText: "City",
         filled: true,
         fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
         border: OutlineInputBorder(
@@ -1014,7 +1014,7 @@ class SellerCategoryView extends StatelessWidget {
         items: options
             .map((option) => DropdownMenuItem<String>(
                   value: '${option['city']}',
-                  child: Text(controller.cityLabel(option), overflow: TextOverflow.ellipsis),
+                  child: Text(controller.cityLabel(option),),
                 ))
             .toList(),
         onChanged: (value) => controller.selectedCity.value = value,

@@ -203,8 +203,6 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
                         const SizedBox(height: 2),
                         Text(
                           widget.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
                         ),
                       ],
@@ -325,7 +323,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
               for (final item in widget.items)
                 DropdownMenuItem<Object>(
                   value: item.id,
-                  child: Text(item.label, overflow: TextOverflow.ellipsis, style: TextStyle(color: primaryText)),
+                  child: Text(item.label, style: TextStyle(color: primaryText)),
                 ),
             ],
             onChanged: widget.saving ? null : (value) => setState(() => _selectedId = value),

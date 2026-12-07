@@ -252,8 +252,6 @@ class TransporterBrandsView extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -288,7 +286,7 @@ class TransporterBrandsView extends StatelessWidget {
           color: theme.textTheme.bodyLarge?.color,
         ),
         decoration: InputDecoration(
-          hintText: "Search brands by name...",
+          hintText: "Search brands by name",
           hintStyle: GoogleFonts.inter(
             fontSize: 13,
             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
@@ -461,8 +459,6 @@ class TransporterBrandsView extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: theme.textTheme.bodyLarge?.color,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       if (brand.companyName != null && brand.companyName!.isNotEmpty)
@@ -472,8 +468,6 @@ class TransporterBrandsView extends StatelessWidget {
                             fontSize: 12,
                             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         )
                       else if (brand.description != null && brand.description!.isNotEmpty)
                         Text(
@@ -482,8 +476,6 @@ class TransporterBrandsView extends StatelessWidget {
                             fontSize: 12,
                             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         )
                       else
                         Text(

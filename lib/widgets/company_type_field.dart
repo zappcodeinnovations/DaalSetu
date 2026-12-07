@@ -135,7 +135,7 @@ class _CompanyTypeFieldState extends State<CompanyTypeField> {
     final picked = await showSearchableSelectionSheet<String>(
       context: context,
       title: 'Select Company Type',
-      searchHint: 'Search company type...',
+      searchHint: 'Search company type',
       options: const [...kCompanyTypePresets, kCompanyTypeOther],
       selectedValue: _shownValue,
       labelBuilder: (value) => value,

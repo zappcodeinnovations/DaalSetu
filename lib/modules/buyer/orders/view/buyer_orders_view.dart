@@ -181,8 +181,6 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
                                       fontSize: 11,
                                       color: Colors.grey,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   const SizedBox(height: 6),
                                   Row(

@@ -269,7 +269,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
                 _searchController.clear();
                 _applyFilter();
               },
-              hintText: 'Search contract, product, seller or route',
+              hintText: 'Search consignments',
               suffixIcon: IconButton(
                 onPressed: _load,
                 icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFF57C00), size: 18),

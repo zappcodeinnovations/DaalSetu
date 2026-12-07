@@ -184,7 +184,7 @@ class SellerConsignmentsView extends StatelessWidget {
             child: TextField(
               onChanged: (val) => controller.search.value = val,
               decoration: InputDecoration(
-                hintText: "Search contract, product, location...",
+                hintText: "Search consignments",
                 hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                 prefixIcon: const Icon(IconlyLight.search, color: Color(0xFFFFB300)),
                 border: OutlineInputBorder(
@@ -302,7 +302,7 @@ class SellerConsignmentsView extends StatelessWidget {
             const Icon(Icons.receipt_long_rounded, size: 16, color: Color(0xFF16A34A)),
             const SizedBox(width: 6),
             Expanded(
-              child: Text('Bill: $names', maxLines: 2, overflow: TextOverflow.ellipsis,
+              child: Text('Bill: $names',
                   style: const TextStyle(fontSize: 12, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
             ),
           ],
@@ -400,8 +400,6 @@ class SellerConsignmentsView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           "${row['loading_from'] ?? '-'} → ${row['loading_to'] ?? '-'}",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,

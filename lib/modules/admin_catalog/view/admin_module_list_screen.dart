@@ -399,7 +399,6 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                   Flexible(
                     child: Text(
                       label,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
@@ -562,7 +561,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
           child: AdminSearchBar(
-            hint: 'Search buyer or category…',
+            hint: 'Search buyer or category',
             onChanged: (v) =>
                 setState(() => _buyerSearch = v.trim().toLowerCase()),
           ),
@@ -1088,6 +1087,9 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             displayVal = (rawVal == null || rawVal.toString().trim().isEmpty || rawVal.toString().toLowerCase() == 'null')
                 ? '-'
                 : rawVal.toString();
+          } else if (key == 'categories' && config.key == 'category_requests' && rawVal is List && rawVal.isEmpty) {
+            // The requested categories were deleted from Category Master (same text as the web).
+            displayVal = 'Category removed from Category Master';
           } else {
             displayVal = _display(rawVal, key: key);
           }

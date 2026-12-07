@@ -607,8 +607,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                               (video.title ?? '').trim().isEmpty
                                   ? "Offer Video"
                                   : video.title!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               "Tap to play",

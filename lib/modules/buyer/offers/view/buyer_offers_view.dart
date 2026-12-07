@@ -364,7 +364,7 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
           child: AppSearchBar(
             controller: _searchController,
             onChanged: _onSearchChanged,
-            hintText: "Search offers (name, price, qty)...",
+            hintText: "Search offers",
             onClear: () {
               _searchController.clear();
               _onSearchChanged('');
@@ -589,8 +589,8 @@ class _OfferList extends StatelessWidget {
                 ),
                 decoration: InputDecoration(
                   hintText: offerType == 'requirements'
-                      ? "Search requirements..."
-                      : "Search offers (name, price, qty)...",
+                      ? "Search requirements"
+                      : "Search offers",
                   hintStyle: GoogleFonts.inter(
                     fontSize: 13,
                     color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
@@ -884,8 +884,6 @@ class _OfferList extends StatelessWidget {
                                         Expanded(
                                           child: Text(
                                             offer.displayTitle ?? 'Offer',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.poppins(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 16,
@@ -905,8 +903,6 @@ class _OfferList extends StatelessWidget {
                                       (offer.brand != null && offer.brand!.isNotEmpty && offer.brand != offer.displayTitle)
                                           ? offer.brand!
                                           : (offer.sellerName ?? 'DaalSetu Verified'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.inter(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
@@ -960,8 +956,6 @@ class _OfferList extends StatelessWidget {
                                           fontWeight: FontWeight.w700,
                                           color: isDark ? Colors.white : const Color(0xFF0F172A),
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
                                   ),
@@ -995,8 +989,6 @@ class _OfferList extends StatelessWidget {
                                           fontWeight: FontWeight.w700,
                                           color: isDark ? Colors.white : const Color(0xFF0F172A),
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
                                       if (displayBagsStr != null || displayPackingStr != null) ...[
                                         const SizedBox(height: 1),
@@ -1010,8 +1002,6 @@ class _OfferList extends StatelessWidget {
                                             fontWeight: FontWeight.w500,
                                             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ],
@@ -1104,8 +1094,6 @@ class _OfferList extends StatelessWidget {
         Expanded(
           child: Text(
             value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -1701,8 +1689,6 @@ class _OfferList extends StatelessWidget {
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1836,7 +1822,7 @@ DeliveryPeriodPicker(
                     GlassTextField(
                       controller: locationCtrl,
                       hintText:
-                          "Enter delivery destination (e.g. City / Warehouse)",
+                          "City or warehouse",
                       maxLines: 3,
                     ),
                     const SizedBox(height: 12),
@@ -1851,7 +1837,7 @@ DeliveryPeriodPicker(
                     const SizedBox(height: 6),
                     GlassTextField(
                       controller: remarkCtrl,
-                      hintText: "Add remarks or quality expectations...",
+                      hintText: "Add remarks or quality expectations",
                       maxLines: 2,
                     ),
                     const SizedBox(height: 20),
@@ -2001,7 +1987,7 @@ DeliveryPeriodPicker(
               const SizedBox(height: 16),
               GlassTextField(
                 controller: remarkCtrl,
-                hintText: "Enter remark...",
+                hintText: "Enter remark",
                 maxLines: 2,
               ),
               const SizedBox(height: 20),

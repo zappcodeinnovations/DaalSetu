@@ -167,7 +167,7 @@ class AdminNotificationView extends StatelessWidget {
             controller: controller.searchController,
             onChanged: controller.onSearchChanged,
             decoration: InputDecoration(
-              hintText: "Search notifications...",
+              hintText: "Search notifications",
               hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey.shade400),
               prefixIcon: const Icon(IconlyLight.search, color: Color(0xFFFF9800), size: 18),
               suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
@@ -393,8 +393,6 @@ class AdminNotificationView extends StatelessWidget {
                             fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600,
                             color: Theme.of(context).textTheme.bodyLarge?.color,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (isUnread) ...[
@@ -418,8 +416,6 @@ class AdminNotificationView extends StatelessWidget {
                       color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
                       height: 1.35,
                     ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
                   Row(

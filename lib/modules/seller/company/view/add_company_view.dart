@@ -64,7 +64,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
     final selected = await showSearchableSelectionSheet<String>(
       context: context,
       title: 'Select Country',
-      searchHint: 'Search country...',
+      searchHint: 'Search country',
       options: countries,
       selectedValue: _country,
       labelBuilder: (value) => value,
@@ -350,7 +350,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
           final selected = await showSearchableSelectionSheet<String>(
             context: context,
             title: 'Select City',
-            searchHint: 'Search or type the city...',
+            searchHint: 'Search or type the city',
             options: availableCities,
             selectedValue: selectedCity,
             labelBuilder: (value) => value,
@@ -414,7 +414,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
           final state = await showSearchableSelectionSheet<String>(
             context: context,
             title: 'Select State',
-            searchHint: 'Search or type the state...',
+            searchHint: 'Search or type the state',
             options: states,
             selectedValue: matched.isNotEmpty ? matched : null,
             labelBuilder: (value) => value,
@@ -473,7 +473,6 @@ class _AddCompanyViewState extends State<AddCompanyView> {
                 Expanded(
                   child: Text(
                     value ?? hint,
-                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: value == null
                           ? theme.hintColor

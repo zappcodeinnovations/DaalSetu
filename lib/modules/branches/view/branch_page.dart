@@ -70,7 +70,7 @@ class _BranchesScreenState extends State<BranchesScreen> {
     return TextField(
       style: theme.textTheme.bodyMedium,
       decoration: InputDecoration(
-        hintText: "Search branch...",
+        hintText: "Search branch",
         prefixIcon: Icon(IconlyLight.search, color: theme.iconTheme.color),
         filled: true,
         fillColor: theme.cardColor,

@@ -1245,8 +1245,6 @@ class _NegotiationPageState extends State<NegotiationPage> {
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

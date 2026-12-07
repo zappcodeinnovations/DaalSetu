@@ -119,7 +119,7 @@ class KycUsersScreen extends StatelessWidget {
                 onChanged: (val) => controller.searchQuery.value = val,
                 style: TextStyle(color: textDark),
                 decoration: InputDecoration(
-                  hintText: 'Search by name, email, phone, company...',
+                  hintText: 'Search users',
                   hintStyle: TextStyle(color: textLight, fontSize: 13),
                   prefixIcon: Icon(IconlyLight.search, color: textLight),
                   suffixIcon: hasSearch
@@ -388,7 +388,6 @@ class KycUsersScreen extends StatelessWidget {
                   child: Text(
                     label,
                     style: TextStyle(color: textDark, fontSize: 13.5, fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (range != null)
@@ -537,8 +536,6 @@ class KycUsersScreen extends StatelessWidget {
             Text(
               value.isEmpty ? '-' : value,
               style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w600),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         );
@@ -582,8 +579,6 @@ class KycUsersScreen extends StatelessWidget {
                       Text(
                         user.name,
                         style: GoogleFonts.poppins(color: textDark, fontSize: 15.5, fontWeight: FontWeight.w600),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Wrap(

@@ -239,7 +239,7 @@ class _RequirementCategorySectionState extends State<RequirementCategorySection>
         if (_categories.isEmpty)
           const Text('Select a category: its brands come with it.')
         else if (_brandsLoading)
-          const Text('Loading the brands of these categories…', key: Key('requirement-brands-loading'))
+          const Text('Loading the brands of these categories', key: Key('requirement-brands-loading'))
         else if (_brandError != null)
           Text(_brandError!, style: TextStyle(color: theme.colorScheme.error))
         else if (_brands.isEmpty)

@@ -96,7 +96,7 @@ class DashPanel extends StatelessWidget {
               height: 48,
               child: Row(
                 children: [
-                  Expanded(child: Text(title, style: dashTitle(context), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Expanded(child: Text(title, style: dashTitle(context),)),
                   if (trailing != null) trailing!,
                 ],
               ),
@@ -164,8 +164,6 @@ class DashSegments extends StatelessWidget {
                       child: Center(
                         child: Text(
                           labels[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -238,8 +236,6 @@ class AdminGreeting extends StatelessWidget {
               style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.ink),
             ),
           ]),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         );
     // The intro box, like the buyer / seller / transporter dashboards: Hello and the name, role, branch.
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -266,8 +262,6 @@ class AdminGreeting extends StatelessWidget {
                   TextSpan(text: 'Hello, ', style: TextStyle(color: p.ink)),
                   TextSpan(text: name, style: const TextStyle(color: Color(0xFFE65100))),
                 ]),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700, height: 1.25),
               ),
               const SizedBox(height: 8),
@@ -430,8 +424,6 @@ class ApprovalsPanel extends StatelessWidget {
                       Expanded(
                         child: Text(
                           items[i].label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: p.ink),
                         ),
                       ),
@@ -562,7 +554,7 @@ class _OverviewCell extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(label,
                   style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: p.muted)),
               const SizedBox(height: 4),
               FittedBox(
@@ -907,8 +899,6 @@ class _ActivityRow extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.ink)),
                       ),
                       if (time.isNotEmpty)
@@ -919,8 +909,6 @@ class _ActivityRow extends StatelessWidget {
                   if (detail.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(detail,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(fontSize: 12.5, height: 1.4, color: p.muted)),
                   ],
                 ],
@@ -1050,15 +1038,11 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(b.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: p.ink)),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Admin ${b.admin.isEmpty ? '-' : b.admin}, ${b.contracts} contracts, '
                                   '${b.sellers} sellers, ${b.buyers} buyers',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.inter(fontSize: 12, color: p.muted),
                                 ),
                               ],
@@ -1149,8 +1133,6 @@ class RecentContractsPanel extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('${c.seller} to ${c.buyer}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: p.ink)),
                               const SizedBox(height: 2),
                               Text(
@@ -1160,8 +1142,6 @@ class RecentContractsPanel extends StatelessWidget {
                                   if (c.packingWeightKg.trim().isNotEmpty) '${c.packingWeightKg} kg',
                                   if (c.quantity.trim().isNotEmpty) c.quantity,
                                 ].join(', '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(fontSize: 12, color: p.muted),
                               ),
                             ],

@@ -833,7 +833,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
         ...menuOptions.map(
           (item) => DropdownMenuItem(
             value: valueOf(item).trim(),
-            child: Text(labelOf(item), overflow: TextOverflow.ellipsis),
+            child: Text(labelOf(item),),
           ),
         ),
       ],
@@ -908,8 +908,6 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
               Flexible(
                 child: Text(
                   hasValue ? _formatDateDisplay(value) : label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -938,7 +936,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.expand_more_rounded),
-          label: Text(_loadingMore ? 'Loading...' : 'Load more'),
+          label: Text(_loadingMore ? 'Loading' : 'Load more'),
         ),
       );
 
@@ -1331,7 +1329,7 @@ class _AdminCreateBrokerageBillScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Creating…' : 'Create Draft Bill'),
+                    label: Text(_saving ? 'Creating' : 'Create Draft Bill'),
                   ),
                 ),
               ),
@@ -1714,7 +1712,7 @@ class _AdminCreateBrokerageBillScreenState
         ...options.map(
           (item) => DropdownMenuItem(
             value: valueOf(item),
-            child: Text(labelOf(item), overflow: TextOverflow.ellipsis),
+            child: Text(labelOf(item),),
           ),
         ),
       ],
@@ -2049,7 +2047,6 @@ class _AdminBrokerageBillDetailScreenState
                             value: _billingText(item['value']),
                             child: Text(
                               _billingText(item['label']),
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         )
@@ -2085,7 +2082,6 @@ class _AdminBrokerageBillDetailScreenState
                           value: _billingText(item['id']),
                           child: Text(
                             _billingUser(item),
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),

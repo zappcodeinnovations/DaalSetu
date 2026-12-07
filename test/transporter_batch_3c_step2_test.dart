@@ -115,7 +115,7 @@ void main() {
 
     // Verify Search bar
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Search by name, mobile, or email...'), findsOneWidget);
+    expect(find.text('Search users'), findsOneWidget);
 
     // Verify Role Filter Pills
     expect(find.text('All'), findsOneWidget);

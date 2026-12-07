@@ -271,8 +271,6 @@ class SellerDashboardView extends StatelessWidget {
                 color: Colors.white,
                 letterSpacing: -0.3,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
             Text(
@@ -284,8 +282,6 @@ class SellerDashboardView extends StatelessWidget {
                 fontWeight: FontWeight.w400,
                 color: Colors.white.withValues(alpha: 0.92),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 6),
           ],
@@ -554,23 +550,19 @@ class SellerDashboardView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                           metric.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: theme.textTheme.bodyMedium?.color,
                           ),
-                        ),
+                        )),
                         const SizedBox(height: 2),
-                        Text(
+                        FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                           metric.type == 'currency'
                               ? "₹${metric.value}"
                               : metric.value.toString(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.poppins(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -578,13 +570,11 @@ class SellerDashboardView extends StatelessWidget {
                                 ? Colors.white
                                 : const Color(0xFF0F172A),
                           ),
-                        ),
+                        )),
                         if (metric.subtitle.isNotEmpty) ...[
                           const SizedBox(height: 2),
-                          Text(
+                          FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                             metric.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
@@ -592,7 +582,7 @@ class SellerDashboardView extends StatelessWidget {
                                   ? Colors.grey.shade400
                                   : Colors.grey.shade600,
                             ),
-                          ),
+                          )),
                         ],
                       ],
                     ),
@@ -634,35 +624,29 @@ class SellerDashboardView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                     metric.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: theme.textTheme.bodyMedium?.color,
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 4),
-                  Text(
+                  FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                     metric.type == 'currency'
                         ? "₹${metric.value}"
                         : metric.value.toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
-                  ),
+                  )),
                   if (metric.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                       metric.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
@@ -670,7 +654,7 @@ class SellerDashboardView extends StatelessWidget {
                             ? Colors.grey.shade400
                             : Colors.grey.shade600,
                       ),
-                    ),
+                    )),
                   ],
                 ],
               ),
@@ -993,8 +977,6 @@ class SellerDashboardView extends StatelessWidget {
                         width: 60,
                         child: Text(
                           labels[index].replaceAll('_', ' '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.inter(
                             fontSize: 8,
@@ -1020,8 +1002,6 @@ class SellerDashboardView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: Text(
                           label.replaceAll('_', ' '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.inter(
                             fontSize: 9,
@@ -1182,7 +1162,6 @@ class SellerDashboardView extends StatelessWidget {
                                       fontSize: 8,
                                       color: theme.textTheme.bodyLarge?.color,
                                     ),
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
@@ -1439,8 +1418,6 @@ class SellerDashboardView extends StatelessWidget {
                       contract.buyerCompany.trim().isNotEmpty
                           ? contract.buyerCompany.trim()
                           : contract.buyerName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -1462,8 +1439,6 @@ class SellerDashboardView extends StatelessWidget {
                                 contract.brandName.trim(),
                             ].join(' • ')
                           : 'Confirmed Deal',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         color: theme.textTheme.bodyMedium?.color,

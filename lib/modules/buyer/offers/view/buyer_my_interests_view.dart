@@ -301,7 +301,7 @@ class BuyerMyInterestsView extends StatelessWidget {
                             const SizedBox(height: 6),
                             GlassTextField(
                               controller: remarkCtrl,
-                              hintText: "Add remarks or instructions...",
+                              hintText: "Add remarks or instructions",
                               maxLines: 3,
                             ),
                             const SizedBox(height: 24),
@@ -726,8 +726,6 @@ class BuyerMyInterestsView extends StatelessWidget {
                                       fontWeight: FontWeight.w600,
                                       color: theme.textTheme.bodyLarge?.color,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ),

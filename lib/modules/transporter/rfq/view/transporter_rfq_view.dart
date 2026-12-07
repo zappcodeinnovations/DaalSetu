@@ -194,8 +194,6 @@ class TransporterRfqView extends StatelessWidget {
                             fontSize: 15,
                             color: theme.textTheme.bodyLarge?.color,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -239,8 +237,6 @@ class TransporterRfqView extends StatelessWidget {
                                   fontSize: 12,
                                   color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],

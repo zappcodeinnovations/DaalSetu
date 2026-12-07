@@ -144,7 +144,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               child: TextField(
                 onChanged: (v) => controller.searchQuery.value = v,
                 decoration: InputDecoration(
-                  hintText: 'Search categories or brands...',
+                  hintText: 'Search categories or brands',
                   hintStyle: TextStyle(color: colorTextLight, fontSize: 14),
                   prefixIcon: Icon(Icons.search, color: colorTextLight, size: 20),
                   border: InputBorder.none,
@@ -1144,7 +1144,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: TextField(
                 onChanged: (val) => controller.brandSearchQuery.value = val,
-                decoration: _inputDecoration('Search brands...').copyWith(
+                decoration: _inputDecoration('Search brands').copyWith(
                   prefixIcon: const Icon(Icons.search),
                 ),
               ),

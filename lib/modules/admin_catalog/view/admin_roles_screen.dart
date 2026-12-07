@@ -366,7 +366,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
 
     try {
       AppSnackbar.showInfo(
-        message: 'Deleting $roleName...',
+        message: 'Deleting $roleName',
         duration: const Duration(seconds: 1),
       );
       await ApiClient.delete(
@@ -591,7 +591,7 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
             : const Icon(Icons.save_outlined),
         label: Text(
           _saving
-              ? 'Saving...'
+              ? 'Saving'
               : _editing
               ? 'Save Changes'
               : 'Create Role',

@@ -218,7 +218,7 @@ class SellerMediaController extends GetxController {
                     children: [
                       CircularProgressIndicator(),
                       SizedBox(width: 20),
-                      Text("Uploading image..."),
+                      Text("Uploading image"),
                     ],
                   ),
                 ),
@@ -284,7 +284,7 @@ class SellerMediaController extends GetxController {
                     children: [
                       const CircularProgressIndicator(),
                       const SizedBox(width: 20),
-                      Text("Uploading ${paths.length} images..."),
+                      Text("Uploading ${paths.length} images"),
                     ],
                   ),
                 ),
@@ -379,7 +379,7 @@ class SellerMediaController extends GetxController {
                       CircularProgressIndicator(),
                       SizedBox(height: 16),
                       Text(
-                        "Uploading video...",
+                        "Uploading video",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -490,7 +490,7 @@ class SellerMediaController extends GetxController {
     final full = imagesList.length >= maxOfferImages;
     try {
       isUploading(true);
-      _showProgress("Replacing image...");
+      _showProgress("Replacing image");
       if (full) await SellerServices.deleteProductImage(old.id!);
       await SellerServices.uploadProductImage(
         productId,
@@ -524,7 +524,7 @@ class SellerMediaController extends GetxController {
     }
     try {
       isUploading(true);
-      _showProgress("Replacing video...");
+      _showProgress("Replacing video");
       await SellerServices.deleteProductVideo(old.id!);
       await SellerServices.uploadProductVideo(
         productId,

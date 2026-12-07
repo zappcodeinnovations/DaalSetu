@@ -149,7 +149,7 @@ class AdminCreateChallanView extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         controller.isLoadingContracts.value
-                            ? "Loading confirmed contracts..."
+                            ? "Loading confirmed contracts"
                             : "Auto-fills bags, packing, driver, vehicle & route",
                         style: TextStyle(
                           fontSize: 12,
@@ -568,7 +568,7 @@ class AdminCreateChallanView extends StatelessWidget {
       child: _textField(
         controller: controller.remarksController,
         label: "Selected Contract Details & Narration",
-        hint: "Selected Contract Details:\nContract: JBC...\nSeller: ...\nBuyer: ...",
+        hint: "Contract, seller and buyer details",
         icon: IconlyLight.chat,
         maxLines: 5,
         isDark: isDark,
@@ -652,7 +652,6 @@ class AdminCreateChallanView extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -718,7 +717,7 @@ class AdminCreateChallanView extends StatelessWidget {
               TextField(
                 onChanged: controller.filterContracts,
                 decoration: InputDecoration(
-                  hintText: "Search by Contract ID, Daal, Buyer, Seller...",
+                  hintText: "Search contracts",
                   prefixIcon: const Icon(IconlyLight.search, size: 18),
                   filled: true,
                   fillColor: isDark ? const Color(0xFF161D2B) : const Color(0xFFF1F5F9),
@@ -1005,7 +1004,6 @@ class AdminCreateChallanView extends StatelessWidget {
               value,
               textAlign: TextAlign.right,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

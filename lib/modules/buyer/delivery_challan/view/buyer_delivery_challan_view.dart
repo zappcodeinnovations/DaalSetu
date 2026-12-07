@@ -69,7 +69,7 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                           controller.fetchChallans(isRefresh: true);
                         },
                         decoration: InputDecoration(
-                          hintText: "Search challans...",
+                          hintText: "Search challans",
                           hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -501,8 +501,6 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: theme.textTheme.bodyLarge?.color,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Container(
@@ -550,8 +548,6 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                           fontSize: 12,
                           color: theme.textTheme.bodyMedium?.color,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       if (challan.companyNameDisplay != null) ...[
                         const SizedBox(height: 3),
@@ -562,8 +558,6 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: theme.colorScheme.primary,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ],
@@ -612,8 +606,6 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                   child: Text(
                     "Truck: ${challan.truckNumber ?? 'N/A'}",
                     style: GoogleFonts.inter(fontSize: 11, color: Colors.grey[600]),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Icon(IconlyLight.profile, size: 14, color: Colors.grey[600]),

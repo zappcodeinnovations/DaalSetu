@@ -161,7 +161,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
             children: [
               Text(label, style: TextStyle(fontSize: 11.5, color: muted)),
               const SizedBox(height: 2),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(value, style: const TextStyle(fontWeight: FontWeight.w600),),
             ],
           ),
         );
@@ -185,9 +185,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
                 children: [
                   Expanded(
                     child: Text(text(row['product_title']),
-                        style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                        style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700),),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

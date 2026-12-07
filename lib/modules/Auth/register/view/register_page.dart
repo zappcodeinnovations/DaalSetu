@@ -295,7 +295,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 18),
               AuthButton(
                 label: 'Create account',
-                busyLabel: 'Creating account…',
+                busyLabel: 'Creating account',
                 loading: c.isLoading,
                 onPressed: _submit,
               ),

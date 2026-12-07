@@ -31,6 +31,8 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
   Map<String, dynamic>? _contract;
   Map<String, dynamic>? _consignment;
   bool _loading = true;
+  /// The Reload button was tapped: it spins until the fresh details are in.
+  bool _refreshing = false;
   /// The price is between buyer and seller: shown only once the role is known not to be a transporter
   /// (the web transporter page shows none of it).
   bool _showPrice = false;
@@ -282,6 +284,16 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
     ]);
   }
 
+  Future<void> _reload() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      await _load();
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
     refreshOnOpen: false,
@@ -302,8 +314,14 @@ class _SellerContractDetailViewState extends State<SellerContractDetailView> {
         ),
         trailing: IconButton(
           tooltip: 'Reload',
-          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          onPressed: _load,
+          icon: _refreshing
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+                )
+              : const Icon(Icons.refresh_rounded, color: Colors.white),
+          onPressed: _refreshing ? null : _reload,
         ),
       ),
       body: _loading && contract == null

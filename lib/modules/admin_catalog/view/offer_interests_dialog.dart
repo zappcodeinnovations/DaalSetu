@@ -682,8 +682,6 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.2,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),

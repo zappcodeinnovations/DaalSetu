@@ -150,16 +150,12 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                               color: textPrimary,
                               height: 1.25,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                           if (kind.isNotEmpty) ...[
                             const SizedBox(height: 3),
                             Text(
                               kind,
                               style: TextStyle(fontSize: 12.5, color: textSecondary),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                           const SizedBox(height: 8),
@@ -431,8 +427,6 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
             child: Text(
               value,
               style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -516,8 +510,6 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
             child: Text(
               label,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
             ),
           ),
         ],

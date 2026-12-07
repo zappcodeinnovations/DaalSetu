@@ -628,7 +628,7 @@ class CategoryPageView extends StatelessWidget {
         style: theme.textTheme.bodyMedium,
         onChanged: controller.searchCategories,
         decoration: InputDecoration(
-          hintText: "Search categories...",
+          hintText: "Search categories",
           hintStyle: theme.textTheme.bodySmall,
           prefixIcon: Icon(IconlyLight.search, color: theme.iconTheme.color),
           suffixIcon: Obx(() {
@@ -893,8 +893,6 @@ class CategoryPageView extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           fontSize: 16,

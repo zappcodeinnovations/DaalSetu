@@ -618,7 +618,7 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Assign Sub Admin *', border: OutlineInputBorder()),
                   items: subAdmins
-                      .map((option) => DropdownMenuItem(value: option.value, child: Text(option.label, overflow: TextOverflow.ellipsis)))
+                      .map((option) => DropdownMenuItem(value: option.value, child: Text(option.label,)))
                       .toList(),
                   onChanged: (value) => subAdminId = value,
                 ),

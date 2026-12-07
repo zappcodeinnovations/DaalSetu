@@ -110,7 +110,6 @@ class DeliveryPeriodPicker extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: value == null ? Colors.grey : null,
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 4),

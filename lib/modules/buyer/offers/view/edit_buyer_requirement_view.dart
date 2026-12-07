@@ -347,7 +347,7 @@ class _EditBuyerRequirementViewState extends State<EditBuyerRequirementView>
                   ),
                 ),
                 child: Text(
-                  _saving ? 'Saving...' : 'Save Changes',
+                  _saving ? 'Saving' : 'Save Changes',
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

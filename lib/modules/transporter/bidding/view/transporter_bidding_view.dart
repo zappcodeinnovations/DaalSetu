@@ -297,8 +297,6 @@ class TransporterBiddingView extends StatelessWidget {
                         offer.productTitle.trim().isNotEmpty
                             ? offer.productTitle.trim()
                             : "Deal Contract",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -498,7 +496,7 @@ class _OffersTab extends StatelessWidget {
           child: TextField(
             onChanged: (v) => controller.offerSearch.value = v,
             decoration: InputDecoration(
-              hintText: "Search contract or product...",
+              hintText: "Search contract or product",
               prefixIcon: const Icon(IconlyLight.search, color: _gold),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -599,8 +597,6 @@ class _OffersTab extends StatelessWidget {
                     offer.productTitle.trim().isNotEmpty
                         ? offer.productTitle.trim()
                         : "Deal Contract",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -632,8 +628,6 @@ class _OffersTab extends StatelessWidget {
                   Expanded(
                     child: Text(
                       "${offer.pickupLocation} → ${offer.deliveryLocation}",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -785,8 +779,6 @@ class _OffersTab extends StatelessWidget {
                         children: [
                           Text(
                             "Bids on ${offer.productTitle.trim().isNotEmpty ? offer.productTitle.trim() : 'Contract'}",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -947,7 +939,7 @@ class _MyDealsTab extends StatelessWidget {
             initialValue: controller.bidSearch.value,
             onChanged: (v) => controller.bidSearch.value = v,
             decoration: InputDecoration(
-              hintText: "Search contract ID or location...",
+              hintText: "Search contracts",
               prefixIcon: const Icon(IconlyLight.search, color: _gold),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
@@ -1101,8 +1093,6 @@ class _MyDealsTab extends StatelessWidget {
                   Expanded(
                     child: Text(
                       "${bid.loadingFrom} → ${bid.loadingTo}",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1125,6 +1115,15 @@ class _MyDealsTab extends StatelessWidget {
                 ),
               ),
             _row("Quantity", "${bid.dealQuantity} ${bid.quantityUnit}"),
+            // Brand and the deal's remarks, as in the web page's bid details.
+            for (final entry in const {
+              'product_brand_name': 'Brand',
+              'buyer_remark': 'Buyer Remark',
+              'seller_remark': 'Seller Remark',
+              'admin_remark': 'Deal Remark',
+            }.entries)
+              if ('${bid.contractData[entry.key] ?? ''}'.trim().isNotEmpty)
+                _row(entry.value, '${bid.contractData[entry.key]}'.trim()),
             if (bid.adminRemark != null) _row("Admin Remark", bid.adminRemark!),
             if (hasAssignment) ...[
               _row(
@@ -1246,7 +1245,7 @@ class _MyDealsTab extends StatelessWidget {
     final free = status == 'Available' || status == 'Free' || status == 'Assigned here';
     return Row(
       children: [
-        Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+        Expanded(child: Text(label,)),
         if (status.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(left: 6),

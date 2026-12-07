@@ -187,7 +187,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                 style: TextStyle(color: textDark, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: _isLoadingSubAdmins
-                      ? "Loading sub-admins..."
+                      ? "Loading sub-admins"
                       : (_subAdmins.isEmpty ? "No active sub-admins found" : "Select Sub Admin"),
                   hintStyle: TextStyle(color: textLight, fontSize: 13),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -206,7 +206,6 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                     value: option.value,
                     child: Text(
                       option.label,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: textDark),
                     ),
                   );

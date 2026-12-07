@@ -117,7 +117,7 @@ void main() {
     expect(find.text('Platform alerts & operational notices'), findsOneWidget);
 
     // Verify Search and Filters
-    expect(find.text('Search notifications...'), findsOneWidget);
+    expect(find.text('Search notifications'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Unread'), findsOneWidget);
     expect(find.text('Trades'), findsOneWidget);

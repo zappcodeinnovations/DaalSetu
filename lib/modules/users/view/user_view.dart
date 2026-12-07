@@ -217,8 +217,6 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       Text(
                         figures[i].$1,
                         textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: _muted(context)),
                       ),
                     ],
@@ -331,8 +329,6 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                         children: [
                           Text(
                             name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               height: 1.25,

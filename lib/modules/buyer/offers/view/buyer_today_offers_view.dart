@@ -298,8 +298,6 @@ class BuyerTodayOffersView extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       offer.displayTitle ?? 'Offer',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.poppins(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 14,
@@ -464,9 +462,6 @@ class BuyerTodayOffersView extends StatelessWidget {
                             ),
                             label: Text(
                               "View Details",
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -547,9 +542,6 @@ class BuyerTodayOffersView extends StatelessWidget {
                                               : (isSubmitted
                                                   ? "Resubmit"
                                                   : "Submit Offer"))),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.inter(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
@@ -693,8 +685,6 @@ class BuyerTodayOffersView extends StatelessWidget {
                                 child: Text(
                                   "Offer: ${offer.displayTitle}",
                                   style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -811,7 +801,7 @@ class BuyerTodayOffersView extends StatelessWidget {
                     const SizedBox(height: 6),
                     GlassTextField(
                       controller: locationCtrl,
-                      hintText: "Enter delivery destination (e.g. City / Warehouse)",
+                      hintText: "City or warehouse",
                       maxLines: 3,
                     ),
                     const SizedBox(height: 12),
@@ -820,7 +810,7 @@ class BuyerTodayOffersView extends StatelessWidget {
                     const SizedBox(height: 6),
                     GlassTextField(
                       controller: remarkCtrl,
-                      hintText: "Add remarks or quality expectations...",
+                      hintText: "Add remarks or quality expectations",
                       maxLines: 2,
                     ),
                     const SizedBox(height: 20),

@@ -174,8 +174,6 @@ class ProductScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   text.trim().isEmpty ? '-' : text.trim(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(fontSize: 12.5, color: theme.textTheme.bodyMedium?.color),
                 ),
               ),
@@ -236,8 +234,6 @@ class ProductScreen extends StatelessWidget {
                         children: [
                           Text(
                             product.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w600,
@@ -249,8 +245,6 @@ class ProductScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               kind,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(fontSize: 12, color: muted),
                             ),
                           ],
@@ -362,7 +356,7 @@ class ProductScreen extends StatelessWidget {
                           icon: processing
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.delete_outline_rounded, size: 18),
-                          label: Text(processing ? 'Deleting...' : 'Delete'),
+                          label: Text(processing ? 'Deleting' : 'Delete'),
                         ),
                       ),
                     ],

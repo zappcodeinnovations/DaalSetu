@@ -209,8 +209,6 @@ class TransporterDashboardView extends StatelessWidget {
                         Expanded(
                           child: Text(
                             name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -267,8 +265,6 @@ class TransporterDashboardView extends StatelessWidget {
                           controller.branchCodes.isEmpty
                               ? 'No branch assigned'
                               : 'Branch: ${controller.branchCodes.join(' - ')}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -521,15 +517,13 @@ class TransporterDashboardView extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
+                FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                   subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 10,
                     color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -1348,8 +1342,6 @@ class TransporterDashboardView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         "SLA: On-time % (Drivers)",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,

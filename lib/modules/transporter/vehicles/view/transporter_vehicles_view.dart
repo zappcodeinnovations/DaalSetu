@@ -126,7 +126,7 @@ class TransporterVehiclesView extends StatelessWidget {
             child: TextField(
               onChanged: (v) => controller.searchQuery.value = v,
               decoration: InputDecoration(
-                hintText: "Search number, brand, driver...",
+                hintText: "Search vehicles",
                 hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
                 prefixIcon: const Icon(IconlyLight.search, size: 20, color: Color(0xFFE65100)),
                 isDense: true,
@@ -364,8 +364,6 @@ class TransporterVehiclesView extends StatelessWidget {
                         Flexible(
                           child: Text(
                             vehicle.vehicleNumber,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -380,8 +378,6 @@ class TransporterVehiclesView extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
@@ -497,8 +493,6 @@ class TransporterVehiclesView extends StatelessWidget {
                       icon: const Icon(IconlyLight.add_user, size: 16),
                       label: Text(
                         hasDriver ? "Change Driver" : "Assign Driver",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       style: _buttonStyle(
                         ElevatedButton.styleFrom(
@@ -820,8 +814,6 @@ class TransporterVehiclesView extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
@@ -864,8 +856,6 @@ class TransporterVehiclesView extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.poppins(
             fontSize: 11,
             fontWeight: FontWeight.w600,

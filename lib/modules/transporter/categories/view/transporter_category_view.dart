@@ -188,7 +188,7 @@ class TransporterCategoryView extends StatelessWidget {
         onChanged: controller.search,
         style: GoogleFonts.inter(fontSize: 14, color: theme.textTheme.bodyLarge?.color),
         decoration: InputDecoration(
-          hintText: "Search categories...",
+          hintText: "Search categories",
           hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey.shade400),
           prefixIcon: const Icon(IconlyLight.search, color: Color(0xFFFF9800), size: 20),
           border: InputBorder.none,

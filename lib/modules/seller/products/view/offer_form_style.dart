@@ -217,8 +217,6 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
             Expanded(
               child: Text(
                 fileName.isEmpty ? label : fileName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             if (fileName.isNotEmpty)
@@ -259,8 +257,6 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
               Expanded(
                 child: Text(
                   hint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: Get.theme.disabledColor),
                 ),
               ),

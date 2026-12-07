@@ -746,7 +746,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           .map(
             (option) => DropdownMenuItem(
               value: option.value,
-              child: Text(option.label, overflow: TextOverflow.ellipsis),
+              child: Text(option.label,),
             ),
           )
           .toList(),
@@ -842,7 +842,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.add_moderator_outlined),
-    label: Text(creatingRole ? 'Opening...' : 'Create New Role'),
+    label: Text(creatingRole ? 'Opening' : 'Create New Role'),
   );
 
   Widget _fileField(AdminFieldConfig field) {
@@ -865,7 +865,6 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
         name != null
             ? '${field.label}: $name'
             : (editing ? '${field.label} (tap to replace)' : _label(field)),
-        overflow: TextOverflow.ellipsis,
       ),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),

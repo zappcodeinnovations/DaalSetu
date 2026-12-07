@@ -461,8 +461,6 @@ class ProfileScreen extends StatelessWidget {
                     color: AppTheme.secondaryOrange,
                     fontWeight: FontWeight.w600,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(height: 20),
@@ -855,7 +853,7 @@ class ProfileScreen extends StatelessWidget {
 
     try {
       AppSnackbar.showInfo(
-        message: 'Removing $title...',
+        message: 'Removing $title',
         duration: const Duration(seconds: 1),
       );
       final success = await controller.updateProfile({fieldKey: ''});
@@ -1085,7 +1083,7 @@ class ProfileScreen extends StatelessWidget {
     }
 
     try {
-      AppSnackbar.showInfo(message: "Opening document...", duration: const Duration(seconds: 1));
+      AppSnackbar.showInfo(message: "Opening document", duration: const Duration(seconds: 1));
 
       final uri = Uri.parse(url);
       final isS3OrPresigned = url.contains('X-Amz-') ||

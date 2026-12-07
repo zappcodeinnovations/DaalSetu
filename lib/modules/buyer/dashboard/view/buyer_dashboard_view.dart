@@ -302,8 +302,6 @@ class BuyerDashboardView extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -495,17 +493,15 @@ class BuyerDashboardView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                       cat.categoryName,
                       textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).textTheme.bodyMedium?.color,
                       ),
-                    ),
+                    )),
                   ],
                 ),
               ),
@@ -823,28 +819,24 @@ class BuyerDashboardView extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
+            FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
               title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.inter(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
                 color: const Color(0xFF64748B),
               ),
-            ),
+            )),
             const SizedBox(height: 4),
-            Text(
+            FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
               value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
                 color: isDark ? Colors.white : const Color(0xFF0A0F1D),
               ),
-            ),
+            )),
             const SizedBox(height: 4),
             if (isTrend && subtitle.isNotEmpty)
               Container(
@@ -881,16 +873,14 @@ class BuyerDashboardView extends StatelessWidget {
                 ),
               )
             else
-              Text(
+              FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                 subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF64748B),
                 ),
-              ),
+              )),
           ],
         ),
       ),
@@ -1134,8 +1124,6 @@ class BuyerDashboardView extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   subDetails,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
                     color: isDark
@@ -1245,8 +1233,6 @@ class BuyerDashboardView extends StatelessWidget {
                     children: [
                       Text(
                         order['commodity']?.toString() ?? "Commodity",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -1259,8 +1245,6 @@ class BuyerDashboardView extends StatelessWidget {
                             order['brand']?.toString() ??
                             order['contract_number']?.toString() ??
                             'Confirmed Order',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodySmall?.color,
@@ -1278,8 +1262,6 @@ class BuyerDashboardView extends StatelessWidget {
                           Flexible(
                             child: Text(
                               order['quantity']?.toString() ?? "-",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                 fontSize: 10,
                                 color: theme.textTheme.bodySmall?.color,
@@ -1311,8 +1293,6 @@ class BuyerDashboardView extends StatelessWidget {
                   children: [
                     Text(
                       "₹${order['value'] ?? '0'}",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -1465,8 +1445,6 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                       color: theme.colorScheme.primary,
                       letterSpacing: 0.8,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -1800,8 +1778,6 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                           color: Colors.white,
                           height: 1.2,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (price.isNotEmpty) ...[
@@ -1834,8 +1810,6 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                                     ? const Color(0xFF94A3B8)
                                     : Colors.white.withValues(alpha: 0.92),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             )
                           : const SizedBox.shrink(),
                     ),

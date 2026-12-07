@@ -95,7 +95,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 hint: controller.selectedCategoryId.value == null
                     ? "Select category first"
                     : controller.isBrandsLoading.value
-                    ? "Loading brands..."
+                    ? "Loading brands"
                     : controller.brands.isEmpty
                     ? (controller.canCreateBrand.value ? "No brand yet - create one" : "No brand for this category")
                     : "Select Brand (optional)",

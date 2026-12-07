@@ -149,8 +149,6 @@ class _OfferStockHistoryViewState extends State<OfferStockHistoryView> {
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],

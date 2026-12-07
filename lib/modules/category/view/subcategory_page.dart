@@ -148,7 +148,6 @@ class SubCategoryScreen extends StatelessWidget {
                         child: Text(
                           item.category?.categoryName ?? "Unknown",
                           style: theme.textTheme.bodyMedium,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

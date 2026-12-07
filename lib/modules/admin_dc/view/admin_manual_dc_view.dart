@@ -667,8 +667,6 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                 Expanded(
                   child: Text(
                     value?.label ?? 'Select',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
                       color: value == null ? (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8)) : null,

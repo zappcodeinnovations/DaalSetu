@@ -321,8 +321,6 @@ class _RealtimeNotificationBannerOverlayState
                                               ? const Color(0xFFFDE68A)
                                               : const Color(0xFF78350F),
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                     const SizedBox(width: 6),
@@ -349,8 +347,6 @@ class _RealtimeNotificationBannerOverlayState
                                           ? Colors.grey.shade300
                                           : const Color(0xFF451A03).withValues(alpha: 0.88),
                                     ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ],

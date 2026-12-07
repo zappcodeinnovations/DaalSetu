@@ -298,8 +298,6 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           trailing: Obx(() {
@@ -460,7 +458,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                           controller: searchController,
                           onChanged: (_) => selectedFilter.refresh(),
                           decoration: const InputDecoration(
-                            hintText: 'Search ID, product, seller or buyer',
+                            hintText: 'Search contracts',
                             isDense: true,
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
@@ -751,8 +749,6 @@ class _ContractsScreenState extends State<ContractsScreen> {
                             Flexible(
                               child: Text(
                                 'Tap to view complete details',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w700,
@@ -791,8 +787,6 @@ class _ContractsScreenState extends State<ContractsScreen> {
               Text(
                 _text(name),
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

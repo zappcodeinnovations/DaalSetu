@@ -277,7 +277,7 @@ class _AdminPermissionsMatrixScreenState
         .map(
           (item) => DropdownMenuItem(
             value: item,
-            child: Text(_pretty(item), overflow: TextOverflow.ellipsis),
+            child: Text(_pretty(item),),
           ),
         )
         .toList(),

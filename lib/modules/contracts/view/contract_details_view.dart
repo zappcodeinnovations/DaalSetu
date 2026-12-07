@@ -792,7 +792,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
     try {
       AppSnackbar.showSnackBar(context, 
         const SnackBar(
-          content: Text('Preparing contract PDF...'),
+          content: Text('Preparing contract PDF'),
           duration: Duration(seconds: 1),
         ),
       );
@@ -1017,7 +1017,7 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
                 for (final option in _options)
                   DropdownMenuItem<int>(
                     value: option['id'] as int?,
-                    child: Text(_label(option), overflow: TextOverflow.ellipsis),
+                    child: Text(_label(option),),
                   ),
               ],
               onChanged: _saving ? null : (value) => setState(() => _companyId = value),

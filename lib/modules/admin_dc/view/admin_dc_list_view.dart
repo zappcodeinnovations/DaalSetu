@@ -294,8 +294,6 @@ class AdminChallanListView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -333,7 +331,7 @@ class AdminChallanListView extends StatelessWidget {
           color: isDark ? Colors.white : Colors.black87,
         ),
         decoration: InputDecoration(
-          hintText: "Search by Challan, Truck, Buyer, Seller...",
+          hintText: "Search challans",
           hintStyle: TextStyle(
             fontSize: 13,
             color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),

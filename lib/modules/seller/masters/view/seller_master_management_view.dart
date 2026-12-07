@@ -180,8 +180,6 @@ class SellerMasterManagementView extends StatelessWidget {
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 14,
                                               ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
                                           const SizedBox(width: 6),

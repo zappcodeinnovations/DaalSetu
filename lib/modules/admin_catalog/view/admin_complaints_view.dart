@@ -185,7 +185,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
               controller: searchController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Search by ticket ID, contract, party...',
+                hintText: 'Search complaints',
                 prefixIcon: const Icon(IconlyLight.search, size: 20),
                 suffixIcon: searchController.text.isNotEmpty
                     ? IconButton(
@@ -311,8 +311,6 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w600),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

@@ -559,7 +559,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildLabel("Email"),
                   GlassTextField(
                     controller: _emailController,
-                    hintText: "Enter email (e.g. buyer@gmail.com)",
+                    hintText: "e.g. buyer@gmail.com",
                     prefixIcon: IconlyLight.message,
                     keyboardType: TextInputType.emailAddress,
                     textCapitalization: TextCapitalization.none,
@@ -581,7 +581,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildLabel("Mobile"),
                   GlassTextField(
                     controller: _mobileController,
-                    hintText: "Enter mobile (e.g. 1234567891)",
+                    hintText: "e.g. 1234567891",
                     prefixIcon: IconlyLight.call,
                     keyboardType: TextInputType.phone,
                     readOnly: (controller.profile.value?.mobile ?? '').isNotEmpty,
@@ -711,7 +711,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildLabel("PAN Number"),
                   GlassTextField(
                     controller: _panController,
-                    hintText: "Enter PAN number (e.g. ABCDE1234F)",
+                    hintText: "e.g. ABCDE1234F",
                     prefixIcon: IconlyLight.document,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: const [TaxIdInputFormatter.pan()],
@@ -722,7 +722,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildLabel("GST Number"),
                   GlassTextField(
                     controller: _gstController,
-                    hintText: "Enter GST number (e.g. 29ABCDE1234F1Z5)",
+                    hintText: "e.g. 29ABCDE1234F1Z5",
                     prefixIcon: IconlyLight.document,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: const [TaxIdInputFormatter.gst()],
@@ -849,8 +849,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       : hasExisting
                       ? 'Already uploaded'
                       : 'Tap to select JPG or PNG',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 11,
                     color: theme.textTheme.bodyMedium?.color,

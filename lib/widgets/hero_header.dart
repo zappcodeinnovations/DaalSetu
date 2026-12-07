@@ -109,16 +109,14 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
                     alignment: centerTitle ? Alignment.center : Alignment.centerLeft,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
+                      child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                         title!,
                         style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      )),
                     ),
                   ),
                 )
@@ -140,16 +138,14 @@ class HeroHeader extends StatelessWidget implements PreferredSizeWidget {
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.only(left: 12, right: 4),
-                child: Text(
+                child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                   subtitle!,
                   style: GoogleFonts.inter(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
                     color: Colors.white.withValues(alpha: 0.92),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                )),
               ),
             ),
           ],

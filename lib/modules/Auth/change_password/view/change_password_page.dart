@@ -155,7 +155,7 @@ class ChangePasswordScreen extends StatelessWidget {
                                     _buildRequirementItem(
                                       theme: theme,
                                       isValid: hasSymbol,
-                                      text: "Contains at least 1 symbol (!@#\$%...)",
+                                      text: "Contains at least 1 symbol (!@#\$%)",
                                     ),
                                   ],
                                 ),

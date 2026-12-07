@@ -117,8 +117,6 @@ class OfferStatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color),
       ),
     );
@@ -220,8 +218,6 @@ class OfferHighlights extends StatelessWidget {
                 ),
                 Text(
                   value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: valueSize, fontWeight: FontWeight.w700, color: valueColor),
                 ),
               ],

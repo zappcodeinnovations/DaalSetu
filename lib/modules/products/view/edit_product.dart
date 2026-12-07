@@ -277,7 +277,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                       items: _units.entries
                                           .map((e) => DropdownMenuItem(
                                                 value: e.key,
-                                                child: Text(e.value, overflow: TextOverflow.ellipsis),
+                                                child: Text(e.value,),
                                               ))
                                           .toList(),
                                       onChanged: (value) => _amountUnit = value ?? 'qtl',
@@ -327,7 +327,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           icon: _saving
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.save_outlined),
-                          label: Text(_saving ? 'Saving changes...' : 'Save changes'),
+                          label: Text(_saving ? 'Saving changes' : 'Save changes'),
                         ),
                       ),
                     ],
@@ -348,10 +348,10 @@ class _EditProductScreenState extends State<EditProductScreen> {
               decoration: InputDecoration(
                 labelText: 'Category *',
                 prefixIcon: const Icon(IconlyLight.category),
-                helperText: snapshot.connectionState == ConnectionState.done ? null : 'Loading categories...',
+                helperText: snapshot.connectionState == ConnectionState.done ? null : 'Loading categories',
               ),
               items: options
-                  .map((o) => DropdownMenuItem(value: o.value, child: Text(o.label, overflow: TextOverflow.ellipsis)))
+                  .map((o) => DropdownMenuItem(value: o.value, child: Text(o.label,)))
                   .toList(),
               onChanged: (value) => setState(() {
                 _categoryId = value;
@@ -378,11 +378,11 @@ class _EditProductScreenState extends State<EditProductScreen> {
               decoration: InputDecoration(
                 labelText: 'Brand',
                 prefixIcon: const Icon(Icons.sell_outlined),
-                helperText: _categoryId != null && snapshot.connectionState != ConnectionState.done ? 'Loading brands...' : null,
+                helperText: _categoryId != null && snapshot.connectionState != ConnectionState.done ? 'Loading brands' : null,
               ),
               items: [
                 const DropdownMenuItem(value: '', child: Text('No brand')),
-                ...brands.map((b) => DropdownMenuItem(value: '${b.id}', child: Text(b.name, overflow: TextOverflow.ellipsis))),
+                ...brands.map((b) => DropdownMenuItem(value: '${b.id}', child: Text(b.name,))),
               ],
               onChanged: (value) => _brandId = (value ?? '').isEmpty ? null : value,
             );

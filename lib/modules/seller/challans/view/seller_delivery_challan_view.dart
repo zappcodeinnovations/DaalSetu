@@ -168,8 +168,6 @@ class SellerDeliveryChallanView extends StatelessWidget {
                               ),
                               child: Text(
                                 item.itemSummary,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: isDark ? Colors.grey.shade300 : Colors.grey.shade800,
                                   fontSize: 12,
@@ -213,8 +211,6 @@ class SellerDeliveryChallanView extends StatelessWidget {
                                             const SizedBox(height: 1),
                                             Text(
                                               item.truckNumber ?? 'N/A',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13),
                                             ),
                                           ],
@@ -245,8 +241,6 @@ class SellerDeliveryChallanView extends StatelessWidget {
                                             const SizedBox(height: 1),
                                             Text(
                                               item.driverMobile ?? 'N/A',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13),
                                             ),
                                           ],

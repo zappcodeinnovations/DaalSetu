@@ -152,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Obx(
                 () => AuthButton(
                   label: 'Sign in',
-                  busyLabel: 'Signing in…',
+                  busyLabel: 'Signing in',
                   loading: controller.isLoading.value,
                   onPressed: () {
                     FocusManager.instance.primaryFocus?.unfocus();

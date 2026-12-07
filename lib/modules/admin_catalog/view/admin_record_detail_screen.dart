@@ -61,6 +61,13 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
   }
 
   dynamic _resolveValue(Map<String, dynamic> data, String keyPath) {
+    // A category request whose categories were deleted from Category Master (same text as the web).
+    if (keyPath == 'categories' &&
+        widget.config.key == 'category_requests' &&
+        data['categories'] is List &&
+        (data['categories'] as List).isEmpty) {
+      return 'Category removed from Category Master';
+    }
     for (final altKey in keyPath.split('|')) {
       final parts = altKey.trim().split('.');
       dynamic current = data;
@@ -282,8 +289,6 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
 
     final label = Text(
       action.title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
     );
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
@@ -545,7 +550,6 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : const Color(0xFF1E293B),
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),

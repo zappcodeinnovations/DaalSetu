@@ -67,7 +67,7 @@ class TransporterUsersView extends StatelessWidget {
                       controller: searchCtrl,
                       onChanged: (val) => controller.setSearch(val),
                       decoration: InputDecoration(
-                        hintText: "Search by name, mobile, or email...",
+                        hintText: "Search users",
                         hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey.shade400),
                         prefixIcon: const Icon(IconlyLight.search, color: Color(0xFFFF9800), size: 20),
                         suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
@@ -354,8 +354,6 @@ class TransporterUsersView extends StatelessWidget {
                                               fontSize: 14,
                                               color: theme.textTheme.bodyLarge?.color,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                         const SizedBox(width: 8),

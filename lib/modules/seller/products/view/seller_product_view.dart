@@ -302,8 +302,6 @@ class SellerProductView extends StatelessWidget {
                           Expanded(
                             child: Text(
                               product.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16,
@@ -429,8 +427,6 @@ class SellerProductView extends StatelessWidget {
                                 ? Colors.white
                                 : const Color(0xFF0F172A),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -470,8 +466,6 @@ class SellerProductView extends StatelessWidget {
                                 ? Colors.white
                                 : const Color(0xFF0F172A),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         if (bagsPackingText != null) ...[
                           const SizedBox(height: 1),
@@ -484,8 +478,6 @@ class SellerProductView extends StatelessWidget {
                                   ? const Color(0xFF94A3B8)
                                   : const Color(0xFF64748B),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ],
@@ -501,8 +493,6 @@ class SellerProductView extends StatelessWidget {
             if (categoryBrand.isNotEmpty) ...[
               Text(
                 categoryBrand,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -519,8 +509,6 @@ class SellerProductView extends StatelessWidget {
                   Flexible(
                     child: Text(
                       product.loadingLocation,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -635,8 +623,6 @@ class SellerProductView extends StatelessWidget {
                           Flexible(
                             child: Text(
                               "Stock",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,

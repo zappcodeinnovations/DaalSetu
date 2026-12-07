@@ -129,7 +129,7 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(_name(path), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        child: Text(_name(path),),
                       ),
                       IconButton(
                         tooltip: 'Remove',
@@ -312,7 +312,7 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
                 bill.isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
                 color: accent,
               ),
-              title: Text(bill.fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(bill.fileName,),
               subtitle: bill.uploadedBy.isEmpty ? null : Text('By ${bill.uploadedBy}'),
               trailing: _downloadingId == bill.id
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -331,7 +331,7 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
                 icon: _uploading
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.upload_file_outlined),
-                label: Text(_uploading ? 'Uploading...' : 'Upload Bill (PDF / Image)'),
+                label: Text(_uploading ? 'Uploading' : 'Upload Bill (PDF / Image)'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: accent,
                   side: const BorderSide(color: accent),

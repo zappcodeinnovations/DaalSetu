@@ -364,8 +364,6 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                             fontSize: 12,
                             color: Theme.of(context).textTheme.bodySmall?.color,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),

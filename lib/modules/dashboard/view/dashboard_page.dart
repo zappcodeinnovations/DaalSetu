@@ -779,17 +779,15 @@ class AdminDashboardScreen extends StatelessWidget {
                   Icon(icon, size: 16, color: p.muted),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
+                    child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                       title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         height: 1.25,
                         fontWeight: FontWeight.w600,
                         color: p.muted,
                       ),
-                    ),
+                    )),
                   ),
                   if (onTap != null) Icon(Icons.chevron_right_rounded, size: 18, color: p.muted),
                 ],
@@ -808,16 +806,14 @@ class AdminDashboardScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
+              FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
                 subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
                   color: p.muted,
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -950,8 +946,6 @@ class AdminDashboardScreen extends StatelessWidget {
                       width: 88,
                       child: Text(
                         topBuyers.labels[index],
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodyMedium?.color,
@@ -1093,8 +1087,6 @@ class AdminDashboardScreen extends StatelessWidget {
                                   child: Text(
                                     sla.labels[index],
                                     textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.inter(
                                       fontSize: 8,
                                       color: theme.textTheme.bodySmall?.color,
@@ -1270,8 +1262,6 @@ class AdminDashboardScreen extends StatelessWidget {
                               constraints: const BoxConstraints(maxWidth: 160),
                               child: Text(
                                 buyerName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -1429,8 +1419,6 @@ class AdminDashboardScreen extends StatelessWidget {
                               constraints: const BoxConstraints(maxWidth: 180),
                               child: Text(
                                 name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -1593,9 +1581,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                   width: 58,
                                   child: Text(
                                     labels[index],
-                                    maxLines: 2,
                                     textAlign: TextAlign.center,
-                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.inter(
                                       fontSize: 8,
                                       color: theme.textTheme.bodySmall?.color,
@@ -2126,8 +2112,6 @@ class AdminDashboardScreen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
@@ -2349,7 +2333,6 @@ class AdminDashboardScreen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               labels[index],
-                              maxLines: 2,
                               softWrap: true,
                               style: GoogleFonts.inter(
                                 fontSize: 11,
@@ -2357,7 +2340,6 @@ class AdminDashboardScreen extends StatelessWidget {
                                 color: theme.textTheme.bodyLarge?.color,
                                 height: 1.2,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 8),
