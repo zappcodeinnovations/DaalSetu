@@ -1189,6 +1189,15 @@ class BuyerOfferModel {
       }
     }
 
+    // Out of stock with a quantity of zero is final: the original quantity or bags must not stand in.
+    final soldOut = !isRfqItem &&
+        [json['stock_status'], json['deal_status'], json['status_code']].contains('out_of_stock') &&
+        num.tryParse('${json['available_quantity'] ?? json['remaining_quantity'] ?? ''}') == 0;
+    if (soldOut) {
+      rawAvailableQuantity = '0.000';
+      formattedQuantity = '0.000 ${rawUnit.toUpperCase()}';
+    }
+
     return BuyerOfferModel(
       id: rootId ?? parsedProductId ?? parsedInterestId,
       productId: parsedProductId,
@@ -1207,7 +1216,7 @@ class BuyerOfferModel {
       quantityUnit: rawUnit,
       requestedAmount: rawPrice,
       amountUnit: rawAmountUnit,
-      bagCount: rawBags,
+      bagCount: soldOut ? '' : rawBags,
       packingWeight: rawPacking,
       pickupFrom: rawPickupFrom,
       pickupTo: rawPickupTo,

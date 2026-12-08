@@ -1186,7 +1186,9 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
       data?['unit'],
     ]) ?? 'ton';
 
-    final availableQty = resolveQty([
+    // Zero from the server means nothing is left: an older, larger figure must not stand in.
+    final nothingLeft = num.tryParse('${thread['available_quantity'] ?? ''}') == 0;
+    final availableQty = nothingLeft ? '0' : resolveQty([
       thread['seller_snapshot_quantity'],
       thread['available_quantity'],
       thread['available_stock'],
