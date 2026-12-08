@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/media_cache.dart';
 import 'package:video_player/video_player.dart';
 import 'package:daalsetu/widgets/media_url.dart';
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
@@ -784,13 +785,12 @@ class _OfferVideoSlideState extends State<OfferVideoSlide> {
   Future<void> _loadFrame() async {
     try {
       final token = await AppPreferences.getAccessToken();
-      final hasToken = token != null && token.isNotEmpty;
       final uri = resolveMediaUri(widget.video.videoUrl);
-      final controller = VideoPlayerController.networkUrl(
-        hasToken ? uri.replace(queryParameters: {...uri.queryParameters, 'token': token}) : uri,
-        httpHeaders: hasToken ? {'Authorization': 'Bearer $token'} : const {},
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+      final controller = await MediaCache.videoController(uri, token, options: VideoPlayerOptions(mixWithOthers: true));
+      if (!mounted) {
+        controller.dispose();
+        return;
+      }
       _frame = controller;
       await controller.initialize();
       await controller.setVolume(0);

@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/media_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:daalsetu/services/push_notification_service.dart';
@@ -188,6 +189,7 @@ class AppPreferences {
     // Stop push notifications for this user on this phone (needs the token, so first).
     await PushNotificationService.unregister();
     sessionVersion++;
+    await MediaCache.clear();
     await _secureStorage.delete(key: _accessTokenKey);
     await _secureStorage.delete(key: _refreshTokenKey);
     await _secureStorage.delete(key: _roleKey);

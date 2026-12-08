@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/media_cache.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -533,12 +534,7 @@ class _DynamicVideoPreviewDialogState extends State<DynamicVideoPreviewDialog> {
   Future<void> _initVideo() async {
     try {
       final token = await AppPreferences.getAccessToken();
-      final controller = VideoPlayerController.networkUrl(
-        resolveMediaUri(widget.url),
-        httpHeaders: token == null || token.isEmpty
-            ? const {}
-            : {'Authorization': 'Bearer $token'},
-      );
+      final controller = await MediaCache.videoController(resolveMediaUri(widget.url), token);
       await controller.initialize();
       if (!mounted) {
         controller.dispose();

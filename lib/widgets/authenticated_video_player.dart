@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/media_cache.dart';
 import 'package:daalsetu/widgets/media_url.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:flutter/material.dart';
@@ -132,18 +133,8 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
     }
     try {
       final token = await AppPreferences.getAccessToken();
-      final hasToken = token != null && token.isNotEmpty;
       final uri = resolveMediaUri(widget.url);
-      final controller = VideoPlayerController.networkUrl(
-        // Native players can drop custom headers (redirects, iOS AVPlayer), so the
-        // preview endpoint also accepts the token as ?token=.
-        hasToken
-            ? uri.replace(
-                queryParameters: {...uri.queryParameters, 'token': token},
-              )
-            : uri,
-        httpHeaders: hasToken ? {'Authorization': 'Bearer $token'} : const {},
-      );
+      final controller = await MediaCache.videoController(uri, token);
       await controller.initialize();
       if (!mounted) {
         controller.dispose();
