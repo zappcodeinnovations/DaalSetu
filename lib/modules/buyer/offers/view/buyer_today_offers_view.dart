@@ -19,32 +19,6 @@ import 'package:daalsetu/utils/app_date.dart';
 class BuyerTodayOffersView extends StatelessWidget {
   const BuyerTodayOffersView({super.key});
 
-  Widget _buildHeartBadge(String count) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.red.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.favorite, size: 11, color: Colors.redAccent),
-          const SizedBox(width: 3),
-          Text(
-            count,
-            style: GoogleFonts.inter(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: Colors.redAccent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildStatusBadge(String status, ThemeData theme) {
     final sUpper = status.toUpperCase().replaceAll('_', ' ');
     final isOutOfStock = sUpper.contains('OUT OF STOCK') || sUpper.contains('SOLD OUT');
@@ -305,8 +279,6 @@ class BuyerTodayOffersView extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
-                                  _buildHeartBadge(offer.interestCount ?? '0'),
                                 ],
                               ),
                               const SizedBox(height: 4),

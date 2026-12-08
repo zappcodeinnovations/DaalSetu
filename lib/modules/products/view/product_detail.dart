@@ -282,7 +282,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   _item('Status', _label(product.status)),
                   _item('Deal status', _label(product.dealStatus)),
                   _item('Active', product.isActive ? 'Yes' : 'No'),
-                  _item('Interest count', product.interestCount),
+                  // How many others want an offer is not the Buyer's business.
+                  if (_canManageInterests && widget.onSubmitOffer == null)
+                    _item('Interest count', product.interestCount),
                   _item('Remark', product.remark),
                   _item('Created', _date(product.createdAt)),
                   _item('Updated', _date(product.updatedAt)),
@@ -486,6 +488,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget _buildSubmitOfferButton(ProductModel product, BuildContext context) {
     final unavailable = product.isExpired ||
         product.stockStatus.toLowerCase() == 'out_of_stock' ||
+        (double.tryParse(product.remainingQuantity) ?? 1) <= 0 ||
         !product.isActive;
     // Expired / out of stock already shows its own notice: no dead button.
     if (unavailable) return const SizedBox.shrink();
