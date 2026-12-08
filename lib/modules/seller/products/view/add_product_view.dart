@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -793,18 +794,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           lastDate: now.add(const Duration(days: 365)),
         );
         if (date == null || !context.mounted) return;
-        final isToday = DateUtils.isSameDay(date, now);
-        final minimumExpiry = now.add(const Duration(minutes: 2));
-        final initialDateTime = value != null &&
-                DateUtils.isSameDay(value, date) &&
-                value.isAfter(now)
-            ? value
-            : isToday
-                ? minimumExpiry
-                : DateTime(date.year, date.month, date.day, 18);
         final time = await showTimePicker(
           context: context,
-          initialTime: TimeOfDay.fromDateTime(initialDateTime),
+          initialTime: OfferDateDefaults.expiryStart(value, date),
           builder: (context, child) {
             return MediaQuery(
               data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),

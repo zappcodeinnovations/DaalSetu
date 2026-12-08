@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_actions.dart';
 import 'package:daalsetu/modules/products/controller/product_controller.dart';
 import 'package:daalsetu/modules/products/model/offer_option_model.dart';
@@ -120,17 +121,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
       lastDate: DateTime(now.year + 2),
     );
     if (date == null || !mounted) return;
-    final minimumExpiry = now.add(const Duration(minutes: 2));
-    final initialDateTime = _dealExpiry != null &&
-            DateUtils.isSameDay(_dealExpiry, date) &&
-            _dealExpiry!.isAfter(now)
-        ? _dealExpiry!
-        : DateUtils.isSameDay(date, now)
-            ? minimumExpiry
-            : DateTime(date.year, date.month, date.day, 18);
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDateTime),
+      initialTime: OfferDateDefaults.expiryStart(_dealExpiry, date),
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),

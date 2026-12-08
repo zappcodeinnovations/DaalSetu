@@ -161,18 +161,9 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
       lastDate: now.add(const Duration(days: 365)),
     );
     if (date == null || !mounted) return;
-    final minimumExpiry = now.add(const Duration(minutes: 2));
-    final initialDateTime =
-        _dealExpiry != null &&
-            DateUtils.isSameDay(_dealExpiry, date) &&
-            _dealExpiry!.isAfter(now)
-        ? _dealExpiry!
-        : DateUtils.isSameDay(date, now)
-        ? minimumExpiry
-        : DateTime(date.year, date.month, date.day, 18);
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDateTime),
+      initialTime: OfferDateDefaults.expiryStart(_dealExpiry, date),
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),

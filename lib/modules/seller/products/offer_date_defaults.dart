@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import '../../../network/api_client.dart';
 
 /// Loading & Delivery default dates of an offer form (same rules as the web form).
@@ -31,6 +32,13 @@ class OfferDateDefaults {
       }
     } catch (_) {}
   }
+
+  /// Where the time picker of a deal expiry starts for [day]: a time already chosen for that day while it is
+  /// still ahead, else 11:59 PM - the same end of day that Loading To fills in.
+  static TimeOfDay expiryStart(DateTime? current, DateTime day) =>
+      _sameDay(current, day) && current!.isAfter(DateTime.now())
+          ? TimeOfDay.fromDateTime(current)
+          : const TimeOfDay(hour: 23, minute: 59);
 
   static DateTime endOfDay(DateTime d) =>
       DateTime(d.year, d.month, d.day, 23, 59, 59);
