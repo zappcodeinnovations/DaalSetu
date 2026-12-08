@@ -117,21 +117,33 @@ class KycLock {
         title: Text(companyStage ? companyLockTitle : 'KYC approval pending'),
         content: Text(companyStage ? companyLockText : message),
         actions: [
-          ElevatedButton(
-            key: const Key('kyc-lock-go-to-kyc'),
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              if (companyStage) {
-                openCompanyRegistration();
-              } else {
-                Get.to(() => const MyKycView());
-              }
-            },
-            child: Text(companyStage
-                ? (companyStatus == 'pending' || companyStatus == 'rejected' ? 'View Company' : 'Register Company')
-                : 'Go to My KYC'),
+          SizedBox(
+            width: double.infinity,
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close')),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    key: const Key('kyc-lock-go-to-kyc'),
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      if (companyStage) {
+                        openCompanyRegistration();
+                      } else {
+                        Get.to(() => const MyKycView());
+                      }
+                    },
+                    child: Text(companyStage
+                        ? (companyStatus == 'pending' || companyStatus == 'rejected' ? 'View Company' : 'Register Company')
+                        : 'Do KYC'),
+                  ),
+                ),
+              ],
+            ),
           ),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close')),
         ],
       ),
     );

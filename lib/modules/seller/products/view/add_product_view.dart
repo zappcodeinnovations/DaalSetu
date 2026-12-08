@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../../routes/app_routes.dart';
@@ -89,8 +90,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               sectionTitle("Category & Brand"),
               const SizedBox(height: 16),
               // No approved category yet: an offer needs one, so say so and lead to Categories.
-              if (controller.categoriesLoaded.value && controller.categories.isEmpty)
-                _noCategoryCard(context, controller),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: controller.categoriesLoaded.value && controller.categories.isEmpty
+                    ? _noCategoryCard(context, controller)
+                    : const SizedBox.shrink(),
+              ),
               _categoryCascade(context, controller),
               buildDropdown<int>(
                 hint: controller.selectedCategoryId.value == null
@@ -195,8 +202,141 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 ),
               ),
 
-              const SizedBox(height: 24),
-              sectionTitle("Pricing & Packaging"),
+               const SizedBox(height: 16),
+               if (controller.companiesLoaded.value && controller.companies.isEmpty) ...[
+                 const SizedBox(height: 8),
+                 sectionTitle("Company"),
+                 const SizedBox(height: 12),
+                 Container(
+                   key: const Key('no-company-notice'),
+                   width: double.infinity,
+                   padding: const EdgeInsets.all(14),
+                   decoration: BoxDecoration(
+                     color: const Color(0xFFFFF7ED),
+                     borderRadius: BorderRadius.circular(12),
+                     border: Border.all(color: const Color(0xFFFFB74D)),
+                   ),
+                   child: Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+                       const Text(
+                         "You have not registered a company yet. An offer can be published only with a registered company and approved KYC.",
+                         style: TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
+                       ),
+                       const SizedBox(height: 10),
+                       SizedBox(
+                         height: 42,
+                         child: OutlinedButton.icon(
+                           onPressed: () => Get.toNamed(AppRoutes.sellerCompany),
+                           icon: const Icon(Icons.business_outlined, size: 18),
+                           label: const Text("Register company"),
+                         ),
+                       ),
+                     ],
+                   ),
+                 ),
+                 const SizedBox(height: 16),
+               ],
+               if (controller.companies.isNotEmpty) ...[
+                 const SizedBox(height: 8),
+                 sectionTitle("Company"),
+                 const SizedBox(height: 16),
+                 buildDropdown<int>(
+                   hint: "Select Company",
+                   label: "Company Name",
+                   value: controller.selectedCompanyId.value,
+                   items: controller.companies
+                       .map(
+                         (c) => DropdownMenuItem(
+                           value: c.id,
+                           child: Text(
+                             c.isPrimary
+                                 ? "${c.legalName} (Primary)"
+                                 : c.legalName,
+                           ),
+                         ),
+                       )
+                       .toList(),
+                   onChanged: (val) => controller.selectedCompanyId.value = val,
+                   icon: IconlyLight.work,
+                 ),
+               ],
+               if (controller.branches.isEmpty) ...[
+                 const SizedBox(height: 24),
+                 sectionTitle("Visible in Branches"),
+                 const SizedBox(height: 12),
+                 Container(
+                   key: const Key('no-branch-notice'),
+                   width: double.infinity,
+                   padding: const EdgeInsets.all(14),
+                   decoration: BoxDecoration(
+                     color: const Color(0xFFFFF7ED),
+                     borderRadius: BorderRadius.circular(12),
+                     border: Border.all(color: const Color(0xFFFFB74D)),
+                   ),
+                   child: Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+                       const Text(
+                         "You are not in any branch yet. An offer is shown to buyers through your branches, so join a branch first.",
+                         style: TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
+                       ),
+                       const SizedBox(height: 10),
+                       SizedBox(
+                         height: 42,
+                         child: OutlinedButton.icon(
+                           onPressed: () => Get.toNamed(AppRoutes.sellerBranches),
+                           icon: const Icon(Icons.account_tree_outlined, size: 18),
+                           label: const Text("Join a branch"),
+                         ),
+                       ),
+                     ],
+                   ),
+                 ),
+               ],
+               if (controller.branches.isNotEmpty) ...[
+                 const SizedBox(height: 24),
+                 sectionTitle("Visible in Branches"),
+                 const SizedBox(height: 12),
+                 Wrap(
+                   spacing: 8,
+                   runSpacing: 8,
+                   children: controller.branches.map((b) {
+                     final selected = controller.selectedBranchIds.contains(
+                       b.id,
+                     );
+                     final isDarkTheme = theme.brightness == Brightness.dark;
+                     final selectedText = isDarkTheme ? Colors.white : const Color(0xFF172033);
+                     return FilterChip(
+                       label: Text(b.locationName ?? b.branchCode ?? 'Branch'),
+                       selected: selected,
+                       selectedColor: isDarkTheme
+                           ? const Color(0xFFE65100)
+                           : primaryColor.withValues(alpha: 0.35),
+                       checkmarkColor: selectedText,
+                       labelStyle: TextStyle(
+                         color: selected
+                             ? selectedText
+                             : theme.colorScheme.onSurface,
+                         fontWeight: selected
+                             ? FontWeight.w600
+                             : FontWeight.w500,
+                       ),
+                       side: BorderSide(
+                         color: selected
+                             ? primaryColor
+                             : theme.colorScheme.outlineVariant,
+                       ),
+                       onSelected: (on) => on
+                           ? controller.selectedBranchIds.add(b.id!)
+                           : controller.selectedBranchIds.remove(b.id),
+                     );
+                   }).toList(),
+                 ),
+               ],
+
+               const SizedBox(height: 24),
+               sectionTitle("Pricing & Packaging"),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -366,15 +506,21 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     quantityText: controller.quantityController.text,
                     quantityUnit: controller.quantityUnit.value,
                   );
-                  if (summary.isEmpty) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      summary,
-                      key: const Key('offer-price-summary'),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100)),
-                    ),
-                  );
+                   if (summary.isEmpty) return const SizedBox.shrink();
+                   return Container(
+                     margin: const EdgeInsets.only(bottom: 8),
+                     padding: const EdgeInsets.all(12),
+                     decoration: BoxDecoration(
+                       color: const Color(0xFFFFF7ED),
+                       borderRadius: BorderRadius.circular(12),
+                       border: Border.all(color: const Color(0xFFFFB74D)),
+                     ),
+                     child: Text(
+                       summary,
+                       key: const Key('offer-price-summary'),
+                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black),
+                     ),
+                   );
                 },
               ),
               Text(
@@ -460,145 +606,8 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 onClear: () => controller.selectedVideoPath.value = null,
               ),
 
-              if (controller.companiesLoaded.value && controller.companies.isEmpty) ...[
-                const SizedBox(height: 8),
-                sectionTitle("Company"),
-                const SizedBox(height: 12),
-                Container(
-                  key: const Key('no-company-notice'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFB74D)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "You have not registered a company yet. An offer can be published only with a registered company and approved KYC.",
-                        style: TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: 42,
-                        child: OutlinedButton.icon(
-                          onPressed: () => Get.toNamed(AppRoutes.sellerCompany),
-                          icon: const Icon(Icons.business_outlined, size: 18),
-                          label: const Text("Register company"),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (controller.companies.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                sectionTitle("Company"),
-                const SizedBox(height: 16),
-                buildDropdown<int>(
-                  hint: "Select Company",
-                  label: "Company Name",
-                  value: controller.selectedCompanyId.value,
-                  items: controller.companies
-                      .map(
-                        (c) => DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            c.isPrimary
-                                ? "${c.legalName} (Primary)"
-                                : c.legalName,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (val) => controller.selectedCompanyId.value = val,
-                  icon: IconlyLight.work,
-                ),
-              ],
-
-              // The branch choice is always on the form: a seller sees the branches they belong to, or - when
-              // they are in none - why the offer cannot be published and where to join one.
-              if (controller.branches.isEmpty) ...[
-                const SizedBox(height: 24),
-                sectionTitle("Visible in Branches"),
-                const SizedBox(height: 12),
-                Container(
-                  key: const Key('no-branch-notice'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFB74D)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "You are not in any branch yet. An offer is shown to buyers through your branches, so join a branch first.",
-                        style: TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: 42,
-                        child: OutlinedButton.icon(
-                          onPressed: () => Get.toNamed(AppRoutes.sellerBranches),
-                          icon: const Icon(Icons.account_tree_outlined, size: 18),
-                          label: const Text("Join a branch"),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              if (controller.branches.isNotEmpty) ...[
-                const SizedBox(height: 24),
-                sectionTitle("Visible in Branches"),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: controller.branches.map((b) {
-                    final selected = controller.selectedBranchIds.contains(
-                      b.id,
-                    );
-                    // Selected chips: a solid brand fill with high-contrast text and tick in both themes
-                    // (dark text on the light theme's amber, white on the dark theme's orange).
-                    final isDarkTheme = theme.brightness == Brightness.dark;
-                    final selectedText = isDarkTheme ? Colors.white : const Color(0xFF172033);
-                    return FilterChip(
-                      label: Text(b.locationName ?? b.branchCode ?? 'Branch'),
-                      selected: selected,
-                      selectedColor: isDarkTheme
-                          ? const Color(0xFFE65100)
-                          : primaryColor.withValues(alpha: 0.35),
-                      checkmarkColor: selectedText,
-                      labelStyle: TextStyle(
-                        color: selected
-                            ? selectedText
-                            : theme.colorScheme.onSurface,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                      ),
-                      side: BorderSide(
-                        color: selected
-                            ? primaryColor
-                            : theme.colorScheme.outlineVariant,
-                      ),
-                      onSelected: (on) => on
-                          ? controller.selectedBranchIds.add(b.id!)
-                          : controller.selectedBranchIds.remove(b.id),
-                    );
-                  }).toList(),
-                ),
-              ],
-
-              const SizedBox(height: 32),
-              Container(
+               const SizedBox(height: 32),
+               Container(
                 width: double.infinity,
                 height: 54,
                 decoration: BoxDecoration(
@@ -936,7 +945,12 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             ],
           ),
           actions: [
-            FilledButton(
+            DialogActionPair(
+              cancel: OutlinedButton(
+                onPressed: busy ? null : () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              primary: FilledButton(
               key: const Key('offer-quick-save'),
               onPressed: busy
                   ? null
@@ -964,12 +978,11 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                         });
                       }
                     },
-              child: busy
+                child: busy
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Text('Create'),
+              ),
             ),
-            // House rule: the primary action first, Cancel second.
-            TextButton(onPressed: busy ? null : () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
           ],
         ),
       ),
