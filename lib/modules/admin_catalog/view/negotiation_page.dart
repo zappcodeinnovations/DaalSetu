@@ -1185,19 +1185,17 @@ class _NegotiationPageState extends State<NegotiationPage> {
     return 'Bags: $bagsText × $kg kg';
   }
 
-  /// "Seller accepted the Admin proposal (Round 3)": a small note between the proposals.
+  /// "Seller accepted the Admin proposal": a small note between the proposals.
   Widget _buildProposalResponseNote(Map<String, dynamic> msg) {
     final role = (msg['responder_role'] ?? msg['actor_role'] ?? '').toString();
     final who = role.isEmpty ? 'Someone' : role[0].toUpperCase() + role.substring(1);
     final accepted = (msg['decision'] ?? '').toString().toLowerCase().startsWith('accept');
     final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
-    final round = msg['round'];
     final time = _formatTimestamp((msg['timestamp'] ?? msg['created_at'])?.toString());
     final onBehalf = adminOnBehalfTitle(msg);
     final line = onBehalf.isNotEmpty
         ? onBehalf
-        : '$who ${accepted ? 'accepted' : 'rejected'} $subject'
-              '${round != null ? ' (Round $round)' : ''}';
+        : '$who ${accepted ? 'accepted' : 'rejected'} $subject';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = accepted
         ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
@@ -1251,7 +1249,6 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final isAdminProposal = msg['is_admin_proposal'] == true || (role == 'admin' && forParty.isEmpty);
     final proposalStatus = (msg['proposal_status'] ?? '').toString().toLowerCase();
     final waitingFor = (msg['waiting_for'] ?? '').toString();
-    final round = msg['round'];
     final message = (msg['message'] ?? msg['remark'] ?? msg['comment'] ?? '').toString().trim();
 
     String textVal(dynamic v) =>
@@ -1296,9 +1293,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
         ? 'Admin'
         : _displayBuyerCode;
     final roleTitle = mine ? 'You \u00b7 $who' : who;
-    final kindTitle =
-        '${isAdminProposal ? 'Admin Proposal' : 'Counter Proposal'}'
-        '${round != null ? ' \u00b7 Round $round' : ''}';
+    final kindTitle = isAdminProposal ? 'Admin Proposal' : '';
     final titleColor = mine ? const Color(0xFFEA580C) : textDark;
 
     return Align(
@@ -1362,7 +1357,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               ],
             ),
             const SizedBox(height: 2),
-            Text(
+            if (kindTitle.isNotEmpty) Text(
               kindTitle,
               key: const Key('admin-negotiation-proposal-kind'),
               style: TextStyle(

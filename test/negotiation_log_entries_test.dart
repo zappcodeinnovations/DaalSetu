@@ -50,9 +50,9 @@ void main() {
     ]);
     expect(entries.map((e) => e.heading), [
       'Seller counter offer',
-      'Admin proposal (Round 2)',
-      'Seller accepted the Admin proposal (Round 2)',
-      'Buyer rejected the Admin proposal (Round 2)',
+      'Admin proposal',
+      'Seller accepted the Admin proposal',
+      'Buyer rejected the Admin proposal',
     ]);
   });
 

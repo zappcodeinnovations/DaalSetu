@@ -1528,7 +1528,7 @@ class _OfferInterestNegotiationChatViewState
           ? ''
           : value.toString().trim();
 
-      // "Seller accepted the Admin proposal (Round 3)": a small note, not a status banner.
+      // "Seller accepted the Admin proposal": a small note, not a status banner.
       if (text(msg['action']) == 'proposal_response') {
         lastStatusKey = null;
         widgets.add(_proposalResponseNote(msg));
@@ -1791,13 +1791,11 @@ class _OfferInterestNegotiationChatViewState
     final who = role.isEmpty ? 'Someone' : role[0].toUpperCase() + role.substring(1);
     final accepted = (msg['decision'] ?? '').toString().toLowerCase().startsWith('accept');
     final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
-    final round = msg['round'];
     final time = _formatNegotiationDateTime(msg['timestamp'] ?? msg['created_at']);
     final onBehalf = adminOnBehalfTitle(msg);
     final line = onBehalf.isNotEmpty
         ? onBehalf
-        : '$who ${accepted ? 'accepted' : 'rejected'} $subject'
-              '${round != null ? ' (Round $round)' : ''}';
+        : '$who ${accepted ? 'accepted' : 'rejected'} $subject';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = accepted
         ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
@@ -1832,7 +1830,6 @@ class _OfferInterestNegotiationChatViewState
     final proposalId = _plain(message['proposal_id']);
     final proposalStatus = _plain(message['proposal_status']).toLowerCase();
     final isAdminProposal = message['is_admin_proposal'] == true;
-    final round = message['round'];
     final canRespond =
         isAdminProposal &&
         message['is_latest_proposal'] == true &&
@@ -1910,10 +1907,7 @@ class _OfferInterestNegotiationChatViewState
         context,
         mine: mine,
         title: mine ? 'You \u00b7 $roleLabel' : roleLabel,
-        kindLabel: proposalId.isEmpty
-            ? ''
-            : '${isAdminProposal ? 'Admin Proposal' : 'Counter Proposal'}'
-                  '${round != null ? ' \u00b7 Round $round' : ''}',
+        kindLabel: proposalId.isNotEmpty && isAdminProposal ? 'Admin Proposal' : '',
         body: body.isEmpty && changes.isEmpty ? action : body,
         changes: changes,
         time:

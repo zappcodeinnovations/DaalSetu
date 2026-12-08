@@ -57,16 +57,13 @@ List<({Map<String, dynamic> message, String heading, String time})> negotiationL
     if (onBehalf.isNotEmpty) {
       heading = onBehalf;
     } else if (rawAction == 'proposal_response') {
-      // "Seller accepted the Admin proposal (Round 3)"
+      // "Seller accepted the Admin proposal"
       final responder = title(clean(m['responder_role']).isEmpty ? role : clean(m['responder_role']));
       final accepted = clean(m['decision']).toLowerCase().startsWith('accept');
       final subject = m['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
-      final round = clean(m['round']);
-      heading = '${responder.isEmpty ? 'Someone' : responder} ${accepted ? 'accepted' : 'rejected'} $subject'
-          '${round.isEmpty ? '' : ' (Round $round)'}';
+      heading = '${responder.isEmpty ? 'Someone' : responder} ${accepted ? 'accepted' : 'rejected'} $subject';
     } else if (rawAction == 'admin_proposal') {
-      final round = clean(m['round']);
-      heading = round.isEmpty ? 'Admin proposal' : 'Admin proposal (Round $round)';
+      heading = 'Admin proposal';
     } else if (hasCounter) {
       final forParty = adminCounterLabel(m);
       heading = forParty.isNotEmpty

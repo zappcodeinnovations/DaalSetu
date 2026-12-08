@@ -193,26 +193,25 @@ void main() {
       thread(messages: adminRounds(), adminPending: true, canRespond: true, canAcceptProposal: true),
       isBuyer: true,
     );
-    expect(find.text('Admin Proposal · Round 3'), findsOneWidget);
+    expect(find.text('Admin Proposal'), findsOneWidget);
     expect(find.text('Seller response: Accepted'), findsOneWidget);
     expect(find.text('Buyer response: Pending'), findsOneWidget);
     expect(find.text('Waiting for Buyer'), findsOneWidget);
     expect(find.byKey(const Key('negotiation-status-pending')), findsOneWidget);
     expect(find.text('Meet in the middle'), findsOneWidget);
     // The earlier rounds stay in the chat, marked as countered.
-    expect(find.text('Counter Proposal · Round 1'), findsOneWidget);
-    expect(find.text('Counter Proposal · Round 2'), findsOneWidget);
+    expect(find.textContaining('Counter Proposal'), findsNothing);
+    expect(find.textContaining('Round'), findsNothing);
     expect(find.byKey(const Key('negotiation-status-countered')), findsNWidgets(2));
     // The Seller's answer is a small note between the proposals.
-    expect(find.textContaining('Seller accepted the Admin proposal (Round 3)'), findsOneWidget);
+    expect(find.textContaining('Seller accepted the Admin proposal'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('own messages are on the right, the others on the left', (tester) async {
     await pumpChat(tester, thread(messages: adminRounds(), adminPending: true), isBuyer: true);
     expect(cardSide(tester, find.text('You · Buyer')), Alignment.centerRight);
-    expect(cardSide(tester, find.text('Admin Proposal · Round 3')), Alignment.centerLeft);
-    expect(cardSide(tester, find.text('Counter Proposal · Round 1')), Alignment.centerLeft);
+    expect(cardSide(tester, find.text('Admin Proposal')), Alignment.centerLeft);
   });
 
   testWidgets('Accept and Reject sit on the Admin proposal and send the answer for that proposal', (tester) async {
@@ -367,13 +366,12 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Admin Proposal · Round 2'), findsOneWidget);
+          expect(find.text('Admin Proposal'), findsOneWidget);
           expect(find.text('Seller response: Accepted'), findsOneWidget);
           expect(find.text('Buyer response: Pending'), findsOneWidget);
-          expect(find.textContaining('Seller accepted the Admin proposal (Round 2)'), findsOneWidget);
+          expect(find.textContaining('Seller accepted the Admin proposal'), findsOneWidget);
           expect(find.text('You · Admin'), findsOneWidget);
-          expect(cardSide(tester, find.text('Admin Proposal · Round 2')), Alignment.centerRight);
-          expect(cardSide(tester, find.text('Counter Proposal · Round 1')), Alignment.centerLeft);
+          expect(cardSide(tester, find.text('Admin Proposal')), Alignment.centerRight);
           expect(find.text('Send Proposal'), findsNothing);
           expect(find.text('Waiting for the Seller and the Buyer to respond to the Admin proposal.'), findsOneWidget);
           await tester.pumpWidget(const SizedBox());
