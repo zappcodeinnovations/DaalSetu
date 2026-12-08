@@ -24,7 +24,6 @@ import '../../buyer/dashboard/view/buyer_dashboard_view.dart';
 import '../../buyer/offers/view/buyer_offers_view.dart';
 import '../../buyer/delivery_challan/view/buyer_delivery_challan_view.dart';
 import '../../buyer/branch/view/buyer_branch_view.dart';
-import '../../settings/view/settings_page.dart';
 import '../../../routes/app_routes.dart';
 
 class MainNavigationScreen extends StatelessWidget {
@@ -67,7 +66,6 @@ class MainNavigationScreen extends StatelessWidget {
         // The same KYC screen as the side menu's KYC item and the KYC notifications.
         () => KycUsersScreen(),
         () => ProductScreen(),
-        () => SettingsScreen(),
       ];
     }
     // If role is uninitialized or invalid, redirect to login rather than falling into admin
@@ -248,11 +246,6 @@ class GlassNavBar extends StatelessWidget {
         icon: IconlyLight.bag,
         activeIcon: IconlyBold.bag,
         label: 'Products',
-      ),
-      _NavItem(
-        icon: IconlyLight.setting,
-        activeIcon: IconlyBold.setting,
-        label: 'Settings',
       ),
     ];
   }

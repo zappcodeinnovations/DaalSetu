@@ -197,12 +197,18 @@ class AdminDashboardScreen extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return HeroHeader(
-      leading: Builder(
-        builder: (ctx) => IconButton(
-          tooltip: 'Open navigation menu',
-          icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
-          onPressed: () => AppShell.openDrawer(activeKey: 'dashboard'),
-        ),
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Builder(
+            builder: (ctx) => IconButton(
+              tooltip: 'Open navigation menu',
+              icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
+              onPressed: () => AppShell.openDrawer(activeKey: 'dashboard'),
+            ),
+          ),
+          const SizedBox(width: 48),
+        ],
       ),
       titleWidget: SizedBox(
         width: 120,
@@ -261,32 +267,6 @@ class AdminDashboardScreen extends StatelessWidget {
                 ],
               );
             },
-          ),
-          const SizedBox(width: 4),
-          GestureDetector(
-            onTap: () => Get.toNamed(AppRoutes.profilePage),
-            child: Obx(() {
-              final profile = profileController.profile.value;
-              final imgUrl = profile != null
-                  ? profileController.profileImageUrl(profile.profileImage)
-                  : '';
-              return Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                child: CircleAvatar(
-                  radius: 14,
-                  backgroundColor: Colors.white24,
-                  backgroundImage:
-                      imgUrl.isNotEmpty ? NetworkImage(imgUrl) : null,
-                  child: imgUrl.isEmpty
-                      ? const Icon(IconlyLight.user_1, size: 16, color: Colors.white)
-                      : null,
-                ),
-              );
-            }),
           ),
           const SizedBox(width: 8),
         ],
