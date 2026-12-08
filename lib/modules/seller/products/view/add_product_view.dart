@@ -855,16 +855,18 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       final label = SellerProductController.stepLabel(level);
       final canCreate = level != 2; // no new Product Quality from this form
       if (level > 0 && options.isEmpty) {
-        if (canCreate) steps.add(Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: Key('offer-create-step-$level'),
-            // All three steps chosen: nothing deeper, so this makes a new product category (top level).
-            onPressed: () => _createCategoryStep(context, controller, level >= 3 ? 0 : level),
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(level >= 3 ? 'Create New Product Category' : 'Create New $label'),
-          ),
-        ));
+        if (canCreate) {
+          steps.add(Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: Key('offer-create-step-$level'),
+              // All three steps chosen: nothing deeper, so this makes a new product category (top level).
+              onPressed: () => _createCategoryStep(context, controller, level >= 3 ? 0 : level),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(level >= 3 ? 'Create New Product Category' : 'Create New $label'),
+            ),
+          ));
+        }
         break;
       }
       final selected = level < controller.categoryPath.length ? controller.categoryPath[level] : null;
