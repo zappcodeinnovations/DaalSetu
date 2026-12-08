@@ -43,7 +43,7 @@ class SellerCategoryView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
             child: ElevatedButton.icon(
-              onPressed: () => _showAddRootDialog(context),
+              onPressed: () => showAddForm(context),
               icon: const Icon(Icons.add, size: 18, color: Colors.white),
               label: const Text(
                 "Add",
@@ -395,7 +395,7 @@ class SellerCategoryView extends StatelessWidget {
       onSelected: (value) {
         switch (value) {
           case 'add':
-            _showAddRootDialog(context, parentId: node.id);
+            showAddForm(context, parentId: node.id);
             break;
           case 'edit':
             _showEditDialog(context, node.id, node.name);
@@ -640,10 +640,20 @@ class SellerCategoryView extends StatelessWidget {
     );
   }
 
-  /// The web's Create Category form. [parentId] is "Add Sub-Category" on a category: the form opens with
-  /// that category already chosen in "Add under", as the web page does.
-  void _showAddRootDialog(BuildContext context, {int? parentId}) {
-    final controller = Get.find<SellerCategoryController>();
+  /// The web's Create Category form, also opened from Create Offer. [parentId] is "Add Sub-Category" on a
+  /// category: the form opens with that category already chosen in "Add under", as the web page does; with
+  /// [parentLabel] that choice is fixed. [approvedAtOnce]: an Admin's category is usable at once, has no
+  /// company city, and an Admin does not add brands. [onSaved] runs once the server has saved it.
+  void showAddForm(
+    BuildContext context, {
+    int? parentId,
+    String? parentLabel,
+    bool approvedAtOnce = false,
+    Future<void> Function()? onSaved,
+  }) {
+    final controller = Get.isRegistered<SellerCategoryController>()
+        ? Get.find<SellerCategoryController>()
+        : Get.put(SellerCategoryController());
     controller.resetAddForm();
     controller.selectedParentId.value = parentId;
     controller.fetchCities();
@@ -657,7 +667,21 @@ class SellerCategoryView extends StatelessWidget {
           const SizedBox(height: 8),
           // As on the web: a new main category, or "Add under" an approved category / subcategory - then only
           // the subcategories below are new.
-          Obx(() {
+          if (parentLabel != null)
+            InputDecorator(
+              key: const Key('category-parent-fixed'),
+              decoration: InputDecoration(
+                labelText: "Add under",
+                filled: true,
+                fillColor: Theme.of(context).cardColor.withValues(alpha: 0.5),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              child: Text(parentLabel, style: const TextStyle(fontSize: 14)),
+            )
+          else Obx(() {
             final options = controller.parentOptions;
             final selected = controller.selectedParentId.value;
             // Nothing to add under yet: the form is just the new main category.
@@ -710,7 +734,8 @@ class SellerCategoryView extends StatelessWidget {
                   ),
                 )),
           // A new main category (or one under a shared category) is for a city of the company registration.
-          Obx(() => controller.needsCity(controller.selectedParentId.value)
+          Obx(() => controller.needsCity(controller.selectedParentId.value) &&
+                  !(approvedAtOnce && controller.cityOptions.isEmpty)
               ? Padding(
                   padding: const EdgeInsets.only(top: 14),
                   child: _cityField(context, controller),
@@ -745,9 +770,9 @@ class SellerCategoryView extends StatelessWidget {
                 borderSide: BorderSide.none,
               ),
             ),
-            child: const Text(
-              "Pending - active once the admin approves",
-              style: TextStyle(fontSize: 14),
+            child: Text(
+              approvedAtOnce ? "Active" : "Pending - active once the admin approves",
+              style: const TextStyle(fontSize: 14),
             ),
           ),
           const SizedBox(height: 14),
@@ -768,7 +793,7 @@ class SellerCategoryView extends StatelessWidget {
                       ),
                     ),
                     // Brands are added by sellers (no admin approval); the new one is ticked here.
-                    if (controller.brandsList.isNotEmpty)
+                    if (controller.brandsList.isNotEmpty && !approvedAtOnce)
                       TextButton.icon(
                         key: const Key('category-add-brand'),
                         onPressed: () => _showCreateBrandDialog(context),
@@ -813,7 +838,7 @@ class SellerCategoryView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Padding(
+                    if (!approvedAtOnce) const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         "A brand you create is ready to use at once; no admin approval is needed.",
@@ -825,7 +850,7 @@ class SellerCategoryView extends StatelessWidget {
                       alignment: WrapAlignment.center,
                       spacing: 8,
                       children: [
-                        TextButton.icon(
+                        if (!approvedAtOnce) TextButton.icon(
                           key: const Key('category-create-brand'),
                           onPressed: () => _showCreateBrandDialog(context),
                           icon: const Icon(Icons.add),
@@ -846,20 +871,20 @@ class SellerCategoryView extends StatelessWidget {
             return _brandChecklist(context, controller);
           }),
           const SizedBox(height: 14),
-          _structurePreview(context, controller),
+          _structurePreview(context, controller, fixedParent: parentLabel),
         ],
       ),
-      onConfirm: controller.addRootCategory,
+      onConfirm: () => controller.addRootCategory(onSaved: onSaved),
     );
   }
 
   /// "Category Structure (Preview)" of the web page: the tree as it will be saved, updated while typing.
-  Widget _structurePreview(BuildContext context, SellerCategoryController controller) {
+  Widget _structurePreview(BuildContext context, SellerCategoryController controller, {String? fixedParent}) {
     return Obx(() {
       final parentId = controller.selectedParentId.value;
       final parentLabel = parentId == null
           ? null
-          : controller.parentOptions.where((o) => o.key == parentId).map((o) => o.value).firstOrNull;
+          : fixedParent ?? controller.parentOptions.where((o) => o.key == parentId).map((o) => o.value).firstOrNull;
       final subs = controller.subcategoryControllers.toList();
       final kids = [for (final list in controller.subSubcategoryControllers) list.toList()];
       final code = controller.cityOptions

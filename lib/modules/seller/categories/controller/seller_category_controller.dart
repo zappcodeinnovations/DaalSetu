@@ -416,7 +416,7 @@ class SellerCategoryController extends GetxController {
 
   /// Create Category, as on the web: a new main category (or subcategories under an existing one, "Add under")
   /// with its subcategories and their sub-subcategories, sent in one request. A seller's go for admin approval.
-  Future<void> addRootCategory() async {
+  Future<void> addRootCategory({Future<void> Function()? onSaved}) async {
     final parentId = selectedParentId.value;
     final name = categoryNameController.text.trim();
     final subs = subcategoryTree;
@@ -466,7 +466,9 @@ class SellerCategoryController extends GetxController {
     } finally {
       isSaving(false);
     }
-    if (saved) await fetchAllData();
+    if (!saved) return;
+    await onSaved?.call();
+    await fetchAllData();
   }
 
   /// A rejected category, corrected, goes back to the admin; the earlier rejection stays in the history.

@@ -43,21 +43,6 @@ class SellerServices {
     );
   }
 
-  /// ============================================================
-  /// CREATE CATEGORY (ROOT)
-  /// ============================================================
-  static Future<Map<String, dynamic>> createCategory(
-    Map<String, dynamic> data,
-  ) async {
-    final response = await ApiClient.post(
-      endpoint: ApiUrls.categories,
-      body: data,
-      requireAuth: true,
-    );
-
-    return response;
-  }
-
   /// Create Category, the same request as the web page: {category_name, parent_id?, city?, brand_ids?,
   /// subcategories: [{name, children: [name]}]} - a main category (or subcategories under an existing one)
   /// with its sub-subcategories. Answers {success, message, category_id, status, display_name}; a refusal
@@ -376,28 +361,6 @@ class SellerServices {
           .toList();
     }
     return const [];
-  }
-
-  /// ============================================================
-  /// CREATE SUB CATEGORY
-  /// ============================================================
-  /// [city]: the seller's city for a subcategory under a shared (admin) category; under the seller's own
-  /// category the server uses that category's city.
-  static Future<Map<String, dynamic>> createSubCategory(
-    int parentId,
-    String name, {
-    String? city,
-  }) async {
-    final response = await ApiClient.post(
-      endpoint: ApiUrls.createSubCategory(parentId),
-      body: {
-        "category_name": name,
-        if (city != null && city.isNotEmpty) "city": city,
-      },
-      requireAuth: true,
-    );
-
-    return response;
   }
 
   /// ============================================================

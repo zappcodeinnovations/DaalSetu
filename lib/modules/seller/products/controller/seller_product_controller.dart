@@ -544,28 +544,17 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     await selectCategory(path.isEmpty ? null : path.last);
   }
 
-  /// "+ Create New Category / Subcategory / Product Quality" under the step's parent. A seller's category
-  /// waits for the admin (it is never usable in an offer until approved); an Admin's is approved at once,
-  /// shared with every seller, and picked straight away.
-  Future<String> createCategoryStep(int level, String name) async {
-    final parentId = level == 0 || categoryPath.length < level
-        ? null
-        : categoryPath[level - 1];
-    final result = parentId == null
-        ? await SellerServices.createCategory({
-            "category_name": name.trim(),
-            "is_active": "true",
-            "brand_ids": <int>[],
-          })
-        : await SellerServices.createSubCategory(parentId, name.trim());
-    final created = result['data'] is Map ? result['data'] as Map : result;
-    final newId = int.tryParse('${created['id']}');
-    if ('${created['status']}'.toLowerCase() == 'active' && newId != null) {
-      await loadCategoryTree();
-      await pickCategoryStep(level, newId);
-      return '${stepLabel(level)} "${name.trim()}" created and selected.';
-    }
-    return '${result['message'] ?? '${stepLabel(level)} "$name" sent for admin approval.'}';
+  /// The category chosen above [level] (null: a top-level category).
+  int? stepParent(int level) =>
+      level == 0 || categoryPath.length < level ? null : categoryPath[level - 1];
+
+  /// After the Add Category form saved from Create Offer: the tree reloads, and a category that is new at this
+  /// step ([before] is what it offered until now) is picked. A seller's waits for the admin, so it is not there.
+  Future<void> pickNewCategory(int level, Set<int> before) async {
+    final parentId = stepParent(level);
+    await loadCategoryTree();
+    final fresh = childrenFor(parentId).where((node) => !before.contains(node.id));
+    if (fresh.isNotEmpty) await pickCategoryStep(level, fresh.first.id);
   }
 
   /// "+ Create New Brand" (no admin approval): belongs to the chosen top-level category; selected afterwards.

@@ -5,6 +5,7 @@ import '../../../../routes/app_routes.dart';
 import 'package:iconly/iconly.dart';
 import '../../common/seller_ui.dart';
 import '../controller/seller_product_controller.dart';
+import '../../categories/view/seller_category_view.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/offer_image_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
@@ -840,9 +841,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           child: TextButton.icon(
             key: Key('offer-create-step-$level'),
             // All three steps chosen: nothing deeper, so this makes a new product category (top level).
-            onPressed: () => level >= 3
-                ? _createCategoryStep(controller, 0, labelOverride: 'Product Category')
-                : _createCategoryStep(controller, level),
+            onPressed: () => _createCategoryStep(context, controller, level >= 3 ? 0 : level),
             icon: const Icon(Icons.add, size: 18),
             label: Text(level >= 3 ? 'Create New Product Category' : 'Create New $label'),
           ),
@@ -861,7 +860,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           ],
           onChanged: (id) {
             if (id == -1) {
-              _createCategoryStep(controller, level);
+              _createCategoryStep(context, controller, level);
             } else {
               controller.pickCategoryStep(level, id);
             }
@@ -876,15 +875,19 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: steps);
   }
 
-  void _createCategoryStep(SellerProductController controller, int level, {String? labelOverride}) {
-    final label = labelOverride ?? SellerProductController.stepLabel(level);
-    _quickCreate(
-      title: 'Create New $label',
-      label: '$label name',
-      note: controller.approvesCategoriesAtOnce.value
-          ? 'It is approved at once and every seller can use it.'
-          : 'It is sent to the admin for approval. You can use it in an offer once it is approved.',
-      save: (name) => controller.createCategoryStep(level, name),
+  /// "+ Create New ...": the Category Master's full Add Category form, under the category chosen above.
+  void _createCategoryStep(BuildContext context, SellerProductController controller, int level) {
+    final parentId = controller.stepParent(level);
+    final before = controller.childrenFor(parentId).map((node) => node.id).toSet();
+    const SellerCategoryView().showAddForm(
+      context,
+      parentId: parentId,
+      parentLabel: parentId == null
+          ? null
+          : controller.categoryLabel(
+              controller.childrenFor(controller.stepParent(level - 1)).firstWhere((node) => node.id == parentId)),
+      approvedAtOnce: controller.approvesCategoriesAtOnce.value,
+      onSaved: () => controller.pickNewCategory(level, before),
     );
   }
 

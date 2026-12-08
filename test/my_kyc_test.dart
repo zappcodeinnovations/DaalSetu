@@ -85,6 +85,38 @@ void main() {
     );
   });
 
+  testWidgets('after submitting, the popup asks to wait for the Admin approval', (tester) async {
+    tall(tester);
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(const GetMaterialApp(home: MyKycView()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('kyc-submit')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('kyc-submitted-dialog')), findsOneWidget);
+        expect(find.text('Your KYC is submitted. Please wait for Admin approval.'), findsOneWidget);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      () => MockClient((request) async => http.Response(
+            jsonEncode({
+              'success': true,
+              'data': _payload('resubmission_required', extra: {
+                'submission': {
+                  'id': 1,
+                  'pan_number': 'ABCDE1234F',
+                  'documents': [
+                    {'field': 'pan_document', 'label': 'PAN Card Image', 'required': true, 'uploaded': true},
+                  ],
+                },
+              }),
+            }),
+            200,
+          )),
+    );
+  });
+
   testWidgets('a resubmission shows the admin remarks and the item to correct', (tester) async {
     tall(tester);
     await http.runWithClient(

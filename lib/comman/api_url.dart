@@ -111,8 +111,6 @@ class ApiUrls {
   static String setPrimaryCompany(int id) => "/api/company/$id/set-primary/";
   static String companyDecision(int id) => "/api/company/$id/decision/";
   static String categoryDetails(int id) => "/api/categories/$id/";
-  static String createSubCategory(int parentId) =>
-      "/api/categories/$parentId/sub-category/";
   static String categoryImage(int id) => "/api/categories/$id/image/";
 
   static const String createBranch = "/api/branch/create/";

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:daalsetu/modules/seller/categories/controller/seller_category_controller.dart';
 import 'package:daalsetu/modules/seller/categories/model/seller_category_model.dart';
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:daalsetu/modules/seller/products/view/add_product_view.dart';
@@ -23,6 +24,17 @@ CategoryTreeModel _node(int id, String name, int level, {int? parentId, List<Cat
       brands: const [],
       children: children,
     );
+
+class _Categories extends SellerCategoryController {
+  @override
+  Future<void> fetchAllData() async {}
+
+  @override
+  Future<void> fetchBrands() async {}
+
+  @override
+  Future<void> fetchCities() async {}
+}
 
 /// No network: choosing a category only records it.
 class _Offline extends SellerProductController {
@@ -99,21 +111,6 @@ void main() {
     expect(find.byKey(const Key('offer-create-step-1')), findsOneWidget); // but one can still be added
   });
 
-  testWidgets('+ Create New Category is always a choice and opens the popup with the approval rule', (tester) async {
-    await _open(tester);
-    await tester.tap(find.byKey(const Key('offer-category-step-0')));
-    await tester.pumpAndSettle();
-    expect(find.text('+ Create New Category'), findsWidgets);
-    await tester.tap(find.text('+ Create New Category').last);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('offer-quick-create')), findsOneWidget);
-    expect(find.textContaining('sent to the admin for approval'), findsOneWidget);
-    // An empty name is refused in the popup.
-    await tester.tap(find.byKey(const Key('offer-quick-save')));
-    await tester.pump();
-    expect(find.text('Please enter a name.'), findsOneWidget);
-  });
-
   /// Taps Create in the open "Create New ..." popup with the server answering [answer].
   Future<List<http.Request>> quickSave(WidgetTester tester, Map<String, dynamic> answer, {int status = 201}) async {
     final posts = <http.Request>[];
@@ -127,22 +124,6 @@ void main() {
     return posts;
   }
 
-  testWidgets('+ Create New Category: the popup closes once it is saved (it used to keep spinning)', (tester) async {
-    FlutterSecureStorage.setMockInitialValues({'access_token': 'test', 'user_role': 'seller'});
-    await _open(tester);
-    await tester.tap(find.byKey(const Key('offer-category-step-0')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('+ Create New Category').last);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('offer-quick-name')), 'Urad Dal');
-    final posts = await quickSave(tester, {'id': 12, 'category_name': 'Urad Dal', 'status': 'pending'});
-    expect(posts.single.url.path, '/api/categories/');
-    expect(find.byKey(const Key('offer-quick-create')), findsNothing);
-    expect(find.textContaining('sent for admin approval'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 6));
-    await tester.pumpAndSettle();
-  });
-
   testWidgets('+ Create New Brand: the popup closes even while a message is on screen', (tester) async {
     FlutterSecureStorage.setMockInitialValues({'access_token': 'test', 'user_role': 'seller'});
     await _open(tester);
@@ -151,6 +132,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('+ Create New Brand').last);
     await tester.pumpAndSettle();
+    // An empty name is refused in the popup.
+    await tester.tap(find.byKey(const Key('offer-quick-save')));
+    await tester.pump();
+    expect(find.text('Please enter a name.'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('offer-quick-name')), 'Tata');
     AppSnackbar.snackbar('Saved', 'Category "Urad Dal" sent for admin approval.');
     await tester.pump();
@@ -223,6 +208,7 @@ void main() {
 
   testWidgets('after Category > Subcategory > Product Quality the link makes a new Product Category, not a fourth level',
       (tester) async {
+    Get.put<SellerCategoryController>(_Categories());
     await _open(tester);
     await _choose(tester, 0, 'Toor Daal');
     await _choose(tester, 1, 'Kali Toor');
@@ -231,7 +217,7 @@ void main() {
     expect(find.text('Create New Product Category'), findsOneWidget);
     await tester.tap(find.byKey(const Key('offer-create-step-3')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('offer-quick-create')), findsOneWidget);
-    expect(find.text('Product Category name'), findsOneWidget);
+    expect(find.text('Add Category'), findsOneWidget);
+    expect(find.byKey(const Key('category-main-name')), findsOneWidget);
   });
 }

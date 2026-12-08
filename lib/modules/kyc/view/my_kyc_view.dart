@@ -216,7 +216,7 @@ class _MyKycViewState extends State<MyKycView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Your documents are with the Admin for approval.',
+                'Your KYC is submitted. Please wait for Admin approval.',
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 12),
