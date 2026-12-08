@@ -294,18 +294,6 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    sectionTitle("Requirement Details"),
-                    const SizedBox(height: 16),
-                    buildTextField(
-                      descriptionController,
-                      "Detailed Description (optional)",
-                      IconlyLight.document,
-                      minLines: 3,
-                      maxLines: 3,
-                      keyboardType: TextInputType.multiline,
-                    ),
-
-                    const SizedBox(height: 8),
                     sectionTitle("Category & Brand"),
                     const SizedBox(height: 16),
                     RequirementCategorySection(
@@ -476,6 +464,17 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                         }).toList(),
                       ),
 
+                    const SizedBox(height: 24),
+                    sectionTitle("Requirement Details"),
+                    const SizedBox(height: 16),
+                    buildTextField(
+                      descriptionController,
+                      "Detailed Description (optional)",
+                      IconlyLight.document,
+                      minLines: 3,
+                      maxLines: 3,
+                      keyboardType: TextInputType.multiline,
+                    ),
                     const SizedBox(height: 32),
                     _postButton(enabled: !isPosting),
                     const SizedBox(height: 40),

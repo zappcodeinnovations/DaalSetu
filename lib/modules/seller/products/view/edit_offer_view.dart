@@ -704,17 +704,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      sectionTitle("Offer Details"),
-                      const SizedBox(height: 16),
-                      buildTextField(
-                        _description,
-                        "Detailed Description",
-                        IconlyLight.document,
-                        minLines: 3,
-                        maxLines: 3,
-                        keyboardType: TextInputType.multiline,
-                      ),
-                      const SizedBox(height: 8),
                       sectionTitle("Category & Brand"),
                       const SizedBox(height: 16),
                       _readOnlyRow(
@@ -872,6 +861,17 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                       const SizedBox(height: 12),
                       _imagesCard(),
                       _videoCard(),
+                      const SizedBox(height: 24),
+                      sectionTitle("Offer Details"),
+                      const SizedBox(height: 16),
+                      buildTextField(
+                        _description,
+                        "Detailed Description",
+                        IconlyLight.document,
+                        minLines: 3,
+                        maxLines: 3,
+                        keyboardType: TextInputType.multiline,
+                      ),
                       const SizedBox(height: 24),
                       Container(
                         width: double.infinity,

@@ -74,19 +74,6 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              sectionTitle("Offer Details"),
-              const SizedBox(height: 16),
-              buildTextField(
-                controller.descController,
-                "Detailed Description",
-                IconlyLight.document,
-                labelled: true,
-                minLines: 3,
-                maxLines: 3,
-                keyboardType: TextInputType.multiline,
-              ),
-
-              const SizedBox(height: 8),
               sectionTitle("Category & Brand"),
               const SizedBox(height: 16),
               // No approved category yet: an offer needs one, so say so and lead to Categories.
@@ -602,6 +589,18 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 helperLine('Choose one or more branches where this offer should appear.'),
               ],
 
+              const SizedBox(height: 24),
+              sectionTitle("Offer Details"),
+              const SizedBox(height: 16),
+              buildTextField(
+                controller.descController,
+                "Detailed Description",
+                IconlyLight.document,
+                labelled: true,
+                minLines: 3,
+                maxLines: 3,
+                keyboardType: TextInputType.multiline,
+              ),
               const SizedBox(height: 32),
               Container(
                 width: double.infinity,

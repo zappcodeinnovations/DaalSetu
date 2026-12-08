@@ -150,7 +150,6 @@ void main() {
         expect(find.text(gone), findsNothing);
       }
 
-      await _fill(tester, 'Detailed Description (optional)', 'Detailed requirement');
       // Category step: the Default categories only until a city is chosen.
       await _scrollTo(tester, find.byKey(const Key('category-field-0')));
       await tester.tap(find.byKey(const Key('category-field-0')));
@@ -175,6 +174,8 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
+      // The description is the last section of the form.
+      await _fill(tester, 'Detailed Description (optional)', 'Detailed requirement');
       final post = find.byKey(const Key('post-requirement-button'));
       await _scrollTo(tester, post);
       await tester.tap(post);
