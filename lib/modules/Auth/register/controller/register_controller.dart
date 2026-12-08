@@ -9,7 +9,6 @@ class RegisterController {
   final emailController = TextEditingController();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
-  final companyNameController = TextEditingController();
   final branchCodeController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
@@ -34,7 +33,6 @@ class RegisterController {
     'email': emailController.text.trim().toLowerCase(),
     'first_name': firstNameController.text.trim(),
     'last_name': lastNameController.text.trim(),
-    'company_name': companyNameController.text.trim(),
     'role': selectedRole ?? '',
     'branch_code': branchCodeController.text.trim().toUpperCase(),
     'gender': selectedGender ?? '',
@@ -59,7 +57,6 @@ class RegisterController {
     emailController.dispose();
     firstNameController.dispose();
     lastNameController.dispose();
-    companyNameController.dispose();
     branchCodeController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();

@@ -105,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         for (final entry in fields.entries) {
           final key = entry.key.split('.').first;
           if (const {
-            'first_name', 'last_name', 'email', 'mobile', 'company_name', 'role', 'branch_code', 'gender',
+            'first_name', 'last_name', 'email', 'mobile', 'role', 'branch_code', 'gender',
             'password', 'confirm_password', 'accept_terms',
           }.contains(key)) {
             _serverErrors[key] = entry.value;
@@ -197,21 +197,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 autofillHints: const [AutofillHints.telephoneNumber],
                 onChanged: (_) => _changed('mobile'),
                 validator: _check('mobile', (v) => mobileNumberError(v)),
-              ),
-              const SizedBox(height: 16),
-              AuthField(
-                label: 'Company name',
-                required: true,
-                controller: c.companyNameController,
-                prefixIcon: IconlyLight.work,
-                maxLength: 200,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.organizationName],
-                onChanged: (_) => _changed('company_name'),
-                validator: _check('company_name', (v) =>
-                    _required(v, 'Company name') ??
-                    (v.trim().length < 2 ? 'Company name must be at least 2 characters.' : null)),
               ),
               const SizedBox(height: 16),
               _pair(

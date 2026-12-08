@@ -13,7 +13,6 @@ void main() {
     controller.lastNameController.text = 'Buyer';
     controller.emailController.text = 'buyer@example.com';
     controller.mobileController.text = '9876543210';
-    controller.companyNameController.text = 'Test Trading';
     controller.branchCodeController.text = ' ama462m ';
     controller.passwordController.text = 'password123';
     controller.confirmPasswordController.text = 'password123';
@@ -26,7 +25,6 @@ void main() {
       'email': 'buyer@example.com',
       'first_name': 'Test',
       'last_name': 'Buyer',
-      'company_name': 'Test Trading',
       'role': 'buyer',
       'branch_code': 'AMA462M',
       'gender': 'male',
@@ -50,10 +48,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('Create account'), findsNWidgets(2));   // title and button
-    expect(find.byType(TextFormField), findsNWidgets(8));
+    expect(find.byType(TextFormField), findsNWidgets(7));
     expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(2));
     for (final label in [
-      'First name *', 'Last name *', 'Email *', 'Mobile number *', 'Company name *', 'I am a *',
+      'First name *', 'Last name *', 'Email *', 'Mobile number *', 'I am a *',
       'Branch code *', 'Password *', 'Confirm password *',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
@@ -61,6 +59,7 @@ void main() {
     expect(find.text('Gender  (optional)'), findsOneWidget);
     expect(find.text('Already have an account?'), findsOneWidget);
     expect(find.byKey(const Key('register_accept_terms')), findsOneWidget);
+    expect(find.textContaining('Company name'), findsNothing); // the company is registered later
     expect(find.textContaining('PAN'), findsNothing);
     expect(find.textContaining('GST'), findsNothing);
     expect(find.textContaining('Date of Birth'), findsNothing);

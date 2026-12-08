@@ -216,7 +216,6 @@ void main() {
       controller.emailController.text = ' Nawgharekajal01@GMAIL.COM ';
       controller.firstNameController.text = 'Kajal';
       controller.lastNameController.text = 'Nawghare';
-      controller.companyNameController.text = 'Shree Traders';
       controller.passwordController.text = 'Secret123!';
       controller.confirmPasswordController.text = 'Secret123!';
 
