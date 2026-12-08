@@ -141,15 +141,41 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                   width: 1.0,
                 ),
               ),
-              child: TextField(
-                onChanged: (v) => controller.searchQuery.value = v,
-                decoration: InputDecoration(
-                  hintText: 'Search categories or brands',
-                  hintStyle: TextStyle(color: colorTextLight, fontSize: 14),
-                  prefixIcon: Icon(Icons.search, color: colorTextLight, size: 20),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                ),
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  TextField(
+                    onChanged: (v) => controller.searchQuery.value = v,
+                    textAlignVertical: TextAlignVertical.center,
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.search, color: colorTextLight, size: 20),
+                      filled: false,
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                  Obx(() {
+                    if (controller.searchQuery.value.isNotEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return Positioned.fill(
+                      left: 44,
+                      right: 12,
+                      child: IgnorePointer(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _MarqueeHintText(
+                            text: 'Search categories or brands...',
+                            style: TextStyle(color: colorTextLight, fontSize: 13.5),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
               ),
             ),
           ),
@@ -580,11 +606,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         // A seller's category stays private to that seller once approved; only a shared one reaches every seller.
         content: Text(node.seller.isNotEmpty
             ? (withSubs
-                ? '"${node.displayName}" and the subcategories sent with it are approved. ${node.seller} can use them in offers.'
-                : '"${node.displayName}" is approved. ${node.seller} can use it in offers.')
+                ? 'Approving "${node.displayName}" will also approve its subcategories so ${node.seller} can start creating offers.'
+                : 'Approving "${node.displayName}" will let ${node.seller} start creating offers.')
             : (withSubs
-                ? '"${node.displayName}" and the subcategories sent with it become available to every seller.'
-                : '"${node.displayName}" becomes available to every seller.')),
+                ? 'Approving "${node.displayName}" will also approve its subcategories for all sellers.'
+                : 'Approving "${node.displayName}" will make it available to all sellers.')),
         actions: [
           FilledButton(
             key: const ValueKey('category-approve-confirm'),
@@ -1273,6 +1299,65 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
         ),
         OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
       ],
+    );
+  }
+}
+
+class _MarqueeHintText extends StatefulWidget {
+  const _MarqueeHintText({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_MarqueeHintText> createState() => _MarqueeHintTextState();
+}
+
+class _MarqueeHintTextState extends State<_MarqueeHintText> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loop());
+  }
+
+  Future<void> _loop() async {
+    while (mounted) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      if (!mounted || !_scroll.hasClients) return;
+      final max = _scroll.position.maxScrollExtent;
+      if (max > 0) {
+        await _scroll.animateTo(
+          max,
+          duration: Duration(milliseconds: (max * 28).round().clamp(1200, 4000)),
+          curve: Curves.linear,
+        );
+        if (!mounted) return;
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (!mounted || !_scroll.hasClients) return;
+        await _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOut,
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: Text(widget.text, style: widget.style, maxLines: 1, softWrap: false),
     );
   }
 }

@@ -148,7 +148,9 @@ class DashSegments extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (var i = 0; i < labels.length; i++)
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0 && i != selected && i - 1 != selected)
+              Container(width: 1, height: 18, color: p.line),
             Expanded(
               child: Semantics(
                 selected: i == selected,
@@ -162,12 +164,20 @@ class DashSegments extends StatelessWidget {
                     child: SizedBox(
                       height: 38,
                       child: Center(
-                        child: Text(
-                          labels[i],
-                          style: GoogleFonts.inter(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: i == selected ? Colors.white : p.muted,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              softWrap: false,
+                              style: GoogleFonts.inter(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: i == selected ? Colors.white : p.muted,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -176,6 +186,7 @@ class DashSegments extends StatelessWidget {
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
