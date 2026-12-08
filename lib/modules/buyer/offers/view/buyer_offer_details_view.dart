@@ -1295,7 +1295,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
               ),
               const Divider(height: 20),
               _infoRow("Seller Price:", "₹$sellerPrice/$priceUnit"),
-              _infoRow("Available Qty:", "$availableQty $qtyUnit"),
+              _infoRow(thread['status'] == 'deal_confirmed' ? "Deal Qty:" : "Available Qty:", "$availableQty $qtyUnit"),
               _infoRow("Current Offer:", "₹$currentOffer/$priceUnit"),
               _infoRow("Current Qty:", "$currentQty $qtyUnit"),
               if (buyerRemark != null &&

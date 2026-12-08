@@ -896,7 +896,10 @@ class _OfferInterestNegotiationChatViewState
                     label: 'Quantity',
                     value: currentQty == '-' ? '-' : '$currentQty $qtyUnit',
                     detail: _bagsLine(thread['required_bag_count'], thread['packing_weight_kg']),
-                    reference: available == '-' ? '' : (hasSellerQty ? 'Seller offered $available' : 'Available $available'),
+                    // A made deal: the figure above is the deal's quantity, there is nothing to compare it with.
+                    reference: available == '-' || thread['status'] == 'deal_confirmed'
+                        ? ''
+                        : (hasSellerQty ? 'Seller offered $available' : 'Available $available'),
                     changed: false,
                   ),
                   const SizedBox(width: 8),
@@ -1248,7 +1251,12 @@ class _OfferInterestNegotiationChatViewState
             "Seller Price:",
             pSeller == '-' ? '₹-' : "₹$pSeller / $priceUnit",
           ),
-          row(hasSellerOfferedQty ? "Seller Offered Qty:" : "Available Qty:", qAvail == '-' ? '-' : "$qAvail $qtyUnit"),
+          row(
+            thread['status'] == 'deal_confirmed'
+                ? "Deal Qty:"
+                : (hasSellerOfferedQty ? "Seller Offered Qty:" : "Available Qty:"),
+            qAvail == '-' ? '-' : "$qAvail $qtyUnit",
+          ),
           if (DeliveryPeriodPicker.periodText(thread['offer_delivery_from']?.toString(), thread['offer_delivery_to']?.toString()).isNotEmpty)
             row(
               "Seller Delivery:",

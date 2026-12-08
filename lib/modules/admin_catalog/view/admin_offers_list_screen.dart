@@ -186,7 +186,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                     children: [
                       _buildFigure('Rate', '₹${offer.amount}', '/${offer.amountUnit.toUpperCase()}', AppTheme.successGreen),
                       VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
-                      _buildFigure('Bags', offer.originalBagCount?.toString() ?? '-', '', textPrimary),
+                      _buildFigure('Bags', (offer.remainingBagCount ?? offer.originalBagCount)?.toString() ?? '-', '', textPrimary),
                       VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
                       _buildFigure('Quantity', offer.availableQuantity.toString(), 'QTL', AppTheme.accentDeepSaffron),
                     ],
