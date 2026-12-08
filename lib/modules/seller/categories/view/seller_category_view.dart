@@ -660,6 +660,8 @@ class SellerCategoryView extends StatelessWidget {
           Obx(() {
             final options = controller.parentOptions;
             final selected = controller.selectedParentId.value;
+            // Nothing to add under yet: the form is just the new main category.
+            if (options.isEmpty) return const SizedBox.shrink();
             return DropdownButtonFormField<int?>(
               key: ValueKey('parent-$selected'),
               initialValue: options.any((o) => o.key == selected) ? selected : null,

@@ -491,20 +491,22 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(20),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 8, 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.branding_watermark_outlined, color: AppTheme.primaryGold),
+                const Icon(Icons.branding_watermark_outlined, size: 20, color: AppTheme.primaryGold),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     '${node.displayName} — Brands (${node.brands.length})',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ),
                 IconButton(
@@ -513,10 +515,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 ),
               ],
             ),
-            const Divider(height: 24),
+            const Divider(height: 8),
+            const SizedBox(height: 6),
             if (node.brands.isEmpty)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
+                padding: EdgeInsets.symmetric(vertical: 8),
                 child: Center(
                   child: Text(
                     'No brands mapped to this category yet.',
@@ -531,6 +534,8 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 children: node.brands.map((b) {
                   final brandName = (b['brand_name'] ?? b['name'] ?? '').toString();
                   return Chip(
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     backgroundColor: AppTheme.primaryGold.withValues(alpha: 0.12),
                     side: BorderSide(color: AppTheme.primaryGold.withValues(alpha: 0.3)),
                     label: Text(
@@ -543,19 +548,23 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                   );
                 }).toList(),
               ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _showFormSheet(context, category: node);
-                },
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Edit / Map Brands'),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _showFormSheet(context, category: node);
+                  },
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('Edit / Map Brands'),
+                ),
               ),
             ),
           ],
+        ),
         ),
       ),
     );

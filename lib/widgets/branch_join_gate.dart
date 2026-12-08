@@ -4,6 +4,7 @@ import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:daalsetu/modules/profile/model/profile_model.dart';
 import 'package:daalsetu/services/seller_services.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
+import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCaseTextFormatter;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -244,6 +245,7 @@ class _BranchCodeDialogState extends State<_BranchCodeDialog> {
           TextField(
             controller: _code,
             textCapitalization: TextCapitalization.characters,
+            inputFormatters: [UpperCaseTextFormatter()],
             decoration: InputDecoration(
               labelText: 'Branch Code',
               hintText: 'e.g. AMA462M',

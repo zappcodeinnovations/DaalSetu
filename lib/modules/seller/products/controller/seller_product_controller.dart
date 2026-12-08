@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/app_snackbar.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 import '../../categories/model/seller_category_model.dart';
@@ -281,12 +282,12 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     final name = _unitNames[unit] ?? unit;
     final whole = bags.floor();
     String valid(int count) =>
-        '${number.format(count * packingKg / (unitKg[unit] ?? 1))} $name ($count bags)';
+        '${number.format(count * packingKg / (unitKg[unit] ?? 1))} $name ($count ${count == 1 ? 'bag' : 'bags'})';
     final nearest = whole >= 1
         ? '${valid(whole)} or ${valid(whole + 1)}'
         : valid(whole + 1);
     return '${number.format(quantity * (unitKg[unit] ?? 1))} kg is ${number.format(bags)} bags of '
-        '${number.format(packingKg)} kg: not a whole number. Use $nearest.';
+        '${number.format(packingKg)} kg, but bags must be full. Use $nearest.';
   }
 
   static int? wholeBags({
@@ -718,7 +719,11 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   Future<void> createProduct() async {
     final error = _validate();
     if (error != null) {
-      SellerUi.error(error);
+      if (error == bagsError.value) {
+        AppSnackbar.showValidation(heading: 'Check the quantity', message: error);
+      } else {
+        SellerUi.error(error);
+      }
       return;
     }
     final expiry = dealExpiry.value!;

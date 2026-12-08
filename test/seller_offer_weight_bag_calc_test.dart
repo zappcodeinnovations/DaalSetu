@@ -44,7 +44,7 @@ void main() {
       controller.packingWeightController.text = '50';
       controller.quantityController.text = '10030'; // 200.6 bags
       expect(controller.totalBags.value, isEmpty);
-      expect(controller.bagsError.value, contains('not a whole number'));
+      expect(controller.bagsError.value, contains('bags must be full'));
       expect(controller.bagsError.value, contains('200.6 bags'));
       expect(controller.bagsError.value, contains('10,000 Kg (200 bags)'));
       expect(controller.bagsError.value, contains('10,050 Kg (201 bags)'));
@@ -56,7 +56,7 @@ void main() {
 
     test('less than one bag only suggests one bag', () {
       final message = SellerProductController.bagsProblem(quantity: 20, unit: 'kg', packingKg: 50);
-      expect(message, contains('Use 50 Kg (1 bags)'));
+      expect(message, contains('Use 50 Kg (1 bag)'));
       expect(message, isNot(contains(' or ')));
     });
 

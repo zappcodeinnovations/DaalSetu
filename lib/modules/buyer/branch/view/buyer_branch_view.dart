@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCaseTextFormatter;
 import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
@@ -44,11 +45,6 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
       appBar: HeroHeader(
         leading: const AppBarLeading(),
         title: "Branches Network",
-        trailing: IconButton(
-          onPressed: () => _showRequestBranchDialog(context),
-          icon: const Icon(IconlyLight.password, color: Colors.white),
-          tooltip: "Enter Ref Code",
-        ),
       ),
       body: Obx(() {
         if (controller.isLoading.value &&
@@ -112,8 +108,8 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                 // Join Branch Quick Action Card
                 GlassCard(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+                    horizontal: 14,
+                    vertical: 10,
                   ),
                   child: Row(
                     children: [
@@ -187,11 +183,11 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
 
                 // Search & Filter Card matching Buyer web panel
                 GlassCard(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -313,7 +309,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
 
                 // Empty search result notice if active
                 if (controller.isFilterActive &&
@@ -368,45 +364,68 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                       fontSize: 16,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   GlassCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              controller.filteredPrimaryBranch!.locationName ??
-                                  'Primary Branch',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            _buildBranchTypeBadge(isPrimary: true),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          "Branch Code: ${controller.filteredPrimaryBranch!.branchCode ?? 'N/A'}",
-                          style: GoogleFonts.inter(
-                            color: Colors.grey,
-                            fontSize: 12,
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: primaryColor.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            IconlyLight.location,
+                            color: primaryColor,
+                            size: 20,
                           ),
                         ),
-                        Text(
-                          "Location: ${controller.filteredPrimaryBranch!.city ?? ''}, ${controller.filteredPrimaryBranch!.state ?? ''}",
-                          style: GoogleFonts.inter(
-                            color: Colors.grey,
-                            fontSize: 12,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    controller.filteredPrimaryBranch!.locationName ??
+                                        'Primary Branch',
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  _buildBranchTypeBadge(isPrimary: true),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "${controller.filteredPrimaryBranch!.city ?? ''}, ${controller.filteredPrimaryBranch!.state ?? ''}",
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "Code: ${controller.filteredPrimaryBranch!.branchCode ?? '-'}",
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: primaryColor,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 14),
                 ],
 
                 // Pending Requests
@@ -418,7 +437,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                       fontSize: 16,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -428,7 +447,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                     itemBuilder: (context, index) {
                       final req = controller.filteredPendingRequests[index];
                       return GlassCard(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
                             Container(
@@ -486,7 +505,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                       );
                     },
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 14),
                 ],
 
                 // My Branches List
@@ -498,7 +517,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                       fontSize: 16,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -508,7 +527,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                     itemBuilder: (context, index) {
                       final branch = controller.filteredMyBranches[index];
                       return GlassCard(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
                             Container(
@@ -571,9 +590,11 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                             if (branch.id != null &&
                                 branch.isPrimary != true) ...[
                               const SizedBox(width: 8),
-                              Column(
+                              SizedBox(
+                                width: 122,
+                                child: Column(
                                 mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   OutlinedButton(
                                     onPressed: () => _showMakePrimaryDialog(
@@ -626,6 +647,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                                     ),
                                   ),
                                 ],
+                              ),
                               ),
                             ],
                           ],
@@ -687,6 +709,8 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                     controller: codeCtrl,
                     hintText: "Branch Code (e.g. NAG622M)",
                     prefixIcon: IconlyLight.password,
+                    textCapitalization: TextCapitalization.characters,
+                    inputFormatters: [UpperCaseTextFormatter()],
                   ),
                   const SizedBox(height: 20),
                   Obx(

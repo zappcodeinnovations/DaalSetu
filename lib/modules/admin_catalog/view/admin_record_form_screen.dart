@@ -1,4 +1,5 @@
 import 'package:daalsetu/utils/email_input.dart';
+import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCaseTextFormatter;
 import 'package:daalsetu/modules/admin_catalog/config/admin_actions.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/modules/admin_catalog/model/admin_record.dart';
@@ -545,12 +546,13 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           : null;
       final isVehicleNumberField = field.key == 'vehicle_number' || field.key == 'rc_number';
       final isLicenseField = field.key == 'license_number';
+      final isBranchCodeField = field.key == 'branch_code';
       final isReadOnly = field.readOnly || field.key == 'branch_ref_code' || field.derivedFrom != null;
       child = TextFormField(
         controller: controllers[field.key],
         readOnly: isReadOnly,
         canRequestFocus: !(isReadOnly),  // a read-only field takes no focus, cursor or Tab
-        textCapitalization: isVehicleNumberField || isLicenseField
+        textCapitalization: isVehicleNumberField || isLicenseField || isBranchCodeField
             ? TextCapitalization.characters
             : TextCapitalization.none,
         maxLines: field.multiline ? 4 : 1,
@@ -570,6 +572,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
             ? [IndianIdInputFormatter.license()]
             : isEmailField
             ? [lowerCaseEmailFormatter]
+            : isBranchCodeField
+            ? [UpperCaseTextFormatter()]
             : null,
         maxLength: field.key == 'gst_number'
             ? 15

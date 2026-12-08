@@ -1,4 +1,5 @@
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCaseTextFormatter;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -417,6 +418,7 @@ class TransporterBranchView extends StatelessWidget {
                 TextFormField(
                   controller: codeCtrl,
                   textCapitalization: TextCapitalization.characters,
+                  inputFormatters: [UpperCaseTextFormatter()],
                   decoration: InputDecoration(
                     hintText: "Branch Code (e.g. NAG622M)",
                     hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey.shade400),

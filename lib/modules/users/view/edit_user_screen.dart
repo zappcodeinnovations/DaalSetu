@@ -325,7 +325,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         'Password',
                         obscure: !_showPassword,
                         suffix: IconButton(
-                          icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                          icon: Icon(_showPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                           onPressed: () => setState(() => _showPassword = !_showPassword),
                         ),
                       ),

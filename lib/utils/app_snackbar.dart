@@ -31,6 +31,10 @@ class AppSnackbar {
     Duration duration = const Duration(seconds: 4),
   }) => _show(message, isError: true, duration: duration);
 
+  /// A form value the user has to correct: the same popup, with a heading that says what to check.
+  static void showValidation({required String heading, required String message}) =>
+      _showErrorDialog(_clean(message), heading: heading);
+
   static void showSuccess({
     String? title,
     required String message,
@@ -290,7 +294,7 @@ class AppSnackbar {
 
   /// One centred error popup at a time; the same message repeated within a few seconds (a background
   /// refresh failing again) is not shown twice.
-  static void _showErrorDialog(String text) {
+  static void _showErrorDialog(String text, {String heading = 'Something went wrong'}) {
     final now = DateTime.now();
     if (_errorDialogOpen) return;
     if (_lastErrorText == text && _lastErrorAt != null && now.difference(_lastErrorAt!) < const Duration(seconds: 5)) {
@@ -307,7 +311,7 @@ class AppSnackbar {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         icon: const Icon(Icons.error_outline_rounded, color: AppTheme.errorRed, size: 40),
         title: Text(
-          'Something went wrong',
+          heading,
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16),
         ),

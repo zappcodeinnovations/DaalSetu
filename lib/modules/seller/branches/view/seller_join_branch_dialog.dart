@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCaseTextFormatter;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -37,6 +38,7 @@ class _SellerJoinBranchDialogState extends State<SellerJoinBranchDialog> {
           TextField(
             controller: _codeController,
             textCapitalization: TextCapitalization.characters,
+            inputFormatters: [UpperCaseTextFormatter()],
             decoration: InputDecoration(
               labelText: "Branch Code",
               hintText: "e.g. BR-IND-001",
