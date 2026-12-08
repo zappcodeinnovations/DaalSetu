@@ -401,8 +401,11 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                     itemBuilder: (context, index) {
                       final q = quotations[index];
                       final quoteId = q['id'] ?? (index + 1);
-                      final sellerName =
-                          q['seller_name'] ??
+                      // The Buyer knows each Seller by their unique id.
+                      final sellerId = isOwnRequirement ? (q['seller_display_id']?.toString() ?? '') : '';
+                      final sellerName = sellerId.isNotEmpty
+                          ? sellerId
+                          : q['seller_name'] ??
                           (q['seller'] is Map ? q['seller']['name'] : null) ??
                           "Seller Quote ${index + 1}";
                       final terms = RfqQuotationTerms(q as Map);

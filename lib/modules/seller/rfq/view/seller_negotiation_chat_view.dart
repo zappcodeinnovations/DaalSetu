@@ -72,6 +72,12 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              // Whose chat this is, by the Buyer's unique id.
+              if ((quotation?.buyerDisplayId ?? '').isNotEmpty)
+                Text(
+                  'Buyer ${quotation!.buyerDisplayId}',
+                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
               Text(
                 'Live negotiation • auto-refresh',
                 style: GoogleFonts.inter(fontSize: 11, color: Colors.green),
@@ -315,6 +321,8 @@ class _SellerNegotiationChatViewState extends State<SellerNegotiationChatView> {
         mine: mine,
         title: mine
             ? 'You'
+            : message.senderRole == 'buyer' && (quotation.buyerDisplayId ?? '').isNotEmpty
+            ? quotation.buyerDisplayId!
             : (message.senderName ??
                   message.senderRole.capitalizeFirst ??
                   'Buyer'),

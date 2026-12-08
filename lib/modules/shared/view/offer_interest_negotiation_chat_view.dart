@@ -186,6 +186,16 @@ class _OfferInterestNegotiationChatViewState
     super.dispose();
   }
 
+  /// The unique id of the party on the other side of this chat, as the web page shows it.
+  String get _otherParty =>
+      _plain(_thread?[widget.isBuyer ? 'seller_display_id' : 'buyer_display_id']);
+
+  /// Their messages carry their unique id instead of only "Buyer" / "Seller".
+  String _senderName(String role, String fallback) {
+    final id = role == 'buyer' || role == 'seller' ? _plain(_thread?['${role}_display_id']) : '';
+    return id.isEmpty ? fallback : id;
+  }
+
   List<Map<String, dynamic>> get _messages =>
       ((_thread?['messages'] as List?) ?? const [])
           .whereType<Map>()
@@ -594,7 +604,8 @@ class _OfferInterestNegotiationChatViewState
     return Scaffold(
       appBar: HeroHeader(
         title: title,
-        subtitle: null,
+        // Whose chat this is: one offer has a separate negotiation with every Buyer.
+        subtitle: _otherParty.isEmpty ? null : '${widget.isBuyer ? 'Seller' : 'Buyer'} $_otherParty',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -1906,7 +1917,9 @@ class _OfferInterestNegotiationChatViewState
       child: _messageCard(
         context,
         mine: mine,
-        title: mine ? 'You \u00b7 $roleLabel' : roleLabel,
+        title: mine
+            ? 'You \u00b7 $roleLabel'
+            : (forParty.isEmpty ? _senderName(role, roleLabel) : roleLabel),
         kindLabel: proposalId.isNotEmpty && isAdminProposal ? 'Admin Proposal' : '',
         body: body.isEmpty && changes.isEmpty ? action : body,
         changes: changes,
