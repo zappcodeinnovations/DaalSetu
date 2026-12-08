@@ -1,4 +1,6 @@
+import 'package:daalsetu/modules/seller/branches/model/seller_branch_model.dart';
 import 'package:daalsetu/modules/seller/categories/model/seller_category_model.dart';
+import 'package:daalsetu/modules/seller/company/model/seller_company_model.dart';
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:daalsetu/modules/seller/products/view/add_product_view.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +56,29 @@ void main() {
     await controller.pickCategoryStep(0, 1);
     await tester.pump();
     expect(find.text('Category *'), findsOneWidget);
+  });
+
+  testWidgets('the fields that need it say what they are for, as the ticket asks', (tester) async {
+    tester.view.physicalSize = const Size(900, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final controller = Get.put<SellerProductController>(_Offline());
+    controller.companies.assignAll([
+      SellerCompanyModel.fromJson({'id': 1, 'legal_name': 'Agrotech', 'is_primary': true, 'created_at': '2026-11-01', 'updated_at': '2026-11-01'}),
+    ]);
+    controller.branches.assignAll([SellerBranchModel(id: 1, branchCode: 'AMR158M', locationName: 'Amravati')]);
+    await tester.pumpWidget(const GetMaterialApp(home: AddProductView()));
+    await tester.pump();
+
+    for (final line in [
+      'Brands mapped to the selected category.',
+      'Delivery Period shown to buyers; they can negotiate it.',
+      'Filled from Loading To; you can change it.',
+      'Choose the company name that should appear on this offer.',
+      'Choose one or more branches where this offer should appear.',
+    ]) {
+      expect(find.text(line), findsOneWidget, reason: line);
+    }
   });
 
   testWidgets('on a phone Total Bags has its own line, so no name is cut', (tester) async {
