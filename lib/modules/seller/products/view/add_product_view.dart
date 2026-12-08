@@ -91,6 +91,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 label: 'Brand',
                 value: controller.selectedBrandId.value,
                 items: [
+                  if (controller.selectedBrandId.value != null) _clearChoice(),
                   ...controller.brands.map(
                     (brand) => DropdownMenuItem(
                       value: brand.id,
@@ -116,7 +117,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                             },
                           );
                         } else {
-                          controller.selectBrand(id);
+                          controller.selectBrand(id == _clearValue ? null : id);
                         }
                       },
                 icon: IconlyLight.info_square,
@@ -831,6 +832,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
         allow: SellerProductController.isWholeNumber,
       );
 
+  static const int _clearValue = -2;
+
+  /// First row of a dropdown that has a choice: takes the choice back.
+  DropdownMenuItem<int> _clearChoice() => const DropdownMenuItem(
+        value: _clearValue,
+        child: Text('Clear selection', style: TextStyle(color: Colors.grey)),
+      );
+
   Widget _createNewLabel(String what) => Text(
         '+ Create New $what',
         style: const TextStyle(color: primaryColor, fontWeight: FontWeight.w700),
@@ -865,6 +874,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           label: level == 0 ? '$label *' : label,
           value: options.any((node) => node.id == selected) ? selected : null,
           items: [
+            if (options.any((node) => node.id == selected)) _clearChoice(),
             ...options.map((node) => DropdownMenuItem(value: node.id, child: Text(node.displayName))),
             DropdownMenuItem(value: -1, child: _createNewLabel(label)),
           ],
@@ -872,7 +882,8 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             if (id == -1) {
               _createCategoryStep(context, controller, level);
             } else {
-              controller.pickCategoryStep(level, id);
+              // Clearing a step also clears the ones under it, and the brand.
+              controller.pickCategoryStep(level, id == _clearValue ? null : id);
             }
           },
           icon: IconlyLight.category,

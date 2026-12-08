@@ -39,6 +39,7 @@ import '../modules/admin_catalog/view/negotiation_page.dart';
 import '../modules/products/model/offer_interest_model.dart';
 import '../modules/shared/view/offer_interest_negotiation_chat_view.dart';
 import 'buyer_services.dart';
+import '../modules/kyc/view/my_kyc_view.dart';
 
 class RealtimeNotificationService extends GetxService {
   static RealtimeNotificationService get to => Get.find<RealtimeNotificationService>();
@@ -522,6 +523,20 @@ class RealtimeNotificationService extends GetxService {
         } else {
           Get.toNamed(AppRoutes.adminDCDetails, arguments: challanId);
         }
+        return;
+      }
+
+      // The account's own notices: a rejected or returned KYC opens My KYC; a decided company, and an approved
+      // KYC (which asks to register one), open the company screen.
+      if (url.startsWith('/kyc/my') || title == 'kyc rejected' || title == 'kyc resubmission required') {
+        Get.to(() => const MyKycView(), preventDuplicates: false);
+        return;
+      }
+      if (url.startsWith('/masters/registered-company') && !url.contains('approval_status=pending')) {
+        Get.toNamed(
+          role == 'transporter' ? AppRoutes.transporterCompany : AppRoutes.sellerCompany,
+          preventDuplicates: false,
+        );
         return;
       }
 
