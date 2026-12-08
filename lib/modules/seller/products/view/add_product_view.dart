@@ -846,15 +846,16 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       );
 
   /// Category -> Subcategory -> Product Quality, one step at a time. A category without children skips the
-  /// next step (a new one can still be added); a changed step clears the ones under it.
+  /// next step (a new one can still be added, except a Product Quality); a changed step clears the ones under it.
   Widget _categoryCascade(BuildContext context, SellerProductController controller) {
     final steps = <Widget>[];
     int? parentId;
     for (var level = 0;; level++) {
       final options = controller.childrenFor(parentId);
       final label = SellerProductController.stepLabel(level);
+      final canCreate = level != 2; // no new Product Quality from this form
       if (level > 0 && options.isEmpty) {
-        steps.add(Align(
+        if (canCreate) steps.add(Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: Key('offer-create-step-$level'),
@@ -876,7 +877,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
           items: [
             if (options.any((node) => node.id == selected)) _clearChoice(),
             ...options.map((node) => DropdownMenuItem(value: node.id, child: Text(node.displayName))),
-            DropdownMenuItem(value: -1, child: _createNewLabel(label)),
+            if (canCreate) DropdownMenuItem(value: -1, child: _createNewLabel(label)),
           ],
           onChanged: (id) {
             if (id == -1) {

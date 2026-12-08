@@ -212,6 +212,7 @@ void main() {
     await _open(tester);
     await _choose(tester, 0, 'Toor Daal');
     await _choose(tester, 1, 'Kali Toor');
+    expect(find.text('+ Create New Product Quality'), findsNothing);
     await _choose(tester, 2, 'Unpolish');
     expect(find.text('Create New Product Quality'), findsNothing);
     expect(find.text('Create New Product Category'), findsOneWidget);
