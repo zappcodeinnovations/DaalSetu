@@ -440,18 +440,24 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     approvesCategoriesAtOnce.value = role == 'admin' || role == 'super_admin';
     canCreateBrand.value = !isAdmin;
     _loadSellerName();
-    try {
-      // Sellers get the active product tags (Dhadha, Polish ...).
-      final tags = await SellerServices.getTagsList();
-      productTags.assignAll({
-        for (final t in tags.whereType<Map>())
-          if (int.tryParse('${t['id']}') != null)
-            int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
-      });
-    } catch (e) {
-      debugPrint("Error fetching product tags: $e");
-    }
-    await loadCategoryTree();
+    final categoryFuture = loadCategoryTree();
+    final tagsFuture = () async {
+      try {
+        // Sellers get the active product tags (Dhadha, Polish ...).
+        final tags = await SellerServices.getTagsList();
+        productTags.assignAll({
+          for (final t in tags.whereType<Map>())
+            if (int.tryParse('${t['id']}') != null)
+              int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
+        });
+      } catch (e) {
+        debugPrint("Error fetching product tags: $e");
+      }
+    }();
+
+    // Category availability is independent of tags. Load both concurrently so
+    // a slow tag request cannot delay the no-category prompt or its layout.
+    await Future.wait<void>([categoryFuture, tagsFuture]);
     try {
       // Only an approved company can go on an offer (one waiting for approval is not offered).
       final all = await SellerServices.getCompanies();

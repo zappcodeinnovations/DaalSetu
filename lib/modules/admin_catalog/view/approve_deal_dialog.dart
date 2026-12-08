@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_actions.dart';
 import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import '../../../utils/app_snackbar.dart';
 
 class ApproveDealResult {
@@ -275,7 +276,12 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actionsOverflowButtonSpacing: 8,
       actions: [
-        FilledButton(
+        DialogActionPair(
+          cancel: OutlinedButton(
+            onPressed: () => Navigator.pop(context, null),
+            child: Text("Cancel", style: TextStyle(color: textLight)),
+          ),
+          primary: FilledButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
             final subAdminId = int.tryParse(_selectedSubAdminValue ?? '');
@@ -299,11 +305,8 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           ),
-          child: const Text("Accept Interest", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        ),
-        OutlinedButton(
-          onPressed: () => Navigator.pop(context, null),
-          child: Text("Cancel", style: TextStyle(color: textLight)),
+            child: const Text("Accept Interest", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
         ),
       ],
     );

@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../controller/contract_controller.dart';
 import 'package:daalsetu/modules/admin_catalog/view/transport_bids_sheet.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'contract_edit_view.dart';
 import '../services/contract_pdf.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
@@ -937,8 +938,10 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
         title: const Text('Confirm bill company'),
         content: Text('Print "${selected['legal_name']}" on the bill for this deal? This cannot be changed later.'),
         actions: [
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Confirm')),
-          OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Confirm')),
+          ),
         ],
       ),
     );

@@ -12,6 +12,7 @@ import './transporter_company_form.dart';
 import './transporter_company_detail.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// A transporter's companies: the same page as Registered Company for buyers and sellers - search and status
 /// filters on top, each company as a slip (name and status, its details, then Edit / Set Primary / Delete).
@@ -272,14 +273,17 @@ class TransporterCompanyView extends StatelessWidget {
           "Are you sure you want to delete this company? This action cannot be undone.",
         ),
         actions: [
-          TextButton(
-            onPressed: () {
-              Get.back();
-              controller.deleteCompany(id);
-            },
-            child: const Text("Delete", style: TextStyle(color: Colors.red)),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            primary: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
+              onPressed: () {
+                Get.back();
+                controller.deleteCompany(id);
+              },
+              child: const Text("Delete"),
+            ),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
         ],
       ),
     );

@@ -3,6 +3,7 @@ import 'package:daalsetu/utils/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Confirms a dispatch. The seller's bill is uploaded at Consignment Ready, before the challan (MoM point 6),
 /// so nothing is picked here. Returns an empty list to dispatch, or null when cancelled.
@@ -13,8 +14,10 @@ Future<List<String>?> askDispatchBills({Future<List<String>> Function()? picker}
       title: const Text('Dispatch Shipment'),
       content: const Text('Dispatch this shipment? The seller\'s bill is already attached to the consignment.'),
       actions: [
-        FilledButton(onPressed: () => Get.back(result: true), child: const Text('Confirm Dispatch')),
-        TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+          primary: FilledButton(onPressed: () => Get.back(result: true), child: const Text('Confirm Dispatch')),
+        ),
       ],
     ),
   );
@@ -147,12 +150,14 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
       actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
       actionsOverflowDirection: VerticalDirection.down,
       actions: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // A required file: the main button is there from the start, off until a file is chosen.
-            if (hasFiles || widget.confirmWithout == null)
-              FilledButton(
+        DialogActionPair(
+          cancel: OutlinedButton(
+            onPressed: () => Get.back(),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(96, 46)),
+            child: const Text('Cancel'),
+          ),
+          primary: (hasFiles || widget.confirmWithout == null)
+              ? FilledButton(
                 onPressed: hasFiles ? () => Get.back(result: _paths) : null,
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFF05A28),
@@ -164,22 +169,14 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                     ? '${widget.confirmWithFiles} (${_paths.length} file${_paths.length == 1 ? '' : 's'})'
                     : widget.confirmWithFiles),
               )
-            else
-              OutlinedButton(
+              : OutlinedButton(
                 onPressed: () => Get.back(result: const <String>[]),
                 style: _outlined().copyWith(
                   foregroundColor: const WidgetStatePropertyAll(Color(0xFFF05A28)),
                   side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFF05A28))),
                 ),
                 child: Text(widget.confirmWithout!),
-              ),
-            const SizedBox(height: 10),
-            TextButton(
-              onPressed: () => Get.back(),
-              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-              child: const Text('Cancel'),
-            ),
-          ],
+                ),
         ),
       ],
     );

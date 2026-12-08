@@ -17,6 +17,7 @@ import 'package:daalsetu/utils/money_format.dart';
 import 'package:daalsetu/utils/admin_on_behalf.dart';
 import 'package:daalsetu/widgets/rfq_buyer_counter_sheet.dart';
 import 'package:daalsetu/widgets/rfq_terms.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import '../../../shared/view/offer_interest_negotiation_chat_view.dart';
 
 /// "18 Nov 13:10" in local time; empty when there is nothing usable.
@@ -908,17 +909,19 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
         title: Text(title),
         content: const Text('This action will update the live negotiation.'),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: color,
-              foregroundColor: Colors.white,
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Get.back(result: false),
+              child: const Text('Cancel'),
             ),
-            onPressed: () => Get.back(result: true),
-            child: Text(confirmLabel),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Get.back(result: true),
+              child: Text(confirmLabel),
+            ),
           ),
         ],
       ),
@@ -964,7 +967,9 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
           ),
         ),
         actions: [
-          ElevatedButton(
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: Get.back, child: const Text('Cancel')),
+            primary: ElevatedButton(
             onPressed: () {
               final price = priceController.text.trim();
               final quantity = quantityController.text.trim();
@@ -982,9 +987,9 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                 'offered_quantity': quantity,
               });
             },
-            child: const Text('Send counter'),
+              child: const Text('Send counter'),
+            ),
           ),
-          OutlinedButton(onPressed: Get.back, child: const Text('Cancel')),
         ],
       ),
     );
@@ -1032,17 +1037,16 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
               : 'This quotation will be rejected and cannot be negotiated further.',
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accept ? Colors.green : Colors.red,
-              foregroundColor: Colors.white,
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accept ? Colors.green : Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Get.back(result: true),
+              child: Text(accept ? 'Accept offer' : 'Reject quotation'),
             ),
-            onPressed: () => Get.back(result: true),
-            child: Text(accept ? 'Accept offer' : 'Reject quotation'),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
           ),
         ],
       ),
@@ -1616,17 +1620,16 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
               : 'This negotiation will be rejected and closed.',
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accept ? Colors.green : Colors.red,
-              foregroundColor: Colors.white,
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accept ? Colors.green : Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Get.back(result: true),
+              child: Text(accept ? 'Confirm Deal' : 'Reject'),
             ),
-            onPressed: () => Get.back(result: true),
-            child: Text(accept ? 'Confirm Deal' : 'Reject'),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
           ),
         ],
       ),

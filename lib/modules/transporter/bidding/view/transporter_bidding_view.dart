@@ -12,6 +12,7 @@ import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 const _gold = Color(0xFFFFB300);
 
@@ -1472,28 +1473,24 @@ class _MyDealsTab extends StatelessWidget {
           ),
           ),
           actions: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: _gold),
-              onPressed: () {
-                if (vehicleId == null || driverId == null) {
-                  AppSnackbar.snackbar(
-                    "Error",
-                    "Please select both vehicle and driver.",
-                    snackPosition: SnackPosition.BOTTOM,
-                  );
-                  return;
-                }
-                Get.back();
-                controller.assignDriver(bid, vehicleId!, driverId!);
-              },
-              child: const Text(
-                "ASSIGN",
-                style: TextStyle(color: Colors.white),
+            DialogActionPair(
+              cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("CANCEL")),
+              primary: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: _gold),
+                onPressed: () {
+                  if (vehicleId == null || driverId == null) {
+                    AppSnackbar.snackbar(
+                      "Error",
+                      "Please select both vehicle and driver.",
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                    return;
+                  }
+                  Get.back();
+                  controller.assignDriver(bid, vehicleId!, driverId!);
+                },
+                child: const Text("ASSIGN", style: TextStyle(color: Colors.white)),
               ),
-            ),
-            OutlinedButton(
-              onPressed: () => Get.back(),
-              child: const Text("CANCEL"),
             ),
           ],
         ),

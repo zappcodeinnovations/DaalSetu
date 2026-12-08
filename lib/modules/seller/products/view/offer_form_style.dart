@@ -146,10 +146,14 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
     );
   }
 
-  Widget pickerBox(String label, String value, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: InkWell(
+  /// The short line under a field that says what it is for.
+  Widget helperLine(String text) => Padding(
+        padding: const EdgeInsets.only(top: 6, left: 4),
+        child: Text(text, style: TextStyle(fontSize: 12, color: Get.theme.disabledColor)),
+      );
+
+  Widget pickerBox(String label, String value, VoidCallback onTap, {String? helper}) {
+    final box = InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
@@ -191,7 +195,15 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
             ],
           ),
         ),
-      ),
+      );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: helper == null
+          ? box
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [box, helperLine(helper)],
+            ),
     );
   }
 

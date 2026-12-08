@@ -12,6 +12,7 @@ import '../service/downloads_service.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class DownloadsView extends StatefulWidget {
   const DownloadsView({super.key});
@@ -92,16 +93,18 @@ class _DownloadsViewState extends State<DownloadsView> {
               '“${file.name}” will be permanently removed from Downloads.',
             ),
             actions: [
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.error,
+              DialogActionPair(
+                cancel: OutlinedButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
                 ),
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Delete'),
-              ),
-              OutlinedButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                primary: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Delete'),
+                ),
               ),
             ],
           ),

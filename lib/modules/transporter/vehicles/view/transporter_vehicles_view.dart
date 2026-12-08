@@ -12,6 +12,7 @@ import './transporter_vehicle_detail.dart';
 import '../model/vehicle_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Web "Registered Vehicles": search, status filter, view, edit, delete, change status, assign driver.
 class TransporterVehiclesView extends StatelessWidget {
@@ -614,14 +615,13 @@ class TransporterVehiclesView extends StatelessWidget {
           "Delete ${vehicle.vehicleNumber}? This cannot be undone.",
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(result: true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text("Delete"),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text("Cancel"),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text("Cancel")),
+            primary: FilledButton(
+              onPressed: () => Get.back(result: true),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text("Delete"),
+            ),
           ),
         ],
       ),

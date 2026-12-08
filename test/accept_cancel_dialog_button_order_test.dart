@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/admin_catalog/view/approve_deal_dialog.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Transport bids confirmation dialog has Accept button first and Cancel button second',
+  testWidgets('Transport bids confirmation dialog has Cancel left of Accept at matching size',
       (tester) async {
     bool? confirmed;
     await tester.pumpWidget(
@@ -23,13 +24,15 @@ void main() {
                       'All other pending bids for this contract will be rejected.',
                     ),
                     actions: [
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: const Text('Accept'),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const Text('Cancel'),
+                      DialogActionPair(
+                        cancel: OutlinedButton(
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          child: const Text('Cancel'),
+                        ),
+                        primary: FilledButton(
+                          onPressed: () => Navigator.pop(dialogContext, true),
+                          child: const Text('Accept'),
+                        ),
                       ),
                     ],
                   ),
@@ -50,27 +53,20 @@ void main() {
 
     final dialog = tester.widget<AlertDialog>(dialogFinder);
     expect(dialog.actions, isNotNull);
-    expect(dialog.actions!.length, equals(2));
-
-    // First action should be Accept
-    final firstAction = dialog.actions![0];
-    expect(find.descendant(of: find.byWidget(firstAction), matching: find.text('Accept')), findsOneWidget);
-
-    // Second action should be Cancel
-    final secondAction = dialog.actions![1];
-    expect(find.descendant(of: find.byWidget(secondAction), matching: find.text('Cancel')), findsOneWidget);
-
-    // Visual position: Accept (left) < Cancel (right)
+    expect(dialog.actions!.length, equals(1));
+    expect(tester.takeException(), isNull);
     final acceptPos = tester.getTopLeft(find.text('Accept'));
     final cancelPos = tester.getTopLeft(find.text('Cancel'));
-    expect(acceptPos.dx, lessThan(cancelPos.dx));
+    expect(cancelPos.dx, lessThan(acceptPos.dx));
+    expect(tester.getSize(find.widgetWithText(FilledButton, 'Accept')),
+      tester.getSize(find.widgetWithText(OutlinedButton, 'Cancel')));
 
     await tester.tap(find.text('Accept'));
     await tester.pumpAndSettle();
     expect(confirmed, isTrue);
   });
 
-  testWidgets('Negotiation chat confirmation dialog has Accept button first and Cancel button second',
+  testWidgets('Negotiation chat confirmation dialog has Cancel left of Accept at matching size',
       (tester) async {
     bool? confirmed;
     await tester.pumpWidget(
@@ -86,17 +82,19 @@ void main() {
                       'This will move the negotiation to the next confirmation step.',
                     ),
                     actions: [
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
+                      DialogActionPair(
+                        cancel: OutlinedButton(
+                          onPressed: () => Get.back(result: false),
+                          child: const Text('Cancel'),
                         ),
-                        onPressed: () => Get.back(result: true),
-                        child: const Text('Accept'),
-                      ),
-                      TextButton(
-                        onPressed: () => Get.back(result: false),
-                        child: const Text('Cancel'),
+                        primary: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () => Get.back(result: true),
+                          child: const Text('Accept'),
+                        ),
                       ),
                     ],
                   ),
@@ -117,27 +115,20 @@ void main() {
 
     final dialog = tester.widget<AlertDialog>(dialogFinder);
     expect(dialog.actions, isNotNull);
-    expect(dialog.actions!.length, equals(2));
-
-    // First action should be Accept
-    final firstAction = dialog.actions![0];
-    expect(find.descendant(of: find.byWidget(firstAction), matching: find.text('Accept')), findsOneWidget);
-
-    // Second action should be Cancel
-    final secondAction = dialog.actions![1];
-    expect(find.descendant(of: find.byWidget(secondAction), matching: find.text('Cancel')), findsOneWidget);
-
-    // Visual position: Accept (left) < Cancel (right)
+    expect(dialog.actions!.length, equals(1));
+    expect(tester.takeException(), isNull);
     final acceptPos = tester.getTopLeft(find.text('Accept'));
     final cancelPos = tester.getTopLeft(find.text('Cancel'));
-    expect(acceptPos.dx, lessThan(cancelPos.dx));
+    expect(cancelPos.dx, lessThan(acceptPos.dx));
+    expect(tester.getSize(find.widgetWithText(ElevatedButton, 'Accept')),
+      tester.getSize(find.widgetWithText(OutlinedButton, 'Cancel')));
 
     await tester.tap(find.text('Accept'));
     await tester.pumpAndSettle();
     expect(confirmed, isTrue);
   });
 
-  testWidgets('ApproveDealDialog renders Accept Interest first and Cancel second',
+  testWidgets('ApproveDealDialog renders Cancel left of Accept Interest at matching size',
       (tester) async {
     await tester.pumpWidget(
       const GetMaterialApp(
@@ -157,18 +148,12 @@ void main() {
 
     final dialog = tester.widget<AlertDialog>(dialogFinder);
     expect(dialog.actions, isNotNull);
-    expect(dialog.actions!.length, equals(2));
-
-    // First action is FilledButton with "Accept Interest"
-    final firstAction = dialog.actions![0];
-    expect(find.descendant(of: find.byWidget(firstAction), matching: find.text('Accept Interest')), findsOneWidget);
-
-    // Second action is TextButton with "Cancel"
-    final secondAction = dialog.actions![1];
-    expect(find.descendant(of: find.byWidget(secondAction), matching: find.text('Cancel')), findsOneWidget);
+    expect(dialog.actions!.length, equals(1));
 
     final acceptPos = tester.getTopLeft(find.text('Accept Interest'));
     final cancelPos = tester.getTopLeft(find.text('Cancel'));
-    expect(acceptPos.dx, lessThan(cancelPos.dx));
+    expect(cancelPos.dx, lessThan(acceptPos.dx));
+    expect(tester.getSize(find.widgetWithText(FilledButton, 'Accept Interest')),
+      tester.getSize(find.widgetWithText(OutlinedButton, 'Cancel')));
   });
 }

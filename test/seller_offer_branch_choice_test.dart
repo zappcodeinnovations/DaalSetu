@@ -39,6 +39,7 @@ void main() {
     expect(find.byKey(const Key('no-category-card')), findsNothing); // not while the list is loading
     controller.categoriesLoaded.value = true; // read, and empty
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('no-category-card')), findsOneWidget);
     expect(find.text("You don't have a category yet"), findsOneWidget);
     expect(find.byKey(const Key('no-category-create')), findsOneWidget);

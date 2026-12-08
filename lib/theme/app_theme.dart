@@ -216,8 +216,7 @@ class AppTheme {
       ),
 
       dialogTheme: DialogThemeData(
-        // Even room around the Accept / Cancel pair.
-        actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
         backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
@@ -426,8 +425,7 @@ class AppTheme {
       ),
 
       dialogTheme: DialogThemeData(
-        // Even room around the Accept / Cancel pair.
-        actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
         backgroundColor: cardLight,
         surfaceTintColor: Colors.transparent,
         elevation: 6,

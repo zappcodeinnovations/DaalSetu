@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// The app's date range choice: Start date and End date, each picked on its own calendar.
 Future<DateTimeRange?> showAppDateRangePicker({
@@ -101,16 +102,18 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
         ),
       ),
       actions: [
-        FilledButton(
-          onPressed: ready
-              ? () => Navigator.pop(
-                    context,
-                    DateTimeRange(start: _start!, end: DateTime(_end!.year, _end!.month, _end!.day, 23, 59, 59)),
-                  )
-              : null,
-          child: const Text('Done'),
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          primary: FilledButton(
+            onPressed: ready
+                ? () => Navigator.pop(
+                      context,
+                      DateTimeRange(start: _start!, end: DateTime(_end!.year, _end!.month, _end!.day, 23, 59, 59)),
+                    )
+                : null,
+            child: const Text('Done'),
+          ),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
       ],
     );
   }

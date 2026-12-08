@@ -20,6 +20,7 @@ import 'package:intl/intl.dart';
 import '../model/my_kyc_model.dart';
 import 'kyc_document_tile.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// Opens the company registration screen of the user's panel (after KYC approval).
 Future<void> openCompanyRegistration() async {
@@ -89,21 +90,27 @@ class _MyKycViewState extends State<MyKycView> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
+  Future<void> _load({bool preserveDraft = false}) async {
+    if (!preserveDraft) {
+      setState(() {
+        _loading = true;
+        _loadError = null;
+      });
+    } else {
       _loadError = null;
-    });
+    }
     try {
       final kyc = await MyKycService.fetch();
       if (!mounted) return;
       setState(() {
         _kyc = kyc;
-        final submitted = kyc.submission?.panNumber ?? '';
-        _pan.text = submitted.isNotEmpty ? submitted : kyc.profilePanNumber;
-        _picked.clear();
-        _remove.clear();
-        _errors = {};
+        if (!preserveDraft) {
+          final submitted = kyc.submission?.panNumber ?? '';
+          _pan.text = submitted.isNotEmpty ? submitted : kyc.profilePanNumber;
+          _picked.clear();
+          _remove.clear();
+          _errors = {};
+        }
         _loading = false;
       });
     } catch (e) {
@@ -114,6 +121,8 @@ class _MyKycViewState extends State<MyKycView> {
       });
     }
   }
+
+  Future<void> _refreshDraft() => _load(preserveDraft: true);
 
   Future<void> _pick(String field) async {
     final source = await showModalBottomSheet<String>(
@@ -286,7 +295,9 @@ class _MyKycViewState extends State<MyKycView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PageAutoRefresh(
+      onRefresh: _refreshDraft,
+      child: Scaffold(
       appBar: HeroHeader(
         title: 'My KYC',
         subtitle: 'Verify your identity to register your company',
@@ -297,7 +308,7 @@ class _MyKycViewState extends State<MyKycView> {
         trailing: IconButton(
           tooltip: 'Refresh',
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          onPressed: _load,
+          onPressed: _refreshDraft,
         ),
       ),
       body: _loading
@@ -316,7 +327,8 @@ class _MyKycViewState extends State<MyKycView> {
                     ),
                   ),
                 )
-              : RefreshIndicator(onRefresh: _load, child: _content(context, _kyc!)),
+              : RefreshIndicator(onRefresh: _refreshDraft, child: _content(context, _kyc!)),
+      ),
     );
   }
 

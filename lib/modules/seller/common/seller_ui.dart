@@ -8,6 +8,7 @@ import '../../../network/api_client.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../theme/app_theme.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Small shared pieces for the seller screens, matching the existing seller look.
 class SellerUi {
@@ -133,7 +134,6 @@ class SellerUi {
     String confirmText = "Yes",
     String cancelText = "Cancel",
     Color color = primary,
-    bool primaryFirst = true,
   }) async {
     final confirmButton = ElevatedButton(
       style: ElevatedButton.styleFrom(
@@ -146,19 +146,19 @@ class SellerUi {
         ),
       ),
       onPressed: () => Get.back(result: true),
-      child: Text(
-        confirmText,
-        textAlign: TextAlign.center,
-        // One line, always: the two buttons share one width and one height (a label that wrapped made the
-        // confirm button look taller than Cancel).
-        maxLines: 1,
-        softWrap: false,
-        style: TextStyle(
-          // Dark text on light buttons (amber), white on dark ones.
-          color: ThemeData.estimateBrightnessForColor(color) == Brightness.light
-              ? Colors.black87
-              : Colors.white,
-          fontWeight: FontWeight.bold,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          confirmText,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            color: ThemeData.estimateBrightnessForColor(color) == Brightness.light
+                ? Colors.black87
+                : Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
@@ -175,7 +175,10 @@ class SellerUi {
         ),
       ),
       onPressed: () => Get.back(result: false),
-      child: Text(cancelText, maxLines: 1, softWrap: false),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(cancelText, maxLines: 1, softWrap: false),
+      ),
     );
 
     final result = await Get.dialog<bool>(
@@ -208,13 +211,7 @@ class SellerUi {
                 ),
               ),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(child: primaryFirst ? confirmButton : cancelButton),
-                  const SizedBox(width: 10),
-                  Expanded(child: primaryFirst ? cancelButton : confirmButton),
-                ],
-              ),
+              DialogActionPair(cancel: cancelButton, primary: confirmButton),
             ],
           ),
         ),
@@ -247,7 +244,9 @@ class SellerUi {
           ),
         ),
         actions: [
-          ElevatedButton(
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            primary: ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: color),
             onPressed: () {
               if (required && controller.text.trim().isEmpty) {
@@ -260,8 +259,8 @@ class SellerUi {
               confirmText,
               style: const TextStyle(color: Colors.white),
             ),
+            ),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
         ],
       ),
     );

@@ -12,6 +12,7 @@ import 'buyer_negotiation_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class BuyerMyInterestsView extends StatelessWidget {
   final bool showAppBar;
@@ -60,13 +61,15 @@ class BuyerMyInterestsView extends StatelessWidget {
           'This interest will be closed and cannot be edited afterward.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Cancel interest'),
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Keep'),
+            ),
+            primary: FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Cancel interest'),
+            ),
           ),
         ],
       ),

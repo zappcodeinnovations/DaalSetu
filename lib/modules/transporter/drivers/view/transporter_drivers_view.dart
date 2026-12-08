@@ -12,6 +12,7 @@ import '../model/driver_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Web "Registered Drivers": search, status filter, register, edit, delete, assign vehicle, view license.
 class TransporterDriversView extends StatelessWidget {
@@ -542,14 +543,13 @@ class TransporterDriversView extends StatelessWidget {
         title: const Text("Delete Driver"),
         content: Text("Delete ${driver.driverName}? This cannot be undone."),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(result: true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text("Delete"),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text("Cancel"),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text("Cancel")),
+            primary: FilledButton(
+              onPressed: () => Get.back(result: true),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text("Delete"),
+            ),
           ),
         ],
       ),

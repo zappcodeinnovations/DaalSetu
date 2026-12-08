@@ -16,6 +16,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/profile_photo_cropper.dart';
 import 'package:http/http.dart' as http;
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:daalsetu/utils/input_validators.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 
@@ -206,8 +207,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         title: const Text('Remove profile photo?'),
         content: const Text('Your photo will be deleted from your profile.'),
         actions: [
-          TextButton(onPressed: () => Get.back(result: true), child: const Text('Remove')),
-          OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+            primary: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
+              onPressed: () => Get.back(result: true),
+              child: const Text('Remove'),
+            ),
+          ),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import '../controller/seller_branch_controller.dart';
 import '../../../../utils/app_snackbar.dart';
 
@@ -61,7 +62,9 @@ class _SellerCreateBranchDialogState extends State<SellerCreateBranchDialog> {
         ),
       ),
       actions: [
-        ElevatedButton(
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("CANCEL")),
+          primary: ElevatedButton(
           onPressed: () {
             if (_nameController.text.trim().isEmpty || _cityController.text.trim().isEmpty) {
               AppSnackbar.snackbar("Error", "Branch name and city are required", snackPosition: SnackPosition.BOTTOM);
@@ -79,9 +82,9 @@ class _SellerCreateBranchDialogState extends State<SellerCreateBranchDialog> {
             backgroundColor: primaryColor,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: const Text("CREATE BRANCH", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: const Text("CREATE BRANCH", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
         ),
-        OutlinedButton(onPressed: () => Get.back(), child: const Text("CANCEL")),
       ],
     );
   }

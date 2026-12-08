@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Admin KYC details: personal information, PAN and documents (preview / open), submission information,
 /// verification history, previous submissions and the Approve / Reject / Request Resubmission actions.
@@ -92,8 +93,10 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
         title: const Text('Approve KYC?'),
         content: const Text('The user can then register their company.'),
         actions: [
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve')),
+          ),
         ],
       ),
     );
@@ -139,7 +142,12 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
             ),
           ),
           actions: [
-            FilledButton(
+            DialogActionPair(
+              cancel: OutlinedButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              primary: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
                 if (controller.text.trim().isEmpty) {
@@ -148,9 +156,9 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
                   Navigator.pop(dialogContext, true);
                 }
               },
-              child: Text(action),
+                child: Text(action),
+              ),
             ),
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           ],
         ),
       ),

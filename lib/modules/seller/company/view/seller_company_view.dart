@@ -15,6 +15,7 @@ import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/company_filter_bar.dart';
 import 'package:daalsetu/widgets/ledger.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Registered Company. A user sees their companies with each one's approval status (Pending / Approved /
 /// Rejected, with the reason). An Admin / Super Admin also reviews the companies users submit here, in the
@@ -333,29 +334,53 @@ class SellerCompanyView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final filter in SellerCompanyController.approvalFilters)
-                  ChoiceChip(
-                    key: Key('approval-filter-$filter'),
-                    label: Text(
-                      '${SellerCompanyController.approvalFilterLabels[filter]} '
-                      '(${controller.approvalCounts[filter] ?? 0})',
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < SellerCompanyController.approvalFilters.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Builder(
+                      builder: (_) {
+                        final filter = SellerCompanyController.approvalFilters[i];
+                        final selected = controller.approvalFilter.value == filter;
+                        final count = controller.approvalCounts[filter] ?? 0;
+                        final label = SellerCompanyController.approvalFilterLabels[filter] ?? '';
+                        return ChoiceChip(
+                          key: Key('approval-filter-$filter'),
+                          label: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '$count ',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: selected ? Colors.white : null,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: label,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: selected ? Colors.white : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          selected: selected,
+                          showCheckmark: false,
+                          selectedColor: _solid,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          onSelected: (_) => controller.setApprovalFilter(filter),
+                        );
+                      },
                     ),
-                    selected: controller.approvalFilter.value == filter,
-                    showCheckmark: false,
-                    selectedColor: _solid,
-                    labelStyle: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: controller.approvalFilter.value == filter ? Colors.white : null,
-                    ),
-                    shape: const StadiumBorder(),
-                    onSelected: (_) => controller.setApprovalFilter(filter),
-                  ),
-              ],
+                  ],
+                ],
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -585,11 +610,18 @@ class SellerCompanyView extends StatelessWidget {
   Widget _detail(ThemeData theme, String label, String value) {
     if (value.trim().isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 82, child: Text(label, style: theme.textTheme.bodySmall)),
+          SizedBox(
+            width: 84,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
         ],
       ),
@@ -613,14 +645,15 @@ class SellerCompanyView extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Approve company'),
         content: Text('Approve "$name"? The user can use it right away.'),
-        // The app's rule: the main action first, Cancel second.
         actions: [
-          FilledButton(
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+            primary: FilledButton(
             key: const Key('approve-company-confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Approve'),
+            ),
           ),
-          OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
         ],
       ),
     );
@@ -687,7 +720,9 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
         },
       ),
       actions: [
-        FilledButton(
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          primary: FilledButton(
           key: const Key('reject-company-confirm'),
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB42318)),
           onPressed: () {
@@ -698,9 +733,9 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
             }
             Navigator.of(context).pop(text);
           },
-          child: const Text('Reject company'),
+            child: const Text('Reject company'),
+          ),
         ),
-        OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
       ],
     );
   }

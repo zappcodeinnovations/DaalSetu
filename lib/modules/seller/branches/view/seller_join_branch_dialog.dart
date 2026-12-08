@@ -2,6 +2,7 @@ import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCase
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import '../controller/seller_branch_controller.dart';
 import '../../../../utils/app_snackbar.dart';
 
@@ -49,10 +50,16 @@ class _SellerJoinBranchDialogState extends State<SellerJoinBranchDialog> {
       ),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actions: [
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton(
+        DialogActionPair(
+          cancel: OutlinedButton(
+            onPressed: () => Get.back(),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const FittedBox(fit: BoxFit.scaleDown, child: Text("CANCEL")),
+          ),
+          primary: ElevatedButton(
                 onPressed: () {
                   if (_codeController.text.trim().isEmpty) {
                     AppSnackbar.snackbar("Error", "Please enter a valid branch code", snackPosition: SnackPosition.BOTTOM);
@@ -66,27 +73,11 @@ class _SellerJoinBranchDialogState extends State<SellerJoinBranchDialog> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text("SUBMIT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
-              ),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text("SUBMIT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Get.back(),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text("CANCEL"),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import '../../../../services/seller_services.dart';
 import '../../../../network/api_client.dart';
 import '../model/seller_brand_model.dart';
@@ -112,12 +113,14 @@ class SellerMasterController extends GetxController {
           ),
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: SellerUi.primary),
-            onPressed: () => Get.back(result: controller.text.trim()),
-            child: const Text("Save", style: TextStyle(color: Colors.white)),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: SellerUi.primary),
+              onPressed: () => Get.back(result: controller.text.trim()),
+              child: const Text("Save", style: TextStyle(color: Colors.white)),
+            ),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
         ],
       ),
     );
@@ -160,12 +163,14 @@ class SellerMasterController extends GetxController {
           ),
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: SellerUi.primary),
-            onPressed: () => Get.back(result: controller.text.trim()),
-            child: const Text("Save", style: TextStyle(color: Colors.white)),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: SellerUi.primary),
+              onPressed: () => Get.back(result: controller.text.trim()),
+              child: const Text("Save", style: TextStyle(color: Colors.white)),
+            ),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
         ],
       ),
     );

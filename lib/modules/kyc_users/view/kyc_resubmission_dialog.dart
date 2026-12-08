@@ -1,5 +1,6 @@
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// What an Admin can ask a user to correct (the server's list).
 const Map<String, String> kycCorrectionChoices = {'pan_number': 'PAN Number', ...MyKycModel.documentLabels};
@@ -53,41 +54,31 @@ Future<KycResubmission?> askKycResubmission(BuildContext context, Map<String, St
           ),
         ),
         actions: [
-          // One row: the primary action first, Cancel second (the app-wide dialog order).
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 46),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                  ),
-                  onPressed: () {
-                    if (selected.isEmpty) {
-                      setDialogState(() => error = 'Choose what needs correction.');
-                    } else if (remarks.trim().isEmpty) {
-                      setDialogState(() => error = 'Enter the remarks for the user.');
-                    } else {
-                      Navigator.pop(dialogContext, (remarks: remarks.trim(), fields: selected.toList()));
-                    }
-                  },
-                  child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Request Resubmission', maxLines: 1)),
-                ),
+          DialogActionPair(
+            cancel: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 46),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Cancel', maxLines: 1)),
-                ),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Cancel', maxLines: 1)),
+            ),
+            primary: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
-            ],
+              onPressed: () {
+                if (selected.isEmpty) {
+                  setDialogState(() => error = 'Choose what needs correction.');
+                } else if (remarks.trim().isEmpty) {
+                  setDialogState(() => error = 'Enter the remarks for the user.');
+                } else {
+                  Navigator.pop(dialogContext, (remarks: remarks.trim(), fields: selected.toList()));
+                }
+              },
+              child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Request Resubmission', maxLines: 1)),
+            ),
           ),
         ],
       ),

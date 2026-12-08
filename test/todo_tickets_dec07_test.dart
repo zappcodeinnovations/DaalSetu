@@ -72,7 +72,7 @@ void main() {
     });
   });
 
-  testWidgets('Request Resubmission: both buttons on one row, primary first, no example text', (tester) async {
+  testWidgets('Request Resubmission: equal buttons on one row, Cancel first, no example text', (tester) async {
     phone(tester);
     KycResubmission? result;
     await tester.pumpWidget(GetMaterialApp(
@@ -90,7 +90,8 @@ void main() {
     final send = find.widgetWithText(FilledButton, 'Request Resubmission');
     final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
     expect(tester.getCenter(send).dy, tester.getCenter(cancel).dy);
-    expect(tester.getTopRight(send).dx, lessThan(tester.getTopLeft(cancel).dx));
+    expect(tester.getTopRight(cancel).dx, lessThan(tester.getTopLeft(send).dx));
+    expect(tester.getSize(send), tester.getSize(cancel));
     expect(tester.widget<TextField>(find.byType(TextField)).decoration?.hintText, isNull);
 
     await tester.tap(send);

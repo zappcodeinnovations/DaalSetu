@@ -19,6 +19,7 @@ import '../model/profile_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
@@ -868,18 +869,20 @@ class ProfileScreen extends StatelessWidget {
         ),
         content: Text('Are you sure you want to remove your uploaded $title?'),
         actions: [
-          ElevatedButton(
-            onPressed: () => Get.back(result: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Get.back(result: false),
+              child: const Text('Cancel'),
             ),
-            child: const Text('Delete'),
-          ),
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
+            primary: ElevatedButton(
+              onPressed: () => Get.back(result: true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: const Text('Delete'),
+            ),
           ),
         ],
       ),

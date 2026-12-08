@@ -2,6 +2,7 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/confirm_actions.dart';
+import '../../../widgets/dialog_action_pair.dart';
 
 Future<bool> showTransportBidsSheet(
   BuildContext context,
@@ -273,18 +274,20 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
               : 'The transporter will be notified that this bid was rejected.',
         ),
         actions: [
-          FilledButton(
-            style: isAccept
-                ? null
-                : FilledButton.styleFrom(
-                    backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                  ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(isAccept ? 'Accept' : 'Reject'),
-          ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            primary: FilledButton(
+              style: isAccept
+                  ? null
+                  : FilledButton.styleFrom(
+                      backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                    ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(isAccept ? 'Accept' : 'Reject'),
+            ),
           ),
         ],
       ),
