@@ -40,6 +40,8 @@ import '../modules/products/model/offer_interest_model.dart';
 import '../modules/shared/view/offer_interest_negotiation_chat_view.dart';
 import 'buyer_services.dart';
 import '../modules/kyc/view/my_kyc_view.dart';
+import '../modules/buyer/offers/controller/buyer_offers_controller.dart';
+import 'package:flutter/widgets.dart';
 
 class RealtimeNotificationService extends GetxService {
   static RealtimeNotificationService get to => Get.find<RealtimeNotificationService>();
@@ -498,6 +500,39 @@ class RealtimeNotificationService extends GetxService {
     }
   }
 
+  /// The offer page with Submit Offer, and the form already open unless the Buyer sent an offer before.
+  /// False when the offer is not in the Buyer's list, so the usual routing can follow.
+  static Future<bool> _openNewOffer(int productId) async {
+    try {
+      final controller = Get.isRegistered<BuyerOffersController>(tag: 'all')
+          ? Get.find<BuyerOffersController>(tag: 'all')
+          : Get.put(BuyerOffersController(offerType: 'all'), tag: 'all');
+      await controller.fetchOffers(silent: true);
+      final offer = controller.offersList
+          .firstWhereOrNull((o) => !o.isRfq && (o.productId ?? o.id) == productId);
+      if (offer == null) return false;
+      final submit = buyerSubmitOfferCallback(offer);
+      Get.to(
+        () => ProductDetailScreen(
+          productId: productId,
+          onSubmitOffer: submit,
+          isOfferSubmitted: buyerOfferSubmittedCheck(offer),
+          isResubmit: offer.hasSubmittedOffer,
+        ),
+        preventDuplicates: false,
+      );
+      if (submit != null && !buyerOfferSubmittedCheck(offer)()) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final context = Get.overlayContext;
+          if (context != null && context.mounted) submit(context);
+        });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Deep link and redirect the user to the relevant screen based on notification content
   static Future<void> navigateToTarget(AppNotificationModel notification) async {
     if (_isNavigating) return;
@@ -596,6 +631,13 @@ class RealtimeNotificationService extends GetxService {
           negotiation = (offerId, interestId);
         }
         if (negotiation != null && await openNegotiation(negotiation.$1, negotiation.$2, role)) return;
+      }
+
+      // A Seller's new offer has no negotiation yet: the Buyer lands on the offer with the form to answer it open.
+      if (type == 'product' && title == 'new product added' && (role == 'buyer' || role == 'both_sellerandbuyer')) {
+        final offerId = notification.productTargetId ??
+            int.tryParse(RegExp(r'[?&]manage_product=(\d+)').firstMatch(url)?.group(1) ?? '');
+        if (offerId != null && await _openNewOffer(offerId)) return;
       }
 
       // 1. Try to extract contract or deal ID first if notification relates to contract, deal, or accepted offer
