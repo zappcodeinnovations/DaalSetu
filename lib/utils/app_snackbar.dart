@@ -302,6 +302,9 @@ class AppSnackbar {
     }
     final context = Get.key.currentContext;
     if (context == null || !context.mounted) return;
+    // "You can revise it in 39 seconds" is a wait, not a failure.
+    final waiting = RegExp(r'You can revise it in \d+ seconds').hasMatch(text);
+    if (waiting) heading = 'Please wait';
     _errorDialogOpen = true;
     _lastErrorText = text;
     _lastErrorAt = now;
@@ -309,7 +312,9 @@ class AppSnackbar {
       AlertDialog(
         key: const Key('app-error-dialog'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.error_outline_rounded, color: AppTheme.errorRed, size: 40),
+        icon: waiting
+            ? const Icon(Icons.hourglass_top_rounded, color: Color(0xFFEA7C1C), size: 40)
+            : const Icon(Icons.error_outline_rounded, color: AppTheme.errorRed, size: 40),
         title: Text(
           heading,
           textAlign: TextAlign.center,

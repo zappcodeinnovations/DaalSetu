@@ -703,23 +703,6 @@ class BuyerTodayOffersView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    Text("Packing", style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.3)),
-                      ),
-                      child: Text(
-                        "Bags are calculated automatically for bag-tracked seller stock.",
-                        style: GoogleFonts.inter(fontSize: 11, color: Colors.grey.shade600),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
                     Text("Delivery Date *", style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     InkWell(

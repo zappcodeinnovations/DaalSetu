@@ -895,11 +895,11 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
     final canAccept = interest.canAcceptForRole(isAdmin: _isAdminRole);
     final canReject = interest.canRejectForRole(isAdmin: _isAdminRole);
 
-    final canNegotiate =
-        interest.canOpenNegotiation ||
-        _isAdminRole ||
-        interest.isReadOnly ||
-        statusStr != 'rejected';
+    final canNegotiate = !interest.acceptOrRejectOnly &&
+        (interest.canOpenNegotiation ||
+            _isAdminRole ||
+            interest.isReadOnly ||
+            statusStr != 'rejected');
 
     final interestCode = interest.transactionId.isNotEmpty
         ? interest.transactionId
@@ -1247,11 +1247,11 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
     final canAccept = interest.canAcceptForRole(isAdmin: _isAdminRole);
     final canReject = interest.canRejectForRole(isAdmin: _isAdminRole);
 
-    final canNegotiate =
-        interest.canOpenNegotiation ||
-        _isAdminRole ||
-        interest.isReadOnly ||
-        statusStr != 'rejected';
+    final canNegotiate = !interest.acceptOrRejectOnly &&
+        (interest.canOpenNegotiation ||
+            _isAdminRole ||
+            interest.isReadOnly ||
+            statusStr != 'rejected');
 
     final interestCode = interest.transactionId.isNotEmpty
         ? interest.transactionId

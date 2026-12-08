@@ -12,6 +12,9 @@ class OfferInterestModel {
   final bool canSellerAction;
   final bool canSellerReject;
   final bool canOpenNegotiation;
+
+  /// The Buyer took the offer as posted: the Seller only accepts or rejects it.
+  final bool acceptOrRejectOnly;
   final bool canAdminFinalAction;
   /// The Admin may reject a deal that is not ready to be approved yet.
   final bool canAdminFinalReject;
@@ -39,6 +42,7 @@ class OfferInterestModel {
     this.canSellerAction = false,
     this.canSellerReject = false,
     this.canOpenNegotiation = false,
+    this.acceptOrRejectOnly = false,
     this.canAdminFinalAction = false,
     this.canAdminFinalReject = false,
     this.isReadOnly = false,
@@ -146,6 +150,7 @@ class OfferInterestModel {
           'cancelled',
         }.contains(json['status']?.toString().toLowerCase()),
       ),
+      acceptOrRejectOnly: flag('accept_or_reject_only'),
       canAdminFinalAction: flag('can_admin_final_action'),
       canAdminFinalReject: flag('can_admin_final_reject'),
       canSellerReject: flag('can_seller_reject'),
