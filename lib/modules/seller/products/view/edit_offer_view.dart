@@ -760,6 +760,7 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                               padding: const EdgeInsets.only(bottom: 16),
                               child: buildDropdown<String>(
                                 hint: "Per",
+                                label: "Rate Unit",
                                 value: _amountUnit,
                                 items: const [
                                   DropdownMenuItem(

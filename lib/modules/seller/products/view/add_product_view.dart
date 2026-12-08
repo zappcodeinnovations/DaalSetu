@@ -100,6 +100,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     : controller.brands.isEmpty
                     ? (controller.canCreateBrand.value ? "No brand yet - create one" : "No brand for this category")
                     : "Select Brand (optional)",
+                label: 'Brand',
                 value: controller.selectedBrandId.value,
                 items: [
                   ...controller.brands.map(
@@ -218,6 +219,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       padding: const EdgeInsets.only(bottom: 16),
                       child: buildDropdown<String>(
                         hint: "Per",
+                        label: "Rate Unit",
                         value: controller.amountUnit.value,
                         items: const [
                           DropdownMenuItem(value: 'kg', child: Text('per Kg')),
@@ -256,6 +258,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       padding: const EdgeInsets.only(bottom: 16),
                       child: buildDropdown<String>(
                         hint: "Quantity Unit",
+                        label: "Quantity Unit",
                         value: controller.quantityUnit.value,
                         items: const [
                           DropdownMenuItem(value: 'kg', child: Text('Kg')),
@@ -287,7 +290,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     child: buildTextField(
                       controller.packingWeightController,
                       "Package Weight *",
-                      Icons.monitor_weight_outlined,
+                      null, // no icon: on a phone it left no room for the whole name
                       labelled: true,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -298,6 +301,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   Expanded(
                     child: buildDropdown<String>(
                       hint: "Package Unit",
+                      label: "Package Unit",
                       value: controller.packingUnit.value,
                       items: const [
                         DropdownMenuItem(value: 'kg', child: Text('Kg')),
@@ -308,32 +312,40 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       icon: Icons.scale_outlined,
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  // Total Bags: calculated (quantity / package weight), never typed.
-                  Expanded(
-                    child: Obx(() => Container(
-                          key: const Key('offer-total-bags'),
-                          height: 48,
-                          alignment: Alignment.centerLeft,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            controller.totalBags.value.isEmpty
-                                ? 'Total Bags (auto)'
-                                : '${controller.totalBags.value} bags',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: controller.totalBags.value.isEmpty ? FontWeight.w400 : FontWeight.w700,
-                              color: controller.totalBags.value.isEmpty ? theme.hintColor : null,
-                            ),
-                          ),
-                        )),
-                  ),
                 ],
               ),
+              // Total Bags: calculated (quantity / package weight), never typed. On its own line, so that on a
+              // phone no name in the row above is cut.
+              Obx(() {
+                final bags = controller.totalBags.value;
+                return Container(
+                  key: const Key('offer-total-bags'),
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (bags.isNotEmpty)
+                        Text('Total Bags', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
+                      Text(
+                        bags.isEmpty ? 'Total Bags (auto)' : '$bags bags',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: bags.isEmpty ? FontWeight.w400 : FontWeight.w700,
+                          color: bags.isEmpty ? theme.hintColor : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
               Obx(() => controller.bagsError.value.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
@@ -488,6 +500,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 const SizedBox(height: 16),
                 buildDropdown<int>(
                   hint: "Select Company",
+                  label: "Company Name",
                   value: controller.selectedCompanyId.value,
                   items: controller.companies
                       .map(
@@ -853,6 +866,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
         key: Key('offer-category-step-$level'),
         child: buildDropdown<int>(
           hint: level == 0 ? 'Select $label *' : 'Select $label',
+          label: level == 0 ? '$label *' : label,
           value: options.any((node) => node.id == selected) ? selected : null,
           items: [
             ...options.map((node) => DropdownMenuItem(value: node.id, child: Text(node.displayName))),

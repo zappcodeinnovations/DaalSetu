@@ -240,15 +240,13 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?>? onChanged,
     required IconData icon,
+    /// The name kept above the chosen value (as the web form's labels do).
+    String? label,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Get.theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: DropdownButtonHideUnderline(
+    final named = label != null && value != null;
+    final dropdown = DropdownButtonHideUnderline(
         child: DropdownButton<T>(
+          isDense: named,
           value: value,
           hint: Row(
             children: [
@@ -269,7 +267,26 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
           borderRadius: BorderRadius.circular(16),
           dropdownColor: Get.theme.cardColor,
         ),
+      );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Get.theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
       ),
+      child: named
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: TextStyle(fontSize: 11, color: Get.theme.disabledColor)),
+                  dropdown,
+                ],
+              ),
+            )
+          : dropdown,
     );
   }
 }
