@@ -999,7 +999,7 @@ class _OfferList extends StatelessWidget {
     required String value,
   }) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
           icon,
@@ -1018,6 +1018,7 @@ class _OfferList extends StatelessWidget {
         Expanded(
           child: Text(
             value,
+            softWrap: true,
             style: GoogleFonts.inter(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,

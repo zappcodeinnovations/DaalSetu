@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:daalsetu/modules/downloads/service/downloads_service.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import '../../../utils/app_snackbar.dart';
@@ -2137,8 +2138,13 @@ class _AdminBrokerageBillDetailScreenState
             ),
           ),
           actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, {
+            DialogActionPair(
+              cancel: OutlinedButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              primary: FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, {
                 if (billingCompany.isNotEmpty)
                   'billing_company': billingCompany,
                 'assigned_sub_admin': assignedSubAdmin,
@@ -2148,12 +2154,9 @@ class _AdminBrokerageBillDetailScreenState
                 'remarks': remarks.text.trim(),
                 'commission_type': commission,
                 'default_brokerage_rate': rate.text.trim(),
-              }),
-              child: const Text('Save'),
-            ),
-            OutlinedButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+                }),
+                child: const Text('Save'),
+              ),
             ),
           ],
         ),

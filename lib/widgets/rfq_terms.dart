@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:daalsetu/theme/app_theme.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 
 /// Terms of a buyer requirement negotiation, with the same rules as the website: the packing belongs to
@@ -315,7 +316,7 @@ class RfqTermTiles extends StatelessWidget {
   }
 }
 
-/// A form in a bottom sheet: title, scrollable fields, then the primary action first and Cancel last.
+/// A form in a bottom sheet: title, scrollable fields, then Cancel and the primary action.
 /// The sheet stays open (with everything typed) until [onSubmit] says it went through.
 Future<bool?> showRfqSheet(
   BuildContext context, {
@@ -354,37 +355,30 @@ Future<bool?> showRfqSheet(
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: busy
-                          ? null
-                          : () async {
-                              setSheetState(() => busy = true);
-                              final done = await onSubmit();
-                              if (!sheetContext.mounted) return;
-                              if (done) {
-                                Navigator.of(sheetContext).pop(true);
-                              } else {
-                                setSheetState(() => busy = false);
-                              }
-                            },
-                      child: Text(primaryLabel,),
-                    ),
+              child: DialogActionPair(
+                cancel: OutlinedButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(false),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(96, 44),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(false),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(96, 44),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                ],
+                  child: const Text('Cancel'),
+                ),
+                primary: ElevatedButton(
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          setSheetState(() => busy = true);
+                          final done = await onSubmit();
+                          if (!sheetContext.mounted) return;
+                          if (done) {
+                            Navigator.of(sheetContext).pop(true);
+                          } else {
+                            setSheetState(() => busy = false);
+                          }
+                        },
+                  child: Text(primaryLabel),
+                ),
               ),
             ),
           ],

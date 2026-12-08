@@ -2,6 +2,7 @@ import 'package:daalsetu/widgets/app_search_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 import '../../../../services/buyer_services.dart';
 import '../../../../theme/glass_widgets.dart';
@@ -202,13 +203,12 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
         ),
         content: Text('Do you want to $actionLabel for this consignment?'),
         actions: [
-          ElevatedButton(
-            onPressed: () => Get.back(result: true),
-            child: const Text('Confirm'),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+            primary: ElevatedButton(
+              onPressed: () => Get.back(result: true),
+              child: const Text('Confirm'),
+            ),
           ),
         ],
       ),

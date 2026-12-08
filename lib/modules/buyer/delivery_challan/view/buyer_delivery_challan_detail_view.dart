@@ -13,6 +13,7 @@ import 'package:daalsetu/widgets/dispatch_bills_section.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class BuyerDeliveryChallanDetailView extends StatelessWidget {
   BuyerDeliveryChallanDetailView({super.key});
@@ -201,18 +202,20 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
           ],
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Get.back();
+                controller.receiveChallan(challanId, remarksController.text);
+              },
+              child: const Text("Confirm"),
             ),
-            onPressed: () {
-              Get.back(); // close dialog
-              controller.receiveChallan(challanId, remarksController.text);
-            },
-            child: const Text("Confirm"),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: const Text("Cancel")),
         ],
       ),
     );

@@ -14,6 +14,7 @@ import 'package:daalsetu/modules/products/view/edit_product.dart';
 import 'package:daalsetu/modules/products/view/product_detail.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class AdminOffersListScreen extends StatefulWidget {
   const AdminOffersListScreen({super.key});
@@ -546,17 +547,19 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         title: Text("Delete Offer", style: TextStyle(color: textPrimary)),
         content: Text("Are you sure you want to delete '$title'?", style: TextStyle(color: textSecondary)),
         actions: [
-          FilledButton(
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text("Cancel", style: TextStyle(color: textSecondary)),
+            ),
+            primary: FilledButton(
             onPressed: () {
               Navigator.pop(context);
               controller.deleteOffer(offerId);
             },
             style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
-            child: const Text("Delete"),
-          ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text("Cancel", style: TextStyle(color: textSecondary)),
+              child: const Text("Delete"),
+            ),
           ),
         ],
       ),

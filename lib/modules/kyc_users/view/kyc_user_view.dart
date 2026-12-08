@@ -16,6 +16,7 @@ import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/load_more.dart';
 import 'package:daalsetu/widgets/app_calendar_picker.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class KycUsersScreen extends StatelessWidget {
   KycUsersScreen({super.key});
@@ -960,14 +961,16 @@ class KycUsersScreen extends StatelessWidget {
         title: const Text('Approve KYC'),
         content: Text('Approve KYC for ${user.name}?'),
         actions: [
-          FilledButton(
-            onPressed: () {
-              Get.back();
-              controller.approve(user.id);
-            },
-            child: const Text('Approve'),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            primary: FilledButton(
+              onPressed: () {
+                Get.back();
+                controller.approve(user.id);
+              },
+              child: const Text('Approve'),
+            ),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
         ],
       ),
     );
@@ -1006,7 +1009,12 @@ class KycUsersScreen extends StatelessWidget {
           ],
         ),
         actions: [
-          ElevatedButton(
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Get.back(),
+              child: Text("Cancel", style: TextStyle(color: textLight)),
+            ),
+            primary: ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: colorRejected, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
             onPressed: () {
               final reason = reasonController.text.trim();
@@ -1017,9 +1025,9 @@ class KycUsersScreen extends StatelessWidget {
               Get.back(); // close dialog
               controller.reject(userId, reason);
             },
-            child: const Text("Reject", style: TextStyle(color: Colors.white)),
+              child: const Text("Reject", style: TextStyle(color: Colors.white)),
+            ),
           ),
-          OutlinedButton(onPressed: () => Get.back(), child: Text("Cancel", style: TextStyle(color: textLight))),
         ],
       ),
     );

@@ -14,6 +14,7 @@ import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/offer_image_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Edits an offer's details and its media (images / video) on one screen, laid out like Create Offer.
 /// Stock (bags / quantity) is changed only from the Stock dialog: sending packing fields here would
@@ -257,13 +258,15 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
         title: Text(title),
         content: Text(message),
         actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(action),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+          DialogActionPair(
+            cancel: OutlinedButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            primary: FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(action),
+            ),
           ),
         ],
       ),

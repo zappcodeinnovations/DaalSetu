@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
@@ -271,4 +272,12 @@ void main() {
       );
     });
   }
+
+  test('My KYC refresh preserves unsaved document and PAN drafts', () {
+    final source = File('lib/modules/kyc/view/my_kyc_view.dart').readAsStringSync();
+    expect(source, contains('Future<void> _refreshDraft() => _load(preserveDraft: true);'));
+    expect(source, contains('onRefresh: _refreshDraft'));
+    expect(source, contains('onPressed: _refreshDraft'));
+    expect(source, contains('if (!preserveDraft)'));
+  });
 }

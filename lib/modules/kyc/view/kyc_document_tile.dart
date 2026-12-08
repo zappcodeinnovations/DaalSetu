@@ -107,43 +107,69 @@ class KycDocumentTile extends StatelessWidget {
             ? const Color(0xFFF59E0B)
             : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
 
-    Widget preview;
-    if (busy) {
-      preview = const SizedBox(
-        height: 70,
-        child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5))),
-      );
-    } else if (picked != null) {
-      // Tap the picked image to see it large (pinch to zoom) before it is submitted.
-      preview = picked.toLowerCase().endsWith('.pdf')
+    final pickKey = Key('kyc-pick-${label.toLowerCase().split(' ').first}');
+    final hasDoc = picked != null || hasStored;
+
+    Widget? thumbnail;
+    if (picked != null) {
+      thumbnail = picked.toLowerCase().endsWith('.pdf')
           ? _pdfBox(context, picked.split(Platform.pathSeparator).last)
           : InkWell(
               onTap: () => _openPicked(context, picked),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.file(File(picked), height: 120, width: double.infinity, fit: BoxFit.contain),
+                child: Image.file(File(picked), height: 72, width: 72, fit: BoxFit.cover),
               ),
             );
     } else if (hasStored) {
-      preview = InkWell(
+      thumbnail = InkWell(
         onTap: () => openKycDocument(context, stored!),
         child: stored!.isPdf
-            ? _pdfBox(context, 'Open PDF')
+            ? _pdfBox(context, 'PDF')
             : ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: AuthenticatedNetworkImage(
                   url: stored!.url,
-                  height: 120,
-                  width: double.infinity,
-                  fit: BoxFit.contain,
-                  fallback: const SizedBox(height: 120, child: Center(child: Icon(Icons.broken_image_outlined))),
+                  height: 72,
+                  width: 72,
+                  fit: BoxFit.cover,
+                  fallback: const SizedBox(
+                    height: 72,
+                    width: 72,
+                    child: Center(child: Icon(Icons.broken_image_outlined)),
+                  ),
                 ),
               ),
       );
-    } else {
-      preview = SizedBox(
-        height: 36,
-        child: Center(child: Text('Not uploaded', style: TextStyle(color: theme.disabledColor))),
+    }
+
+    Widget actionLink({
+      Key? key,
+      required VoidCallback? onPressed,
+      required IconData? icon,
+      required String text,
+      Color? color,
+    }) {
+      final fg = color ?? const Color(0xFFD97706);
+      return TextButton(
+        key: key,
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: fg,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 15),
+              const SizedBox(width: 4),
+            ],
+            Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ],
+        ),
       );
     }
 
@@ -164,14 +190,107 @@ class KycDocumentTile extends StatelessWidget {
               _chip(required ? 'Mandatory' : 'Optional', required ? Colors.red : Colors.blueGrey),
             ],
           ),
-          const SizedBox(height: 8),
-          preview,
-          if (flagged)
-            const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('The admin asked for a new document here.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFFB45309))),
+          const SizedBox(height: 10),
+          if (busy)
+            const SizedBox(
+              height: 70,
+              child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5))),
+            )
+          else if (hasDoc)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (thumbnail != null) thumbnail,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Document uploaded',
+                        style: TextStyle(fontSize: 12.5, color: theme.hintColor),
+                      ),
+                      if (flagged) ...[
+                        const SizedBox(height: 4),
+                        const Text(
+                          'The admin asked for a new document here.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFB45309),
+                          ),
+                        ),
+                      ],
+                      if (editable) ...[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            actionLink(
+                              key: pickKey,
+                              onPressed: busy ? null : onPick,
+                              icon: Icons.upload_rounded,
+                              text: 'Replace',
+                            ),
+                            if (picked != null && !picked.toLowerCase().endsWith('.pdf') && onCrop != null)
+                              actionLink(
+                                onPressed: busy ? null : onCrop,
+                                icon: Icons.crop_rounded,
+                                text: 'Crop',
+                              ),
+                            if (picked != null)
+                              actionLink(
+                                onPressed: onClearPicked,
+                                icon: null,
+                                text: 'Undo',
+                              ),
+                            if (!required && stored?.uploaded == true && picked == null)
+                              actionLink(
+                                onPressed: onToggleRemove,
+                                icon: null,
+                                text: removed ? 'Keep' : 'Remove',
+                                color: theme.colorScheme.error,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    Icon(Icons.note_add_outlined, size: 28, color: theme.disabledColor),
+                    const SizedBox(height: 6),
+                    Text('No document uploaded', style: TextStyle(fontSize: 13, color: theme.hintColor)),
+                    if (editable) ...[
+                      const SizedBox(height: 4),
+                      actionLink(
+                        key: pickKey,
+                        onPressed: busy ? null : onPick,
+                        icon: Icons.add_rounded,
+                        text: 'Upload Document',
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
+            if (flagged)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text(
+                  'The admin asked for a new document here.',
+                  style: TextStyle(fontSize: 12, color: Color(0xFFB45309)),
+                ),
+              ),
+          ],
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -179,61 +298,6 @@ class KycDocumentTile extends StatelessWidget {
             ),
           if (editable) ...[
             const SizedBox(height: 8),
-            // One balanced row of 44 px buttons; Upload is a real button (filled), the others are outlined.
-            Row(
-              children: [
-                Expanded(
-                  child: picked != null || hasStored
-                      ? OutlinedButton.icon(
-                          key: Key('kyc-pick-${label.toLowerCase().split(' ').first}'),
-                          onPressed: busy ? null : onPick,
-                          style: _buttonStyle,
-                          icon: const Icon(Icons.upload_file_rounded, size: 18),
-                          label: const Text('Replace'),
-                        )
-                      : FilledButton.icon(
-                          key: Key('kyc-pick-${label.toLowerCase().split(' ').first}'),
-                          onPressed: busy ? null : onPick,
-                          style: _buttonStyle,
-                          icon: const Icon(Icons.upload_file_rounded, size: 18),
-                          label: const Text('Upload'),
-                        ),
-                ),
-                if (picked != null && !picked.toLowerCase().endsWith('.pdf') && onCrop != null) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: busy ? null : onCrop,
-                      style: _buttonStyle,
-                      icon: const Icon(Icons.crop_rounded, size: 18),
-                      label: const Text('Crop'),
-                    ),
-                  ),
-                ],
-                if (picked != null) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: onClearPicked,
-                      style: _buttonStyle,
-                      icon: const Icon(Icons.undo_rounded, size: 18),
-                      label: const Text('Undo'),
-                    ),
-                  ),
-                ],
-                if (!required && stored?.uploaded == true && picked == null) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: onToggleRemove,
-                      style: _buttonStyle,
-                      child: Text(removed ? 'Keep' : 'Remove'),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 6),
             Text('JPG, PNG or PDF, up to 2 MB.', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
           ],
         ],

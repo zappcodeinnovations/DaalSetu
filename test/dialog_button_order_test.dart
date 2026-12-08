@@ -5,10 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
-/// App-wide rule: in every dialog the primary action (Confirm / Yes / Save) comes first
-/// (left or top) and Cancel comes second.
+/// App-wide rule: Cancel comes first (left or top), followed by the primary action.
 void main() {
-  testWidgets('confirmActions puts the primary button before Cancel', (tester) async {
+  testWidgets('confirmActions puts Cancel before the primary button', (tester) async {
     await tester.pumpWidget(
       GetMaterialApp(
         home: Scaffold(
@@ -30,19 +29,22 @@ void main() {
 
     final confirmPos = tester.getTopLeft(find.text('YES, LEAVE'));
     final cancelPos = tester.getTopLeft(find.text('CANCEL'));
-    expect(confirmPos.dx, lessThan(cancelPos.dx));
+    expect(cancelPos.dx, lessThan(confirmPos.dx));
   });
 
-  testWidgets('confirmActions: both buttons are exactly the same size and Cancel is a boxed button', (tester) async {
+  testWidgets('confirmActions: equal-size buttons fit on a narrow phone and Cancel is boxed', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       GetMaterialApp(
         home: Scaffold(
           body: Builder(
             builder: (context) => ElevatedButton(
               onPressed: () => Get.defaultDialog(
-                title: 'Accept buyer interest?',
+                title: 'Request resubmission?',
                 middleText: 'This will move the negotiation to the next step.',
-                actions: confirmActions(confirmText: 'ACCEPT', onConfirm: () {}),
+                actions: confirmActions(confirmText: 'REQUEST RESUBMISSION', onConfirm: () {}),
               ),
               child: const Text('open'),
             ),
@@ -52,35 +54,66 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    final confirm = tester.getSize(find.widgetWithText(FilledButton, 'ACCEPT'));
+    expect(tester.takeException(), isNull);
+    final confirm = tester.getSize(find.widgetWithText(FilledButton, 'REQUEST RESUBMISSION'));
     final cancel = tester.getSize(find.widgetWithText(OutlinedButton, 'CANCEL'));
     expect(cancel, confirm);
     expect(confirm.height, greaterThanOrEqualTo(44));
     // Even gap between the two, not touching and not far apart.
-    final gap = tester.getTopLeft(find.widgetWithText(OutlinedButton, 'CANCEL')).dx -
-        tester.getTopRight(find.widgetWithText(FilledButton, 'ACCEPT')).dx;
+    final gap = tester.getTopLeft(find.widgetWithText(FilledButton, 'REQUEST RESUBMISSION')).dx -
+      tester.getTopRight(find.widgetWithText(OutlinedButton, 'CANCEL')).dx;
     expect(gap, inInclusiveRange(8, 14));
   });
 
-  test('no dialog in lib/ lists Cancel before its primary action', () {
+  test('no dialog in lib/ puts a primary action before its dismissal action', () {
     final offenders = <String>[];
-    final listStart = RegExp(
-      r'''actions:\s*\[\s*(?:const\s+)?(?:TextButton|OutlinedButton)\((?:(?!\bactions:)[\s\S]){0,500}?['"](?:Cancel|CANCEL)['"]''',
-    );
+    final listStart = RegExp(r'actions:\s*\[');
+    final button = RegExp(r'(?:FilledButton|ElevatedButton|TextButton|OutlinedButton)\s*\(');
+    final dismissalLabel = RegExp(r'''['"](?:Cancel|CANCEL|Back|Keep|No)['"]''');
+     int closingBracket(String source, int openIndex) {
+       var depth = 0;
+       String? quote;
+       var escaped = false;
+       for (var index = openIndex; index < source.length; index++) {
+         final character = source[index];
+         if (quote != null) {
+           if (escaped) {
+             escaped = false;
+           } else if (character == r'\') {
+             escaped = true;
+           } else if (character == quote) {
+             quote = null;
+           }
+           continue;
+         }
+         if (character == "'" || character == '"') {
+           quote = character;
+         } else if (character == '[') {
+           depth++;
+         } else if (character == ']' && --depth == 0) {
+           return index;
+         }
+       }
+       return -1;
+     }
+
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final text = file.readAsStringSync();
       for (final match in listStart.allMatches(text)) {
-        // A list holding only a Cancel/Close button is fine; flag lists with another button after it.
-        final after = text.substring(match.end, (match.end + 700).clamp(0, text.length));
-        final end = after.indexOf(']');
-        final rest = end == -1 ? after : after.substring(0, end);
-        if (RegExp(r'(FilledButton|ElevatedButton|TextButton|OutlinedButton)\(').hasMatch(rest)) {
+         final end = closingBracket(text, match.end - 1);
+         if (end < 0) continue;
+         final actions = text.substring(match.end, end);
+        final buttons = button.allMatches(actions).toList();
+        if (buttons.length < 2) continue;
+        final firstAction = actions.substring(buttons.first.start, buttons[1].start);
+        final remainingActions = actions.substring(buttons[1].start);
+        if (!dismissalLabel.hasMatch(firstAction) && dismissalLabel.hasMatch(remainingActions)) {
           final line = '\n'.allMatches(text.substring(0, match.start)).length + 1;
           offenders.add('${file.path}:$line');
         }
       }
     }
-    expect(offenders, isEmpty, reason: 'Put the primary action first, Cancel last:\n${offenders.join('\n')}');
+    expect(offenders, isEmpty, reason: 'Put Cancel before the primary action:\n${offenders.join('\n')}');
   });
 }

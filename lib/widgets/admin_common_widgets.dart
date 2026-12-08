@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 import '../routes/app_routes.dart';
 
@@ -265,8 +266,7 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
   );
 }
 
-/// The look of the delete dialogs: the red icon, the title and Delete first, Cancel second (the app's
-/// dialog rule).
+/// The look of the delete dialogs: the red icon and title, followed by Cancel and Delete.
 class _AdminDeleteDialogFrame extends StatelessWidget {
   const _AdminDeleteDialogFrame({
     required this.content,
@@ -320,63 +320,56 @@ class _AdminDeleteDialogFrame extends StatelessWidget {
       ),
       actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       actions: [
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                key: const Key('delete-dialog-confirm'),
-                onPressed: busy ? null : onDelete,
-                style: FilledButton.styleFrom(
-                  backgroundColor: theme.colorScheme.error,
-                  // while deleting it stays red (not the grey disabled look) so the spinner stays visible
-                  disabledBackgroundColor: theme.colorScheme.error.withValues(alpha: 0.75),
-                  disabledForegroundColor: theme.colorScheme.onError,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: busy
-                    ? SizedBox.square(
-                        dimension: 20, // the label's height: the button does not jump
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: theme.colorScheme.onError,
-                          semanticsLabel: 'Deleting',
-                        ),
-                      )
-                    : const Text(
-                        'Delete',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+        DialogActionPair(
+          cancel: OutlinedButton(
+            onPressed: busy ? null : onCancel,
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              side: BorderSide(
+                color: isDark ? const Color(0xFF334155) : Colors.grey.shade300,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: busy ? null : onCancel,
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  side: BorderSide(
-                    color: isDark ? const Color(0xFF334155) : Colors.grey.shade300,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Cancel',
-                  style: TextStyle(
-                    color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            child: Text(
+              'Cancel',
+              style: TextStyle(
+                color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
+          ),
+          primary: FilledButton(
+            key: const Key('delete-dialog-confirm'),
+            onPressed: busy ? null : onDelete,
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              // while deleting it stays red (not the grey disabled look) so the spinner stays visible
+              disabledBackgroundColor: theme.colorScheme.error.withValues(alpha: 0.75),
+              disabledForegroundColor: theme.colorScheme.onError,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: busy
+                ? SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: theme.colorScheme.onError,
+                      semanticsLabel: 'Deleting',
+                    ),
+                  )
+                : const Text(
+                    'Delete',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+          ),
         ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 import '../../../network/api_client.dart';
 import '../../../utils/app_date.dart';
@@ -79,8 +80,10 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
           ],
         ),
         actions: [
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Convert')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Convert')),
+          ),
         ],
       ),
     );

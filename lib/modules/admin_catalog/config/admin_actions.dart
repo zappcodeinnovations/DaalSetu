@@ -2,6 +2,7 @@ import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/widgets/rfq_terms.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
@@ -361,8 +362,10 @@ AdminCustomAction userStatusAction() => AdminCustomAction(
                 ),
               ),
               actions: [
-                FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
-                OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                DialogActionPair(
+                  cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                  primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
+                ),
               ],
             ),
           ),
@@ -473,8 +476,16 @@ Future<bool> adminConfirmAndRun(
           ),
           actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           actions: [
-            if (isReject)
-              OutlinedButton(
+            DialogActionPair(
+              cancel: OutlinedButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: const Text('Cancel'),
+              ),
+              primary: isReject
+                  ? OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFFDC2626),
                   side: const BorderSide(color: Color(0xFFDC2626), width: 1.2),
@@ -489,8 +500,7 @@ Future<bool> adminConfirmAndRun(
                 },
                 child: Text(confirmText),
               )
-            else
-              FilledButton(
+                  : FilledButton(
                 style: FilledButton.styleFrom(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -503,12 +513,6 @@ Future<bool> adminConfirmAndRun(
                 },
                 child: Text(confirmText),
               ),
-            OutlinedButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              child: const Text('Cancel'),
             ),
           ],
         ),
@@ -634,8 +638,10 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
         },
       ),
       actions: [
-        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve Deal')),
-        OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve Deal')),
+        ),
       ],
     ),
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import '../controller/buyer_delivery_challan_controller.dart';
 
 /// A dispatched challan the buyer can still confirm: not yet delivered, received or completed.
@@ -30,31 +31,24 @@ void showBuyerReceiveChallanDialog(int challanId) {
       ),
       actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       actions: [
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(0, 46),
-                ),
-                onPressed: () {
-                  Get.back();
-                  controller.receiveChallan(challanId, remarks.text, closeDetails: false);
-                },
-                child: const Text("Confirm"),
-              ),
+        DialogActionPair(
+          cancel: OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
+            onPressed: () => Get.back(),
+            child: const Text("Cancel"),
+          ),
+          primary: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 46),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
-                onPressed: () => Get.back(),
-                child: const Text("Cancel"),
-              ),
-            ),
-          ],
+            onPressed: () {
+              Get.back();
+              controller.receiveChallan(challanId, remarks.text, closeDetails: false);
+            },
+            child: const Text("Confirm"),
+          ),
         ),
       ],
     ),

@@ -8,6 +8,7 @@ import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class AdminCategoryMasterScreen extends StatefulWidget {
   const AdminCategoryMasterScreen({super.key});
@@ -612,16 +613,18 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 ? 'Approving "${node.displayName}" will also approve its subcategories for all sellers.'
                 : 'Approving "${node.displayName}" will make it available to all sellers.')),
         actions: [
-          FilledButton(
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            primary: FilledButton(
             key: const ValueKey('category-approve-confirm'),
             style: FilledButton.styleFrom(backgroundColor: AppTheme.successGreen),
             onPressed: () {
               Navigator.pop(dialogContext);
               controller.decideCategory(node, approve: true);
             },
-            child: const Text('Approve'),
+              child: const Text('Approve'),
+            ),
           ),
-          OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
         ],
       ),
     );
@@ -646,17 +649,16 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         title: const Text('Delete Category?'),
         content: Text('Are you sure you want to delete "${node.displayName}"?\nDeleting this category may affect child categories.'),
         actions: [
-          FilledButton(
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            primary: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
             onPressed: () {
               Navigator.pop(context);
               controller.deleteCategory(node.id);
             },
-            child: const Text('Delete'),
-          ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+              child: const Text('Delete'),
+            ),
           ),
         ],
       ),
@@ -1291,13 +1293,15 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
         },
       ),
       actions: [
-        FilledButton(
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          primary: FilledButton(
           key: const ValueKey('category-reject-confirm'),
           style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
           onPressed: _submit,
-          child: const Text('Reject'),
+            child: const Text('Reject'),
+          ),
         ),
-        OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
       ],
     );
   }

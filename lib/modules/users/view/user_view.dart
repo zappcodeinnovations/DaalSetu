@@ -12,6 +12,7 @@ import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/admin_common_widgets.dart';
 import 'package:daalsetu/widgets/ledger.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // USER MANAGEMENT SCREEN
@@ -456,19 +457,17 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           ],
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: _solid, foregroundColor: Colors.white),
-            onPressed: () {
-              Get.back();
-              controller.updateUserStatus(
-                  user.id, newStatus, reasonCtrl.text.trim());
-            },
-            child: Text(
-                newStatus == 'active' ? 'Activate' : 'Deactivate'),
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: _solid, foregroundColor: Colors.white),
+              onPressed: () {
+                Get.back();
+                controller.updateUserStatus(user.id, newStatus, reasonCtrl.text.trim());
+              },
+              child: Text(newStatus == 'active' ? 'Activate' : 'Deactivate'),
+            ),
           ),
-          OutlinedButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancel')),
         ],
       ),
     );
@@ -484,20 +483,20 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           'Are you sure you want to delete\n"${user.fullName.isNotEmpty ? user.fullName : user.username}"?\n\nThis cannot be undone.',
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.errorRed,
-              foregroundColor: Colors.white,
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.errorRed,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Get.back();
+                controller.deleteUser(user.id);
+              },
+              child: const Text('Delete'),
             ),
-            onPressed: () {
-              Get.back();
-              controller.deleteUser(user.id);
-            },
-            child: const Text('Delete'),
           ),
-          OutlinedButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancel')),
         ],
       ),
     );

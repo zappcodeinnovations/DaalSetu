@@ -8,6 +8,7 @@ import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 class AdminRolesScreen extends StatefulWidget {
   const AdminRolesScreen({super.key, this.showAdminDrawer = true});
@@ -372,25 +373,27 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
         title: Text('Delete $roleName?'),
         content: const Text('Users assigned to it will lose this role.'),
         actions: [
-          FilledButton(
+          DialogActionPair(
+            cancel: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF475569)
+                      : const Color(0xFFCBD5E1),
+                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            primary: FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.redAccent,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
-          ),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF475569)
-                    : const Color(0xFFCBD5E1),
-              ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              child: const Text('Delete'),
             ),
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
           ),
         ],
       ),

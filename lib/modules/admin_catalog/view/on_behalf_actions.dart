@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daalsetu/theme/app_theme.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// Whom the Admin's proposal may be sent as: '' (as the Admin, both parties answer), 'seller', 'buyer'.
 List<String> sendAsOptions(Map<String, dynamic> thread) => [
@@ -108,14 +109,16 @@ Future<String?> askOnBehalfReason(
         decoration: const InputDecoration(labelText: 'Reason (optional)', counterText: ''),
       ),
       actions: [
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: accept ? AppTheme.successGreen : AppTheme.errorRed,
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          primary: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: accept ? AppTheme.successGreen : AppTheme.errorRed,
+            ),
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: Text(accept ? 'Accept' : 'Reject'),
           ),
-          onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-          child: Text(accept ? 'Accept' : 'Reject'),
         ),
-        OutlinedButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
       ],
     ),
   );

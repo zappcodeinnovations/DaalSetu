@@ -146,12 +146,12 @@ void main() {
     expect(find.text('Forgot password?'), findsOneWidget);
   });
 
-  testWidgets('Delete comes first and Cancel second; Cancel deletes nothing', (tester) async {
+  testWidgets('Cancel comes before Delete; Cancel deletes nothing', (tester) async {
     final result = <bool?>[];
     await _openDialog(tester, (_) async => null, result);
     final delete = tester.getTopLeft(find.byKey(const Key('delete-dialog-confirm')));
     final cancel = tester.getTopLeft(find.widgetWithText(OutlinedButton, 'Cancel'));
-    expect(delete.dx, lessThan(cancel.dx));
+    expect(cancel.dx, lessThan(delete.dx));
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(result, [false]);

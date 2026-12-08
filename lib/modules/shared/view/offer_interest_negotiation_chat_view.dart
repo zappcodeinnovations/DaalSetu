@@ -16,6 +16,7 @@ import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// One live chat for a ProductInterest.  It intentionally powers both the
 /// buyer's My Interests route and the seller's Buyer Interests route so the
@@ -400,17 +401,16 @@ class _OfferInterestNegotiationChatViewState
               : 'This action cannot be undone.',
         ),
         actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accept ? Colors.green : Colors.red,
-              foregroundColor: Colors.white,
+          DialogActionPair(
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+            primary: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accept ? Colors.green : Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Get.back(result: true),
+              child: Text(accept ? 'Accept' : 'Reject'),
             ),
-            onPressed: () => Get.back(result: true),
-            child: Text(accept ? 'Accept' : 'Reject'),
-          ),
-          OutlinedButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
           ),
         ],
       ),

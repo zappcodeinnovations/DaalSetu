@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controller/seller_master_controller.dart';
@@ -42,7 +43,9 @@ class _SellerAddTagDialogState extends State<SellerAddTagDialog> {
         ],
       ),
       actions: [
-        ElevatedButton(
+        DialogActionPair(
+          cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text("CANCEL")),
+          primary: ElevatedButton(
           onPressed: () {
             if (_nameController.text.trim().isEmpty) {
               AppSnackbar.snackbar("Error", "Quality tag name is required", snackPosition: SnackPosition.BOTTOM);
@@ -55,9 +58,9 @@ class _SellerAddTagDialogState extends State<SellerAddTagDialog> {
             backgroundColor: primaryColor,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: const Text("CREATE TAG", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: const Text("CREATE TAG", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
         ),
-        OutlinedButton(onPressed: () => Get.back(), child: const Text("CANCEL")),
       ],
     );
   }

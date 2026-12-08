@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controller/seller_master_controller.dart';
@@ -116,8 +117,13 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
         ],
       )),
       actions: [
-        Row(children: [
-          Expanded(child: ElevatedButton(
+        DialogActionPair(
+          cancel: OutlinedButton(
+            onPressed: () => Get.back(),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+            child: const Text("CANCEL"),
+          ),
+          primary: ElevatedButton(
           onPressed: () {
             if (_nameController.text.trim().isEmpty) {
               AppSnackbar.snackbar("Error", "Brand name is required", snackPosition: SnackPosition.BOTTOM);
@@ -135,15 +141,9 @@ class _SellerAddBrandDialogState extends State<SellerAddBrandDialog> {
             minimumSize: const Size(0, 44),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: FittedBox(fit: BoxFit.scaleDown, child: const Text("Create", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold))),
-        )),
-          const SizedBox(width: 10),
-          Expanded(child: OutlinedButton(
-            onPressed: () => Get.back(),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-            child: const Text("CANCEL"),
-          )),
-        ]),
+            child: FittedBox(fit: BoxFit.scaleDown, child: const Text("Create", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold))),
+          ),
+        ),
       ],
     );
   }

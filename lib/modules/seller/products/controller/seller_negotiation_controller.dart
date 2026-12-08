@@ -114,7 +114,6 @@ class SellerNegotiationController extends GetxController with RealtimeRefresh {
       'This will send the buyer interest for the next confirmation step.',
       confirmText: 'Accept',
       color: Colors.green,
-      primaryFirst: true,
     );
     if (!confirmed) return;
     final result = await SellerUi.run(
@@ -129,7 +128,6 @@ class SellerNegotiationController extends GetxController with RealtimeRefresh {
       'This action cannot be undone.',
       confirmText: 'Reject',
       color: Colors.red,
-      primaryFirst: true,
     );
     if (!confirmed) return;
     final result = await SellerUi.run(
