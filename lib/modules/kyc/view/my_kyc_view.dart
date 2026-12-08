@@ -9,6 +9,7 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/routes/app_routes.dart';
 import 'package:daalsetu/services/my_kyc_service.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/utils/tax_id_formatters.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:file_picker/file_picker.dart';
@@ -171,6 +172,12 @@ class _MyKycViewState extends State<MyKycView> {
       if (mounted) setState(() => _picking = null);
     }
     if (path == null || !mounted) return;
+    final validationError = await validateKycDocumentFile(path);
+    if (validationError != null) {
+      if (mounted) setState(() => _errors[field] = validationError);
+      _showFirstError();
+      return;
+    }
     setState(() {
       _picked[field] = path!;
       _remove.remove(field);
@@ -197,6 +204,10 @@ class _MyKycViewState extends State<MyKycView> {
     final errors = <String, String>{};
     final panError = MyKycModel.panError(_pan.text);
     if (panError != null) errors['pan_number'] = panError;
+    for (final entry in _picked.entries) {
+      final validationError = await validateKycDocumentFile(entry.value);
+      if (validationError != null) errors[entry.key] = validationError;
+    }
     final storedPan = kyc.submission?.document('pan_document')?.uploaded == true;
     if (!_picked.containsKey('pan_document') && !storedPan) errors['pan_document'] = 'PAN card image is required.';
     if (errors.isNotEmpty) {
@@ -390,6 +401,7 @@ class _MyKycViewState extends State<MyKycView> {
             canRequestFocus: editable,  // a read-only field takes no focus, cursor or Tab
             maxLength: 10,
             textCapitalization: TextCapitalization.characters,
+            inputFormatters: const [TaxIdInputFormatter.pan()],
             onChanged: (_) {
               if (_errors.containsKey('pan_number')) setState(() => _errors.remove('pan_number'));
             },
@@ -572,4 +584,22 @@ class _MyKycViewState extends State<MyKycView> {
           ),
         ),
       );
+}
+
+const int kycDocumentMaxBytes = 2 * 1024 * 1024;
+
+/// Validates a selected KYC document before it enters the draft or is submitted.
+Future<String?> validateKycDocumentFile(String path) async {
+  final lower = path.toLowerCase();
+  final supported = lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.png') ||
+      lower.endsWith('.pdf');
+  if (!supported) return 'Only JPG, PNG or PDF files are allowed.';
+
+  final file = File(path);
+  if (!await file.exists()) return 'The selected file could not be read.';
+  final bytes = await file.length();
+  if (bytes > kycDocumentMaxBytes) return 'File must be 2 MB or smaller.';
+  return null;
 }

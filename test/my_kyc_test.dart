@@ -59,6 +59,23 @@ void main() {
     expect(MyKycModel.panError('abcde1234f'), isNull);
   });
 
+  test('KYC document size and format validation', () async {
+    final dir = await Directory.systemTemp.createTemp('kyc_validation_');
+    addTearDown(() => dir.delete(recursive: true));
+
+    final valid = File('${dir.path}/pan.png');
+    await valid.writeAsBytes(List<int>.filled(1024, 1));
+    expect(await validateKycDocumentFile(valid.path), isNull);
+
+    final oversized = File('${dir.path}/aadhaar.jpg');
+    await oversized.writeAsBytes(List<int>.filled(2 * 1024 * 1024 + 1, 1));
+    expect(await validateKycDocumentFile(oversized.path), 'File must be 2 MB or smaller.');
+
+    final unsupported = File('${dir.path}/gst.webp');
+    await unsupported.writeAsBytes(List<int>.filled(1024, 1));
+    expect(await validateKycDocumentFile(unsupported.path), 'Only JPG, PNG or PDF files are allowed.');
+  });
+
   testWidgets('My KYC: read-only registration details, PAN and PAN image required, Aadhaar / GST optional',
       (tester) async {
     tall(tester);
