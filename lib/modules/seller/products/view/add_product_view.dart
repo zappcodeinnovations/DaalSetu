@@ -322,6 +322,278 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 helperLine('Choose one or more branches where this offer should appear.'),
               ],
 
+               const SizedBox(height: 24),
+               sectionTitle("Pricing & Packaging"),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                     key: const Key('offer-price-field'),
+                     child: buildTextField(
+                      controller.amountController,
+                      "Price *",
+                      Icons.currency_rupee,
+                      labelled: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: buildDropdown<String>(
+                        hint: "Per",
+                        label: "Rate Unit",
+                        value: controller.amountUnit.value,
+                        items: const [
+                          DropdownMenuItem(value: 'kg', child: Text('per Kg')),
+                          DropdownMenuItem(
+                            value: 'qtl',
+                            child: Text('per Quintal'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'ton',
+                            child: Text('per Ton'),
+                          ),
+                        ],
+                        onChanged: controller.setRateUnit,
+                        icon: Icons.scale_outlined,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              _unitChips(controller, rate: true),
+              Row(
+                children: [
+                  Expanded(
+                    child: buildTextField(
+                      controller.quantityController,
+                      "Quantity *",
+                      Icons.inventory_2_outlined,
+                      labelled: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: buildDropdown<String>(
+                        hint: "Quantity Unit",
+                        label: "Quantity Unit",
+                        value: controller.quantityUnit.value,
+                        items: const [
+                          DropdownMenuItem(value: 'kg', child: Text('Kg')),
+                          DropdownMenuItem(value: 'qtl', child: Text('Quintal')),
+                          DropdownMenuItem(value: 'ton', child: Text('Ton')),
+                        ],
+                        onChanged: controller.setQuantityUnit,
+                        icon: Icons.scale_outlined,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              _unitChips(controller, rate: false),
+              Obx(() => controller.wholeNumberHint.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        controller.wholeNumberHint.value,
+                        key: const Key('offer-whole-number-hint'),
+                        style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                      ),
+                    )),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: buildTextField(
+                      controller.packingWeightController,
+                      "Package Weight *",
+                      null, // no icon: on a phone it left no room for the whole name
+                      labelled: true,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: buildDropdown<String>(
+                      hint: "Package Unit",
+                      label: "Package Unit",
+                      value: controller.packingUnit.value,
+                      items: const [
+                        DropdownMenuItem(value: 'kg', child: Text('Kg')),
+                        DropdownMenuItem(value: 'qtl', child: Text('Quintal')),
+                        DropdownMenuItem(value: 'ton', child: Text('Ton')),
+                      ],
+                      onChanged: controller.setPackingUnit,
+                      icon: Icons.scale_outlined,
+                    ),
+                  ),
+                ],
+              ),
+              // Total Bags: calculated (quantity / package weight), never typed. On its own line, so that on a
+              // phone no name in the row above is cut.
+              Obx(() {
+                final bags = controller.totalBags.value;
+                return Container(
+                  key: const Key('offer-total-bags'),
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (bags.isNotEmpty)
+                        Text('Total Bags', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
+                      Text(
+                        bags.isEmpty ? 'Total Bags (auto)' : '$bags bags',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: bags.isEmpty ? FontWeight.w400 : FontWeight.w700,
+                          color: bags.isEmpty ? theme.hintColor : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+              Obx(() => controller.bagsError.value.isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        controller.bagsError.value,
+                        key: const Key('offer-bags-error'),
+                        style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                      ),
+                    )),
+              // Rate per quantity unit and the total (MoM point 7: units are independent).
+              AnimatedBuilder(
+                animation: Listenable.merge([controller.amountController, controller.quantityController]),
+                builder: (context, _) {
+                  final summary = SellerProductController.priceSummary(
+                    rateText: controller.amountController.text,
+                    rateUnit: controller.amountUnit.value,
+                    quantityText: controller.quantityController.text,
+                    quantityUnit: controller.quantityUnit.value,
+                  );
+                   if (summary.isEmpty) return const SizedBox.shrink();
+                   return Container(
+                     margin: const EdgeInsets.only(bottom: 8),
+                     padding: const EdgeInsets.all(12),
+                     decoration: BoxDecoration(
+                       color: const Color(0xFFFFF7ED),
+                       borderRadius: BorderRadius.circular(12),
+                       border: Border.all(color: const Color(0xFFFFB74D)),
+                     ),
+                     child: Text(
+                       summary,
+                       key: const Key('offer-price-summary'),
+                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black),
+                     ),
+                   );
+                },
+              ),
+              Text(
+                "Total Bags = Total Quantity \u00F7 Package Weight (e.g. 10,000 kg \u00F7 50 kg = 200 bags).",
+                style: TextStyle(fontSize: 12, color: theme.disabledColor),
+              ),
+
+              const SizedBox(height: 24),
+              sectionTitle("Loading & Validity"),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _dateField(
+                      context,
+                      "Loading From *",
+                      controller.loadingFrom.value,
+                      (d) => controller.setLoadingFrom(d),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _dateField(
+                      context,
+                      "Loading To *",
+                      controller.loadingTo.value,
+                      (d) => controller.setLoadingTo(d),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              DeliveryPeriodPicker(
+                from: controller.deliveryFrom.value,
+                to: controller.deliveryTo.value,
+                onChanged: (from, to) => controller.setDeliveryPeriod(from, to),
+                hint: 'Delivery Period shown to buyers; they can negotiate it.',
+              ),
+              const SizedBox(height: 8),
+              _expiryField(context, controller),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller.locationController,
+                builder: (context, value, _) {
+                  return buildTextField(
+                    controller.locationController,
+                    "Loading Location",
+                    IconlyLight.location,
+                    labelled: true,
+                    minLines: 1,
+                    maxLines: 2,
+                    hintMaxLines: 2,
+                    suffixIcon: value.text.isNotEmpty
+                        ? IconButton(
+                            key: const Key('clear_location_btn'),
+                            icon: const Icon(Icons.clear, size: 18),
+                            splashRadius: 18,
+                            tooltip: "Clear location",
+                            onPressed: () =>
+                                controller.locationController.clear(),
+                          )
+                        : null,
+                  );
+                },
+              ),
+              buildTextField(
+                controller.remarkController,
+                "Remark",
+                IconlyLight.edit,
+                labelled: true,
+                maxLines: 2,
+              ),
+
+              const SizedBox(height: 8),
+              sectionTitle("Offer Media (Optional)"),
+              const SizedBox(height: 16),
+              _offerImagesPicker(),
+              mediaPicker(
+                label: "Offer Video",
+                fileName: controller.fileName(
+                  controller.selectedVideoPath.value,
+                ),
+                icon: IconlyLight.video,
+                onPick: controller.pickOfferVideo,
+                onClear: () => controller.selectedVideoPath.value = null,
+              ),
+
               const SizedBox(height: 24),
               sectionTitle("Offer Details"),
               const SizedBox(height: 16),
