@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/price_unit_rules.dart';
 import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
@@ -328,48 +329,6 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               Row(
                 children: [
                   Expanded(
-                    child: KeyedSubtree(
-                     key: const Key('offer-price-field'),
-                     child: buildTextField(
-                      controller.amountController,
-                      "Price *",
-                      Icons.currency_rupee,
-                      labelled: true,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: buildDropdown<String>(
-                        hint: "Per",
-                        label: "Rate Unit",
-                        value: controller.amountUnit.value,
-                        items: const [
-                          DropdownMenuItem(value: 'kg', child: Text('per Kg')),
-                          DropdownMenuItem(
-                            value: 'qtl',
-                            child: Text('per Quintal'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'ton',
-                            child: Text('per Ton'),
-                          ),
-                        ],
-                        onChanged: controller.setRateUnit,
-                        icon: Icons.scale_outlined,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              _unitChips(controller, rate: true),
-              Row(
-                children: [
-                  Expanded(
                     child: buildTextField(
                       controller.quantityController,
                       "Quantity *",
@@ -400,6 +359,45 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 ],
               ),
               _unitChips(controller, rate: false),
+              Row(
+                children: [
+                  Expanded(
+                    child: KeyedSubtree(
+                     key: const Key('offer-price-field'),
+                     child: buildTextField(
+                      controller.amountController,
+                      "Price *",
+                      Icons.currency_rupee,
+                      labelled: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: buildDropdown<String>(
+                        hint: "Per",
+                        label: "Rate Unit",
+                        value: controller.amountUnit.value,
+                        // The price unit can never be bigger than the quantity unit.
+                        items: [
+                          for (final unit in PriceUnitRules.allowed(controller.quantityUnit.value))
+                            DropdownMenuItem(
+                              value: unit,
+                              child: Text(unit == 'kg' ? 'per Kg' : unit == 'qtl' ? 'per Quintal' : 'per Ton'),
+                            ),
+                        ],
+                        onChanged: controller.setRateUnit,
+                        icon: Icons.scale_outlined,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              _unitChips(controller, rate: true),
               Obx(() => controller.wholeNumberHint.value.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
@@ -827,14 +825,16 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
 
 
 
-  Widget _unitChips(SellerProductController controller, {required bool rate}) => UnitEquivalentChips(
+  Widget _unitChips(SellerProductController controller, {required bool rate}) => Obx(() => UnitEquivalentChips(
         text: rate ? controller.amountController : controller.quantityController,
         unit: () => rate ? controller.amountUnit.value : controller.quantityUnit.value,
         rate: rate,
+        // A price can only be shown in the units the quantity unit allows.
+        units: rate ? PriceUnitRules.allowed(controller.quantityUnit.value) : const ['qtl', 'ton', 'kg'],
         onUnit: (unit) => rate ? controller.setRateUnit(unit) : controller.setQuantityUnit(unit),
         // Offer numbers are whole numbers.
         allow: SellerProductController.isWholeNumber,
-      );
+      ));
 
   static const int _clearValue = -2;
 

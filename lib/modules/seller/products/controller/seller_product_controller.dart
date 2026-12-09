@@ -1,4 +1,5 @@
 import 'package:daalsetu/utils/app_snackbar.dart';
+import 'package:daalsetu/utils/price_unit_rules.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 import '../../categories/model/seller_category_model.dart';
@@ -185,6 +186,11 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   /// (Rs 4,000 / QTL -> Rs 40,000 / TON).
   void setRateUnit(String? value) {
     final unit = value ?? 'qtl';
+    // The price unit can never be bigger than the quantity unit.
+    if (!PriceUnitRules.isAllowed(unit, quantityUnit.value)) {
+      amountUnit.refresh();
+      return;
+    }
     final rate = parseDecimalInput(amountController.text);
     if (rate != null && rate > 0 && unit != amountUnit.value) {
       final converted = rate * unitKg[unit]! / unitKg[amountUnit.value]!;
@@ -217,7 +223,28 @@ class SellerProductController extends GetxController with RealtimeRefresh {
     }
     wholeNumberHint.value = '';
     quantityUnit.value = unit;
+    _keepRateUnitAllowed();
     updateBags();
+  }
+
+  /// After the quantity unit changed: a price unit that is no longer allowed (bigger than the quantity unit) is
+  /// reset to the quantity unit and the price is converted, so the offer stays the same.
+  void _keepRateUnitAllowed() {
+    if (PriceUnitRules.isAllowed(amountUnit.value, quantityUnit.value)) return;
+    final fallback = PriceUnitRules.fallback(quantityUnit.value);
+    final rate = parseDecimalInput(amountController.text);
+    var note = 'Price unit set to ${fallback.toUpperCase()}, the largest unit allowed for this quantity unit.';
+    if (rate != null && rate > 0) {
+      final converted = rate * unitKg[fallback]! / unitKg[amountUnit.value]!;
+      if (isWholeNumber(converted)) {
+        amountController.text = '${converted.round()}';
+      } else {
+        amountController.clear();
+        note += ' Enter the price again in this unit.';
+      }
+    }
+    amountUnit.value = fallback;
+    wholeNumberHint.value = note;
   }
 
   /// "Equivalent: Rs 4,000 per QTL · Total: Rs 4,00,000" for the entered rate and quantity.
