@@ -316,7 +316,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
 
     final pan = _panController.text.trim().toUpperCase();
-    if (pan.isNotEmpty && pan != _originalPan) {
+    final panLocked = (controller.profile.value?.isKycApproved ?? false) && _originalPan.isNotEmpty;
+    if (!panLocked && pan.isNotEmpty && pan != _originalPan) {
       data['pan_number'] = pan;
     }
 
@@ -718,6 +719,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildLabel("PAN Number"),
                   GlassTextField(
                     controller: _panController,
+                    // The PAN is final once KYC is approved.
+                    readOnly: (controller.profile.value?.isKycApproved ?? false) &&
+                        _originalPan.isNotEmpty,
                     hintText: "e.g. ABCDE1234F",
                     prefixIcon: IconlyLight.document,
                     textCapitalization: TextCapitalization.characters,
