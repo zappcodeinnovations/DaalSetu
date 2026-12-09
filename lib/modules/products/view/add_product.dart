@@ -15,6 +15,7 @@ import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/offer_image_picker.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/utils/price_unit_rules.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -310,25 +311,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ),
               _branches(),
             ]),
-            _section('Pricing & quantity', [
-              Row(
-                children: [
-                  Expanded(
-                    child: _text(_rate, 'Rate', number: true, required: true),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _unit(
-                      'Rate unit',
-                      rateUnit,
-                      (v) => setState(() {
-                        rateUnit = v!;
-                        quantityUnit = v;
-                      }),
-                    ),
-                  ),
-                ],
-              ),
+            _section('Quantity & pricing', [
               Row(
                 children: [
                   Expanded(
@@ -345,13 +328,44 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     child: _unit('Quantity unit', quantityUnit, (v) {
                       setState(() {
                         quantityUnit = v!;
-                        rateUnit = v;
+                        _keepRateUnitAllowed();
                       });
                       _syncFromQuantity(_quantity.text);
                     }),
                   ),
                 ],
               ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _text(
+                      _rate,
+                      'Price',
+                      number: true,
+                      required: true,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    // The price unit can never be bigger than the quantity unit.
+                    child: _unit(
+                      'Price unit',
+                      rateUnit,
+                      (v) => setState(() => _changeRateUnit(v!)),
+                      units: PriceUnitRules.allowed(quantityUnit),
+                    ),
+                  ),
+                ],
+              ),
+              if (PriceUnitRules.preview(_rate.text, rateUnit, quantityUnit).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    PriceUnitRules.preview(_rate.text, rateUnit, quantityUnit),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
             ]),
             _section('Loading & delivery', [
               _dateTile(
@@ -538,17 +552,46 @@ class _AddProductScreenState extends State<AddProductScreen> {
     validator: (selected) => selected == null ? 'Select $label' : null,
   );
 
-  Widget _unit(String label, String value, ValueChanged<String?> onChanged) =>
-      DropdownButtonFormField<String>(
-        initialValue: value,
-        decoration: InputDecoration(labelText: label),
-        items: const [
-          DropdownMenuItem(value: 'kg', child: Text('KG')),
-          DropdownMenuItem(value: 'qtl', child: Text('QUINTAL')),
-          DropdownMenuItem(value: 'ton', child: Text('TON')),
-        ],
-        onChanged: onChanged,
-      );
+  Widget _unit(
+    String label,
+    String value,
+    ValueChanged<String?> onChanged, {
+    List<String> units = const ['ton', 'qtl', 'kg'],
+  }) => DropdownButtonFormField<String>(
+    key: ValueKey('$label-${units.join()}-$value'),
+    initialValue: value,
+    decoration: InputDecoration(labelText: label),
+    items: [
+      for (final unit in units)
+        DropdownMenuItem(value: unit, child: Text(PriceUnitRules.labels[unit]!)),
+    ],
+    onChanged: onChanged,
+  );
+
+  /// A new price unit converts the price so the offer stays the same (whole rupees only).
+  void _changeRateUnit(String unit) {
+    final converted = PriceUnitRules.convertedText(_rate.text, rateUnit, unit);
+    if (converted == null || converted.contains('.')) {
+      AppSnackbar.snackbar('Whole rupees only', 'This unit would give a decimal price. Change the price first.');
+      return;
+    }
+    _rate.text = converted;
+    rateUnit = unit;
+  }
+
+  /// After the quantity unit changed: a price unit that is no longer allowed is reset to the quantity unit.
+  void _keepRateUnitAllowed() {
+    if (PriceUnitRules.isAllowed(rateUnit, quantityUnit)) return;
+    final fallback = PriceUnitRules.fallback(quantityUnit);
+    final converted = PriceUnitRules.convertedText(_rate.text, rateUnit, fallback);
+    if (converted == null || converted.contains('.')) {
+      _rate.clear();
+    } else {
+      _rate.text = converted;
+    }
+    rateUnit = fallback;
+    AppSnackbar.snackbar('Price unit changed', 'Price unit set to ${PriceUnitRules.labels[fallback]}, the largest unit allowed for this quantity unit.');
+  }
 
   Widget _branches() {
     if (seller == null) {

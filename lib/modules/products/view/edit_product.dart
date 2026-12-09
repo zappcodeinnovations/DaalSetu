@@ -13,6 +13,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/app_date.dart';
+import 'package:daalsetu/utils/price_unit_rules.dart';
 
 /// Admin "Edit Offer": same fields as the web edit form (category, brand, price unit,
 /// loading dates, deal expiry, remark, active). Stock is changed from "Update Stock".
@@ -41,6 +42,8 @@ class _EditProductScreenState extends State<EditProductScreen> {
   String? _categoryId;
   String? _brandId;
   String _amountUnit = 'qtl';
+  // The price unit can never be bigger than the offer's stock unit (sent by the server).
+  List<String> _allowedUnits = const ['ton', 'qtl', 'kg'];
   bool _isActive = true;
   DateTime? _loadingFrom;
   DateTime? _loadingTo;
@@ -52,6 +55,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   @override
   void initState() {
     super.initState();
+    _amount.addListener(() { if (mounted) setState(() {}); });   // keeps the price preview current
     _load();
   }
 
@@ -72,6 +76,22 @@ class _EditProductScreenState extends State<EditProductScreen> {
       _remark.text = (offer['remark'] ?? '').toString();
       final unit = (offer['amount_unit'] ?? 'qtl').toString().toLowerCase();
       _amountUnit = _units.containsKey(unit) ? unit : 'qtl';
+      final allowed = (offer['allowed_price_units'] is List)
+          ? (offer['allowed_price_units'] as List).map((e) => e.toString()).toList()
+          : <String>[];
+      if (allowed.isNotEmpty) {
+        _allowedUnits = allowed;
+        if (!allowed.contains(_amountUnit)) {
+          // An older offer whose price unit is bigger than its stock unit: reset to the largest allowed one.
+          final converted = PriceUnitRules.convertedText(_amount.text, _amountUnit, allowed.first);
+          if (converted == null || converted.contains('.')) {
+            _amount.clear();
+          } else {
+            _amount.text = converted;
+          }
+          _amountUnit = allowed.first;
+        }
+      }
       _categoryId = _idOf(offer['category_id'] ?? offer['category']);
       _brandId = _idOf(offer['brand_id'] ?? offer['brand']);
       _isActive = offer['is_active'] != false;
@@ -261,6 +281,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 16),
                                     child: DropdownButtonFormField<String>(
+                                      key: ValueKey('per-${_allowedUnits.join()}-$_amountUnit'),
                                       initialValue: _amountUnit,
                                       isExpanded: true,
                                       decoration: const InputDecoration(
@@ -268,17 +289,34 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                         contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
                                       ),
                                       items: _units.entries
+                                          .where((e) => _allowedUnits.contains(e.key))
                                           .map((e) => DropdownMenuItem(
                                                 value: e.key,
                                                 child: Text(e.value,),
                                               ))
                                           .toList(),
-                                      onChanged: (value) => _amountUnit = value ?? 'qtl',
+                                      onChanged: (value) => setState(() {
+                                        final next = value ?? _amountUnit;
+                                        final converted = PriceUnitRules.convertedText(_amount.text, _amountUnit, next);
+                                        if (converted != null) _amount.text = converted;
+                                        _amountUnit = next;
+                                      }),
                                     ),
                                   ),
                                 ),
                               ],
                             ),
+                            if (PriceUnitRules.preview(_amount.text, _amountUnit, _allowedUnits.first).isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    PriceUnitRules.preview(_amount.text, _amountUnit, _allowedUnits.first),
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                              ),
                             _dateTile('Loading from *', _show(_loadingFrom), () async {
                               final picked = await _pickDate(_loadingFrom);
                               if (picked != null) setState(() => _loadingFrom = picked);

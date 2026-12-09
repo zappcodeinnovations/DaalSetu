@@ -1,3 +1,4 @@
+import 'package:daalsetu/utils/price_unit_rules.dart';
 import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -211,7 +212,8 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
 
   /// MoM point 7: changing a unit converts the number (Rs 4,000 / QTL -> Rs 40,000 / TON; 10 TON -> 100 QTL).
   void _setPriceUnit(String? unit) {
-    if (unit == null) return;
+    // The price unit can never be bigger than the quantity unit.
+    if (unit == null || !PriceUnitRules.isAllowed(unit, selectedUnit)) return;
     setState(() {
       final price = SellerProductController.parseDecimalInput(amountController.text);
       if (price != null && price > 0 && unit != selectedAmountUnit) {
@@ -231,6 +233,17 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
             _trimNumber(qty * SellerProductController.unitKg[selectedUnit]! / SellerProductController.unitKg[unit]!, 3);
       }
       selectedUnit = unit;
+      if (!PriceUnitRules.isAllowed(selectedAmountUnit, selectedUnit)) {
+        // The price unit is no longer allowed: reset it to the quantity unit and convert the price.
+        final fallback = PriceUnitRules.fallback(selectedUnit);
+        final converted = PriceUnitRules.convertedText(amountController.text, selectedAmountUnit, fallback);
+        if (converted == null) {
+          amountController.clear();
+        } else {
+          amountController.text = converted;
+        }
+        selectedAmountUnit = fallback;
+      }
     });
   }
 
@@ -305,65 +318,8 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                     ),
 
                     const SizedBox(height: 24),
-                    sectionTitle("Price & Quantity"),
+                    sectionTitle("Quantity & Price"),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: KeyedSubtree(
-                            key: const Key('requirement-price-field'),
-                            child: buildTextField(
-                              amountController,
-                              "Target Price *",
-                              Icons.currency_rupee,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: buildDropdown<String>(
-                              hint: "Per",
-                              value: selectedAmountUnit,
-                              items: [
-                                for (final unit in _units.entries)
-                                  DropdownMenuItem(value: unit.key, child: Text('per ${unit.value}')),
-                              ],
-                              onChanged: _setPriceUnit,
-                              icon: Icons.scale_outlined,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    // The total, then the price in the other units, right under the price (as on Create Offer).
-                    AnimatedBuilder(
-                      animation: Listenable.merge([amountController, quantityController]),
-                      builder: (context, _) {
-                        final summary = SellerProductController.priceSummary(
-                          rateText: amountController.text,
-                          rateUnit: selectedAmountUnit,
-                          quantityText: quantityController.text,
-                          quantityUnit: selectedUnit,
-                        );
-                        if (summary.isEmpty) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Text(summary,
-                              key: const Key('requirement-price-summary'),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
-                        );
-                      },
-                    ),
-                    UnitEquivalentChips(
-                      text: amountController,
-                      unit: () => selectedAmountUnit,
-                      rate: true,
-                      onUnit: _setPriceUnit,
-                      allow: (value) => _fits(value, 2),
-                    ),
                     Row(
                       children: [
                         Expanded(
@@ -401,6 +357,65 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                       rate: false,
                       onUnit: _setQuantityUnit,
                       allow: (value) => _fits(value, 3),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: KeyedSubtree(
+                            key: const Key('requirement-price-field'),
+                            child: buildTextField(
+                              amountController,
+                              "Target Price *",
+                              Icons.currency_rupee,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: buildDropdown<String>(
+                              hint: "Per",
+                              value: selectedAmountUnit,
+                              items: [
+                                for (final unit in _units.entries)
+                                  if (PriceUnitRules.isAllowed(unit.key, selectedUnit))
+                                    DropdownMenuItem(value: unit.key, child: Text('per ${unit.value}')),
+                              ],
+                              onChanged: _setPriceUnit,
+                              icon: Icons.scale_outlined,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    // The total, then the price in the other units, right under the price (as on Create Offer).
+                    AnimatedBuilder(
+                      animation: Listenable.merge([amountController, quantityController]),
+                      builder: (context, _) {
+                        final summary = SellerProductController.priceSummary(
+                          rateText: amountController.text,
+                          rateUnit: selectedAmountUnit,
+                          quantityText: quantityController.text,
+                          quantityUnit: selectedUnit,
+                        );
+                        if (summary.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(summary,
+                              key: const Key('requirement-price-summary'),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
+                        );
+                      },
+                    ),
+                    UnitEquivalentChips(
+                      text: amountController,
+                      unit: () => selectedAmountUnit,
+                      rate: true,
+                      units: PriceUnitRules.allowed(selectedUnit),
+                      onUnit: _setPriceUnit,
+                      allow: (value) => _fits(value, 2),
                     ),
                     const SizedBox(height: 16),
                     sectionTitle("Delivery & Validity"),

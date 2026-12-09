@@ -12,6 +12,7 @@ import 'seller_media_gallery_view.dart' show DynamicVideoPreviewDialog;
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/offer_image_picker.dart';
+import 'package:daalsetu/utils/price_unit_rules.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
@@ -35,6 +36,8 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
 
   Map<String, dynamic>? _offer;
   String _amountUnit = 'qtl';
+  // The price unit can never be bigger than the offer's stock unit (sent by the server).
+  List<String> _allowedUnits = const ['ton', 'qtl', 'kg'];
   DateTime? _loadingFrom;
   DateTime? _loadingTo;
   DateTime? _deliveryFrom;
@@ -69,6 +72,7 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
             tag: _mediaTag,
           );
     _dateDefaults.load();
+    _amount.addListener(() { if (mounted) setState(() {}); });   // keeps the price preview current
     _load();
   }
 
@@ -95,6 +99,22 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
         _remark.text = offer['remark']?.toString() ?? '';
         final unit = (offer['amount_unit'] ?? 'qtl').toString().toLowerCase();
         _amountUnit = const ['kg', 'qtl', 'ton'].contains(unit) ? unit : 'qtl';
+        final allowed = (offer['allowed_price_units'] is List)
+            ? (offer['allowed_price_units'] as List).map((e) => e.toString()).toList()
+            : <String>[];
+        if (allowed.isNotEmpty) {
+          _allowedUnits = allowed;
+          if (!allowed.contains(_amountUnit)) {
+            // An older offer whose price unit is bigger than its stock unit: reset to the largest allowed one.
+            final converted = PriceUnitRules.convertedText(_amount.text, _amountUnit, allowed.first);
+            if (converted == null || converted.contains('.')) {
+              _amount.clear();
+            } else {
+              _amount.text = converted;
+            }
+            _amountUnit = allowed.first;
+          }
+        }
         _loadingFrom = DateTime.tryParse(
           offer['loading_from']?.toString() ?? '',
         );
@@ -745,29 +765,39 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                                 hint: "Per",
                                 label: "Rate Unit",
                                 value: _amountUnit,
-                                items: const [
-                                  DropdownMenuItem(
-                                    value: 'kg',
-                                    child: Text('per KG'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'qtl',
-                                    child: Text('per Quintal'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'ton',
-                                    child: Text('per Ton'),
-                                  ),
+                                items: [
+                                  for (final unit in _allowedUnits)
+                                    DropdownMenuItem(
+                                      value: unit,
+                                      child: Text(
+                                        unit == 'kg'
+                                            ? 'per KG'
+                                            : unit == 'qtl'
+                                                ? 'per Quintal'
+                                                : 'per Ton',
+                                      ),
+                                    ),
                                 ],
-                                onChanged: (value) => setState(
-                                  () => _amountUnit = value ?? 'qtl',
-                                ),
+                                onChanged: (value) => setState(() {
+                                  final next = value ?? _amountUnit;
+                                  final converted = PriceUnitRules.convertedText(_amount.text, _amountUnit, next);
+                                  if (converted != null) _amount.text = converted;
+                                  _amountUnit = next;
+                                }),
                                 icon: Icons.scale_outlined,
                               ),
                             ),
                           ),
                         ],
                       ),
+                      if (PriceUnitRules.preview(_amount.text, _amountUnit, _allowedUnits.first).isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            PriceUnitRules.preview(_amount.text, _amountUnit, _allowedUnits.first),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       Row(
                         children: [
                           Icon(

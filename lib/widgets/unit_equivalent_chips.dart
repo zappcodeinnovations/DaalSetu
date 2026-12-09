@@ -13,6 +13,7 @@ class UnitEquivalentChips extends StatelessWidget {
     required this.rate,
     required this.onUnit,
     required this.allow,
+    this.units = const ['qtl', 'ton', 'kg'],
   });
 
   final TextEditingController text;
@@ -26,6 +27,9 @@ class UnitEquivalentChips extends StatelessWidget {
 
   /// Whether the converted number can be put in the field.
   final bool Function(double value) allow;
+
+  /// The units offered (a price unit can never be bigger than the quantity unit).
+  final List<String> units;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,13 @@ class UnitEquivalentChips extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              for (final other in const ['qtl', 'ton', 'kg'])
+              if (rate)
+                Chip(
+                  key: const Key('rate-unit-original'),
+                  visualDensity: VisualDensity.compact,
+                  label: Text('Original: ₹${number.format(value)} / ${current.toUpperCase()}'),
+                ),
+              for (final other in units)
                 if (other != current && allow(converted(other)))
                   ActionChip(
                     key: Key('${rate ? 'rate' : 'qty'}-unit-$other'),
