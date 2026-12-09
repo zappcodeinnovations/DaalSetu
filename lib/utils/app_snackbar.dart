@@ -35,6 +35,37 @@ class AppSnackbar {
   static void showValidation({required String heading, required String message}) =>
       _showErrorDialog(_clean(message), heading: heading);
 
+  /// A short answer that is not a failure (for example "already exists"): the message and OK, no icon, no heading.
+  static void showNotice(String message) {
+    final context = Get.key.currentContext;
+    if (context == null || !context.mounted || _errorDialogOpen) return;
+    _errorDialogOpen = true;
+    Get.dialog<void>(
+      AlertDialog(
+        key: const Key('app-notice-dialog'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        content: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.inter(fontSize: 15, height: 1.4),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          SizedBox(
+            width: 140,
+            height: 44,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEA7C1C)),
+              onPressed: () => Get.back(),
+              child: const Text('OK'),
+            ),
+          ),
+        ],
+      ),
+      barrierDismissible: true,
+    ).whenComplete(() => _errorDialogOpen = false);
+  }
+
   static void showSuccess({
     String? title,
     required String message,

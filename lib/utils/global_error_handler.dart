@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:daalsetu/comman/api_url.dart';
 import 'package:iconly/iconly.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -34,8 +38,35 @@ class GlobalErrorHandler {
     });
   }
 
+  static bool _checkingConnection = false;
+
+  /// True only when the server's address cannot be looked up: a single request that failed on a good
+  /// connection (a network switch, a dropped socket right after login) is not "no internet".
+  static Future<bool> _reallyOffline() async {
+    try {
+      final host = Uri.parse(ApiUrls.baseUrl).host;
+      final found = await InternetAddress.lookup(host).timeout(const Duration(seconds: 4));
+      return found.isEmpty;
+    } on TimeoutException {
+      return true;
+    } on SocketException {
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// NO INTERNET
   static void showNoInternet() {
+    if (_isShowingDialog || _checkingConnection || !_appCanShowNetworkError) return;
+    _checkingConnection = true;
+    _reallyOffline().then((offline) {
+      _checkingConnection = false;
+      if (offline) _showNoInternetDialog();
+    });
+  }
+
+  static void _showNoInternetDialog() {
     if (_isShowingDialog || !_appCanShowNetworkError) return;
     _isShowingDialog = true;
     Get.dialog(

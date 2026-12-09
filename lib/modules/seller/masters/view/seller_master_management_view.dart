@@ -219,7 +219,7 @@ class SellerMasterManagementView extends StatelessWidget {
                                     color: primaryColor,
                                   ),
                                   onPressed: () => isAdminTag
-                                      ? Get.snackbar('Admin tag', 'You can use this tag on offers; only the admin can change it.')
+                                      ? Get.snackbar('Admin tag', 'You can add these tags to your offers. Only the admin can edit them.')
                                       : Get.bottomSheet(
                                           Container(
                                             color: theme.cardColor,

@@ -1,5 +1,4 @@
 import 'package:daalsetu/utils/price_unit_rules.dart';
-import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:flutter/services.dart';
@@ -774,47 +773,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
     BuildContext context,
     SellerProductController controller,
   ) {
-    final value = controller.dealExpiry.value;
-    return pickerBox(
+    return expiryPicker(
+      context: context,
+      value: controller.dealExpiry.value,
+      defaultDay: DateTime.now().add(const Duration(days: 3)),
       helper: 'Filled from Loading To; you can change it.',
-      "Deal Expiry (date & time) *",
-      value == null ? '' : SellerUi.date(value.toIso8601String()),
-      () async {
-        final now = DateTime.now();
-        final date = await showDatePicker(
-          context: context,
-          initialDate: value ?? now.add(const Duration(days: 3)),
-          firstDate: DateTime(now.year, now.month, now.day),
-          lastDate: now.add(const Duration(days: 365)),
-        );
-        if (date == null || !context.mounted) return;
-        final time = await showTimePicker(
-          context: context,
-          initialTime: OfferDateDefaults.expiryStart(value, date),
-          builder: (context, child) {
-            return MediaQuery(
-              data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-              child: child!,
-            );
-          },
-        );
-        if (time == null) return;
-        final selectedExpiry = DateTime(
-          date.year,
-          date.month,
-          date.day,
-          time.hour,
-          time.minute,
-        );
-        if (!selectedExpiry.isAfter(DateTime.now())) {
-          SellerUi.error('Deal expiry time must be in the future.');
-          return;
-        }
-        controller.setDealExpiry(selectedExpiry);
-      },
+      onChanged: controller.setDealExpiry,
     );
   }
-
 
 
   Widget _unitChips(SellerProductController controller, {required bool rate}) {

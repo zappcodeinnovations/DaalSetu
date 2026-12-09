@@ -49,10 +49,13 @@ class SellerMasterController extends GetxController {
       ),
     );
     categoryTreeList.assignAll(treeData);
+    // Newest first, so a tag just created is on top.
     tagsList.assignAll(
-      tagsData.whereType<Map>().map(
-        (e) => SellerTagModel.fromJson(Map<String, dynamic>.from(e)),
-      ),
+      tagsData
+          .whereType<Map>()
+          .map((e) => SellerTagModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList()
+        ..sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0)),
     );
     isLoading.value = false;
   }
@@ -214,9 +217,14 @@ class SellerMasterController extends GetxController {
       fetchAllMasters();
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
+      final message = ApiClient.userFriendlyErrorMessage(e.toString());
+      if (message.toLowerCase().contains('already exists')) {
+        AppSnackbar.showNotice('This quality tag already exists.');
+        return;
+      }
       AppSnackbar.snackbar(
         "Error",
-        ApiClient.userFriendlyErrorMessage(e.toString()),
+        message,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
+import '../../../../utils/app_snackbar.dart';
+
 const Color offerFormPrimary = Color(0xFFFFB300);
 
 /// Shared look of the Create Offer and Edit Offer forms: section titles, text fields, date boxes,
@@ -204,6 +206,123 @@ mixin OfferFormStyle<W extends StatefulWidget> on State<W> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [box, helperLine(helper)],
             ),
+    );
+  }
+
+  /// Deal Expiry: the date and the time are two boxes, each opens its own picker.
+  /// With no date yet, the time box starts with the date picker.
+  Widget expiryPicker({
+    required BuildContext context,
+    required DateTime? value,
+    required ValueChanged<DateTime> onChanged,
+    DateTime? defaultDay,
+    String? helper,
+  }) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    String dateText(DateTime d) => '${two(d.day)}/${two(d.month)}/${d.year}';
+    String timeText(DateTime d) =>
+        '${two(d.hour % 12 == 0 ? 12 : d.hour % 12)}:${two(d.minute)} ${d.hour >= 12 ? 'PM' : 'AM'}';
+
+    void commit(DateTime day, TimeOfDay time) {
+      final picked = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+      if (!picked.isAfter(DateTime.now())) {
+        AppSnackbar.showError(message: 'Deal expiry time must be in the future.');
+        return;
+      }
+      onChanged(picked);
+    }
+
+    Future<DateTime?> askDate() {
+      final now = DateTime.now();
+      return showDatePicker(
+        context: context,
+        initialDate: value ?? defaultDay ?? now,
+        firstDate: DateTime(now.year, now.month, now.day),
+        lastDate: now.add(const Duration(days: 365)),
+      );
+    }
+
+    Future<TimeOfDay?> askTime(TimeOfDay start) => showTimePicker(
+          context: context,
+          initialTime: start,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+            child: child!,
+          ),
+        );
+
+    Future<void> pickDate() async {
+      final day = await askDate();
+      if (day == null || !context.mounted) return;
+      // Only the day changes: the time already chosen stays; a first pick starts at the end of the day.
+      if (value != null) {
+        commit(day, TimeOfDay.fromDateTime(value));
+        return;
+      }
+      final time = await askTime(const TimeOfDay(hour: 23, minute: 59));
+      if (time != null) commit(day, time);
+    }
+
+    Future<void> pickTime() async {
+      var day = value;
+      if (day == null) {
+        day = await askDate();
+        if (day == null || !context.mounted) return;
+      }
+      final time = await askTime(
+        value != null ? TimeOfDay.fromDateTime(value) : const TimeOfDay(hour: 23, minute: 59),
+      );
+      if (time != null) commit(day, time);
+    }
+
+    Widget part(String label, String text, IconData icon, VoidCallback onTap) => InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            decoration: BoxDecoration(
+              color: Get.theme.cardColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: offerFormPrimary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: text.isEmpty
+                      ? Text(label, style: TextStyle(color: Get.theme.disabledColor))
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: TextStyle(fontSize: 11, color: Get.theme.disabledColor)),
+                            const SizedBox(height: 2),
+                            Text(text),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    final boxes = Row(
+      children: [
+        Expanded(
+          flex: 11,
+          child: part('Deal Expiry Date *', value == null ? '' : dateText(value), IconlyLight.calendar, pickDate),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 9,
+          child: part('Expiry Time *', value == null ? '' : timeText(value), IconlyLight.time_circle, pickTime),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: helper == null
+          ? boxes
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [boxes, helperLine(helper)]),
     );
   }
 

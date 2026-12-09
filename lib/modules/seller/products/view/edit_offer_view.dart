@@ -171,46 +171,6 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
     if (picked != null) setState(() => onPicked(picked));
   }
 
-  Future<void> _pickExpiry() async {
-    final now = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _dealExpiry != null && _dealExpiry!.isAfter(now)
-          ? _dealExpiry!
-          : now,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: OfferDateDefaults.expiryStart(_dealExpiry, date),
-      builder: (context, child) {
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-          child: child!,
-        );
-      },
-    );
-    if (time != null) {
-      final selectedExpiry = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-      if (!selectedExpiry.isAfter(DateTime.now())) {
-        SellerUi.error('Deal expiry time must be in the future.');
-        return;
-      }
-      setState(() {
-        _dealExpiry = selectedExpiry;
-        _dateDefaults.markUserChange('deal_expiry_datetime', selectedExpiry);
-      });
-    }
-  }
-
   Future<void> _save() async {
     if (_amount.text.trim().isEmpty || _loadingFrom == null) {
       SellerUi.error("Price and loading from date are required.");
@@ -860,12 +820,13 @@ class _EditOfferViewState extends State<EditOfferView> with OfferFormStyle {
                         }),
                       ),
                       const SizedBox(height: 8),
-                      pickerBox(
-                        "Deal Expiry (date & time) *",
-                        _dealExpiry == null
-                            ? ''
-                            : SellerUi.date(_dealExpiry!.toIso8601String()),
-                        _pickExpiry,
+                      expiryPicker(
+                        context: context,
+                        value: _dealExpiry,
+                        onChanged: (picked) => setState(() {
+                          _dealExpiry = picked;
+                          _dateDefaults.markUserChange('deal_expiry_datetime', picked);
+                        }),
                       ),
                       buildTextField(
                         _location,
