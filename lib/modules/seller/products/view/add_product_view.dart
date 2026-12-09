@@ -457,16 +457,12 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (bags.isNotEmpty)
+                      // The calculated bag count is shown under the name; before it is known only the name shows.
+                      if (bags.isNotEmpty) ...[
                         Text('Total Bags', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
-                      Text(
-                        bags.isEmpty ? 'Total Bags (auto)' : '$bags bags',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: bags.isEmpty ? FontWeight.w400 : FontWeight.w700,
-                          color: bags.isEmpty ? theme.hintColor : null,
-                        ),
-                      ),
+                        Text(bags, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      ] else
+                        Text('Total Bags', style: TextStyle(fontSize: 14, color: theme.hintColor)),
                     ],
                   ),
                 );
@@ -507,10 +503,6 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                      ),
                    );
                 },
-              ),
-              Text(
-                "Total Bags = Total Quantity \u00F7 Package Weight (e.g. 10,000 kg \u00F7 50 kg = 200 bags).",
-                style: TextStyle(fontSize: 12, color: theme.disabledColor),
               ),
 
               const SizedBox(height: 24),
