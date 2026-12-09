@@ -783,17 +783,54 @@ class _OfferList extends StatelessWidget {
                                         color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                                       ),
                                     ),
-                                    child: (offer.imageUrl != null &&
-                                            offer.imageUrl!.isNotEmpty)
-                                        ? AuthenticatedNetworkImage(
-                                            url: offer.imageUrl!,
-                                            width: 48,
-                                            height: 48,
-                                            fit: BoxFit.cover,
-                                            fallback:
-                                                _buildNoMediaPlaceholder(theme),
-                                          )
-                                        : _buildNoMediaPlaceholder(theme),
+                                    child: Stack(
+                                      children: [
+                                        Positioned.fill(
+                                          child: (offer.imageUrl != null &&
+                                                  offer.imageUrl!.isNotEmpty)
+                                              ? AuthenticatedNetworkImage(
+                                                  url: offer.imageUrl!,
+                                                  width: 48,
+                                                  height: 48,
+                                                  fit: BoxFit.cover,
+                                                  fallback:
+                                                      _buildNoMediaPlaceholder(theme),
+                                                )
+                                              : (offer.videoUrl != null &&
+                                                      offer.videoUrl!.isNotEmpty
+                                                  ? const Center(
+                                                      child: Icon(
+                                                        IconlyLight.video,
+                                                        color: Color(0xFFF57C00),
+                                                        size: 20,
+                                                      ),
+                                                    )
+                                                  : _buildNoMediaPlaceholder(theme)),
+                                        ),
+                                        if ((offer.imageUrl != null &&
+                                                offer.imageUrl!.isNotEmpty) &&
+                                            (offer.videoUrl != null &&
+                                                offer.videoUrl!.isNotEmpty))
+                                          Positioned(
+                                            right: 1,
+                                            bottom: 1,
+                                            child: Container(
+                                              padding: const EdgeInsets.all(1),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    Colors.black.withValues(
+                                                        alpha: 0.65),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: const Icon(
+                                                Icons.play_arrow_rounded,
+                                                size: 9,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1687,7 +1724,7 @@ class _OfferList extends StatelessWidget {
                     // Any quantity can be asked for; the seller decides how much to agree on (no 2x limit any more).
                     const SizedBox(height: 4),
                     Text(
-                      "You can ask for any quantity; the seller decides how much to agree on.",
+                      "Enter your required quantity. The seller will confirm the final amount.",
                       style: GoogleFonts.inter(fontSize: 11, color: Colors.grey.shade600),
                     ),
                     const SizedBox(height: 12),

@@ -28,6 +28,7 @@ class BuyerOfferModel {
   final String? productStatus;
   final String? createdAt;
   final String? imageUrl;
+  final String? videoUrl;
   final String? interestCount;
   final String? sellerName;
   final bool canEditInterest;
@@ -70,6 +71,7 @@ class BuyerOfferModel {
     this.productStatus,
     this.createdAt,
     this.imageUrl,
+    this.videoUrl,
     this.interestCount,
     this.sellerName,
     this.canEditInterest = false,
@@ -938,6 +940,25 @@ class BuyerOfferModel {
       return null;
     }
 
+    String? extractFirstVideoUrl(dynamic list) {
+      if (list is! List || list.isEmpty) return null;
+      for (final item in list) {
+        if (item is Map) {
+          final url = item['video_url'] ??
+              item['video'] ??
+              item['file'] ??
+              item['url'] ??
+              item['download_url'];
+          if (url != null && url.toString().trim().isNotEmpty) {
+            return url.toString().trim();
+          }
+        } else if (item != null && item.toString().trim().isNotEmpty) {
+          return item.toString().trim();
+        }
+      }
+      return null;
+    }
+
     final rawImage = pickStr([
       json['primary_image_url'],
       json['image_url'],
@@ -972,6 +993,31 @@ class BuyerOfferModel {
         json['rfq']['image'],
         json['rfq']['file'],
         extractFirstImageUrl(json['rfq']['images']),
+      ],
+    ]);
+
+    final rawVideoUrl = pickStr([
+      json['primary_video_url'],
+      json['video_url'],
+      json['video'],
+      extractFirstVideoUrl(json['product_videos']),
+      extractFirstVideoUrl(json['videos']),
+      extractFirstVideoUrl(json['media']),
+      if (json['offer'] is Map) ...[
+        json['offer']['primary_video_url'],
+        json['offer']['video_url'],
+        json['offer']['video'],
+        extractFirstVideoUrl(json['offer']['product_videos']),
+        extractFirstVideoUrl(json['offer']['videos']),
+        extractFirstVideoUrl(json['offer']['media']),
+      ],
+      if (json['product'] is Map) ...[
+        json['product']['primary_video_url'],
+        json['product']['video_url'],
+        json['product']['video'],
+        extractFirstVideoUrl(json['product']['product_videos']),
+        extractFirstVideoUrl(json['product']['videos']),
+        extractFirstVideoUrl(json['product']['media']),
       ],
     ]);
 
@@ -1237,6 +1283,7 @@ class BuyerOfferModel {
         withTime: false,
       ),
       imageUrl: rawImage,
+      videoUrl: rawVideoUrl,
       interestCount: rawInterests,
       sellerName: rawSellerName,
       canEditInterest: boolValue(

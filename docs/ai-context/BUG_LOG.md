@@ -1,5 +1,23 @@
 # Bug Log & Historical Fixes
 
+## Bug 78: My KYC 50MP Camera Photos Bypassed the 2 MB Limit
+- **Symptom**: A 50MP phone photo was accepted even though My KYC displayed a 2 MB limit.
+- **Root Cause**: `ImagePicker.pickImage()` used `imageQuality: 80` and `maxWidth: 1600`, creating a resized/compressed copy before `validateKycDocumentFile()` measured it. Validation therefore checked the preview copy, not the original source file.
+- **Fix**: Removed image-quality and width settings from KYC camera/gallery selection. KYC documents are now measured in their original selected form, rejected if over 2 MiB, and revalidated after cropping.
+- **Files Changed**:
+  - `lib/modules/kyc/view/my_kyc_view.dart`
+  - `test/my_kyc_test.dart`
+- **Verification**: Run `flutter test test/my_kyc_test.dart`.
+
+## Bug 77: My KYC Documents Allow Oversized Files
+- **Symptom**: My KYC displayed a 2 MB helper limit, but oversized PAN, Aadhaar, or GST files could still be selected and included in the submission draft.
+- **Root Cause**: The document tile only showed the 2 MB guidance; selection and submit paths lacked one shared file-format and size validator.
+- **Fix**: Added `validateKycDocumentFile()` to require JPG/JPEG/PNG/PDF and enforce a maximum of 2 MiB (`2 * 1024 * 1024` bytes). The validator runs immediately after selection and again for every picked file before multipart submission.
+- **Files Changed**:
+  - `lib/modules/kyc/view/my_kyc_view.dart`
+  - `test/my_kyc_test.dart`
+- **Verification**: `flutter test test/my_kyc_test.dart` (**13/13 passed**).
+
 ## Bug 76: My KYC Image Selection Cleared by Page Refresh
 - **Symptom**: Selecting a PAN, Aadhaar, or GST image on My KYC could be cleared by `/api/kyc/me/` refresh.
 - **Root Cause**: `_load()` cleared the locally picked document and PAN draft during refresh.
@@ -612,7 +630,7 @@
 ## Bug 51: Login Screen Password Eye Icon Inverted State (Closed Eye Displayed When Password Hidden)
 - **Symptom**: On the Login screen (`LoginScreen`), when the password is in its initial hidden state (`•••••`), the suffix icon displays `Icons.visibility_off_outlined` (eye with slash / closed eye). When the user taps it to reveal the password text, the icon flips to `Icons.visibility_outlined` (open eye). The icon glyph mapping is inverted relative to standard UI conventions and the Register screen (`register_page.dart`), where an open eye signifies "Show password" and a crossed-out eye signifies "Hide password".
 - **Root Cause**: In `lib/modules/Auth/login/view/login_screen.dart:154-156`, the ternary condition was:
-  ```dart
+   ```dart
   isVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined
   ```
   rendering the crossed-out eye when `isVisible` is `false` (hidden/dots) and the open eye when `isVisible` is `true`.

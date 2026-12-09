@@ -29,16 +29,29 @@ void main() {
       expect(TaxIdValidator.gstMatchesPan('ABCDE1234X', value.text), isNotNull);
     });
 
-    test('allows all 15 GST characters before showing a format error', () {
+    test('allows only characters matching each GST position', () {
       const formatter = TaxIdInputFormatter.gst();
-      final value = formatter.formatEditUpdate(
+
+      // Position-wise: state digits, PAN letters, PAN digits, PAN letter,
+      // entity digit, literal Z, checksum. Wrong-type chars are dropped.
+      final allDigits = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '012345678901234'),
+      );
+      expect(allDigits.text, '01');
+
+      final allLetters = formatter.formatEditUpdate(
         TextEditingValue.empty,
         const TextEditingValue(text: 'abcdefghijklmnop'),
       );
+      expect(allLetters.text, '');
 
-      expect(value.text, 'ABCDEFGHIJKLMNO');
-      expect(value.text.length, 15);
-      expect(TaxIdValidator.gst(value.text), isNotNull);
+      // A fully valid GSTIN passes through unchanged (uppercased).
+      final valid = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '27abcde1234f1z5'),
+      );
+      expect(valid.text, '27ABCDE1234F1Z5');
     });
   });
 }

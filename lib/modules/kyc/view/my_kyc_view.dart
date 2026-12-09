@@ -160,11 +160,8 @@ class _MyKycViewState extends State<MyKycView> {
         final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf']);
         path = result?.files.single.path;
       } else {
-        // 1600 px / 80 % keeps a card readable and is much quicker to process than the full camera size.
         final image = await ImagePicker().pickImage(
           source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
-          imageQuality: 80,
-          maxWidth: 1600,
         );
         path = image?.path;
       }
@@ -195,6 +192,12 @@ class _MyKycViewState extends State<MyKycView> {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/kyc_${field}_${DateTime.now().millisecondsSinceEpoch}.jpg');
     await file.writeAsBytes(cropped);
+    final validationError = await validateKycDocumentFile(file.path);
+    if (validationError != null) {
+      if (mounted) setState(() => _errors[field] = validationError);
+      _showFirstError();
+      return;
+    }
     if (mounted) setState(() => _picked[field] = file.path);
   }
 
@@ -377,7 +380,7 @@ class _MyKycViewState extends State<MyKycView> {
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
               onPressed: openCompanyRegistration,
               icon: const Icon(Icons.apartment_rounded),
-              label: const Text('Register Your Company'),
+              label: const Text('Register'),
             ),
           ),
           const SizedBox(height: 12),

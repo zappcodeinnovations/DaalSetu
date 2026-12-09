@@ -394,7 +394,7 @@ class KycPopupDialog extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop('go'),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(popup.button, maxLines: 1, textAlign: TextAlign.center),
+                  child: Text(popup.button.toLowerCase().contains('register') ? 'Register' : popup.button, maxLines: 1, textAlign: TextAlign.center),
                 ),
               ),
             ),

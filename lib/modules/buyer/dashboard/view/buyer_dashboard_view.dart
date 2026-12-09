@@ -1435,7 +1435,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             ),
             const SizedBox(height: 6),
             Text(
-              "Looking for Bulk Commodities?",
+              "Looking for Bulk Supplies?",
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,

@@ -254,7 +254,7 @@ void main() {
         'badge': 'Approved',
         'tone': 'success',
         'message': 'Congratulations! Your KYC verification has been completed successfully.',
-        'button': 'Register Your Company',
+        'button': 'Register',
         'target': 'company',
       },
     }));
@@ -265,7 +265,7 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.text('KYC Approved Successfully'), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, 'Register Your Company'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
         await tester.tap(find.text('Close'));
         await tester.pumpAndSettle();
       },
@@ -296,5 +296,11 @@ void main() {
     expect(source, contains('onRefresh: _refreshDraft'));
     expect(source, contains('onPressed: _refreshDraft'));
     expect(source, contains('if (!preserveDraft)'));
+  });
+
+  test('KYC images are validated without pre-submit compression', () {
+    final source = File('lib/modules/kyc/view/my_kyc_view.dart').readAsStringSync();
+    expect(source, isNot(contains('imageQuality:')));
+    expect(source, isNot(contains('maxWidth:')));
   });
 }

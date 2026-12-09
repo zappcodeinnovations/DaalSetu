@@ -327,12 +327,14 @@ class ProductVideo {
     required this.videoUrl,
     required this.downloadUrl,
     required this.isPrimary,
+    this.thumbnailUrl,
   });
   final int id;
   final String title;
   final String videoUrl;
   final String downloadUrl;
   final bool isPrimary;
+  final String? thumbnailUrl;
 
   factory ProductVideo.fromJson(Map<String, dynamic> json) {
     final rawUrl = json["video_url"]?.toString() ??
@@ -341,6 +343,14 @@ class ProductVideo {
         json["file"]?.toString() ??
         "";
     final rawDownload = json["download_url"]?.toString() ?? "";
+    final rawThumbnail = json["thumbnail"]?.toString() ??
+        json["thumbnail_url"]?.toString() ??
+        json["poster"]?.toString() ??
+        json["poster_url"]?.toString() ??
+        json["video_thumbnail"]?.toString() ??
+        json["thumbnail_image"]?.toString() ??
+        json["preview_image"]?.toString() ??
+        json["preview"]?.toString();
     return ProductVideo(
       id: json["id"] as int? ?? 0,
       title: json["title"]?.toString() ?? "Product video",
@@ -349,6 +359,9 @@ class ProductVideo {
       isPrimary: json["is_primary"] == true ||
           json["is_primary"] == 'true' ||
           json["is_primary"] == 1,
+      thumbnailUrl: rawThumbnail != null && rawThumbnail.trim().isNotEmpty
+          ? _resolveProductMediaUrl(rawThumbnail)
+          : null,
     );
   }
 }
