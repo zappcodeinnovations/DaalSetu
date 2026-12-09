@@ -644,19 +644,34 @@ class SellerCategoryView extends StatelessWidget {
   /// category: the form opens with that category already chosen in "Add under", as the web page does; with
   /// [parentLabel] that choice is fixed. [approvedAtOnce]: an Admin's category is usable at once, has no
   /// company city, and an Admin does not add brands. [onSaved] runs once the server has saved it.
-  void showAddForm(
+  Future<void> showAddForm(
     BuildContext context, {
     int? parentId,
     String? parentLabel,
     bool approvedAtOnce = false,
     Future<void> Function()? onSaved,
-  }) {
+  }) async {
     final controller = Get.isRegistered<SellerCategoryController>()
         ? Get.find<SellerCategoryController>()
         : Get.put(SellerCategoryController());
     controller.resetAddForm();
     controller.selectedParentId.value = parentId;
-    controller.fetchCities();
+
+    Get.dialog<void>(
+      const Center(child: CircularProgressIndicator(color: primaryColor)),
+      barrierDismissible: false,
+      barrierColor: Colors.black38,
+    );
+    try {
+      await Future.wait([
+        controller.fetchCities(),
+        if (parentLabel == null && controller.categoryTree.isEmpty)
+          controller.fetchAllData(),
+      ]);
+    } finally {
+      if (Get.isDialogOpen == true) Get.back<void>();
+    }
+    if (!context.mounted) return;
 
     _showGlossyDialog(
       context: context,
