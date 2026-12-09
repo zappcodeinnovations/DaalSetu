@@ -518,7 +518,7 @@ class BuyerMyInterestsView extends StatelessWidget {
 
               return InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => _openDetails(offer),
+                onTap: () => _openNegotiation(offer),
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
