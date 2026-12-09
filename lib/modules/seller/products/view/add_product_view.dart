@@ -825,16 +825,24 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
 
 
 
-  Widget _unitChips(SellerProductController controller, {required bool rate}) => Obx(() => UnitEquivalentChips(
-        text: rate ? controller.amountController : controller.quantityController,
-        unit: () => rate ? controller.amountUnit.value : controller.quantityUnit.value,
-        rate: rate,
-        // A price can only be shown in the units the quantity unit allows.
-        units: rate ? PriceUnitRules.allowed(controller.quantityUnit.value) : const ['qtl', 'ton', 'kg'],
-        onUnit: (unit) => rate ? controller.setRateUnit(unit) : controller.setQuantityUnit(unit),
-        // Offer numbers are whole numbers.
-        allow: SellerProductController.isWholeNumber,
-      ));
+  Widget _unitChips(SellerProductController controller, {required bool rate}) {
+    UnitEquivalentChips chips(List<String> units) => UnitEquivalentChips(
+          text: rate ? controller.amountController : controller.quantityController,
+          unit: () => rate ? controller.amountUnit.value : controller.quantityUnit.value,
+          rate: rate,
+          units: units,
+          onUnit: (unit) => rate ? controller.setRateUnit(unit) : controller.setQuantityUnit(unit),
+          // Offer numbers are whole numbers.
+          allow: SellerProductController.isWholeNumber,
+        );
+    // Quantity chips read no observable, so they are not wrapped in Obx (GetX refuses an Obx without one).
+    if (!rate) return chips(const ['qtl', 'ton', 'kg']);
+    // A price can only be shown in the units the quantity unit allows; rebuilt when either unit changes.
+    return Obx(() {
+      controller.amountUnit.value;
+      return chips(PriceUnitRules.allowed(controller.quantityUnit.value));
+    });
+  }
 
   static const int _clearValue = -2;
 
