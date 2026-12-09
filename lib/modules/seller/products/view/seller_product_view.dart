@@ -535,13 +535,48 @@ class SellerProductView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // 4. Action Buttons: "Heart", "Interests", "Stock", and "Details" on one row
+            // 4. Action Buttons: "Heart", "Interests", and "Stock" aligned on one row
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                OfferHeartBadge(count: '${product.interestCount}'),
-                const SizedBox(width: 6),
+                Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFFE11D48).withValues(alpha: 0.15)
+                        : const Color(0xFFFFF1F2),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFFE11D48).withValues(alpha: 0.35)
+                          : const Color(0xFFFECDD3),
+                      width: 1.0,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.favorite,
+                        size: 13,
+                        color: Color(0xFFE11D48),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        '${product.interestCount}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFE11D48),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
-                  flex: 4,
                   child: InkWell(
                     onTap: () => Get.to(
                       () => const SellerOfferInterestsView(),
@@ -550,11 +585,15 @@ class SellerProductView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
                       height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF7ED),
+                        color: isDark
+                            ? const Color(0xFFEA580C).withValues(alpha: 0.15)
+                            : const Color(0xFFFFF7ED),
                         border: Border.all(
-                          color: const Color(0xFFFDBA74),
+                          color: isDark
+                              ? const Color(0xFFEA580C).withValues(alpha: 0.4)
+                              : const Color(0xFFFDBA74),
                           width: 1.0,
                         ),
                         borderRadius: BorderRadius.circular(20),
@@ -562,8 +601,12 @@ class SellerProductView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(IconlyLight.chat, size: 13, color: Color(0xFFEA580C)),
-                          const SizedBox(width: 4),
+                          const Icon(
+                            IconlyLight.chat,
+                            size: 14,
+                            color: Color(0xFFEA580C),
+                          ),
+                          const SizedBox(width: 5),
                           Flexible(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
@@ -571,8 +614,8 @@ class SellerProductView extends StatelessWidget {
                                 'Interests (${product.interestCount})',
                                 maxLines: 1,
                                 style: const TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                   color: Color(0xFFEA580C),
                                 ),
                               ),
@@ -583,9 +626,8 @@ class SellerProductView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(
-                  flex: 3,
                   child: InkWell(
                     onTap: () => SellerStockUpdateDialog.show(
                       context,
@@ -596,7 +638,8 @@ class SellerProductView extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      height: 38,
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF1E293B)
@@ -621,14 +664,18 @@ class SellerProductView extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Flexible(
-                            child: Text(
-                              "Stock",
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF0F172A),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                "Stock",
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF0F172A),
+                                ),
                               ),
                             ),
                           ),

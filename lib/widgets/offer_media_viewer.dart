@@ -1,10 +1,14 @@
 import 'package:daalsetu/services/product_services.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/utils/media_cache.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/authenticated_video_player.dart';
+import 'package:daalsetu/widgets/media_url.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:video_player/video_player.dart';
 
 /// Opening an offer's photo or video straight from its card.
 ///
@@ -400,22 +404,7 @@ class _VideoPanelState extends State<_VideoPanel> {
                 key: Key('offer-media-video-$i'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => openOfferVideoPage(widget.urls[i], title: widget.title),
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF1F2937), Color(0xFF0B0F19)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Center(
-                    child: CircleAvatar(
-                      radius: 34,
-                      backgroundColor: Colors.black54,
-                      child: Icon(Icons.play_arrow_rounded, size: 46, color: Colors.white),
-                    ),
-                  ),
-                ),
+                child: _VideoThumbnailFrame(url: widget.urls[i]),
               ),
             ),
             Positioned(
@@ -436,6 +425,125 @@ class _VideoPanelState extends State<_VideoPanel> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Decodes and displays the first frame of an offer video as its preview thumbnail.
+class _VideoThumbnailFrame extends StatefulWidget {
+  const _VideoThumbnailFrame({required this.url});
+
+  final String url;
+
+  @override
+  State<_VideoThumbnailFrame> createState() => _VideoThumbnailFrameState();
+}
+
+class _VideoThumbnailFrameState extends State<_VideoThumbnailFrame> {
+  VideoPlayerController? _controller;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFirstFrame();
+  }
+
+  @override
+  void didUpdateWidget(covariant _VideoThumbnailFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _disposeController();
+      _loadFirstFrame();
+    }
+  }
+
+  void _disposeController() {
+    final controller = _controller;
+    _controller = null;
+    controller?.dispose();
+  }
+
+  Future<void> _loadFirstFrame() async {
+    if (mounted) setState(() => _loading = true);
+    try {
+      final token = await AppPreferences.getAccessToken();
+      final uri = resolveMediaUri(widget.url);
+      final controller = await MediaCache.videoController(uri, token);
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await controller.setVolume(0);
+      setState(() {
+        _controller = controller;
+        _loading = false;
+      });
+    } catch (error) {
+      debugPrint('🎬 Video thumbnail preview failed: ${widget.url} ($error)');
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposeController();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    final initialized = controller != null && controller.value.isInitialized;
+    final videoSize = initialized ? controller.value.size : Size.zero;
+    final aspectRatio = (videoSize.width > 0 && videoSize.height > 0)
+        ? videoSize.width / videoSize.height
+        : 16 / 9;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF1F2937), Color(0xFF0B0F19)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+        if (initialized) ...[
+          Center(
+            child: AspectRatio(
+              aspectRatio: aspectRatio,
+              child: VideoPlayer(controller),
+            ),
+          ),
+          ColoredBox(color: Colors.black.withValues(alpha: 0.22)),
+        ],
+        Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const CircleAvatar(
+                radius: 34,
+                backgroundColor: Colors.black54,
+                child: Icon(Icons.play_arrow_rounded, size: 46, color: Colors.white),
+              ),
+              if (_loading)
+                const SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white54,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
