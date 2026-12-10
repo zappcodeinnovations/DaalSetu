@@ -337,72 +337,183 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
   }
 
   Widget _card(ThemeData theme, Map<String, dynamic> item) {
-    final title = item['product_title'] ?? item['title'] ?? 'Consignment';
+    final title = (item['product_title'] ?? item['title'] ?? 'Consignment').toString();
     final contract = item['contract_id'] ?? '-';
     final status = consignmentStageLabel(item);
-    final route =
-        '${item['loading_from'] ?? '-'} → ${item['loading_to'] ?? '-'}';
+    final statusLower = status.toLowerCase();
+    final accentColor = statusLower.contains('received')
+        ? const Color(0xFF16A34A)
+        : statusLower.contains('ready')
+            ? const Color(0xFF2563EB)
+            : const Color(0xFFD97706);
+
+    final from = (item['loading_from'] ?? '-').toString();
+    final to = (item['loading_to'] ?? '-').toString();
+    final qty = '${item['deal_quantity'] ?? '-'} ${item['quantity_unit'] ?? ''}'.trim();
+    final bagCount = item['bag_count'] ?? item['bags'] ?? item['required_bag_count'];
+    final qtyText = bagCount != null ? '$qty • $bagCount Bags' : qty;
+    final rateVal = item['rate'] ?? item['deal_amount'] ?? item['price'];
+    final rateText = (rateVal ?? '').toString().trim().isNotEmpty
+        ? '₹$rateVal/${item['quantity_unit'] ?? 'QTL'}'
+        : '-';
+    final tradeValueText = _formatTradeValue(item['trade_value']);
+
     final canReady = item['can_mark_ready'] == true;
     final canReceive = item['can_mark_received'] == true;
-    return GlassCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final isDark = theme.brightness == Brightness.dark;
+
+    Widget metricCol(String label, String value) {
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.inter(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.4,
+                color: theme.hintColor,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              style: GoogleFonts.inter(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE2E8F0),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  title.toString(),
-                  style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title.toUpperCase(),
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _status(status, theme),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text('Contract: $contract', style: theme.textTheme.bodySmall),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: isDark ? 0.12 : 0.05),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: theme.hintColor.withValues(alpha: 0.5),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'FROM: $from',
+                            style: GoogleFonts.inter(fontSize: 12.5, height: 1.35),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 3, top: 2, bottom: 2),
+                      child: Container(
+                        width: 1.2,
+                        height: 12,
+                        color: theme.hintColor.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.subdirectory_arrow_right_rounded,
+                          size: 14,
+                          color: theme.hintColor.withValues(alpha: 0.7),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'TO: $to',
+                            style: GoogleFonts.inter(fontSize: 12.5, height: 1.35),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              _status(status.toString(), theme),
-            ],
-          ),
-          const SizedBox(height: 5),
-          Text('Contract: $contract', style: theme.textTheme.bodySmall),
-          const SizedBox(height: 10),
-          if ((item['buyer_name'] ?? item['buyer'] ?? '').toString().trim().isNotEmpty)
-            _line(
-              Icons.person_outline,
-              'Buyer: ${item['buyer_name'] ?? item['buyer']}',
-            ),
-          if ((item['seller_name'] ?? item['seller'] ?? '').toString().trim().isNotEmpty)
-            _line(
-              Icons.storefront_outlined,
-              'Seller: ${item['seller_name'] ?? item['seller']}',
-            ),
-          _line(Icons.route_outlined, route.toString()),
-          _line(
-            Icons.inventory_2_outlined,
-            '${item['deal_quantity'] ?? '-'} ${item['quantity_unit'] ?? ''}'
-            '${(item['bag_count'] ?? item['bags'] ?? item['required_bag_count']) != null ? ' • ${item['bag_count'] ?? item['bags'] ?? item['required_bag_count']} Bags' : ''}'
-            '${(item['packing_weight_kg'] ?? item['packing']) != null ? ' (${item['packing_weight_kg'] ?? item['packing']} kg)' : ''}',
-          ),
-          if ((item['rate'] ?? item['deal_amount'] ?? item['price'] ?? '').toString().trim().isNotEmpty)
-            _line(
-              Icons.sell_outlined,
-              'Rate: ₹${item['rate'] ?? item['deal_amount'] ?? item['price']}/${item['quantity_unit'] ?? 'QTL'}',
-            ),
-          _line(
-            Icons.currency_rupee_rounded,
-            'Trade value: ${_formatTradeValue(item['trade_value'])}',
-          ),
-          if ((item['delivery_date'] ?? item['expected_delivery_date'] ?? '').toString().trim().isNotEmpty)
-            _line(
-              Icons.calendar_today_outlined,
-              'Delivery Date: ${item['delivery_date'] ?? item['expected_delivery_date']}',
-            ),
-          if ((item['assigned_transporter'] ?? '').toString().isNotEmpty)
-            _line(
-              Icons.local_shipping_outlined,
-              'Transporter: ${item['assigned_transporter']}',
-            ),
-          if (canReady || canReceive) ...[
-            const Divider(height: 22),
-            Align(
-              alignment: Alignment.centerRight,
+              const SizedBox(height: 12),
+              IntrinsicHeight(
+                child: Row(
+                  children: [
+                    metricCol('QUANTITY', qtyText),
+                    VerticalDivider(
+                      width: 16,
+                      thickness: 1,
+                      color: theme.dividerColor.withValues(alpha: 0.5),
+                    ),
+                    metricCol('RATE', rateText),
+                    VerticalDivider(
+                      width: 16,
+                      thickness: 1,
+                      color: theme.dividerColor.withValues(alpha: 0.5),
+                    ),
+                    metricCol('TRADE VALUE', tradeValueText),
+                  ],
+                ),
+              ),
+              if (canReady || canReceive) ...[
+                const Divider(height: 22),
+                Align(
+                  alignment: Alignment.centerRight,
               child: OutlinedButton.icon(
                 onPressed: () => _update(
                   item,
@@ -418,9 +529,10 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
               ),
             ),
           ],
-        ],
-      ),
-    );
+            ],
+          ),
+        ),
+      );
   }
 
   String _formatTradeValue(dynamic raw) {
