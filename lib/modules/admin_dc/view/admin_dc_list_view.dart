@@ -343,17 +343,6 @@ class AdminChallanListView extends StatelessWidget {
                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
               ),
             ),
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text("Refresh List"),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.primaryGold,
-                side: const BorderSide(color: AppTheme.primaryGold),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              onPressed: () => controller.fetchChallans(isRefresh: true),
-            ),
           ],
         ),
       ),
