@@ -196,7 +196,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       final converted = rate * unitKg[unit]! / unitKg[amountUnit.value]!;
       if (!isWholeNumber(converted)) {
         wholeNumberHint.value =
-            'The price must be a whole number of rupees; this unit would give a decimal.';
+            'Please keep the price in whole rupees — switching to this unit would result in a decimal value.';
         amountUnit.refresh();
         return;
       }
