@@ -194,8 +194,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (_matchingRoles.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 80),
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.55,
                     child: Center(
                       child: Text(
                         _roles.isEmpty
