@@ -1215,12 +1215,15 @@ class _AdminCreateBrokerageBillScreenState
     TextEditingController controller, {
     required DateTime? currentValue,
     required ValueChanged<DateTime?> onSelected,
+    bool fromToday = false,
   }) async {
-    final parsed = currentValue ?? _tryParseAnyDate(controller.text.trim());
+    final firstDate = fromToday ? DateUtils.dateOnly(DateTime.now()) : DateTime(2020);
+    final parsed = currentValue ?? _tryParseAnyDate(controller.text.trim()) ?? DateTime.now();
     final selected = await showDatePicker(
       context: context,
-      initialDate: parsed ?? DateTime.now(),
-      firstDate: DateTime(2020),
+      // The form may have stayed open past midnight.
+      initialDate: parsed.isBefore(firstDate) ? firstDate : parsed,
+      firstDate: firstDate,
       lastDate: DateTime(DateTime.now().year + 5),
     );
     if (selected != null) {
@@ -1474,6 +1477,7 @@ class _AdminCreateBrokerageBillScreenState
           label: 'Bill date *',
           value: _billDateVal,
           onSelected: (dt) => setState(() => _billDateVal = dt),
+          fromToday: true, // The period below may be in the past: it covers earlier deliveries.
         ),
         const SizedBox(height: 12),
         LayoutBuilder(
@@ -1776,6 +1780,7 @@ class _AdminCreateBrokerageBillScreenState
     required DateTime? value,
     required ValueChanged<DateTime?> onSelected,
     bool canClear = false,
+    bool fromToday = false,
   }) =>
       TextFormField(
         controller: controller,
@@ -1786,6 +1791,7 @@ class _AdminCreateBrokerageBillScreenState
           controller,
           currentValue: value,
           onSelected: onSelected,
+          fromToday: fromToday,
         ),
         decoration: InputDecoration(
           isDense: true,
