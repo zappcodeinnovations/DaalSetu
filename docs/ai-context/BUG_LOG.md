@@ -1,5 +1,17 @@
 # Bug Log & Historical Fixes
 
+## Bug 88: Create Brokerage Bill Filled In the Optional Line Rate
+- **Symptom**: Selecting a challan showed 200.0000 in "Line brokerage rate (optional)" although the default rate was 100.
+- **Root Cause**: The field was filled from the server's `brokerage_rate` when the challans loaded, and was sent as an override. A default typed later was ignored for that line, so the bill could have the wrong amount.
+- **Fix**: The field starts empty and its hint shows the current default rate. An empty line is sent with that default, so the amount does not depend on what the server suggests. With a default of 0 and an empty line nothing is sent and a message asks for a rate (an explicit 0 on the line is still allowed).
+- **Files Changed**: `admin_brokerage_bills_screen.dart`
+- **Verification**: `flutter test test/create_brokerage_bill_test.dart` (**4/4 passed**).
+
+## Bug 87: Create Brokerage Bill Allowed a Bill Date in the Past
+- **Fix**: The Bill date calendar starts today. Period From / To keep earlier dates (they cover past deliveries), and so does Edit Header on an existing draft.
+- **Files Changed**: `admin_brokerage_bills_screen.dart`
+- **Verification**: `flutter test test/create_brokerage_bill_test.dart`.
+
 ## Bug 86: Draft Brokerage Bill Showed "—" Instead of Its Billing Company
 - **Symptom**: After choosing a billing company, the bill details (and the card in the list) showed "—".
 - **Root Cause**: For a draft the server sends `billing_company` (the id) with an empty `billing_company_name` (see `bill_detail` in `test/fixtures/seller_api_samples.json`). The app read only the name.

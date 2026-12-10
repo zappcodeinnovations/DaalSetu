@@ -1193,9 +1193,7 @@ class _AdminCreateBrokerageBillScreenState
       for (final item in next) {
         final id = _billingText(item['delivery_challan']);
         if (id.isNotEmpty && !_lineRates.containsKey(id)) {
-          _lineRates[id] = TextEditingController(
-            text: _billingText(item['brokerage_rate'] ?? _rate.text),
-          );
+          _lineRates[id] = TextEditingController();
         }
       }
       setState(() {
@@ -1248,12 +1246,18 @@ class _AdminCreateBrokerageBillScreenState
       );
       return;
     }
-    setState(() => _saving = true);
+    final defaultRate = _rate.text.trim();
     final overrides = <String, Map<String, dynamic>>{};
     for (final challanId in _selectedChallans) {
       final rate = _lineRates[challanId]?.text.trim() ?? '';
-      if (rate.isNotEmpty) overrides[challanId] = {'brokerage_rate': rate};
+      if (rate.isEmpty && num.tryParse(defaultRate) == 0) {
+        _showMessage('Enter a default brokerage rate, or a line rate for each selected challan.', error: true);
+        return;
+      }
+      // An empty line is billed at the default rate shown in it, whatever rate the server would suggest.
+      overrides[challanId] = {'brokerage_rate': rate.isEmpty ? defaultRate : rate};
     }
+    setState(() => _saving = true);
     try {
       final response = await ApiClient.post(
         endpoint: _billingEndpoint,
@@ -1469,7 +1473,7 @@ class _AdminCreateBrokerageBillScreenState
             }
             return null;
           },
-          onChanged: (_) {},
+          onChanged: (_) => setState(() {}), // The empty line rates show it.
         ),
         const SizedBox(height: 12),
         _dateInput(
@@ -1577,7 +1581,7 @@ class _AdminCreateBrokerageBillScreenState
   Widget _challanTile(Map<String, dynamic> challan) {
     final id = _billingText(challan['delivery_challan']);
     final selected = _selectedChallans.contains(id);
-    final rate = _lineRates[id] ??= TextEditingController(text: _rate.text);
+    final rate = _lineRates[id] ??= TextEditingController();
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       color: selected
@@ -1639,7 +1643,7 @@ class _AdminCreateBrokerageBillScreenState
                       ],
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
-                        hintText: 'Enter line rate',
+                        hintText: 'Default rate: ${_rate.text.trim()}',
                         hintStyle: TextStyle(
                           fontSize: 13,
                           color: Colors.grey.shade500,

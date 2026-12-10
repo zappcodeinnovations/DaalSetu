@@ -1,6 +1,15 @@
 # Current Task State
 
-## Current Task: Billing Company Name on Draft Bills (ClickUp "Dalsetu App", To Do)
+## Current Task: Create Brokerage Bill Date and Line Rate (ClickUp "Dalsetu App", To Do)
+- **Goal**: No past bill dates, and an empty optional line rate that means the default rate.
+- **Status**: **Implemented with automated tests; not yet checked on a phone or against the live server**
+- **Details**: See Bugs 87 and 88 in `BUG_LOG.md`.
+- **Next Steps**: Create one test draft on a phone and compare its total with quantity x rate.
+
+---
+
+## Previous Tasks
+- **Task**: Billing Company Name on Draft Bills (ClickUp "Dalsetu App", To Do)
 - **Goal**: Show the chosen billing company on a draft bill and in the bill list.
 - **Status**: **Implemented with automated tests; not yet checked on a phone**
 - **Details**: See Bug 86 in `BUG_LOG.md`.
