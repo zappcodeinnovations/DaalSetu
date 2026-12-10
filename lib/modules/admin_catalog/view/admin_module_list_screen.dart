@@ -1112,6 +1112,22 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         );
     final neutral = outlined(ink, AppTheme.secondaryOrange.withValues(alpha: 0.7));
+    final danger = outlined(
+      isDark ? const Color(0xFFEF9A9A) : AppTheme.errorRed,
+      AppTheme.errorRed.withValues(alpha: 0.6),
+    );
+    final success = outlined(
+      isDark ? const Color(0xFFA5D6A7) : AppTheme.successGreen,
+      AppTheme.successGreen.withValues(alpha: 0.6),
+    );
+    // Only Category Requests colours its decisions; the other modules share this card and stay as they are.
+    ButtonStyle actionStyle(String title) => widget.moduleKey != 'category_requests'
+        ? neutral
+        : switch (title) {
+            'Approve' => success,
+            'Reject' => danger,
+            _ => neutral,
+          };
 
     return Container(
       key: Key('admin-record-${record.data['id'] ?? title}'),
@@ -1165,7 +1181,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                             },
                             icon: Icon(action.icon, size: 16),
                             label: Text(action.title),
-                            style: neutral,
+                            style: actionStyle(action.title),
                           ),
                         ),
                     OutlinedButton.icon(
