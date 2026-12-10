@@ -20,6 +20,7 @@ import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
+import 'package:daalsetu/widgets/profile_photo_cropper.dart';
 
 class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
@@ -319,9 +320,15 @@ class ProfileScreen extends StatelessWidget {
         imageQuality: 85,
       );
       if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final cropped = await showProfilePhotoCropper(bytes);
+      if (cropped == null) return;
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/profile_photo_${DateTime.now().millisecondsSinceEpoch}.png');
+      await file.writeAsBytes(cropped);
       final success = await controller.updateProfileWithFiles(
         fields: {},
-        files: {'profile_image': picked.path},
+        files: {'profile_image': file.path},
       );
       if (success) {
         AppSnackbar.showSuccess(message: 'Profile photo updated');

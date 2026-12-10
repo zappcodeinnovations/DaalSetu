@@ -39,7 +39,33 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: ListView(
+        child: FutureBuilder<List<String?>>(
+          future: Future.wait([
+            AppPreferences.getRole(),
+            AppPreferences.getAccountRole(),
+            AppPreferences.getActivePanel(),
+          ]),
+          builder: (context, roleSnapshot) {
+            if (roleSnapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final prefs = roleSnapshot.data ?? const <String?>[null, null, null];
+            final role = (prefs[0] ?? '').toLowerCase();
+            final accountRole = prefs[1];
+            final activePanel = (prefs[2] == null || prefs[2]!.isEmpty)
+                ? AppPreferences.defaultPanel
+                : prefs[2]!;
+            const managerRoles = {
+              'super_admin',
+              'admin',
+              'seller',
+              'buyer',
+              'transporter',
+              'both_sellerandbuyer',
+            };
+            const partyRoles = {'seller', 'buyer', 'transporter', 'both_sellerandbuyer'};
+
+            return ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           children: [
             /// ACCOUNT SECTION
@@ -76,23 +102,9 @@ class SettingsScreen extends StatelessWidget {
                     subtitle: "Update your account password",
                     onTap: () => Get.toNamed(AppRoutes.changePassword),
                   ),
-                  FutureBuilder<String?>(
-                    future: AppPreferences.getRole(),
-                    builder: (context, snapshot) {
-                      const managerRoles = {
-                        'super_admin',
-                        'admin',
-                        'seller',
-                        'buyer',
-                        'transporter',
-                        'both_sellerandbuyer',
-                      };
-                      final role = (snapshot.data ?? '').toLowerCase();
-                      if (!managerRoles.contains(role)) {
-                        return const SizedBox.shrink();
-                      }
-                      return Column(
-                        children: [
+                  if (managerRoles.contains(role))
+                    Column(
+                      children: [
                           _glassDivider(context),
                           _buildTile(
                             context,
@@ -126,43 +138,29 @@ class SettingsScreen extends StatelessWidget {
                             ),
                           ),
                         ],
-                      );
-                    },
-                  ),
+                      ),
                   // Buyer & Seller account: switch panel without logging out.
-                  FutureBuilder<List<String?>>(
-                    future: Future.wait([AppPreferences.getAccountRole(), AppPreferences.getActivePanel()]),
-                    builder: (context, snapshot) {
-                      final data = snapshot.data;
-                      if (data == null || data[0] != AppPreferences.combinedRole) {
-                        return const SizedBox.shrink();
-                      }
-                      final current = (data[1] == null || data[1]!.isEmpty) ? AppPreferences.defaultPanel : data[1]!;
-                      final other = PanelService.other(current);
-                      return Column(
-                        children: [
-                          _glassDivider(context),
-                          _buildTile(
-                            context,
-                            icon: Icons.swap_horiz_rounded,
-                            title: "Switch to ${PanelService.label(other)} panel",
-                            subtitle: "You are in the ${PanelService.label(current)} panel",
-                            onTap: () => switchPanelFromMenu(other),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  // Re-approval request is only for party users; the server accepts it only for rejected KYC.
-                  FutureBuilder<String?>(
-                    future: AppPreferences.getRole(),
-                    builder: (context, snapshot) {
-                      const partyRoles = {'seller', 'buyer', 'transporter', 'both_sellerandbuyer'};
-                      if (!partyRoles.contains(snapshot.data)) {
-                        return const SizedBox.shrink();
-                      }
-                      return Column(
-                        children: [
+                  if (accountRole == AppPreferences.combinedRole)
+                    Builder(
+                      builder: (_) {
+                        final other = PanelService.other(activePanel);
+                        return Column(
+                          children: [
+                            _glassDivider(context),
+                            _buildTile(
+                              context,
+                              icon: Icons.swap_horiz_rounded,
+                              title: "Switch to ${PanelService.label(other)} panel",
+                              subtitle: "You are in the ${PanelService.label(activePanel)} panel",
+                              onTap: () => switchPanelFromMenu(other),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  if (partyRoles.contains(role))
+                    Column(
+                      children: [
                           _glassDivider(context),
                           _buildTile(
                             context,
@@ -181,9 +179,7 @@ class SettingsScreen extends StatelessWidget {
                             },
                           ),
                         ],
-                      );
-                    },
-                  ),
+                      ),
                   _glassDivider(context),
                   _buildTile(
                     context,
@@ -339,6 +335,8 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
           ],
+        );
+          },
         ),
       ),
     );

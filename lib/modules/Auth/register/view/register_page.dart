@@ -34,6 +34,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
   /// The server's errors per field (cleared when that field changes).
   final Map<String, String> _serverErrors = {};
 
+  /// Keys for each form field, in top-to-bottom order, used to scroll to the first
+  /// field that fails validation.
+  final _firstNameKey = GlobalKey<FormFieldState<String>>();
+  final _lastNameKey = GlobalKey<FormFieldState<String>>();
+  final _emailKey = GlobalKey<FormFieldState<String>>();
+  final _mobileKey = GlobalKey<FormFieldState<String>>();
+  final _roleKey = GlobalKey<FormFieldState<String>>();
+  final _genderKey = GlobalKey<FormFieldState<String>>();
+  final _branchCodeKey = GlobalKey<FormFieldState<String>>();
+  final _passwordKey = GlobalKey<FormFieldState<String>>();
+  final _confirmPasswordKey = GlobalKey<FormFieldState<String>>();
+
+  List<GlobalKey<FormFieldState<String>>> get _fieldKeys => [
+        _firstNameKey, _lastNameKey, _emailKey, _mobileKey,
+        _roleKey, _genderKey, _branchCodeKey, _passwordKey, _confirmPasswordKey,
+      ];
+
+  Future<void> _scrollToFirstError() async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    for (final key in _fieldKeys) {
+      final state = key.currentState;
+      if (state != null && state.hasError) {
+        final ctx = key.currentContext;
+        if (ctx != null) {
+          await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut, alignment: 0.2);
+        }
+        break;
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -85,7 +116,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _banner = '';
     });
     final valid = _controller.formKey.currentState?.validate() ?? false;
-    if (!valid || !_controller.acceptTerms) return;
+    if (!valid || !_controller.acceptTerms) {
+      _scrollToFirstError();
+      return;
+    }
     try {
       // register() marks itself busy before its first await: one request at a time, the button shows it.
       final registration = _controller.register();
@@ -115,6 +149,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _banner = general.isNotEmpty ? general : 'Please correct the highlighted fields.';
       });
       _controller.formKey.currentState?.validate();
+      _scrollToFirstError();
     } catch (error) {
       if (mounted) setState(() => _banner = error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -134,7 +169,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: AutofillGroup(
         child: Form(
           key: c.formKey,
-          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -144,6 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: 'First name',
                   required: true,
                   controller: c.firstNameController,
+                  fieldKey: _firstNameKey,
                   maxLength: 100,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
@@ -156,6 +192,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: 'Last name',
                   required: true,
                   controller: c.lastNameController,
+                  fieldKey: _lastNameKey,
                   maxLength: 100,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
@@ -170,7 +207,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: 'Email',
                 required: true,
                 controller: c.emailController,
-                prefixIcon: IconlyLight.message,
+                fieldKey: _emailKey,
                 keyboardType: TextInputType.emailAddress,
                 maxLength: 254,
                 inputFormatters: [
@@ -188,7 +225,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: 'Mobile number',
                 required: true,
                 controller: c.mobileController,
-                prefixIcon: IconlyLight.call,
+                fieldKey: _mobileKey,
                 prefixText: '+91  ',
                 keyboardType: TextInputType.phone,
                 // 10 digits only: an autofilled / pasted +91 or 0 is dropped, never kept.
@@ -207,7 +244,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   hint: 'Choose your role',
                   icon: IconlyLight.profile,
                   items: RegisterController.roles,
-                  validator: (v) => _serverErrors['role'] ?? (v == null ? 'Choose your role.' : null),
+                   validator: (v) => _serverErrors['role'] ?? (v == null ? 'Choose your role.' : null),
+                   fieldKey: _roleKey,
                   onChanged: (v) => setState(() {
                     c.selectedRole = v;
                     _serverErrors.remove('role');
@@ -220,7 +258,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   hint: 'Prefer not to say',
                   icon: Icons.wc_outlined,
                   items: const {'male': 'Male', 'female': 'Female', 'other': 'Other'},
-                  validator: (_) => _serverErrors['gender'],
+                   validator: (_) => _serverErrors['gender'],
+                   fieldKey: _genderKey,
                   onChanged: (v) => setState(() => c.selectedGender = v),
                 ),
               ),
@@ -229,7 +268,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: 'Branch code',
                 required: true,
                 controller: c.branchCodeController,
-                prefixIcon: IconlyLight.home,
+                fieldKey: _branchCodeKey,
                 textCapitalization: TextCapitalization.characters,
                 textInputAction: TextInputAction.next,
                 inputFormatters: [
@@ -246,7 +285,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: 'Password',
                 required: true,
                 controller: c.passwordController,
-                prefixIcon: IconlyLight.lock,
+                fieldKey: _passwordKey,
                 obscure: !_showPassword,
                 maxLength: 128,
                 textInputAction: TextInputAction.next,
@@ -261,7 +300,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: 'Confirm password',
                 required: true,
                 controller: c.confirmPasswordController,
-                prefixIcon: IconlyLight.lock,
+                fieldKey: _confirmPasswordKey,
                 obscure: !_showConfirmPassword,
                 maxLength: 128,
                 textInputAction: TextInputAction.done,
@@ -383,13 +422,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     FormFieldValidator<String>? validator,
     bool required = false,
     bool optional = false,
+    Key? fieldKey,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AuthLabel(label, required: required, optional: optional),
         const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
+         DropdownButtonFormField<String>(
+           key: fieldKey,
           initialValue: value,
           isExpanded: true,
           dropdownColor: AuthColors.paper,

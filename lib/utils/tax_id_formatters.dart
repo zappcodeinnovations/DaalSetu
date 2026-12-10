@@ -5,10 +5,9 @@ import 'package:flutter/services.dart';
 /// invalid position while the user types.
 class TaxIdInputFormatter extends TextInputFormatter {
   const TaxIdInputFormatter.pan() : _pattern = 'LLLLLDDDDL';
-  // Let users enter all 15 GST alphanumeric characters. The validator below
-  // reports positional format errors instead of silently blocking input after
-  // the first invalid position (which made the field appear capped at 12).
-  const TaxIdInputFormatter.gst() : _pattern = 'DDLLLLLDDDDAZAA';
+  // GSTIN: 2 state digits, 5 PAN letters, 4 PAN digits, 1 PAN letter, 1 entity
+  // digit, literal Z, 1 checksum alphanumeric (15 chars total).
+  const TaxIdInputFormatter.gst() : _pattern = 'DDLLLLLDDDDLDZA';
 
   final String _pattern;
 

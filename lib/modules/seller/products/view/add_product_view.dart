@@ -157,7 +157,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                             onPressed: () => _quickCreate(
                               title: 'Add Product Tag',
                               label: 'Tag name',
-                              note: 'Your tag is ready to use at once; no admin approval is needed.',
+                              note: 'New tags are available immediately without admin approval.',
                               save: (name) async {
                                 await controller.createTagFromForm(name);
                                 return 'Tag "${name.trim()}" is added to this offer.';
@@ -469,11 +469,22 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               Obx(() => controller.bagsError.value.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        controller.bagsError.value,
-                        key: const Key('offer-bags-error'),
-                        style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                      padding: const EdgeInsets.only(top: 8, bottom: 6),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.error.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: theme.colorScheme.error.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Text(
+                          controller.bagsError.value,
+                          key: const Key('offer-bags-error'),
+                          style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                        ),
                       ),
                     )),
               // Rate per quantity unit and the total (MoM point 7: units are independent).
@@ -910,9 +921,21 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 controller: name,
                 autofocus: true,
                 maxLength: 100,
-                decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), errorText: error),
+                decoration: InputDecoration(
+                  labelText: label,
+                  counterText: '',
+                  border: const OutlineInputBorder(),
+                  errorText: error,
+                ),
               ),
-              Text(note, style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 8),
+              Text(
+                note,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(dialogContext).textTheme.bodySmall?.color,
+                ),
+              ),
             ],
           ),
           actions: [

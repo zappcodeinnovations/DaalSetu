@@ -137,7 +137,7 @@ class KycLock {
                       }
                     },
                     child: Text(companyStage
-                        ? (companyStatus == 'pending' || companyStatus == 'rejected' ? 'View Company' : 'Register Company')
+                        ? (companyStatus == 'pending' || companyStatus == 'rejected' ? 'View Company' : 'Register')
                         : 'Do KYC'),
                   ),
                 ),

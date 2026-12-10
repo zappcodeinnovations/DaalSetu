@@ -613,7 +613,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          _text(contract.productCategory),
+                          'Category: ${_text(contract.productCategory)}',
                           style: theme.textTheme.bodySmall,
                         ),
                         if (contract.productBrand.isNotEmpty) ...[
@@ -670,10 +670,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 Icons.event_outlined,
                 'Timeline',
                 contract.completedAt.isNotEmpty
-                    ? '${AppDate.date(contract.startDate)} → Completed ${AppDate.dateTime(contract.completedAt)}'
+                    ? 'Created → ${AppDate.date(contract.startDate)}\n'
+                        'Completed → ${AppDate.dateTime(contract.completedAt)}'
                         '${contract.durationLabel.isEmpty ? '' : ' (${contract.durationLabel})'}'
-                    : '${AppDate.date(contract.startDate)} → Expected ${AppDate.date(contract.expectedCompletionDate)}'
-                        '${contract.isOverdue ? ' (overdue)' : ''} · Updated ${AppDate.dateTime(contract.lastUpdatedAt)}',
+                    : 'Created → ${AppDate.date(contract.startDate)}\n'
+                        'Expected → ${AppDate.date(contract.expectedCompletionDate)}'
+                        '${contract.isOverdue ? ' (overdue)' : ''}\n'
+                        'Updated → ${AppDate.dateTime(contract.lastUpdatedAt)}',
               ),
               const Divider(height: 18),
               Row(

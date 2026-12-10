@@ -94,7 +94,9 @@ class CategoryPageView extends StatelessWidget {
               ),
               const Tab(text: "Approved"),
               Obx(() {
-                final count = controller.recentRequests.length;
+                final count = controller.recentRequests
+                    .where((r) => r.status.toLowerCase() != 'approved')
+                    .length;
                 return Tab(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -791,13 +793,17 @@ class CategoryPageView extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Obx(() {
-      if (controller.isLoading.value && controller.recentRequests.isEmpty) {
+      final requests = controller.recentRequests
+          .where((r) => r.status.toLowerCase() != 'approved')
+          .toList();
+
+      if (controller.isLoading.value && requests.isEmpty) {
         return Center(
           child: CircularProgressIndicator(color: theme.colorScheme.primary),
         );
       }
 
-      if (controller.recentRequests.isEmpty) {
+      if (requests.isEmpty) {
         return Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -830,10 +836,10 @@ class CategoryPageView extends StatelessWidget {
         onRefresh: () => Get.find<CategoryController>().fetchCategories(),
         child: ListView.separated(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          itemCount: controller.recentRequests.length,
+          itemCount: requests.length,
           separatorBuilder: (_, __) => const SizedBox(height: 14),
           itemBuilder: (context, index) {
-            final req = controller.recentRequests[index];
+            final req = requests[index];
             return _buildRequestCard(context, req);
           },
         ),

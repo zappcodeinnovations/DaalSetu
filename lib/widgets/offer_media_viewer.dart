@@ -1,33 +1,51 @@
 import 'package:daalsetu/services/product_services.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/utils/media_cache.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/authenticated_video_player.dart';
+import 'package:daalsetu/widgets/media_url.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
+import 'package:video_player/video_player.dart';
 
 /// Opening an offer's photo or video straight from its card.
 ///
 /// * photos only  -> full-screen photo viewer (swipe, two-finger zoom)
 /// * one video    -> full-screen video player with every control
 /// * photos + video -> split screen showing both; tapping a half opens it full screen
+/// * video thumbnails are shown in the video half when available
 ///
 /// Returns false when the offer has no media, so the caller can open the details page instead.
 bool openOfferMedia({
   required List<String> imageUrls,
   required List<String> videoUrls,
+  List<String> videoThumbnailUrls = const [],
   String title = 'Offer media',
   int initialImage = 0,
 }) {
   final images = imageUrls.where((u) => u.trim().isNotEmpty).toList();
-  final videos = videoUrls.where((u) => u.trim().isNotEmpty).toList();
+  final videos = <String>[];
+  final videoThumbnails = <String>[];
+  for (var i = 0; i < videoUrls.length; i++) {
+    if (videoUrls[i].trim().isEmpty) continue;
+    videos.add(videoUrls[i]);
+    final thumb = videoThumbnailUrls.length > i ? videoThumbnailUrls[i] : '';
+    videoThumbnails.add(thumb.trim().isNotEmpty ? thumb : '');
+  }
   if (images.isEmpty && videos.isEmpty) return false;
   if (videos.isEmpty) {
     openOfferImagePage(images, initialIndex: initialImage, title: title);
   } else if (images.isEmpty && videos.length == 1) {
     openOfferVideoPage(videos.first, title: title);
   } else {
-    Get.to<void>(() => OfferMediaSplitPage(title: title, imageUrls: images, videoUrls: videos));
+    Get.to<void>(() => OfferMediaSplitPage(
+      title: title,
+      imageUrls: images,
+      videoUrls: videos,
+      videoThumbnailUrls: videoThumbnails,
+    ));
   }
   return true;
 }
@@ -44,9 +62,17 @@ Future<bool> openOfferMediaForProduct(int productId, {String title = 'Offer medi
   try {
     final product = await ProductService.getProductDetail(productId, silent: true);
     if (Get.isDialogOpen == true) Get.back<void>();
+    final videoUrls = <String>[];
+    final videoThumbUrls = <String>[];
+    for (final v in product.videos) {
+      if (v.videoUrl.trim().isEmpty) continue;
+      videoUrls.add(v.videoUrl);
+      videoThumbUrls.add(v.thumbnailUrl ?? '');
+    }
     return openOfferMedia(
       imageUrls: product.images.map((i) => i.imageUrl).toList(),
-      videoUrls: product.videos.map((v) => v.videoUrl).toList(),
+      videoUrls: videoUrls,
+      videoThumbnailUrls: videoThumbUrls,
       title: title,
     );
   } catch (_) {
@@ -240,11 +266,13 @@ class OfferMediaSplitPage extends StatelessWidget {
     required this.title,
     required this.imageUrls,
     required this.videoUrls,
+    this.videoThumbnailUrls = const [],
   });
 
   final String title;
   final List<String> imageUrls;
   final List<String> videoUrls;
+  final List<String> videoThumbnailUrls;
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +299,7 @@ class OfferMediaSplitPage extends StatelessWidget {
                   child: _VideoPanel(
                     key: const Key('offer-media-video'),
                     urls: videoUrls,
+                    thumbnailUrls: videoThumbnailUrls,
                     title: title,
                   ),
                 ),
@@ -372,9 +401,10 @@ class _PhotoPanelState extends State<_PhotoPanel> {
 }
 
 class _VideoPanel extends StatefulWidget {
-  const _VideoPanel({super.key, required this.urls, required this.title});
+  const _VideoPanel({super.key, required this.urls, this.thumbnailUrls = const [], required this.title});
 
   final List<String> urls;
+  final List<String> thumbnailUrls;
   final String title;
 
   @override
@@ -383,6 +413,12 @@ class _VideoPanel extends StatefulWidget {
 
 class _VideoPanelState extends State<_VideoPanel> {
   int _index = 0;
+
+  static const _videoGradient = LinearGradient(
+    colors: [Color(0xFF1F2937), Color(0xFF0B0F19)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -400,21 +436,20 @@ class _VideoPanelState extends State<_VideoPanel> {
                 key: Key('offer-media-video-$i'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () => openOfferVideoPage(widget.urls[i], title: widget.title),
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF1F2937), Color(0xFF0B0F19)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Show the video's first frame as the thumbnail so the video half
+                    // isn't blank. Falls back to a gradient while decoding.
+                    _VideoThumbnailFrame(url: widget.urls[i]),
+                    const Center(
+                      child: CircleAvatar(
+                        radius: 34,
+                        backgroundColor: Colors.black54,
+                        child: Icon(Icons.play_arrow_rounded, size: 46, color: Colors.white),
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: CircleAvatar(
-                      radius: 34,
-                      backgroundColor: Colors.black54,
-                      child: Icon(Icons.play_arrow_rounded, size: 46, color: Colors.white),
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -436,6 +471,125 @@ class _VideoPanelState extends State<_VideoPanel> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Decodes and displays the first frame of an offer video as its preview thumbnail.
+class _VideoThumbnailFrame extends StatefulWidget {
+  const _VideoThumbnailFrame({required this.url});
+
+  final String url;
+
+  @override
+  State<_VideoThumbnailFrame> createState() => _VideoThumbnailFrameState();
+}
+
+class _VideoThumbnailFrameState extends State<_VideoThumbnailFrame> {
+  VideoPlayerController? _controller;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFirstFrame();
+  }
+
+  @override
+  void didUpdateWidget(covariant _VideoThumbnailFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _disposeController();
+      _loadFirstFrame();
+    }
+  }
+
+  void _disposeController() {
+    final controller = _controller;
+    _controller = null;
+    controller?.dispose();
+  }
+
+  Future<void> _loadFirstFrame() async {
+    if (mounted) setState(() => _loading = true);
+    try {
+      final token = await AppPreferences.getAccessToken();
+      final uri = resolveMediaUri(widget.url);
+      final controller = await MediaCache.videoController(uri, token);
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await controller.setVolume(0);
+      setState(() {
+        _controller = controller;
+        _loading = false;
+      });
+    } catch (error) {
+      debugPrint('🎬 Video thumbnail preview failed: ${widget.url} ($error)');
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposeController();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    final initialized = controller != null && controller.value.isInitialized;
+    final videoSize = initialized ? controller.value.size : Size.zero;
+    final aspectRatio = (videoSize.width > 0 && videoSize.height > 0)
+        ? videoSize.width / videoSize.height
+        : 16 / 9;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF1F2937), Color(0xFF0B0F19)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+        if (initialized) ...[
+          Center(
+            child: AspectRatio(
+              aspectRatio: aspectRatio,
+              child: VideoPlayer(controller),
+            ),
+          ),
+          ColoredBox(color: Colors.black.withValues(alpha: 0.22)),
+        ],
+        Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const CircleAvatar(
+                radius: 34,
+                backgroundColor: Colors.black54,
+                child: Icon(Icons.play_arrow_rounded, size: 46, color: Colors.white),
+              ),
+              if (_loading)
+                const SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white54,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
