@@ -1,5 +1,24 @@
 # Bug Log & Historical Fixes
 
+## Bug 83: View Deal History Needed an Extra Click
+- **Symptom**: "View Deal History" opened the Manage Offer popup, and History had to be tapped again.
+- **Fix**: `OfferInterestsDialog(openOnlyHistory: true)`: for an admin and one buyer, the negotiation replaces the popup once it has loaded. With several buyers, a deal taken as posted (no negotiation) or a failed load, the popup shows as before. "Manage Deal" is unchanged.
+- **Files Changed**: `offer_interests_dialog.dart`, `product_view.dart`, `product_detail.dart`
+- **Verification**: `flutter test test/view_deal_history_test.dart` (**7/7 passed**).
+
+## Bug 82: Product Gallery Was Black in the Light Theme (Admin Products)
+- **Root Cause**: `offer_media_viewer.dart` used fixed black colours.
+- **Fix**: An opt-in `followTheme` flag, used only by Admin Products. The gallery and photos follow the light theme; the default stays black for every other screen, and a full-screen video is always black.
+- **Files Changed**: `offer_media_viewer.dart`, `product_view.dart`
+- **Verification**: `flutter test test/offer_media_viewer_test.dart`.
+
+## Bug 81: Category Requests Details Layout
+- **Symptom**: Requested Categories sat under its label while the other fields sat beside theirs.
+- **Root Cause**: `_buildField()` chose the long-text layout from the length of the raw server value (a list of maps), not the text shown.
+- **Fix**: `_buildCategoryRequest()` shows this module's fields in boxes, as in the QA layout, with one category on each line. The other modules keep `_buildSection()` / `_buildField()` unchanged.
+- **Files Changed**: `admin_record_detail_screen.dart`, `admin_module_config.dart` (labels of `category_requests` only)
+- **Verification**: `flutter test test/category_request_details_layout_test.dart` (**5/5 passed**).
+
 ## Bug 80: Platform Overview Cards Opened the Wrong Tab
 - **Symptom 1**: The Buyers and Sellers (and Transporters) cards opened User Management on "All".
 - **Symptom 2**: The Active companies card opened Registered Company on "Pending" instead of "Approved".

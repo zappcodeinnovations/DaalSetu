@@ -537,7 +537,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       return const SizedBox.shrink();
     }
 
-    void openDialog() {
+    void openDialog({bool history = false}) {
       showDialog(
         context: context,
         builder: (ctx) => OfferInterestsDialog(
@@ -547,6 +547,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           sellerOfferAmount: product.amount.toString(),
           priceUnit: product.amountUnit,
           dealExpiry: product.dealExpiryDatetime,
+          openOnlyHistory: history,
         ),
       );
     }
@@ -566,7 +567,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: openDialog,
+            onPressed: () => openDialog(history: true),
             icon: const Icon(Icons.history),
             label: Text(
               'View Deal History (${product.interestCount})',

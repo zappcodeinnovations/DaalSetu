@@ -23,6 +23,9 @@ class OfferInterestsDialog extends StatefulWidget {
   /// The offer's price unit (qtl / kg / ton). The rate used to be labelled "/TON" whatever the offer used.
   final String? priceUnit;
 
+  /// Opened by "View Deal History": with one buyer, go straight to that negotiation.
+  final bool openOnlyHistory;
+
   const OfferInterestsDialog({
     super.key,
     required this.offerId,
@@ -31,6 +34,7 @@ class OfferInterestsDialog extends StatefulWidget {
     this.sellerOfferAmount,
     this.dealExpiry,
     this.priceUnit,
+    this.openOnlyHistory = false,
   });
 
   @override
@@ -45,6 +49,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
   bool _loadingInterests = false;
   int _actionRevision = 0;
   String _role = '';
+  late bool _openingHistory = widget.openOnlyHistory;
 
   String? _loadedTitle;
   String? _loadedStock;
@@ -214,10 +219,12 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
           }).toList();
           isLoading = false;
         });
+        if (_openingHistory) await _openOnlyHistory();
       }
     } catch (e) {
       if (mounted) {
         setState(() {
+          _openingHistory = false;
           if (!silent) error = e.toString();
           isLoading = false;
         });
@@ -228,6 +235,34 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
         setState(() => isLoading = false);
       }
     }
+  }
+
+  /// "View Deal History" with one buyer: that negotiation takes this popup's place, so Back returns to the
+  /// products. In every other case the popup shows as usual.
+  Future<void> _openOnlyHistory() async {
+    if (interests.length == 1 && !interests.single.acceptOrRejectOnly) {
+      final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      // Closed while it was loading: open nothing.
+      if (route?.isActive != true) return;
+      // Something else opened on top: leave it there and show the popup under it.
+      if (route!.isCurrent && const {'admin', 'super_admin', 'sub_admin'}.contains(role)) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => NegotiationPage(
+              offerId: widget.offerId,
+              offerTitle: displayTitle,
+              availableStock: displayStock,
+              sellerOfferAmount: displayPrice,
+              interest: interests.single,
+            ),
+          ),
+        );
+        return;
+      }
+    }
+    if (mounted) setState(() => _openingHistory = false);
   }
 
   void _recordDecision(OfferInterestModel interest, String status) {
@@ -594,6 +629,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
   }
 
   Widget _buildDialog(BuildContext context) {
+    if (_openingHistory) return const Center(child: CircularProgressIndicator());
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dialogBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFFFFDF8);
     final mediaQuery = MediaQuery.of(context);

@@ -382,7 +382,7 @@ class ProductScreen extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    void openDialog(BuildContext context) {
+    void openDialog(BuildContext context, {bool history = false}) {
       showDialog(
         context: context,
         builder: (ctx) => OfferInterestsDialog(
@@ -392,6 +392,7 @@ class ProductScreen extends StatelessWidget {
           sellerOfferAmount: product.amount.toString(),
           priceUnit: product.amountUnit,
           dealExpiry: product.dealExpiryDatetime,
+          openOnlyHistory: history,
         ),
       );
     }
@@ -412,7 +413,7 @@ class ProductScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              onPressed: () => openDialog(ctx),
+              onPressed: () => openDialog(ctx, history: true),
               icon: const Icon(Icons.history, size: 18),
               label: Text(
                 'View Deal History (${product.interestCount})',
