@@ -155,13 +155,6 @@ class _AdminPermissionTogglePanelState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              permissionText(module['name']),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
           ...permissions.map((permission) {
             final id = permissionId(permission['id']);
             if (id == null) return const SizedBox.shrink();

@@ -99,6 +99,19 @@ class AdminDCService {
           return decoded;
         }
       }
+
+      // Fallback for non-admin panels (Buyer/Seller/Transporter) opening AdminDCDetailsView.
+      final fallbackUrl = Uri.parse("${ApiUrls.baseUrl}/api/delivery-challans/$id/");
+      final fallbackRes = await http.get(fallbackUrl, headers: headers).timeout(_timeout);
+      if (fallbackRes.statusCode >= 200 && fallbackRes.statusCode < 300) {
+        final decoded = jsonDecode(fallbackRes.body);
+        if (decoded is Map<String, dynamic> && decoded['data'] is Map<String, dynamic>) {
+          return decoded['data'];
+        }
+        if (decoded is Map<String, dynamic>) {
+          return decoded;
+        }
+      }
     } catch (e) {
       debugPrint("⚠️ [ADMIN DC API] Error fetching server details: $e");
     }

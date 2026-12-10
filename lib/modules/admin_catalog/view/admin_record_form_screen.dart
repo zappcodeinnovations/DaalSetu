@@ -421,7 +421,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
 
   void _reloadOptions(AdminFieldConfig field) {
     if (field.dependentOptionsLoader != null) {
-      setState(() => _loadDependentOptions(field));
+      _loadDependentOptions(field);
       return;
     }
     final loader = field.optionsLoader;
@@ -741,7 +741,11 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           : null,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: _label(field),
+        label: Text(
+          _label(field),
+          maxLines: 2,
+          overflow: TextOverflow.visible,
+        ),
         errorText: serverErrors[field.key],
         helperText: options.isEmpty ? _emptyDependentHint(field) : null,
         helperMaxLines: 2,
@@ -920,7 +924,11 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
       canRequestFocus: false,  // a read-only field takes no focus, cursor or Tab
       onTap: pick,
       decoration: InputDecoration(
-        labelText: _label(field),
+        label: Text(
+          _label(field),
+          maxLines: 2,
+          overflow: TextOverflow.visible,
+        ),
         hintText: 'Select date',
         errorText: serverErrors[field.key],
         suffixIcon: controller.text.isEmpty || _isRequired(field)
