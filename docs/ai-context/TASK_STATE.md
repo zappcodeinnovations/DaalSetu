@@ -1,6 +1,15 @@
 # Current Task State
 
-## Current Task: Six Admin UI Tickets (ClickUp "Dalsetu App", To Do)
+## Current Task: Platform Overview Cards Open the Matching Tab (ClickUp "Dalsetu App", To Do)
+- **Goal**: Buyers, Sellers and Transporters open their own tab in User Management; Active companies opens Approved in Registered Company.
+- **Status**: **Implemented with automated tests; not yet checked on a phone**
+- **Details**: See Bug 80 in `BUG_LOG.md`.
+- **Next Steps**: Check on a phone.
+
+---
+
+## Previous Tasks
+- **Task**: Six Admin UI Tickets (ClickUp "Dalsetu App", To Do)
 - **Goal**: Company document preview close button, Approve company message, extra Refresh List button, Analytics date format, Approve Deal button, and Approve / Reject colours in Category Requests.
 - **Status**: **Implemented with automated tests; not yet checked on a phone**
 - **Details**: See Bug 79 in `BUG_LOG.md`.

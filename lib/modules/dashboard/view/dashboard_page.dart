@@ -329,7 +329,7 @@ class AdminDashboardScreen extends StatelessWidget {
       case 'transporters':
         Get.toNamed(AppRoutes.users, arguments: {'role': 'transporter'});
       case 'companies':
-        Get.toNamed(AppRoutes.sellerCompany);
+        Get.toNamed(AppRoutes.sellerCompany, arguments: {'approval_status': 'approved'});
       case 'kyc':
         Get.toNamed(AppRoutes.adminModule('kyc'), arguments: {'kyc_status': 'pending'})
             ?.then((_) => controller.fetchDashboard(silent: true));

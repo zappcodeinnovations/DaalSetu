@@ -1,5 +1,16 @@
 # Bug Log & Historical Fixes
 
+## Bug 80: Platform Overview Cards Opened the Wrong Tab
+- **Symptom 1**: The Buyers and Sellers (and Transporters) cards opened User Management on "All".
+- **Symptom 2**: The Active companies card opened Registered Company on "Pending" instead of "Approved".
+- **Root Cause**: `_openOverview()` opened the pages without saying which tab was wanted, so each page used its default.
+- **Fix**: The cards send `role` / `approval_status` as route arguments. `UserController` and `SellerCompanyController` read them in `onInit()` and accept only their own tabs. Every other way into these pages keeps the default, including the dashboard's company approvals (Pending).
+- **Files Changed**:
+  - `lib/modules/dashboard/view/dashboard_page.dart`
+  - `lib/modules/users/controller/user_controller.dart`
+  - `lib/modules/seller/company/controller/seller_company_controller.dart`
+- **Verification**: `flutter test test/dashboard_card_filters_test.dart` (**3/3 passed**).
+
 ## Bug 79: Six Admin UI Tickets (Company Preview, Approve Messages, Challans, Analytics Dates, Category Requests)
 - **Symptom 1**: The PAN Card / GST preview in Registered Company seemed to have no close (X) button.
 - **Root Cause 1**: The X was there, but `AppBarTheme.iconTheme` overrides `foregroundColor`, so it was near-black on a black bar in the light theme.

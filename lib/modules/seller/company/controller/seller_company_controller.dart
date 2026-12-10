@@ -93,6 +93,10 @@ class SellerCompanyController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Opened from the dashboard's Active companies card: show that status first (otherwise Pending).
+    final args = Get.arguments;
+    final status = args is Map ? args['approval_status'] : null;
+    if (approvalFilters.contains(status)) approvalFilter.value = status as String;
     fetchCompanies();
     _loadReviewerRole();
   }
