@@ -192,6 +192,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
             return _buildError(snapshot.error.toString());
           }
           final data = snapshot.data!.data;
+          if (widget.config.key == 'category_requests') return _buildCategoryRequest(data);
 
           // If detailSections are provided, use the new layout engine
           if (widget.config.detailSections.isNotEmpty) {
@@ -407,6 +408,147 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Category Requests Details: one card with each field in its own box (the QA layout). Only this module uses
+  /// it; the others keep the rows of [_buildSection].
+  Widget _buildCategoryRequest(Map<String, dynamic> data) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final line = isDark ? AppTheme.borderColor : const Color(0xFFE2E8F0);
+    final ink = isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight;
+    final labelStyle = GoogleFonts.inter(
+      fontSize: 12,
+      height: 1.4,
+      fontWeight: FontWeight.w500,
+      color: isDark ? AppTheme.textSecondary : const Color(0xFF7A5C2E),
+    );
+    final valueStyle = GoogleFonts.inter(fontSize: 14, height: 1.5, fontWeight: FontWeight.w600, color: ink);
+
+    Widget value(AdminDetailField field) {
+      final raw = _resolveValue(data, field.key);
+      switch (field.type) {
+        case AdminDetailFieldType.status:
+          return _buildStatusBadge('$raw');
+        case AdminDetailFieldType.date:
+          return Text(_formatDate('$raw'), style: valueStyle);
+        case AdminDetailFieldType.phone:
+          final link = isDark ? AppTheme.primaryGold : const Color(0xFFB34700);
+          return InkWell(
+            onTap: () => _launchUrl('tel:$raw'),
+            borderRadius: BorderRadius.circular(6),
+            child: Text(
+              '$raw',
+              style: valueStyle.copyWith(color: link, decoration: TextDecoration.underline, decorationColor: link),
+            ),
+          );
+        default:
+          // Several categories: one on each line.
+          final lines = raw is List ? raw.map(adminDisplayValue).where((text) => text.isNotEmpty) : [adminDisplayValue(raw)];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final text in lines) SelectableText(text, style: valueStyle)],
+          );
+      }
+    }
+
+    Widget labelled(AdminDetailField field) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text(field.label, style: labelStyle), const SizedBox(height: 4), value(field)],
+        );
+
+    Widget box(String key, Widget child) => Container(
+          key: Key('request-box-$key'),
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isDark ? AppTheme.primaryGold.withValues(alpha: 0.08) : const Color(0xFFFFF4DC),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: child,
+        );
+
+    List<Widget> boxes(AdminDetailSection section, List<AdminDetailField> fields) {
+      // The buyer and the review: one box, a line between the fields.
+      if (!fields.any((field) => field.key == 'status')) {
+        return [
+          box(
+            section.title,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, field) in fields.indexed) ...[
+                  if (i > 0) Divider(height: 20, color: line),
+                  labelled(field),
+                ],
+              ],
+            ),
+          ),
+        ];
+      }
+      // The request: the status and the date side by side, the rest full width.
+      final short = fields.where((field) => const {'status', 'requested_at'}.contains(field.key)).toList();
+      return [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, field) in short.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: box(field.key, labelled(field))),
+              ],
+            ],
+          ),
+        ),
+        for (final field in fields)
+          if (!short.contains(field)) ...[const SizedBox(height: 10), box(field.key, labelled(field))],
+      ];
+    }
+
+    final sections = [
+      for (final section in widget.config.detailSections)
+        (
+          section,
+          section.fields.where((field) => !_fieldIsBlank(field, _resolveValue(data, field.key))).toList(),
+        ),
+    ].where((entry) => entry.$2.isNotEmpty);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: line),
+          ),
+          // Its own Material, so a tap on the mobile number shows on the box.
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, (section, fields)) in sections.indexed) ...[
+                  if (i > 0) Divider(height: 32, color: line),
+                  Text(
+                    section.title,
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? AppTheme.primaryGold : const Color(0xFFB34700),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...boxes(section, fields),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

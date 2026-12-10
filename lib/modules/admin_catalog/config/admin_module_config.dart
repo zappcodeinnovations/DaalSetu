@@ -1068,7 +1068,7 @@ class AdminModules {
       filterOptions: const ['pending', 'approved', 'rejected'],
       detailSections: [
         const AdminDetailSection(
-          title: 'Request',
+          title: 'Request Details',
           fields: [
             AdminDetailField(
               'status',
@@ -1085,12 +1085,12 @@ class AdminModules {
           ],
         ),
         const AdminDetailSection(
-          title: 'Buyer',
+          title: 'Buyer Details',
           fields: [
-            AdminDetailField('buyer.name', 'Name'),
+            AdminDetailField('buyer.name', 'Buyer Name'),
             AdminDetailField(
               'buyer.mobile',
-              'Mobile',
+              'Mobile Number',
               type: AdminDetailFieldType.phone,
             ),
           ],
