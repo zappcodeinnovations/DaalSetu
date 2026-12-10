@@ -63,6 +63,11 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
         ),
       ),
       body: Obx(() {
+        if (controller.isSupportDataLoading.value) {
+          return const Center(
+            child: CircularProgressIndicator(color: primaryColor),
+          );
+        }
         return RefreshIndicator(
           color: primaryColor,
           onRefresh: () async {
@@ -544,7 +549,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 from: controller.deliveryFrom.value,
                 to: controller.deliveryTo.value,
                 onChanged: (from, to) => controller.setDeliveryPeriod(from, to),
-                hint: 'Delivery Period shown to buyers; they can negotiate it.',
+                hint: 'Buyers will see this delivery time, and they can discuss changes with you.',
               ),
               const SizedBox(height: 8),
               _expiryField(context, controller),
@@ -788,7 +793,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       context: context,
       value: controller.dealExpiry.value,
       defaultDay: DateTime.now().add(const Duration(days: 3)),
-      helper: 'Filled from Loading To; you can change it.',
+      helper: 'Auto-filled from your loading details. You can edit this anytime.',
       onChanged: controller.setDealExpiry,
     );
   }
