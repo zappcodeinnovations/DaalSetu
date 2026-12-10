@@ -755,7 +755,9 @@ class _CompanyDocumentViewer extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text(title, style: const TextStyle(fontSize: 16)),
+        // The app theme sets its own icon and title colours, which cannot be seen on black.
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16)),
       ),
       body: InteractiveViewer(
         minScale: 0.8,
