@@ -321,10 +321,13 @@ class AdminDashboardScreen extends StatelessWidget {
   void _openOverview(String key) {
     switch (key) {
       case 'users':
-      case 'buyers':
-      case 'sellers':
-      case 'transporters':
         Get.toNamed(AppRoutes.users);
+      case 'buyers':
+        Get.toNamed(AppRoutes.users, arguments: {'role': 'buyer'});
+      case 'sellers':
+        Get.toNamed(AppRoutes.users, arguments: {'role': 'seller'});
+      case 'transporters':
+        Get.toNamed(AppRoutes.users, arguments: {'role': 'transporter'});
       case 'companies':
         Get.toNamed(AppRoutes.sellerCompany);
       case 'kyc':

@@ -61,6 +61,10 @@ class UserController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Opened from a dashboard card (Buyers, Sellers, Transporters): show that role first.
+    final args = Get.arguments;
+    final role = args is Map ? args['role'] : null;
+    if (roleFilters.contains(role)) selectedRole.value = role as String;
     fetchUsers();
     // React to search/filter/user list changes without wrapping entire screen in Obx
     ever(users, (_) => _applyFilter());
