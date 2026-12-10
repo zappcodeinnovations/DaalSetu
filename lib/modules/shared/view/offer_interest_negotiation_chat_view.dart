@@ -16,7 +16,6 @@ import 'package:daalsetu/widgets/delivery_period_picker.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
-import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// One live chat for a ProductInterest.  It intentionally powers both the
 /// buyer's My Interests route and the seller's Buyer Interests route so the
@@ -386,6 +385,10 @@ class _OfferInterestNegotiationChatViewState
   Future<bool> _confirmDecision({required bool accept, bool proposal = false}) async {
     final approved = await Get.dialog<bool>(
       AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 10),
+        contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 22),
         title: Text(
           proposal
               ? '${accept ? 'Accept' : 'Reject'} this proposal?'
@@ -394,22 +397,46 @@ class _OfferInterestNegotiationChatViewState
         content: Text(
           proposal
               ? (accept
-                    ? 'Your response is recorded. The negotiation completes once both Seller and Buyer accept.'
-                    : 'This negotiation will be closed. This action cannot be undone.')
+                    ? 'Both Seller and Buyer must accept to finalize this deal.'
+                    : 'Closing this negotiation cannot be undone.')
               : accept
               ? 'This will move the negotiation to the next confirmation step.'
               : 'This action cannot be undone.',
         ),
         actions: [
-          DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
-            primary: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: accept ? Colors.green : Colors.red,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () => Get.back(result: true),
-              child: Text(accept ? 'Accept' : 'Reject'),
+          SizedBox(
+            width: double.maxFinite,
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Get.back(result: false),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accept ? Colors.green : Colors.red,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 44),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => Get.back(result: true),
+                    child: Text(accept ? 'Accept' : 'Reject'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

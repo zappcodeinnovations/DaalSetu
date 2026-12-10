@@ -1,4 +1,3 @@
-import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -404,16 +403,81 @@ class SellerBranchesView extends StatelessWidget {
                               if (b.isPrimary != true)
                                 IconButton(
                                   icon: const Icon(IconlyLight.star, color: Color(0xFFE65100), size: 20),
-                                  onPressed: () => Get.defaultDialog(
-                                    title: "Make Primary",
-                                    middleText: "Make ${b.branchCode ?? 'this branch'} your primary branch?",
-                                    actions: confirmActions(
-                                      confirmText: "YES",
-                                      onConfirm: () {
-                                      Get.back();
-                                      controller.makePrimaryBranch(b.branchId ?? b.id!);
-                                    },
-                                      cancelText: "CANCEL",
+                                  onPressed: () => Get.dialog(
+                                    AlertDialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 10),
+                                      contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+                                      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 22),
+                                      title: Text(
+                                        "Make Primary",
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 18,
+                                        ),
+                                      ),
+                                      content: Text(
+                                        "Make ${b.branchCode ?? 'this branch'} your primary branch?",
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontSize: 14, height: 1.4),
+                                      ),
+                                      actionsAlignment: MainAxisAlignment.center,
+                                      actions: [
+                                        SizedBox(
+                                          width: double.maxFinite,
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: OutlinedButton(
+                                                  onPressed: () => Get.back(),
+                                                  style: OutlinedButton.styleFrom(
+                                                    minimumSize: const Size(0, 46),
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 14,
+                                                      vertical: 12,
+                                                    ),
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                  ),
+                                                  child: const Text(
+                                                    "CANCEL",
+                                                    style: TextStyle(fontWeight: FontWeight.w600),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: FilledButton(
+                                                  onPressed: () {
+                                                    Get.back();
+                                                    controller.makePrimaryBranch(b.branchId ?? b.id!);
+                                                  },
+                                                  style: FilledButton.styleFrom(
+                                                    backgroundColor: Theme.of(context).colorScheme.primary,
+                                                    foregroundColor: Colors.white,
+                                                    minimumSize: const Size(0, 46),
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 14,
+                                                      vertical: 12,
+                                                    ),
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                  ),
+                                                  child: const Text(
+                                                    "YES",
+                                                    style: TextStyle(fontWeight: FontWeight.w700),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   tooltip: "Make Primary",

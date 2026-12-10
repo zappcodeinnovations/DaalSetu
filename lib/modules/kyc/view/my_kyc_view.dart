@@ -510,34 +510,147 @@ class _MyKycViewState extends State<MyKycView> {
   }
 
   Widget _remarks(BuildContext context, MyKycModel kyc) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final rejected = kyc.status == 'rejected';
     final color = rejected ? const Color(0xFFDC2626) : const Color(0xFFD97706);
+    final labels = kyc.correctionLabels;
+
+    IconData iconForLabel(String label) {
+      final lower = label.toLowerCase();
+      if (lower.contains('pan') && lower.contains('number')) {
+        return Icons.badge_outlined;
+      }
+      if (lower.contains('image') || lower.contains('certificate') || lower.contains('document')) {
+        return Icons.description_outlined;
+      }
+      if (lower.contains('date') || lower.contains('dob')) {
+        return Icons.calendar_today_outlined;
+      }
+      return Icons.error_outline_rounded;
+    }
+
     return Container(
       key: const Key('kyc-admin-remarks'),
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        color: color.withValues(alpha: isDark ? 0.14 : 0.07),
+        borderRadius: BorderRadius.circular(14),
         border: Border(left: BorderSide(color: color, width: 4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(rejected ? 'Reason provided by Admin' : "Admin's Remarks",
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(kyc.adminRemarks),
-          if (kyc.correctionLabels.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [for (final label in kyc.correctionLabels) Chip(label: Text(label), visualDensity: VisualDensity.compact)],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  rejected ? 'Reason provided by Admin' : "Admin's Remarks",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: theme.textTheme.bodyLarge?.color,
+                  ),
+                ),
+              ),
+              if (!rejected || labels.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: isDark ? 0.24 : 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.warning_amber_rounded, size: 12, color: color),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Action Required',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (kyc.adminRemarks.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              kyc.adminRemarks,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.35,
+                color: theme.textTheme.bodyMedium?.color,
+              ),
             ),
+          ],
+          if (labels.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Divider(height: 1, color: color.withValues(alpha: 0.2)),
+            const SizedBox(height: 10),
+            for (var i = 0; i < labels.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _remarkItem(
+                      context,
+                      iconForLabel(labels[i]),
+                      labels[i],
+                      color,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: i + 1 < labels.length
+                        ? _remarkItem(
+                            context,
+                            iconForLabel(labels[i + 1]),
+                            labels[i + 1],
+                            color,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
+    );
+  }
+
+  Widget _remarkItem(BuildContext context, IconData icon, String label, Color accent) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1.5),
+          child: Icon(icon, size: 15, color: accent),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: theme.textTheme.bodyLarge?.color,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

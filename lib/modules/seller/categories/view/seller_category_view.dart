@@ -1264,46 +1264,56 @@ class SellerCategoryView extends StatelessWidget {
     final path = controller.pickedImagePath.value;
     const placeholder = Icon(Icons.image_outlined, color: Colors.grey);
     final hasCurrent = currentUrl != null && currentUrl.isNotEmpty;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            width: 52,
-            height: 52,
-            color: Colors.grey.withValues(alpha: 0.15),
-            child: path != null
-                ? Image.file(File(path), fit: BoxFit.cover)
-                : hasCurrent
-                    ? Image.network(currentUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder)
-                    : placeholder,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              OutlinedButton.icon(
-                key: const Key('category-image-pick'),
-                onPressed: controller.pickCategoryImage,
-                icon: const Icon(Icons.upload_outlined, size: 18),
-                label: Text(path == null && !hasCurrent ? "Category Image" : "Change Image"),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: 52,
+                height: 52,
+                color: Colors.grey.withValues(alpha: 0.15),
+                child: path != null
+                    ? Image.file(File(path), fit: BoxFit.cover)
+                    : hasCurrent
+                        ? Image.network(currentUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder)
+                        : placeholder,
               ),
-              const SizedBox(height: 4),
-              const Text(
-                "Optional. JPG, PNG or WEBP, max 2MB.",
-                style: TextStyle(fontSize: 11, color: Colors.grey),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('category-image-pick'),
+                  onPressed: controller.pickCategoryImage,
+                  icon: const Icon(Icons.upload_outlined, size: 18),
+                  label: Text(
+                    path == null && !hasCurrent ? "Category Image" : "Change Image",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+            if (path != null) ...[
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: "Remove picked image",
+                onPressed: () => controller.pickedImagePath.value = null,
+                icon: const Icon(Icons.close, color: Colors.red),
               ),
             ],
-          ),
+          ],
         ),
-        if (path != null)
-          IconButton(
-            tooltip: "Remove picked image",
-            onPressed: () => controller.pickedImagePath.value = null,
-            icon: const Icon(Icons.close, color: Colors.red),
-          ),
+        const SizedBox(height: 6),
+        const Text(
+          "Optional. JPG, PNG or WEBP, max 2MB.",
+          style: TextStyle(fontSize: 11, color: Colors.grey),
+        ),
       ],
     );
   }
@@ -1366,6 +1376,23 @@ class SellerCategoryView extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
+                      OutlinedButton(
+                        onPressed: closeTopDialog,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                        child: Text(
+                          "CANCEL",
+                          style: TextStyle(
+                            color: theme.disabledColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Obx(() {
                         final saving = Get.find<SellerCategoryController>().isSaving.value;
                         return ElevatedButton(
@@ -1384,23 +1411,6 @@ class SellerCategoryView extends StatelessWidget {
                                 ),
                         );
                       }),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: closeTopDialog,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                        ),
-                        child: Text(
-                          "CANCEL",
-                          style: TextStyle(
-                            color: theme.disabledColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ],

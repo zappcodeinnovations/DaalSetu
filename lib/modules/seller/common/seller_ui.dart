@@ -135,12 +135,20 @@ class SellerUi {
     String cancelText = "Cancel",
     Color color = primary,
   }) async {
+    final isDanger = color == Colors.red || color == Colors.redAccent;
+    final cancelBorderColor = isDanger
+        ? Get.theme.dividerColor.withValues(alpha: 0.8)
+        : Get.theme.colorScheme.primary;
+    final cancelTextColor = isDanger
+        ? (Get.theme.textTheme.bodyLarge?.color ?? Colors.black87)
+        : Get.theme.colorScheme.primary;
+
     final confirmButton = ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         elevation: 0,
-        minimumSize: const Size(96, 46),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -165,11 +173,10 @@ class SellerUi {
 
     final cancelButton = OutlinedButton(
       style: OutlinedButton.styleFrom(
-        // Same box as the other button, in the brand colour.
-        foregroundColor: Get.theme.colorScheme.primary,
-        side: BorderSide(color: Get.theme.colorScheme.primary, width: 1.2),
-        minimumSize: const Size(96, 46),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        foregroundColor: cancelTextColor,
+        side: BorderSide(color: cancelBorderColor, width: 1.2),
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -177,7 +184,12 @@ class SellerUi {
       onPressed: () => Get.back(result: false),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(cancelText, maxLines: 1, softWrap: false),
+        child: Text(
+          cancelText,
+          maxLines: 1,
+          softWrap: false,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
     );
 
@@ -187,32 +199,65 @@ class SellerUi {
           borderRadius: BorderRadius.circular(20),
           side: BorderSide.none,
         ),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 18,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isDanger
+                            ? Icons.delete_outline_rounded
+                            : Icons.help_outline_rounded,
+                        size: 20,
+                        color: color,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                message,
-                style: GoogleFonts.inter(
-                  fontSize: 12.5,
-                  height: 1.4,
-                  color: Get.theme.textTheme.bodyMedium?.color,
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  style: GoogleFonts.inter(
+                    fontSize: 13.5,
+                    height: 1.4,
+                    color: Get.theme.textTheme.bodyMedium?.color,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              DialogActionPair(cancel: cancelButton, primary: confirmButton),
-            ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: Row(
+                    children: [
+                      Expanded(child: cancelButton),
+                      const SizedBox(width: 12),
+                      Expanded(child: confirmButton),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
