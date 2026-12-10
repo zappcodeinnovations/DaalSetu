@@ -72,8 +72,8 @@ void main() {
 
     for (final line in [
       'Brands mapped to the selected category.',
-      'Delivery Period shown to buyers; they can negotiate it.',
-      'Filled from Loading To; you can change it.',
+      'Buyers will see this delivery time, and they can discuss changes with you.',
+      'Auto-filled from your loading details. You can edit this anytime.',
       'Choose the company name that should appear on this offer.',
       'Choose one or more branches where this offer should appear.',
     ]) {
