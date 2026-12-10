@@ -19,6 +19,7 @@ import 'package:intl/intl.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/confirm_actions.dart';
+import 'package:daalsetu/widgets/dialog_icon_title.dart';
 
 const _billingEndpoint = '/api/admin/brokerage-bills/';
 
@@ -1857,12 +1858,13 @@ class _AdminBrokerageBillDetailScreenState
     required String message,
     required String confirmLabel,
     bool needsReason = false,
+    IconData? icon,
   }) async {
     final reason = TextEditingController();
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(title),
+        title: icon == null ? Text(title) : DialogIconTitle(icon: icon, title: title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1911,9 +1913,9 @@ class _AdminBrokerageBillDetailScreenState
     if (!confirmed) {
       final labels = {
         'issue': (
-          'Issue bill',
-          'Issue this draft bill? It can no longer be edited.',
-          'Issue',
+          'Issue Final Bill?',
+          'Please confirm you want to issue this bill. Once issued, it cannot be edited.',
+          'Issue Bill',
         ),
         'generate_pdf': (
           'Generate PDF',
@@ -1927,6 +1929,7 @@ class _AdminBrokerageBillDetailScreenState
           title: prompt.$1,
           message: prompt.$2,
           confirmLabel: prompt.$3,
+          icon: action == 'issue' ? Icons.receipt_long_outlined : null,
         );
         if (!okay) return;
       }
