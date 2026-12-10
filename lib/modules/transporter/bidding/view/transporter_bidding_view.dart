@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
@@ -1348,6 +1349,7 @@ class _MyDealsTab extends StatelessWidget {
     Get.dialog(
       StatefulBuilder(
         builder: (context, setState) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           title: Text(
             "Assign Vehicle & Driver",
             style: GoogleFonts.poppins(
@@ -1364,8 +1366,17 @@ class _MyDealsTab extends StatelessWidget {
               TextField(
                 controller: phoneSearch,
                 keyboardType: TextInputType.phone,
+                maxLength: 10,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
                 decoration: InputDecoration(
                   labelText: "Search driver by phone",
+                  labelStyle: const TextStyle(fontSize: 13.5),
+                  counterText: '',
+                  contentPadding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
+                  suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.search),

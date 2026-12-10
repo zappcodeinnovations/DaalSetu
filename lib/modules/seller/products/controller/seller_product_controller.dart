@@ -52,6 +52,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
 
   /// True once the seller's categories were read (so "no category yet" is not shown while loading).
   final categoriesLoaded = false.obs;
+  final isSupportDataLoading = false.obs;
 
   /// An Admin creating an offer: a category made here is approved at once and shared with every seller (a
   /// seller's waits for the admin), and brands are only added by sellers (an admin cannot create one).
@@ -196,7 +197,7 @@ class SellerProductController extends GetxController with RealtimeRefresh {
       final converted = rate * unitKg[unit]! / unitKg[amountUnit.value]!;
       if (!isWholeNumber(converted)) {
         wholeNumberHint.value =
-            'The price must be a whole number of rupees; this unit would give a decimal.';
+            'Please keep the price in whole rupees — switching to this unit would result in a decimal value.';
         amountUnit.refresh();
         return;
       }
@@ -461,58 +462,74 @@ class SellerProductController extends GetxController with RealtimeRefresh {
   }
 
   Future<void> fetchSupportData() async {
-    applyLocationDefault();
-    final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
-    final isAdmin = role == 'admin' || role == 'super_admin' || role == 'sub_admin';
-    approvesCategoriesAtOnce.value = role == 'admin' || role == 'super_admin';
-    canCreateBrand.value = !isAdmin;
-    _loadSellerName();
-    final categoryFuture = loadCategoryTree();
-    final tagsFuture = () async {
-      try {
-        // Sellers get the active product tags (Dhadha, Polish ...).
-        final tags = await SellerServices.getTagsList();
-        productTags.assignAll({
-          for (final t in tags.whereType<Map>())
-            if (int.tryParse('${t['id']}') != null)
-              int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
-        });
-      } catch (e) {
-        debugPrint("Error fetching product tags: $e");
-      }
-    }();
+    final showLoader = !categoriesLoaded.value;
+    if (showLoader) isSupportDataLoading.value = true;
+    try {
+      applyLocationDefault();
+      final role = (await AppPreferences.getRole() ?? '').trim().toLowerCase();
+      final isAdmin = role == 'admin' || role == 'super_admin' || role == 'sub_admin';
+      approvesCategoriesAtOnce.value = role == 'admin' || role == 'super_admin';
+      canCreateBrand.value = !isAdmin;
+      final sellerNameFuture = _loadSellerName();
+      final categoryFuture = loadCategoryTree();
+      final tagsFuture = () async {
+        try {
+          // Sellers get the active product tags (Dhadha, Polish ...).
+          final tags = await SellerServices.getTagsList();
+          productTags.assignAll({
+            for (final t in tags.whereType<Map>())
+              if (int.tryParse('${t['id']}') != null)
+                int.parse('${t['id']}'): '${t['tag_name'] ?? t['name'] ?? ''}',
+          });
+        } catch (e) {
+          debugPrint("Error fetching product tags: $e");
+        }
+      }();
+      final companiesFuture = () async {
+        try {
+          // Only an approved company can go on an offer (one waiting for approval is not offered).
+          final all = await SellerServices.getCompanies();
+          companies.assignAll(all.where((c) => c.isUsable));
+          companiesWaitingApproval.value = all.any((c) => c.isPending);
+          companiesLoaded.value = true;
+          if (selectedCompanyId.value == null && companies.isNotEmpty) {
+            final primary = companies.firstWhere(
+              (c) => c.isPrimary,
+              orElse: () => companies.first,
+            );
+            selectedCompanyId.value = primary.id;
+          }
+        } catch (e) {
+          debugPrint("Error fetching companies: $e");
+        }
+      }();
+      final branchesFuture = () async {
+        try {
+          final res = await SellerServices.getSellerBranches();
+          final data = res['data'] is Map<String, dynamic>
+              ? res['data'] as Map<String, dynamic>
+              : <String, dynamic>{};
+          branches.assignAll(allSellerBranches(data));
+          // Default: visible in every branch the seller belongs to (backend default too).
+          if (selectedBranchIds.isEmpty) {
+            selectedBranchIds.addAll(branches.map((b) => b.id!));
+          }
+        } catch (e) {
+          debugPrint("Error fetching branches: $e");
+        }
+      }();
 
-    // Category availability is independent of tags. Load both concurrently so
-    // a slow tag request cannot delay the no-category prompt or its layout.
-    await Future.wait<void>([categoryFuture, tagsFuture]);
-    try {
-      // Only an approved company can go on an offer (one waiting for approval is not offered).
-      final all = await SellerServices.getCompanies();
-      companies.assignAll(all.where((c) => c.isUsable));
-      companiesWaitingApproval.value = all.any((c) => c.isPending);
-      companiesLoaded.value = true;
-      if (selectedCompanyId.value == null && companies.isNotEmpty) {
-        final primary = companies.firstWhere(
-          (c) => c.isPrimary,
-          orElse: () => companies.first,
-        );
-        selectedCompanyId.value = primary.id;
-      }
-    } catch (e) {
-      debugPrint("Error fetching companies: $e");
-    }
-    try {
-      final res = await SellerServices.getSellerBranches();
-      final data = res['data'] is Map<String, dynamic>
-          ? res['data'] as Map<String, dynamic>
-          : <String, dynamic>{};
-      branches.assignAll(allSellerBranches(data));
-      // Default: visible in every branch the seller belongs to (backend default too).
-      if (selectedBranchIds.isEmpty) {
-        selectedBranchIds.addAll(branches.map((b) => b.id!));
-      }
-    } catch (e) {
-      debugPrint("Error fetching branches: $e");
+      // Load categories, tags, seller name, companies, and branches concurrently
+      // so the initial form renders completely populated in one pass.
+      await Future.wait<void>([
+        categoryFuture,
+        tagsFuture,
+        sellerNameFuture,
+        companiesFuture,
+        branchesFuture,
+      ]);
+    } finally {
+      if (showLoader) isSupportDataLoading.value = false;
     }
   }
 

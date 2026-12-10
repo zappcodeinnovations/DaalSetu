@@ -1005,7 +1005,7 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Printed on the contract, delivery challans and bills. You can choose only once.',
+              'This name will appear on your contract, delivery challans, and bills. You can select it only once.',
               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 12),

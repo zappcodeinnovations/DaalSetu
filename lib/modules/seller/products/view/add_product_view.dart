@@ -63,6 +63,11 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
         ),
       ),
       body: Obx(() {
+        if (controller.isSupportDataLoading.value) {
+          return const Center(
+            child: CircularProgressIndicator(color: primaryColor),
+          );
+        }
         return RefreshIndicator(
           color: primaryColor,
           onRefresh: () async {
@@ -400,11 +405,35 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               Obx(() => controller.wholeNumberHint.value.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        controller.wholeNumberHint.value,
-                        key: const Key('offer-whole-number-hint'),
-                        style: TextStyle(fontSize: 12.5, color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFB45309)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                controller.wholeNumberHint.value,
+                                key: const Key('offer-whole-number-hint'),
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: Color(0xFF92400E),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     )),
               Row(
@@ -544,7 +573,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 from: controller.deliveryFrom.value,
                 to: controller.deliveryTo.value,
                 onChanged: (from, to) => controller.setDeliveryPeriod(from, to),
-                hint: 'Delivery Period shown to buyers; they can negotiate it.',
+                hint: 'Buyers will see this delivery time, and they can discuss changes with you.',
               ),
               const SizedBox(height: 8),
               _expiryField(context, controller),
@@ -788,7 +817,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       context: context,
       value: controller.dealExpiry.value,
       defaultDay: DateTime.now().add(const Duration(days: 3)),
-      helper: 'Filled from Loading To; you can change it.',
+      helper: 'Auto-filled from your loading details. You can edit this anytime.',
       onChanged: controller.setDealExpiry,
     );
   }
