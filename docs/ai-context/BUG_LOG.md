@@ -1,5 +1,22 @@
 # Bug Log & Historical Fixes
 
+## Bug 79: Six Admin UI Tickets (Company Preview, Approve Messages, Challans, Analytics Dates, Category Requests)
+- **Symptom 1**: The PAN Card / GST preview in Registered Company seemed to have no close (X) button.
+- **Root Cause 1**: The X was there, but `AppBarTheme.iconTheme` overrides `foregroundColor`, so it was near-black on a black bar in the light theme.
+- **Fix 1**: White `iconTheme` and title colour on `_CompanyDocumentViewer`.
+- **Symptom 2**: The Approve company message was unclear. **Fix 2**: Text changed.
+- **Symptom 3**: A second "Refresh List" button in the empty Delivery Challans list. **Fix 3**: Removed; the header refresh and pull-to-refresh stay.
+- **Symptom 4**: Analytics date filters showed `yyyy-MM-dd`. **Fix 4**: The date buttons and the applied-dates chip use `AppDate.date()`. `_date()` is unchanged because the API needs `yyyy-MM-dd`.
+- **Symptom 5**: "Accept Interest" in the Approve Deal dialog wrapped and did not match the title. **Fix 5**: "Approve Deal" on one centred line (`FittedBox`), and a shorter remark hint.
+- **Symptom 6**: Approve and Reject had the same colour in Category Requests. **Fix 6**: Green / red for `category_requests` only; the card is shared by the other admin modules, which are unchanged.
+- **Files Changed**:
+  - `lib/modules/seller/company/view/seller_company_view.dart`
+  - `lib/modules/admin_dc/view/admin_dc_list_view.dart`
+  - `lib/modules/analytics/view/my_analytics_screen.dart`
+  - `lib/modules/admin_catalog/view/approve_deal_dialog.dart`
+  - `lib/modules/admin_catalog/view/admin_module_list_screen.dart`
+- **Verification**: `flutter test test/admin_easy_ui_fixes_test.dart test/accept_cancel_dialog_button_order_test.dart test/admin_batch_3b_test.dart` (**17/17 passed**).
+
 ## Bug 78: My KYC 50MP Camera Photos Bypassed the 2 MB Limit
 - **Symptom**: A 50MP phone photo was accepted even though My KYC displayed a 2 MB limit.
 - **Root Cause**: `ImagePicker.pickImage()` used `imageQuality: 80` and `maxWidth: 1600`, creating a resized/compressed copy before `validateKycDocumentFile()` measured it. Validation therefore checked the preview copy, not the original source file.

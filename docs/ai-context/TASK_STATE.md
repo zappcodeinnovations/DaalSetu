@@ -1,6 +1,15 @@
 # Current Task State
 
-## Current Task: Smooth Dual From/To Range Selection & Extended Date Bounds
+## Current Task: Six Admin UI Tickets (ClickUp "Dalsetu App", To Do)
+- **Goal**: Company document preview close button, Approve company message, extra Refresh List button, Analytics date format, Approve Deal button, and Approve / Reject colours in Category Requests.
+- **Status**: **Implemented with automated tests; not yet checked on a phone**
+- **Details**: See Bug 79 in `BUG_LOG.md`.
+- **Next Steps**: Check on a phone in light and dark theme.
+
+---
+
+## Previous Tasks
+- **Task**: Smooth Dual From/To Range Selection & Extended Date Bounds
 - **Goal**:
   1. Fix date range picker closing prematurely or restricting user when picking multi-year/multi-month ranges.
   2. Implement an intuitive "From Date" and "To Date" header selector pill so users can tap and switch between selecting the start date and end date effortlessly.
