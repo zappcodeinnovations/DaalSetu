@@ -170,7 +170,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: AutofillGroup(
         child: Form(
           key: c.formKey,
-          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

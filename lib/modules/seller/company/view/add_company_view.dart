@@ -634,13 +634,34 @@ class _AddCompanyViewState extends State<AddCompanyView> {
         child: TextField(
           controller: textController,
           onChanged: (val) {
-            if (effectiveKey != null &&
+            final trimmed = val.trim();
+            if (isPincode) {
+              if (trimmed.isNotEmpty && !RegExp(r'^\d{6}$').hasMatch(trimmed)) {
+                controller.errors['pincode'] = 'Enter a valid 6-digit pincode';
+              } else {
+                controller.clearError('pincode');
+              }
+            } else if (isYear) {
+              final year = int.tryParse(trimmed);
+              final currentYear = DateTime.now().year;
+              if (trimmed.isNotEmpty &&
+                  (trimmed.length < 4 || year == null || year < 1800 || year > currentYear)) {
+                controller.errors['year_of_establishment'] =
+                    'Enter a valid 4-digit year (up to $currentYear)';
+              } else {
+                controller.clearError('year_of_establishment');
+              }
+            } else if (effectiveKey != null &&
                 controller.errors.containsKey(effectiveKey)) {
               controller.clearError(effectiveKey);
             }
           },
           keyboardType: keyboardType,
-          maxLength: isGst
+          maxLength: isYear
+              ? 4
+              : isPincode
+              ? 6
+              : isGst
               ? 15
               : keyboardType == TextInputType.number
               ? 10
