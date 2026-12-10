@@ -644,7 +644,7 @@ class SellerCompanyView extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Approve company'),
-        content: Text('Approve "$name"? The user can use it right away.'),
+        content: Text('Approve "$name"? Once approved, the user can start using this company immediately.'),
         actions: [
           DialogActionPair(
             cancel: OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
