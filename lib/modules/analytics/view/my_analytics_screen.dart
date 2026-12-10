@@ -1,5 +1,6 @@
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/utils/money_format.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -405,7 +406,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       if (_applied['buyer'] case final value?) chip('buyer', 'Buyer: $value', buyerController.clear),
       if (_applied['seller'] case final value?) chip('seller', 'Seller: $value', sellerController.clear),
       if (from != null || to != null)
-        chip('dates', '${from ?? 'Start'} to ${to ?? 'today'}', () {
+        chip('dates', '${AppDate.date(from, empty: 'Start')} to ${AppDate.date(to, empty: 'today')}', () {
           dateFrom = null;
           dateTo = null;
         }),
@@ -654,7 +655,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
   Widget _dateButton(String label, DateTime? value, VoidCallback onPressed) => OutlinedButton.icon(
     onPressed: onPressed,
     icon: const Icon(Icons.calendar_month_outlined, size: 18),
-    label: FittedBox(fit: BoxFit.scaleDown, child: Text(value == null ? label : _date(value))),
+    label: FittedBox(fit: BoxFit.scaleDown, child: Text(value == null ? label : AppDate.date(_date(value)))),
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(0, 52),
       padding: const EdgeInsets.symmetric(horizontal: 10),
