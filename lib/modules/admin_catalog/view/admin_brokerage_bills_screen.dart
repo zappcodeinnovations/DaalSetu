@@ -60,6 +60,21 @@ String _billingUser(Object? value) {
       : _billingText(value['username'] ?? value['name']);
 }
 
+/// The bill's billing company. The server leaves the name of a draft empty, so it is then found by the company's
+/// id in the billing company [choices]. Other kinds of choice can have the same number, hence the whole value.
+String brokerageBillCompanyName(Map<String, dynamic> bill, List<Map<String, dynamic>> choices) {
+  final name = _billingText(bill['billing_company_name']);
+  final id = _billingText(bill['billing_company']);
+  if (name.isNotEmpty || id.isEmpty) return name;
+  for (final choice in choices) {
+    final value = _billingText(choice['value']);
+    if (value == 'settings:$id' || (value.isEmpty && _billingText(choice['id']) == id)) {
+      return _billingText(choice['label'] ?? choice['company_name'] ?? choice['name'] ?? choice['legal_name']);
+    }
+  }
+  return '';
+}
+
 String _billingMessage(Object error) =>
     error.toString().replaceFirst('Exception: ', '');
 
@@ -999,7 +1014,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
               ),
               _billLine(
                 Icons.account_balance_outlined,
-                _billingText(bill['billing_company_name']),
+                brokerageBillCompanyName(bill, _companies),
               ),
               _billLine(
                 Icons.calendar_today_outlined,
@@ -1813,6 +1828,8 @@ class _AdminBrokerageBillDetailScreenState
   bool _loading = true;
   String? _error;
   Map<String, dynamic>? _bill;
+  List<Map<String, dynamic>> _companies = const [];
+  bool _findingCompany = false;
 
   @override
   void initState() {
@@ -1832,11 +1849,35 @@ class _AdminBrokerageBillDetailScreenState
       );
       final data = response is Map ? response['data'] : null;
       if (data is! Map) throw Exception('Brokerage bill was not returned.');
-      if (mounted) setState(() => _bill = Map<String, dynamic>.from(data));
+      if (mounted) {
+        setState(() => _bill = Map<String, dynamic>.from(data));
+        _findCompany();
+      }
     } catch (error) {
       if (mounted) setState(() => _error = _billingMessage(error));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// Loads the billing company choices when the bill came without its company's name. The bill is already shown.
+  Future<void> _findCompany() async {
+    final bill = _bill;
+    if (bill == null || _findingCompany || _billingText(bill['billing_company']).isEmpty) return;
+    if (brokerageBillCompanyName(bill, _companies).isNotEmpty) return;
+    setState(() => _findingCompany = true);
+    try {
+      final response = await ApiClient.get(
+        endpoint: '$_billingEndpoint?view=options',
+        requireAuth: true,
+        suppressErrorDialog: true,
+      );
+      final data = response is Map ? response['data'] : null;
+      if (data is Map) _companies = _billingMaps(data['billing_companies']);
+    } catch (_) {
+      // Only the name is missing: the bill stays usable.
+    } finally {
+      if (mounted) setState(() => _findingCompany = false);
     }
   }
 
@@ -2694,6 +2735,7 @@ class _AdminBrokerageBillDetailScreenState
 
   Widget _summary(Map<String, dynamic> bill) {
     final status = _billingText(bill['status']).toUpperCase();
+    final company = brokerageBillCompanyName(bill, _companies);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -2720,7 +2762,7 @@ class _AdminBrokerageBillDetailScreenState
             _summaryRow('Seller', _billingUser(bill['seller'])),
             _summaryRow(
               'Billing company',
-              _billingText(bill['billing_company_name']),
+              company.isEmpty && _findingCompany ? 'Loading…' : company,
             ),
             _summaryRow(
               'Assigned sub admin',

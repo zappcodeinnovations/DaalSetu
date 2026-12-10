@@ -1,5 +1,13 @@
 # Bug Log & Historical Fixes
 
+## Bug 86: Draft Brokerage Bill Showed "—" Instead of Its Billing Company
+- **Symptom**: After choosing a billing company, the bill details (and the card in the list) showed "—".
+- **Root Cause**: For a draft the server sends `billing_company` (the id) with an empty `billing_company_name` (see `bill_detail` in `test/fixtures/seller_api_samples.json`). The app read only the name.
+- **Fix**: `brokerageBillCompanyName()` uses the server's name when there is one, otherwise finds the id in `?view=options` (`settings:<id>`, the value Edit Header uses). The details page loads those choices only when the name is missing, after the bill is shown.
+- **Backend Note**: Sending the name for drafts too would make the extra request unnecessary.
+- **Files Changed**: `admin_brokerage_bills_screen.dart`
+- **Verification**: `flutter test test/bill_company_name_test.dart` (**9/9 passed**).
+
 ## Bug 85: Issue Bill and Dispatch Confirmations Were Plain, and "Confirm Dispatch" Wrapped
 - **Symptom**: Both popups had only a title and abrupt text; on a small phone "Confirm Dispatch" broke onto two lines, aligned left.
 - **Fix**: `DialogIconTitle` (icon badge beside the title), the text from the QA tickets, and equal one-line buttons: "Back | Issue Bill" and "Cancel | Dispatch". The bill screen's other popups pass no icon and are unchanged. `askDispatchBills()` is shared, so Admin and Seller both get the new popup; what it returns is unchanged.

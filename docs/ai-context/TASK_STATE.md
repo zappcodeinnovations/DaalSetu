@@ -1,6 +1,15 @@
 # Current Task State
 
-## Current Task: Issue Bill and Dispatch Popups (ClickUp "Dalsetu App", To Do)
+## Current Task: Billing Company Name on Draft Bills (ClickUp "Dalsetu App", To Do)
+- **Goal**: Show the chosen billing company on a draft bill and in the bill list.
+- **Status**: **Implemented with automated tests; not yet checked on a phone**
+- **Details**: See Bug 86 in `BUG_LOG.md`.
+- **Next Steps**: Check on a phone.
+
+---
+
+## Previous Tasks
+- **Task**: Issue Bill and Dispatch Popups (ClickUp "Dalsetu App", To Do)
 - **Goal**: Clear text, an icon badge and one-line, equal buttons in both confirmations.
 - **Status**: **Implemented with automated tests; not yet checked on a phone**
 - **Details**: See Bug 85 in `BUG_LOG.md`.
