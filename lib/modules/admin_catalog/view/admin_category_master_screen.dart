@@ -61,6 +61,18 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 return const Center(child: CircularProgressIndicator());
               }
               final list = controller.filteredTree;
+              if (list.isEmpty && !controller.hasLoaded.value) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Could not load the categories.'),
+                      const SizedBox(height: 12),
+                      OutlinedButton(onPressed: controller.fetchData, child: const Text('Retry')),
+                    ],
+                  ),
+                );
+              }
               if (list.isEmpty) {
                 return const Center(child: Text("No categories found."));
               }
@@ -212,11 +224,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         children: [
-          Obx(() => _summaryCard('Total', controller.totalCount.value.toString(), Icons.category, AppTheme.primaryGold)),
-          Obx(() => _summaryCard('Root', controller.rootCount.value.toString(), Icons.account_tree, AppTheme.secondaryOrange)),
-          Obx(() => _summaryCard('Sub', controller.subCount.value.toString(), Icons.subdirectory_arrow_right, AppTheme.primaryGold)),
-          Obx(() => _summaryCard('Active', controller.activeCount.value.toString(), Icons.check_circle, AppTheme.successGreen)),
-          Obx(() => _summaryCard('Inactive', controller.inactiveCount.value.toString(), Icons.cancel, AppTheme.errorRed)),
+          Obx(() => _summaryCard('Total', controller.countText(controller.totalCount.value), Icons.category, AppTheme.primaryGold)),
+          Obx(() => _summaryCard('Root', controller.countText(controller.rootCount.value), Icons.account_tree, AppTheme.secondaryOrange)),
+          Obx(() => _summaryCard('Sub', controller.countText(controller.subCount.value), Icons.subdirectory_arrow_right, AppTheme.primaryGold)),
+          Obx(() => _summaryCard('Active', controller.countText(controller.activeCount.value), Icons.check_circle, AppTheme.successGreen)),
+          Obx(() => _summaryCard('Inactive', controller.countText(controller.inactiveCount.value), Icons.cancel, AppTheme.errorRed)),
         ],
       ),
     );
@@ -270,7 +282,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
                 key: ValueKey('category-tab-${key ?? 'all'}'),
-                label: Text('$label ($count)'),
+                label: Text('$label (${controller.countText(count)})'),
                 selected: isSelected,
                 onSelected: (_) => controller.filterStatus.value = key,
                 selectedColor: colorPrimary.withValues(alpha: 0.12),
@@ -1029,6 +1041,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
 
   Widget _mappedBrandsEditor(BuildContext context) {
     return Obx(() {
+                      final loading = !controller.brandsChecked.value && controller.allBrands.isEmpty;
                       final selectedBrands = controller.allBrands.where((b) => controller.selectedBrandIds.contains(b['id'])).toList();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1046,7 +1059,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                               )).toList(),
                             )
                           else
-                            Text('No brands selected.', style: TextStyle(color: colorTextLight, fontSize: 13)),
+                            Text(loading ? 'Loading brands…' : 'No brands selected.', style: TextStyle(color: colorTextLight, fontSize: 13)),
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
                             onPressed: () => _showBrandPicker(context),
@@ -1198,6 +1211,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
             Expanded(
               child: Obx(() {
                 final brands = controller.filteredBrands;
+                if (!controller.brandsChecked.value && controller.allBrands.isEmpty) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 if (brands.isEmpty) {
                   return const Center(child: Text("No brands found."));
                 }

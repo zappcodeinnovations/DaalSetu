@@ -1,5 +1,13 @@
 # Bug Log & Historical Fixes
 
+## Bug 84: Category Master Showed 0 Counts and Waited While Loading
+- **Symptom**: The cards and tabs showed 0 beside a spinner for 2 to 3 seconds each time the page was opened.
+- **Root Cause**: The counts start at 0 and were shown before the data arrived; the list also waited for `/api/brands/`, which only the form needs; nothing was kept between openings.
+- **Fix**: A dash until the counts are known; the list shows as soon as `/api/categories/tree/` answers; the last list (same login, at most 5 minutes old, memory only) shows at once on reopening and is refreshed quietly. The form says "Loading brands…", and a failed load offers Retry.
+- **Not Covered**: The first opening still takes as long as `/api/categories/tree/`. Its response time has not been measured.
+- **Files Changed**: `admin_category_master_controller.dart`, `admin_category_master_screen.dart`
+- **Verification**: `flutter test test/category_master_loading_test.dart` (**6/6 passed**).
+
 ## Bug 83: View Deal History Needed an Extra Click
 - **Symptom**: "View Deal History" opened the Manage Offer popup, and History had to be tapped again.
 - **Fix**: `OfferInterestsDialog(openOnlyHistory: true)`: for an admin and one buyer, the negotiation replaces the popup once it has loaded. With several buyers, a deal taken as posted (no negotiation) or a failed load, the popup shows as before. "Manage Deal" is unchanged.

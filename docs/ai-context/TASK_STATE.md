@@ -1,6 +1,15 @@
 # Current Task State
 
-## Current Task: Category Request Details, Light Gallery and Direct Deal History (ClickUp "Dalsetu App", To Do)
+## Current Task: Category Master Loading (ClickUp "Dalsetu App", To Do)
+- **Goal**: No false 0 counts and no needless waiting when Category Master opens.
+- **Status**: **Implemented with automated tests; not yet checked on a phone**
+- **Details**: See Bug 84 in `BUG_LOG.md`.
+- **Next Steps**: Check on a phone; measure `/api/categories/tree/` with an admin login.
+
+---
+
+## Previous Tasks
+- **Task**: Category Request Details, Light Gallery and Direct Deal History (ClickUp "Dalsetu App", To Do)
 - **Goal**: Boxed layout for Category Requests Details, a light gallery from Admin Products, and View Deal History opening the negotiation directly when there is one buyer.
 - **Status**: **Implemented with automated tests; not yet checked on a phone**
 - **Details**: See Bugs 81 to 83 in `BUG_LOG.md`.

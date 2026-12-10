@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/network/api_client.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 
 class CategoryTreeModel {
@@ -107,6 +108,19 @@ class CategoryTreeModel {
 class AdminCategoryMasterController extends GetxController {
   var isLoading = false.obs;
   var isSubmitting = false.obs;
+  // The categories arrived at least once: until then their counts are unknown, not 0.
+  var hasLoaded = false.obs;
+  // The first request for the brands has ended (the form says it is loading until then).
+  var brandsChecked = false.obs;
+
+  // The last list, shown at once when the page is opened again. Only for the same login, and only for a
+  // few minutes.
+  static const _keepFor = Duration(minutes: 5);
+  static ({int session, DateTime at, List<CategoryTreeModel> tree})? _keptTree;
+  static ({int session, DateTime at, List<Map<String, dynamic>> brands})? _keptBrands;
+
+  static bool _usable(int session, DateTime at) =>
+      session == AppPreferences.sessionVersion && DateTime.now().difference(at) < _keepFor;
   
   // Data
   var treeCategories = <CategoryTreeModel>[].obs;
@@ -148,25 +162,43 @@ class AdminCategoryMasterController extends GetxController {
     final args = Get.arguments;
     final status = args is Map ? '${args['category_status'] ?? ''}' : '';
     if (status.isNotEmpty) filterStatus.value = status;
-    fetchData();
+    final brands = _keptBrands;
+    if (brands != null && _usable(brands.session, brands.at)) {
+      allBrands.assignAll(brands.brands);
+      brandsChecked(true);
+    }
+    final tree = _keptTree;
+    if (tree != null && _usable(tree.session, tree.at)) {
+      _showTree(tree.tree);
+      BackgroundRefresh.run(fetchData);
+    } else {
+      fetchData();
+    }
   }
 
   Future<void> fetchData() async {
     if (!BackgroundRefresh.active) isLoading(true);
+    Object? error;
+    // Only the form needs the brands: the list does not wait for them.
+    final brands = _fetchBrands().catchError((Object e) {
+      error ??= e;
+    }).whenComplete(() => brandsChecked(true));
     try {
-      await Future.wait([
-        _fetchCategoriesTree(),
-        _fetchBrands(),
-      ]);
+      await _fetchCategoriesTree();
     } catch (e) {
-      AppSnackbar.snackbar('Error', 'Failed to load data: $e', 
-        backgroundColor: Colors.red.shade100, colorText: Colors.red.shade900);
+      error = e;
     } finally {
       isLoading(false);
+    }
+    await brands;
+    if (error != null) {
+      AppSnackbar.snackbar('Error', 'Failed to load data: $error', 
+        backgroundColor: Colors.red.shade100, colorText: Colors.red.shade900);
     }
   }
 
   Future<void> _fetchCategoriesTree() async {
+    final session = AppPreferences.sessionVersion;
     final dynamic response = await ApiClient.get(
       endpoint: '/api/categories/tree/',
       requireAuth: true,
@@ -176,49 +208,58 @@ class AdminCategoryMasterController extends GetxController {
       final list = (response['data'] as List)
           .map((item) => CategoryTreeModel.fromJson(item))
           .toList();
-      
-      treeCategories.assignAll(list);
-      rootCategories.assignAll(list.where((c) => c.level == 0));
-      
-      // Calculate Stats
-      int total = 0;
-      int active = 0;
-      int inactive = 0;
-      int pending = 0;
-      int rejected = 0;
-      int root = rootCategories.length;
-      int sub = 0;
-      
-      void countNodes(List<CategoryTreeModel> nodes) {
-        for (var node in nodes) {
-          total++;
-          if (node.level > 0) sub++;
-          final nodeStatus = node.status.toLowerCase();
-          if (nodeStatus == 'active') {
-            active++;
-          } else if (nodeStatus == 'pending') {
-            pending++;
-          } else if (nodeStatus == 'rejected') {
-            rejected++;
-          } else {
-            inactive++;
-          }
-          countNodes(node.children);
-        }
-      }
-      countNodes(list);
-      
-      totalCount.value = total;
-      rootCount.value = root;
-      subCount.value = sub;
-      activeCount.value = active;
-      inactiveCount.value = inactive;
-      pendingCount.value = pending;
-      rejectedCount.value = rejected;
+      _keptTree = (session: session, at: DateTime.now(), tree: list);
+      _showTree(list);
     }
   }
 
+  void _showTree(List<CategoryTreeModel> list) {
+    treeCategories.assignAll(list);
+    rootCategories.assignAll(list.where((c) => c.level == 0));
+    
+    // Calculate Stats
+    int total = 0;
+    int active = 0;
+    int inactive = 0;
+    int pending = 0;
+    int rejected = 0;
+    int root = rootCategories.length;
+    int sub = 0;
+    
+    void countNodes(List<CategoryTreeModel> nodes) {
+      for (var node in nodes) {
+        total++;
+        if (node.level > 0) sub++;
+        final nodeStatus = node.status.toLowerCase();
+        if (nodeStatus == 'active') {
+          active++;
+        } else if (nodeStatus == 'pending') {
+          pending++;
+        } else if (nodeStatus == 'rejected') {
+          rejected++;
+        } else {
+          inactive++;
+        }
+        countNodes(node.children);
+      }
+    }
+    countNodes(list);
+    
+    totalCount.value = total;
+    rootCount.value = root;
+    subCount.value = sub;
+    activeCount.value = active;
+    inactiveCount.value = inactive;
+    pendingCount.value = pending;
+    rejectedCount.value = rejected;
+    hasLoaded(true);
+  }
+
+  /// A count as shown on screen: a dash until it is known.
+  String countText(int count) => hasLoaded.value || totalCount.value > 0 ? '$count' : '\u2013';
+
   Future<void> _fetchBrands() async {
+    final session = AppPreferences.sessionVersion;
     final dynamic response = await ApiClient.get(
       endpoint: '/api/brands/',
       requireAuth: true,
@@ -226,7 +267,9 @@ class AdminCategoryMasterController extends GetxController {
 
     if (response is Map && response['success'] == true) {
       final dataList = response['data'] as List? ?? [];
-      allBrands.assignAll(dataList.map((e) => Map<String, dynamic>.from(e as Map)).toList());
+      final brands = dataList.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      _keptBrands = (session: session, at: DateTime.now(), brands: brands);
+      allBrands.assignAll(brands);
     }
   }
 
