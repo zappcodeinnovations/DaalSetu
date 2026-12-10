@@ -184,6 +184,23 @@ void main() {
     });
   });
 
+  testWidgets('Approve Category: Cancel is on the left, Approve on the right', (tester) async {
+    await run(tester, () async {
+      await open(tester);
+      tree.complete(ok(two));
+      brands.complete(ok(gold));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('category-approve-2')));
+      await settle(tester);
+      final cancel = tester.getRect(find.widgetWithText(OutlinedButton, 'Cancel'));
+      final approve = tester.getRect(find.byKey(const ValueKey('category-approve-confirm')));
+      expect(cancel.right, lessThan(approve.left));
+      expect(cancel.size, approve.size);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+    });
+  });
+
   testWidgets('a failed load offers Retry, not an empty list', (tester) async {
     await run(tester, () async {
       await open(tester);
