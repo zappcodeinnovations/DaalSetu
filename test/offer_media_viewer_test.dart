@@ -177,4 +177,55 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+  Color? background(WidgetTester tester) => tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor;
+  Color? backColor(WidgetTester tester) => tester
+      .widget<Icon>(find.descendant(of: find.byKey(const Key('media-back-button')).last, matching: find.byType(Icon)))
+      .color;
+
+  testWidgets('Admin Products (followTheme): gallery and photos are light with a dark back arrow; the video stays black',
+      (tester) async {
+    await pumpHost(
+      tester,
+      () => openOfferMedia(imageUrls: ['/a.jpg', '/b.jpg'], videoUrls: ['/v.mp4'], title: 'Dal', followTheme: true),
+    );
+    expect(background(tester)!.computeLuminance(), greaterThan(0.8));
+    expect(backColor(tester)!.computeLuminance(), lessThan(0.1));
+    expect(DefaultTextStyle.of(tester.element(find.text('Dal'))).style.color!.computeLuminance(), lessThan(0.1));
+
+    await tester.tap(find.byKey(const Key('offer-media-photo-0')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const Key('offer-image-pages')), findsOneWidget);
+    expect(background(tester)!.computeLuminance(), greaterThan(0.8));
+    expect(backColor(tester)!.computeLuminance(), lessThan(0.1));
+    await tester.tap(find.byKey(const Key('media-back-button')).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    await tester.tap(find.byKey(const Key('offer-media-video-0')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(background(tester), Colors.black);
+    expect(backColor(tester), Colors.white);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('everywhere else the gallery stays black with a white back arrow', (tester) async {
+    await pumpHost(tester, () => openOfferMedia(imageUrls: ['/a.jpg'], videoUrls: ['/v.mp4'], title: 'Dal'));
+    expect(background(tester), Colors.black);
+    expect(backColor(tester), Colors.white);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('followTheme in the dark theme stays black', (tester) async {
+    await tester.pumpWidget(GetMaterialApp(
+      theme: ThemeData.dark(),
+      home: const OfferMediaSplitPage(title: 'Dal', imageUrls: ['/a.jpg'], videoUrls: [], followTheme: true),
+    ));
+    await tester.pump();
+    expect(background(tester), Colors.black);
+    expect(backColor(tester), Colors.white);
+  });
 }

@@ -211,8 +211,9 @@ class ProductScreen extends StatelessWidget {
                                 imageUrls: [for (final image in product.images) image.imageUrl],
                                 videoUrls: [for (final video in product.videos) video.videoUrl],
                                 title: product.title,
+                                followTheme: true,
                               );
-                              if (!opened) openImageViewer(imageUrl, title: product.title);
+                              if (!opened) openImageViewer(imageUrl, title: product.title, followTheme: true);
                             },
                       child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),

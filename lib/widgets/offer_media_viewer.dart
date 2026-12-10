@@ -1,4 +1,5 @@
 import 'package:daalsetu/services/product_services.dart';
+import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/utils/media_cache.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
@@ -17,6 +18,9 @@ import 'package:video_player/video_player.dart';
 /// * photos + video -> split screen showing both; tapping a half opens it full screen
 /// * video thumbnails are shown in the video half when available
 ///
+/// [followTheme]: in the light theme the gallery and the photos are light too (Admin Products). Everywhere else
+/// they are black, and a full-screen video always is.
+///
 /// Returns false when the offer has no media, so the caller can open the details page instead.
 bool openOfferMedia({
   required List<String> imageUrls,
@@ -24,6 +28,7 @@ bool openOfferMedia({
   List<String> videoThumbnailUrls = const [],
   String title = 'Offer media',
   int initialImage = 0,
+  bool followTheme = false,
 }) {
   final images = imageUrls.where((u) => u.trim().isNotEmpty).toList();
   final videos = <String>[];
@@ -36,7 +41,7 @@ bool openOfferMedia({
   }
   if (images.isEmpty && videos.isEmpty) return false;
   if (videos.isEmpty) {
-    openOfferImagePage(images, initialIndex: initialImage, title: title);
+    openOfferImagePage(images, initialIndex: initialImage, title: title, followTheme: followTheme);
   } else if (images.isEmpty && videos.length == 1) {
     openOfferVideoPage(videos.first, title: title);
   } else {
@@ -45,6 +50,7 @@ bool openOfferMedia({
       imageUrls: images,
       videoUrls: videos,
       videoThumbnailUrls: videoThumbnails,
+      followTheme: followTheme,
     ));
   }
   return true;
@@ -81,27 +87,32 @@ Future<bool> openOfferMediaForProduct(int productId, {String title = 'Offer medi
   }
 }
 
-/// A header that stays readable on black, whatever light / dark colours the app theme gives AppBar.
-PreferredSizeWidget _blackHeader(String title, {List<Widget>? actions}) => AppBar(
-  backgroundColor: Colors.black,
-  foregroundColor: Colors.white,
-  surfaceTintColor: Colors.transparent,
-  iconTheme: const IconThemeData(color: Colors.white),
-  actionsIconTheme: const IconThemeData(color: Colors.white),
-  titleTextStyle: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
-  systemOverlayStyle: SystemUiOverlayStyle.light,
-  // Always shown, always white: the page can be left from the top-left corner.
-  leading: Builder(
-    builder: (context) => IconButton(
-      key: const Key('media-back-button'),
-      tooltip: 'Back',
-      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-      onPressed: () => goBackOrHome(context),
+bool _isLight(BuildContext context, bool followTheme) =>
+    followTheme && Theme.of(context).brightness == Brightness.light;
+
+/// A header that stays readable on black (or on white when [light]), whatever colours the app theme gives AppBar.
+PreferredSizeWidget _mediaHeader(String title, {bool light = false}) {
+  final ink = light ? AppTheme.textPrimaryLight : Colors.white;
+  return AppBar(
+    backgroundColor: light ? Colors.white : Colors.black,
+    foregroundColor: ink,
+    surfaceTintColor: Colors.transparent,
+    iconTheme: IconThemeData(color: ink),
+    actionsIconTheme: IconThemeData(color: ink),
+    titleTextStyle: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w600),
+    systemOverlayStyle: light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+    // Always shown and readable: the page can be left from the top-left corner.
+    leading: Builder(
+      builder: (context) => IconButton(
+        key: const Key('media-back-button'),
+        tooltip: 'Back',
+        icon: Icon(Icons.arrow_back_rounded, color: ink),
+        onPressed: () => goBackOrHome(context),
+      ),
     ),
-  ),
-  title: Text(title,),
-  actions: actions,
-);
+    title: Text(title,),
+  );
+}
 
 /// Full-screen video page: all player controls, white title and back arrow on black.
 void openOfferVideoPage(String url, {String title = 'Offer video'}) {
@@ -110,7 +121,7 @@ void openOfferVideoPage(String url, {String title = 'Offer video'}) {
       builder: (context, orientation) => Scaffold(
         backgroundColor: Colors.black,
         // Sideways the video needs the whole height, so the header is hidden.
-        appBar: orientation == Orientation.landscape ? null : _blackHeader(title),
+        appBar: orientation == Orientation.landscape ? null : _mediaHeader(title),
         body: SafeArea(
           top: orientation == Orientation.landscape,
           child: AuthenticatedVideoPlayer(url: url, enableFullscreen: false, fullControls: true),
@@ -122,14 +133,25 @@ void openOfferVideoPage(String url, {String title = 'Offer video'}) {
 
 /// Full-screen photo viewer: swipe between photos, two-finger zoom, double-tap to zoom in and out.
 /// The photo is the original file (full resolution), drawn at high quality.
-void openOfferImagePage(List<String> urls, {int initialIndex = 0, String title = 'Offer photos'}) {
+void openOfferImagePage(
+  List<String> urls, {
+  int initialIndex = 0,
+  String title = 'Offer photos',
+  bool followTheme = false,
+}) {
   final photos = urls.where((u) => u.trim().isNotEmpty).toList();
   if (photos.isEmpty) return;
-  Get.to<void>(() => _OfferImagePage(urls: photos, initialIndex: initialIndex, title: title));
+  Get.to<void>(() => _OfferImagePage(
+    urls: photos,
+    initialIndex: initialIndex,
+    title: title,
+    followTheme: followTheme,
+  ));
 }
 
 /// Any photo in the app, opened large: the same full-screen viewer as offer photos.
-void openImageViewer(String url, {String title = 'Photo'}) => openOfferImagePage([url], title: title);
+void openImageViewer(String url, {String title = 'Photo', bool followTheme = false}) =>
+    openOfferImagePage([url], title: title, followTheme: followTheme);
 
 /// Makes a photo open full screen (zoomable) when tapped.
 class TapToZoomImage extends StatelessWidget {
@@ -162,11 +184,17 @@ class TapToZoomImage extends StatelessWidget {
 }
 
 class _OfferImagePage extends StatefulWidget {
-  const _OfferImagePage({required this.urls, required this.initialIndex, required this.title});
+  const _OfferImagePage({
+    required this.urls,
+    required this.initialIndex,
+    required this.title,
+    required this.followTheme,
+  });
 
   final List<String> urls;
   final int initialIndex;
   final String title;
+  final bool followTheme;
 
   @override
   State<_OfferImagePage> createState() => _OfferImagePageState();
@@ -216,9 +244,10 @@ class _OfferImagePageState extends State<_OfferImagePage> {
   @override
   Widget build(BuildContext context) {
     final total = widget.urls.length;
+    final light = _isLight(context, widget.followTheme);
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: _blackHeader(total > 1 ? '${widget.title}  ${_index + 1} / $total' : widget.title),
+      backgroundColor: light ? AppTheme.bgLight : Colors.black,
+      appBar: _mediaHeader(total > 1 ? '${widget.title}  ${_index + 1} / $total' : widget.title, light: light),
       body: SafeArea(
         child: PageView.builder(
           key: const Key('offer-image-pages'),
@@ -245,8 +274,8 @@ class _OfferImagePageState extends State<_OfferImagePage> {
                 height: MediaQuery.sizeOf(context).height,
                 fit: BoxFit.contain,
                 filterQuality: FilterQuality.high,
-                fallback: const Center(
-                  child: Icon(Icons.broken_image_outlined, size: 56, color: Colors.white70),
+                fallback: Center(
+                  child: Icon(Icons.broken_image_outlined, size: 56, color: light ? Colors.black45 : Colors.white70),
                 ),
               ),
             ),
@@ -267,6 +296,7 @@ class OfferMediaSplitPage extends StatelessWidget {
     required this.imageUrls,
     required this.videoUrls,
     this.videoThumbnailUrls = const [],
+    this.followTheme = false,
   });
 
   final String title;
@@ -274,13 +304,17 @@ class OfferMediaSplitPage extends StatelessWidget {
   final List<String> videoUrls;
   final List<String> videoThumbnailUrls;
 
+  /// Light in the light theme; otherwise always black.
+  final bool followTheme;
+
   @override
   Widget build(BuildContext context) {
     final hasImages = imageUrls.isNotEmpty;
     final hasVideos = videoUrls.isNotEmpty;
+    final light = _isLight(context, followTheme);
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: _blackHeader(title),
+      backgroundColor: light ? AppTheme.bgLight : Colors.black,
+      appBar: _mediaHeader(title, light: light),
       body: SafeArea(
         child: OrientationBuilder(
           builder: (context, orientation) {
@@ -291,6 +325,7 @@ class OfferMediaSplitPage extends StatelessWidget {
                     key: const Key('offer-media-photos'),
                     urls: imageUrls,
                     title: title,
+                    followTheme: followTheme,
                   ),
                 ),
               if (hasImages && hasVideos) const SizedBox(width: 6, height: 6),
@@ -301,6 +336,7 @@ class OfferMediaSplitPage extends StatelessWidget {
                     urls: videoUrls,
                     thumbnailUrls: videoThumbnailUrls,
                     title: title,
+                    light: light,
                   ),
                 ),
             ];
@@ -341,10 +377,11 @@ class _PanelLabel extends StatelessWidget {
 }
 
 class _PhotoPanel extends StatefulWidget {
-  const _PhotoPanel({super.key, required this.urls, required this.title});
+  const _PhotoPanel({super.key, required this.urls, required this.title, required this.followTheme});
 
   final List<String> urls;
   final String title;
+  final bool followTheme;
 
   @override
   State<_PhotoPanel> createState() => _PhotoPanelState();
@@ -355,10 +392,11 @@ class _PhotoPanelState extends State<_PhotoPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final light = _isLight(context, widget.followTheme);
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: ColoredBox(
-        color: const Color(0xFF111111),
+        color: light ? Colors.white : const Color(0xFF111111),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -368,12 +406,17 @@ class _PhotoPanelState extends State<_PhotoPanel> {
               itemBuilder: (context, i) => GestureDetector(
                 key: Key('offer-media-photo-$i'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () => openOfferImagePage(widget.urls, initialIndex: i, title: widget.title),
+                onTap: () => openOfferImagePage(
+                  widget.urls,
+                  initialIndex: i,
+                  title: widget.title,
+                  followTheme: widget.followTheme,
+                ),
                 child: AuthenticatedNetworkImage(
                   url: widget.urls[i],
                   fit: BoxFit.contain,
-                  fallback: const Center(
-                    child: Icon(Icons.broken_image_outlined, size: 48, color: Colors.white54),
+                  fallback: Center(
+                    child: Icon(Icons.broken_image_outlined, size: 48, color: light ? Colors.black45 : Colors.white54),
                   ),
                 ),
               ),
@@ -401,11 +444,18 @@ class _PhotoPanelState extends State<_PhotoPanel> {
 }
 
 class _VideoPanel extends StatefulWidget {
-  const _VideoPanel({super.key, required this.urls, this.thumbnailUrls = const [], required this.title});
+  const _VideoPanel({
+    super.key,
+    required this.urls,
+    this.thumbnailUrls = const [],
+    required this.title,
+    required this.light,
+  });
 
   final List<String> urls;
   final List<String> thumbnailUrls;
   final String title;
+  final bool light;
 
   @override
   State<_VideoPanel> createState() => _VideoPanelState();
@@ -425,7 +475,7 @@ class _VideoPanelState extends State<_VideoPanel> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: ColoredBox(
-        color: const Color(0xFF111111),
+        color: widget.light ? Colors.white : const Color(0xFF111111),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -441,7 +491,7 @@ class _VideoPanelState extends State<_VideoPanel> {
                   children: [
                     // Show the video's first frame as the thumbnail so the video half
                     // isn't blank. Falls back to a gradient while decoding.
-                    _VideoThumbnailFrame(url: widget.urls[i]),
+                    _VideoThumbnailFrame(url: widget.urls[i], light: widget.light),
                     const Center(
                       child: CircleAvatar(
                         radius: 34,
@@ -477,9 +527,10 @@ class _VideoPanelState extends State<_VideoPanel> {
 
 /// Decodes and displays the first frame of an offer video as its preview thumbnail.
 class _VideoThumbnailFrame extends StatefulWidget {
-  const _VideoThumbnailFrame({required this.url});
+  const _VideoThumbnailFrame({required this.url, required this.light});
 
   final String url;
+  final bool light;
 
   @override
   State<_VideoThumbnailFrame> createState() => _VideoThumbnailFrameState();
@@ -550,10 +601,12 @@ class _VideoThumbnailFrameState extends State<_VideoThumbnailFrame> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF1F2937), Color(0xFF0B0F19)],
+              colors: widget.light
+                  ? const [Color(0xFFF1F5F9), Color(0xFFE2E8F0)]
+                  : const [Color(0xFF1F2937), Color(0xFF0B0F19)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
