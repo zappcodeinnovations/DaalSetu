@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaalSetu — Product UX & Dashboard Enhancement Proposal</title>
+    <!-- Mermaid CDN for Architectural Diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #D97706; /* Warm Dal Gold */
+            --primary-dark: #92400E;
+            --primary-light: #FEF3C7;
+            --accent: #2563EB;
+            --danger: #DC2626;
+            --success: #16A34A;
+            --warning: #D97706;
+            --sidebar-bg: #0F172A;
+            --sidebar-hover: #1E293B;
+            --content-bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--content-bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            color: #F8FAFC;
+            padding: 24px 18px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-brand {
+            font-size: 19px;
+            font-weight: 800;
+            color: #FBBF24;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-brand span {
+            color: #FFFFFF;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar-menu a {
+            color: #94A3B8;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            display: block;
+            padding: 9px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu a:hover {
+            color: #FFFFFF;
+            background: var(--sidebar-hover);
+        }
+
+        .sidebar-menu .active {
+            color: #FFFFFF;
+            background: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        /* Main Content */
+        .content {
+            margin-left: 300px;
+            padding: 40px 50px;
+            max-width: 1100px;
+            width: calc(100% - 300px);
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #78350F 0%, #B45309 60%, #D97706 100%);
+            color: white;
+            padding: 34px 38px;
+            border-radius: 14px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 25px rgba(180, 83, 9, 0.2);
+            position: relative;
+        }
+
+        .header-card h1 {
+            margin: 0 0 10px 0;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-card p {
+            margin: 0;
+            font-size: 15px;
+            color: #FEF3C7;
+            max-width: 800px;
+            line-height: 1.5;
+        }
+
+        .badge-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        h2 {
+            font-size: 20px;
+            color: var(--primary-dark);
+            margin: 0 0 18px 0;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            font-size: 16px;
+            color: #1E293B;
+            margin: 22px 0 10px 0;
+            font-weight: 700;
+        }
+
+        p, li {
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #334155;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 7px;
+        }
+
+        .alert-box {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 18px 0;
+            font-size: 14px;
+            border-left: 5px solid;
+            line-height: 1.5;
+        }
+
+        .alert-success {
+            background: #F0FDF4;
+            border-color: var(--success);
+            color: #14532D;
+        }
+
+        .alert-warning {
+            background: #FFFBEB;
+            border-color: var(--warning);
+            color: #78350F;
+        }
+
+        .alert-info {
+            background: #EFF6FF;
+            border-color: var(--accent);
+            color: #1E3A8A;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #FAFAFA;
+        }
+
+        /* Chips Mock */
+        .chips-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0 20px 0;
+        }
+
+        .chip {
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .chip-active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .search-box-mock {
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94A3B8;
+            font-size: 14.5px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .btn-print {
+            position: absolute;
+            top: 34px;
+            right: 38px;
+            background: rgba(255,255,255,0.25);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-print:hover {
+            background: white;
+            color: var(--primary-dark);
+        }
+
+        @media print {
+            .sidebar, .btn-print { display: none !important; }
+            .content { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+            .section-card { page-break-inside: avoid; box-shadow: none !important; border: 1px solid #CCC !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            🌾 DaalSetu <span>Proposal</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#summary" class="active">1. Executive Summary</a></li>
+            <li><a href="#onboarding">2. First-Time User Experience</a></li>
+            <li><a href="#easy-features">3. High-Impact Easy Features</a></li>
+            <li><a href="#search-bar">4. Panel-Wise Smart Search</a></li>
+            <li><a href="#buyer-panel">5. Buyer Panel Redesign</a></li>
+            <li><a href="#seller-panel">6. Seller Panel Redesign</a></li>
+            <li><a href="#scope-limits">7. Scope Boundaries (Exclusions)</a></li>
+            <li><a href="#roadmap">8. Phased Roadmap & ROI</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="content">
+
+        <!-- Header Card -->
+        <div class="header-card">
+            <button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+            <h1>DaalSetu App — Product UX & Dashboard Enhancement</h1>
+            <p>Targeted strategy to transform Buyer and Seller panels into an intuitive, zero-friction mandi trading platform using existing architecture.</p>
+            <div class="badge-bar">
+                <span class="badge">Document: Proposal v2.0</span>
+                <span class="badge">Audience: Management & Engineering</span>
+                <span class="badge">Backend Impact: Zero Breaking Changes</span>
+                <span class="badge">Delivery: 2-3 Weeks</span>
+            </div>
+        </div>
+
+        <!-- Section 1: Executive Summary -->
+        <div class="section-card" id="summary">
+            <h2>1. Executive Summary</h2>
+            <p>DaalSetu is built to be the premier digital bridge for pulses and agri-commodity trading in India. To maximize organic user adoption and retain traditional mandi traders, millers, and wholesale buyers, the mobile experience must reflect the physical mandi's reality.</p>
+            
+            <div class="alert-box alert-success">
+                <strong>Core Objective:</strong> Any mandi trader, miller, or buyer must be able to independently discover rates, inspect listings, and finalize a trade within <strong>30 seconds</strong> without technical assistance or developer onboarding.
+            </div>
+
+            <h3>Core Guiding Principles:</h3>
+            <ul>
+                <li><strong>No Breaking Backend Changes:</strong> Maximize existing GetX controllers (<code>BuyerOffersController</code>, <code>SellerProductController</code>, <code>SellerDashboardController</code>).</li>
+                <li><strong>Mandi Reality First:</strong> Replace technical English jargon with authentic mandi terms (<em>Bhav, Sauda, Bilti, Parchi</em>).</li>
+                <li><strong>Action-First Dashboards:</strong> Display high-priority daily tasks (bids received, pending dispatches, rate updates) before analytical charts.</li>
+            </ul>
+        </div>
+
+        <!-- Section 2: First-Time User Experience -->
+        <div class="section-card" id="onboarding">
+            <h2>2. First-Time User Experience (Current Gap vs. Solution)</h2>
+            <p>Currently, when a new user signs up and lands on their respective dashboard, they face a <em>"Cold Start & Empty Screen"</em> scenario with no actionable guidance.</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">Panel</th>
+                        <th style="width: 38%;">Current First-Time Screen (Issues)</th>
+                        <th style="width: 40%;">Proposed User-Friendly Solution</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Buyer Panel<br>(खरीदार)</strong></td>
+                        <td>
+                            • Technical Period Bar (<em>Today / Week / Month</em>) with zero utility for a newcomer.<br>
+                            • 4 confusing tabs: <em>Offers, Today, Pending, Previous</em>.<br>
+                            • <strong>No search bar on top</strong>; finding pulses requires multiple clicks.<br>
+                            • Empty state displays plain text: <em>"No Data Found"</em>.
+                        </td>
+                        <td>
+                            • <strong>Top Universal Search Bar:</strong> Pulse name, mandi, and mill lookup.<br>
+                            • <strong>1-Tap Filter Chips:</strong> <code>[चना दाल]</code> <code>[तूर दाल]</code> <code>[इंदौर मंडी]</code>.<br>
+                            • <strong>Live Mandi Bhav Ticker:</strong> Moving benchmark rate ticker.<br>
+                            • <strong>Actionable CTA:</strong> <em>[ आज के ताज़ा भाव देखें ]</em> or <em>[ अपनी मांग पोस्ट करें ]</em>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Seller Panel<br>(दाल मिलर / सप्लायर)</strong></td>
+                        <td>
+                            • Opens directly into empty FlCharts graphs (<em>0 GTV, 0 Active Deals</em>), looking like an accounting tool.<br>
+                            • No prominent button directing the miller where to list their first commodity.
+                        </td>
+                        <td>
+                            • <strong>Action Welcome Card:</strong> <em>"नमस्ते [Miller Name], आज मंडी में अपनी दाल का भाव लिस्ट करें!"</em>.<br>
+                            • <strong>Prominent Button:</strong> <strong>[ + आज का भाव / माल लिस्ट करें ]</strong>.<br>
+                            • <strong>Regional Buyer Demands:</strong> Shows real buyer inquiries matching the miller's region immediately.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transporter Panel<br>(ट्रांसपोर्टर)</strong></td>
+                        <td>
+                            • Displays empty vehicle/driver tables and complex bidding forms with no active trip listings.
+                        </td>
+                        <td>
+                            • <strong>Available Loads Feed:</strong> Live freight routes needing transport (e.g., <em>Indore ➔ Delhi: 20 MT Toor Dal</em>).<br>
+                            • <strong>1-Tap Add Vehicle:</strong> Quick 2-field form (Truck No. + Capacity).
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 3: High-Impact Features Easily Built -->
+        <div class="section-card" id="easy-features">
+            <h2>3. High-Impact Features Easily Built on Current Architecture</h2>
+            <p>Every feature below is verified against DaalSetu's existing codebase and can be shipped quickly without altering the backend schema.</p>
+
+            <h3>🟢 Category 1: Super Easy (Frontend Only — 2 to 3 Days)</h3>
+            <ul>
+                <li><strong>Dashboard Top Search Bar + 1-Tap Filter Chips:</strong> Leverages existing search algorithms in <code>BuyerOffersController</code>. Eliminates 80% of browsing friction.</li>
+                <li><strong>Mandi-Friendly Terminology:</strong> Replaces foreign terms (<em>RFQ ➔ अपनी मांग</em>, <em>Offers ➔ उपलब्ध माल व भाव</em>, <em>Delivery Challan ➔ बिल्टी / चालान</em>, <em>Contract ➔ सौदा एग्रीमेंट</em>).</li>
+                <li><strong>Actionable Empty States:</strong> Replaces lifeless <em>"No Data Found"</em> with interactive cards and one-tap action buttons.</li>
+                <li><strong>Seller Dashboard Clutter Cleanup:</strong> Relocates deep FlCharts below the fold, placing three actionable cards at the top (<em>New Bids, Pending Dispatch, Payment Updates</em>).</li>
+            </ul>
+
+            <h3>🟡 Category 2: Medium Effort (Using Existing APIs — 4 to 6 Days)</h3>
+            <ul>
+                <li><strong>"Aaj Ka Bhav" 10-Second Inline Rate Update:</strong> Uses existing <code>SellerProductController.updateProduct()</code>. Millers can adjust their daily selling price directly from the dashboard card in 5 seconds without reopening long forms.</li>
+                <li><strong>30-Second Fast Listing Form:</strong> Cuts <code>add_product_view.dart</code> down from 15 inputs to 4 essential fields: <em>Pulse Variety, Available Quantity, Price/Qtl, and Loading Location</em>.</li>
+                <li><strong>1-Tap Counter-Offer Bidding UI:</strong> Replaces multi-step popups with an instant counter card: <code>[-] ₹7,150 [+]</code> ➔ <strong>[ Boli Bhejo ]</strong>.</li>
+                <li><strong>1-Click Daily Rate Broadcast:</strong> Formats active product rates into an official image/text card for sellers to share across their WhatsApp trade groups with DaalSetu order links.</li>
+                <li><strong>Trust Badges & Verified Miller Rating:</strong> Displays verified KYC badges and trade reliability scores (e.g., <code>⭐ 4.9 Verified Miller</code>) to eliminate trust barriers.</li>
+            </ul>
+        </div>
+
+        <!-- Section 4: Panel-Wise Smart Search Bar -->
+        <div class="section-card" id="search-bar">
+            <h2>4. Panel-Wise Smart Search Bar Specifications</h2>
+            <p>A prominent, universal search bar on the home screen is the single most essential feature for all modern B2B platforms.</p>
+
+            <div class="search-box-mock">
+                <span>🔍</span> Search pulses, mandi location, or mill brand...
+            </div>
+            <div class="chips-container">
+                <span class="chip chip-active">चना दाल (Chana Dal)</span>
+                <span class="chip">तूर दाल फटका (Toor Fatka)</span>
+                <span class="chip">इंदौर मंडी (Indore)</span>
+                <span class="chip">मूंग मोगर (Moong)</span>
+                <span class="chip">50kg बैग पैकिंग</span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">User Panel</th>
+                        <th style="width: 45%;">Search Capabilities</th>
+                        <th style="width: 30%;">Quick Action Chips</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Buyer Panel</strong></td>
+                        <td>• Pulse variety (<em>Toor Fatka, Chana Desi, Moong</em>)<br>• Mandi / Origin (<em>Indore, Akola, Latur, Katni</em>)<br>• Verified Mill Brands</td>
+                        <td><code>[Toor Dal]</code> <code>[Chana Dal]</code> <code>[Indore Mandi]</code> <code>[50kg Bag]</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Seller Panel</strong></td>
+                        <td>• Buyer inquiries matching current inventory<br>• Own active lots to update rates or stock<br>• Sauda ID or Vehicle/Challan Number</td>
+                        <td><code>[New Demands]</code> <code>[Active Lots]</code> <code>[Pending Saude]</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transporter Panel</strong></td>
+                        <td>• Route lookup (<em>Loading Mandi ➔ Unloading Mandi</em>)<br>• Vehicle Number (<em>MP-09-AB-1234</em>) or Driver Contact</td>
+                        <td><code>[Indore ➔ Delhi]</code> <code>[Ready Loads]</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 5: Buyer Panel Redesign -->
+        <div class="section-card" id="buyer-panel">
+            <h2>5. Buyer Panel Redesign (Khariddar Experience)</h2>
+            <p>A clean, focused 4-step layout designed to get buyers to their target pulse in seconds:</p>
+
+            <div class="alert-box alert-info">
+                <strong>Buyer Layout Hierarchy:</strong>
+                <ol style="margin: 8px 0 0 0; padding-left: 20px;">
+                    <li><strong>Top Search Bar:</strong> With 1-tap commodity & mandi filter chips.</li>
+                    <li><strong>Live Bhav Ticker:</strong> Moving ticker with daily mandi prices (<em>Chana: ₹6,800 ▲ | Toor: ₹14,200 ▼</em>).</li>
+                    <li><strong>Post Requirement Banner:</strong> One-tap <em>"अपनी मांग पोस्ट करें"</em> action card.</li>
+                    <li><strong>Curated Deal Cards:</strong> Photo, Grade, Mandi, Price/Qtl, Verified Badge, and 1-tap [Counter Offer] button.</li>
+                    <li><strong>Live Order Stepper:</strong> Single-screen tracker: <code>Sauda ➔ Loaded ➔ In-Transit ➔ Delivered</code>.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Section 6: Seller Panel Redesign -->
+        <div class="section-card" id="seller-panel">
+            <h2>6. Seller Panel Redesign (Dal Miller / Supplier)</h2>
+            <p>Tailored for busy dal millers who need to update rates in 5 seconds and review incoming bids instantly:</p>
+
+            <div class="alert-box alert-warning">
+                <strong>Seller Layout Hierarchy:</strong>
+                <ol style="margin: 8px 0 0 0; padding-left: 20px;">
+                    <li><strong>Top Action Cards:</strong> 🔔 3 New Bids Received | 🚚 2 Dispatches Pending | 💰 Payment Updates.</li>
+                    <li><strong>Aaj Ka Bhav (Inline Edit):</strong> Active lots with direct <code>[ Edit Bhav ₹ ]</code> button. No form opening required.</li>
+                    <li><strong>30-Second Fast Listing Form:</strong> Only 4 inputs: Variety, Quantity, Price, and Loading Mill.</li>
+                    <li><strong>Unified Bids Inbox:</strong> Accept, Counter, or Decline buyer bids in 1 tap.</li>
+                    <li><strong>Daily Rate Broadcast:</strong> 1-click generation of branded rate card for WhatsApp trade circles.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Section 7: Scope Boundaries -->
+        <div class="section-card" id="scope-limits">
+            <h2>7. Scope Boundaries (What NOT to Touch in Initial Phases)</h2>
+            <p>To guarantee rapid execution and eliminate technical debt, the following complex integrations are strictly excluded from near-term development:</p>
+
+            <ul>
+                <li>❌ <strong>Third-Party GPS Live Vehicle Telematics:</strong> Requires hardware sensors and external logistics partnerships.</li>
+                <li>❌ <strong>Automated Escrow Banking Gateways:</strong> Involves heavy RBI banking compliance and legal overhead.</li>
+                <li>❌ <strong>Voice AI / Speech Recognition:</strong> Adds server latency, complex testing, and potential failure points.</li>
+            </ul>
+        </div>
+
+        <!-- Section 8: Phased Roadmap & ROI -->
+        <div class="section-card" id="roadmap">
+            <h2>8. Phased Implementation Roadmap & Expected ROI</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">Phase & Timeline</th>
+                        <th style="width: 45%;">Core Deliverables</th>
+                        <th style="width: 30%;">Impact on User Adoption</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Phase 1: Quick Wins<br>(Days 1 - 4)</strong></td>
+                        <td>
+                            • Top Search Bar with Filter Chips (Buyer & Seller)<br>
+                            • Mandi-friendly Hindi/English Terminology overhaul<br>
+                            • Actionable Empty States with Direct CTAs<br>
+                            • Reorganizing Seller Dashboard (Action cards first, charts to reports)
+                        </td>
+                        <td><strong>Zero-guidance demo:</strong> New clients can navigate and search without asking developers for help.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Phase 2: Fast Workflows<br>(Days 5 - 10)</strong></td>
+                        <td>
+                            • "Aaj Ka Bhav" 10-Second Inline Rate Update for Millers<br>
+                            • 30-Second Fast Offer Listing Form (4 fields)<br>
+                            • 1-Tap Counter-Offer Bidding UI for Buyers<br>
+                            • Trust Badges & Verified Miller Rating Scores
+                        </td>
+                        <td><strong>50% Faster Deals:</strong> Millers update rates daily; negotiation takes under 1 minute.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Phase 3: Retention<br>(Days 11 - 15)</strong></td>
+                        <td>
+                            • 1-Click "Daily Rate Broadcast" Card Generator<br>
+                            • Visual Order Lifecycle Stepper (Deal ➔ Loading ➔ Delivery)<br>
+                            • Available Loads Feed for Transporter Dashboard
+                        </td>
+                            <td><strong>Organic Growth:</strong> Millers broadcast DaalSetu branded rate cards across WhatsApp trade groups.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert-box alert-success" style="margin-top: 25px;">
+                <strong>Key Management Takeaway:</strong> By focusing purely on frontend usability, authentic mandi terminology, and fast 1-tap actions, DaalSetu can deliver an intuitive experience that rivals India's top B2B agri platforms—completed within 2 to 3 weeks with zero backend risk.
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
