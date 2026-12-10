@@ -255,7 +255,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                 controller: _remarkCtrl,
                 style: TextStyle(color: textDark),
                 decoration: InputDecoration(
-                  hintText: "Enter remarks or instructions (Optional)",
+                  hintText: "Enter remarks (optional)",
                   hintStyle: TextStyle(color: textLight, fontSize: 13),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   enabledBorder: OutlineInputBorder(
@@ -303,9 +303,13 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFFF57C00),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
-            child: const Text("Accept Interest", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            // Always one centred line: on a small phone the text shrinks instead of wrapping.
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text("Approve Deal", maxLines: 1, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
           ),
         ),
       ],

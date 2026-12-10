@@ -115,7 +115,7 @@ void main() {
     expect(find.text('Driver: Rajesh Driver'), findsOneWidget);
   });
 
-  testWidgets('ApproveDealDialog renders dialog with Accept Interest button', (tester) async {
+  testWidgets('ApproveDealDialog renders dialog with Approve Deal button', (tester) async {
     tester.view.physicalSize = const Size(450, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -131,8 +131,8 @@ void main() {
     await tester.pump();
 
     // Verify dialog elements
-    expect(find.text('Approve Deal'), findsOneWidget);
-    expect(find.text('Accept Interest'), findsOneWidget);
+    expect(find.text('Approve Deal'), findsNWidgets(2)); // title and button
+    expect(find.widgetWithText(FilledButton, 'Approve Deal'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
   });
 

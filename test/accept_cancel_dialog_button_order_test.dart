@@ -128,7 +128,7 @@ void main() {
     expect(confirmed, isTrue);
   });
 
-  testWidgets('ApproveDealDialog renders Cancel left of Accept Interest at matching size',
+  testWidgets('ApproveDealDialog renders Cancel left of Approve Deal at matching size',
       (tester) async {
     await tester.pumpWidget(
       const GetMaterialApp(
@@ -150,10 +150,10 @@ void main() {
     expect(dialog.actions, isNotNull);
     expect(dialog.actions!.length, equals(1));
 
-    final acceptPos = tester.getTopLeft(find.text('Accept Interest'));
+    final acceptPos = tester.getTopLeft(find.widgetWithText(FilledButton, 'Approve Deal'));
     final cancelPos = tester.getTopLeft(find.text('Cancel'));
     expect(cancelPos.dx, lessThan(acceptPos.dx));
-    expect(tester.getSize(find.widgetWithText(FilledButton, 'Accept Interest')),
+    expect(tester.getSize(find.widgetWithText(FilledButton, 'Approve Deal')),
       tester.getSize(find.widgetWithText(OutlinedButton, 'Cancel')));
   });
 }
