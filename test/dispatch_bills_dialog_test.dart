@@ -68,7 +68,7 @@ void main() {
     List<String>? result = const ['not-answered'];
     await open(tester, () => askDispatchBills(), (value) => result = value);
     expect(find.text('Choose Files'), findsNothing);
-    await tester.tap(find.text('Confirm Dispatch'));
+    await tester.tap(find.text('Dispatch'));
     await tester.pumpAndSettle();
     expect(result, isEmpty);
 

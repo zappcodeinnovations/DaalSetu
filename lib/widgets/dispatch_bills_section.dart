@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
+import 'package:daalsetu/widgets/dialog_icon_title.dart';
 
 /// Confirms a dispatch. The seller's bill is uploaded at Consignment Ready, before the challan (MoM point 6),
 /// so nothing is picked here. Returns an empty list to dispatch, or null when cancelled.
@@ -11,17 +12,30 @@ Future<List<String>?> askDispatchBills({Future<List<String>> Function()? picker}
   final ok = await Get.dialog<bool>(
     AlertDialog(
       key: const Key('dispatch-confirm-dialog'),
-      title: const Text('Dispatch Shipment'),
-      content: const Text('Dispatch this shipment? The seller\'s bill is already attached to the consignment.'),
+      title: const DialogIconTitle(icon: Icons.local_shipping_outlined, title: 'Confirm Shipment Dispatch'),
+      content: const Text(
+        'Ready to dispatch this shipment? The seller\'s bill has already been attached to this consignment.',
+      ),
+      actionsAlignment: MainAxisAlignment.center,
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
-          primary: FilledButton(onPressed: () => Get.back(result: true), child: const Text('Confirm Dispatch')),
+          cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const _OneLine('Cancel')),
+          primary: FilledButton(onPressed: () => Get.back(result: true), child: const _OneLine('Dispatch')),
         ),
       ],
     ),
   );
   return ok == true ? const <String>[] : null;
+}
+
+/// A button label that shrinks on a small phone instead of wrapping.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
 }
 
 /// Consignment Ready: optional bill files (the delivery challan needs a bill). Returns the files (empty = mark

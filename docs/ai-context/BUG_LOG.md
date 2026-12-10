@@ -1,5 +1,11 @@
 # Bug Log & Historical Fixes
 
+## Bug 85: Issue Bill and Dispatch Confirmations Were Plain, and "Confirm Dispatch" Wrapped
+- **Symptom**: Both popups had only a title and abrupt text; on a small phone "Confirm Dispatch" broke onto two lines, aligned left.
+- **Fix**: `DialogIconTitle` (icon badge beside the title), the text from the QA tickets, and equal one-line buttons: "Back | Issue Bill" and "Cancel | Dispatch". The bill screen's other popups pass no icon and are unchanged. `askDispatchBills()` is shared, so Admin and Seller both get the new popup; what it returns is unchanged.
+- **Files Changed**: `dialog_icon_title.dart` (new), `admin_brokerage_bills_screen.dart`, `dispatch_bills_section.dart`
+- **Verification**: `flutter test test/confirm_popups_layout_test.dart` (**3/3 passed**).
+
 ## Bug 84: Category Master Showed 0 Counts and Waited While Loading
 - **Symptom**: The cards and tabs showed 0 beside a spinner for 2 to 3 seconds each time the page was opened.
 - **Root Cause**: The counts start at 0 and were shown before the data arrived; the list also waited for `/api/brands/`, which only the form needs; nothing was kept between openings.

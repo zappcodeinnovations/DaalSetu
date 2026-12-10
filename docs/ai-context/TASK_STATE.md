@@ -1,6 +1,15 @@
 # Current Task State
 
-## Current Task: Category Master Loading (ClickUp "Dalsetu App", To Do)
+## Current Task: Issue Bill and Dispatch Popups (ClickUp "Dalsetu App", To Do)
+- **Goal**: Clear text, an icon badge and one-line, equal buttons in both confirmations.
+- **Status**: **Implemented with automated tests; not yet checked on a phone**
+- **Details**: See Bug 85 in `BUG_LOG.md`.
+- **Next Steps**: Check on a phone (Admin and Seller).
+
+---
+
+## Previous Tasks
+- **Task**: Category Master Loading (ClickUp "Dalsetu App", To Do)
 - **Goal**: No false 0 counts and no needless waiting when Category Master opens.
 - **Status**: **Implemented with automated tests; not yet checked on a phone**
 - **Details**: See Bug 84 in `BUG_LOG.md`.
