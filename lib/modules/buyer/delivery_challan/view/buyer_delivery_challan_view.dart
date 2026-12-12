@@ -10,6 +10,7 @@ import 'buyer_receive_challan_dialog.dart';
 import '../model/buyer_delivery_challan_model.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/buyer_branch_dropdown.dart';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/widgets/refreshable_empty_state.dart';
@@ -45,6 +46,7 @@ class BuyerDeliveryChallanView extends StatelessWidget {
       ),
       body: Column(
         children: [
+          BuyerBranchDropdown(onBranchChanged: controller.fetchChallans),
           Obx(
             () => ChallanFilterBar(
               value: controller.filter.value,

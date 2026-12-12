@@ -12,6 +12,7 @@ import './contract_details_view.dart';
 import '../../admin_catalog/view/transport_bids_sheet.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/buyer_branch_dropdown.dart';
 import 'package:daalsetu/utils/app_date.dart';
 
 class ContractsScreen extends StatefulWidget {
@@ -342,6 +343,8 @@ class _ContractsScreenState extends State<ContractsScreen> {
         ),
         body: Column(
           children: [
+            if (controller.userRole.value == 'buyer')
+              BuyerBranchDropdown(onBranchChanged: controller.fetchContracts),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Row(

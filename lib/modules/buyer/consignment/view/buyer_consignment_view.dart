@@ -9,6 +9,7 @@ import '../../../../theme/glass_widgets.dart';
 import '../../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/buyer_branch_dropdown.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 
 /// The one stage a consignment is in: Received > Dispatch > Ready > Pending. (`received_label`
@@ -263,6 +264,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
       ),
       body: Column(
         children: [
+          BuyerBranchDropdown(onBranchChanged: _load),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: AppSearchBar(

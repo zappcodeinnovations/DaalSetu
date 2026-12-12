@@ -24,6 +24,7 @@ import 'buyer_my_interests_view.dart';
 import 'buyer_request_management_view.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
+import 'package:daalsetu/widgets/buyer_branch_dropdown.dart';
 import 'package:daalsetu/widgets/lazy_indexed_stack.dart';
 
 /// Opens the buyer's Submit Offer dialog for a seller offer. Used by the offer
@@ -191,7 +192,22 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
               ),
             )
           : null,
-      body: TabBarView(
+      body: Column(
+        children: [
+          BuyerBranchDropdown(
+            onBranchChanged: () {
+              for (final tag in ['All', 'Today', 'Pending', 'Previous']) {
+                if (Get.isRegistered<BuyerOffersController>(tag: tag)) {
+                  Get.find<BuyerOffersController>(tag: tag).fetchOffers();
+                }
+              }
+              if (Get.isRegistered<BuyerOffersController>()) {
+                Get.find<BuyerOffersController>().fetchOffers();
+              }
+            },
+          ),
+          Expanded(
+            child: TabBarView(
         controller: _tabController,
         children: const [
           _OffersSubTabsView(),
@@ -199,6 +215,9 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
           BuyerRequestManagementView(
             mode: BuyerRequestMode.requirements,
             wrapInScaffold: false,
+          ),
+        ],
+      ),
           ),
         ],
       ),

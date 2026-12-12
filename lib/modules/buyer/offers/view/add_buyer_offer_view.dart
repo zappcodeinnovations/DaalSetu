@@ -402,10 +402,27 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                         );
                         if (summary.isEmpty) return const SizedBox.shrink();
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Text(summary,
+                          padding: const EdgeInsets.only(top: 4, bottom: 12),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              summary,
                               key: const Key('requirement-price-summary'),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFE65100))),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFFE65100),
+                              ),
+                            ),
+                          ),
                         );
                       },
                     ),
