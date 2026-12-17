@@ -65,8 +65,8 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
             onPressed: () => Get.back(),
           ),
         ),
-        title: "Challan Details",
-        subtitle: "Consignment dispatch & delivery receipts",
+        title: "Challan Details".tr,
+        subtitle: "Consignment dispatch & delivery receipts".tr,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -272,7 +272,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
               const Icon(IconlyLight.calendar, size: 16, color: Colors.grey),
               const SizedBox(width: 8),
               Text(
-                "Date: ${_formatDateOnly(challan.challanDate)}",
+                "${'Date:'.tr} ${_formatDateOnly(challan.challanDate)}",
                 style: GoogleFonts.inter(fontSize: 14),
               ),
             ],
@@ -283,7 +283,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
               const Icon(IconlyLight.time_circle, size: 16, color: Colors.grey),
               const SizedBox(width: 8),
               Text(
-                "Created At: ${_formatDateTime(challan.createdAt)}",
+                "${'Created At:'.tr} ${_formatDateTime(challan.createdAt)}",
                 style: GoogleFonts.inter(fontSize: 14),
               ),
             ],
@@ -295,7 +295,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
                 const Icon(IconlyLight.edit, size: 16, color: Colors.grey),
                 const SizedBox(width: 8),
                 Text(
-                  "Updated At: ${_formatDateTime(challan.updatedAt)}",
+                  "${'Updated At:'.tr} ${_formatDateTime(challan.updatedAt)}",
                   style: GoogleFonts.inter(fontSize: 14),
                 ),
               ],
@@ -317,7 +317,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         children: [
           ..._partyRows(
             context,
-            "Seller",
+            "Seller".tr,
             challan.sellerNameDisplay ?? challan.sellerName,
             challan.sellerCompanyName,
             challan.sellerGst,
@@ -327,7 +327,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
           const Divider(height: 24),
           ..._partyRows(
             context,
-            "Buyer",
+            "Buyer".tr,
             challan.buyerNameDisplay ?? challan.buyerName,
             challan.buyerCompanyName,
             challan.buyerGst,
@@ -338,7 +338,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
             const Divider(height: 24),
             _buildInfoRow(
               context,
-              "Dispatched By",
+              "Dispatched By".tr,
               challan.dispatchedByName!,
               IconlyLight.arrow_up_circle,
             ),
@@ -347,7 +347,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
             const Divider(height: 24),
             _buildInfoRow(
               context,
-              "Received By",
+              "Received By".tr,
               challan.receivedByName!,
               IconlyLight.arrow_down_circle,
             ),
@@ -383,10 +383,10 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         );
     return [
       _buildInfoRow(context, label, show(name), IconlyLight.profile),
-      line("Company", company),
-      line("GST", gst),
-      line("PAN", pan),
-      line("Address", address),
+      line("Company".tr, company),
+      line("GST".tr, gst),
+      line("PAN".tr, pan),
+      line("Address".tr, address),
     ];
   }
 
@@ -400,7 +400,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Transport Details",
+            "Transport Details".tr,
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -409,35 +409,35 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            "Truck No",
+            "Truck No".tr,
             challan.truckNumber ?? "N/A",
             IconlyLight.discovery,
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            "Driver Name",
+            "Driver Name".tr,
             challan.driverName ?? "N/A",
             IconlyLight.profile,
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            "License Number",
+            "License Number".tr,
             challan.driverLicenseNumber ?? "N/A",
             IconlyLight.paper,
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            "Driver Mobile",
+            "Driver Mobile".tr,
             challan.driverMobile ?? "N/A",
             IconlyLight.call,
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             context,
-            "Transporter",
+            "Transporter".tr,
             challan.transporterNameDisplay ?? "N/A",
             IconlyLight.send,
           ),
@@ -457,7 +457,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Items (${items.length})",
+            "${'Items'.tr} (${items.length})",
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -539,7 +539,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Total",
+                "Total".tr,
                 style: GoogleFonts.poppins(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -570,7 +570,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Charges Summary",
+            "Charges Summary".tr,
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -579,15 +579,15 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
           const SizedBox(height: 12),
           _buildAmountRow(
             context,
-            "Lorry Freight (per bag)",
+            "Lorry Freight (per bag)".tr,
             challan.lorryFreightPerBag,
           ),
           const SizedBox(height: 8),
-          _buildAmountRow(context, "Loading Charges", challan.loadingCharges),
+          _buildAmountRow(context, "Loading Charges".tr, challan.loadingCharges),
           const SizedBox(height: 8),
-          _buildAmountRow(context, "Other Expenses", challan.otherExp),
+          _buildAmountRow(context, "Other Expenses".tr, challan.otherExp),
           const SizedBox(height: 8),
-          _buildAmountRow(context, "Less Advance", challan.lessAdvance),
+          _buildAmountRow(context, "Less Advance".tr, challan.lessAdvance),
         ],
       ),
     );
@@ -611,7 +611,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Narration / Details",
+            "Narration / Details".tr,
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -650,7 +650,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Actions",
+            "Actions".tr,
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -717,7 +717,7 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
               },
               icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
               label: Text(
-                "Download PDF",
+                "Download PDF".tr,
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,

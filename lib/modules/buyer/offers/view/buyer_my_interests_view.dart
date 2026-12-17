@@ -56,15 +56,15 @@ class BuyerMyInterestsView extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel interest?'),
-        content: const Text(
-          'This interest will be closed and cannot be edited afterward.',
+        title: Text('Cancel interest?'.tr),
+        content: Text(
+          'This interest will be closed and cannot be edited afterward.'.tr,
         ),
         actions: [
           DialogActionPair(
             cancel: OutlinedButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Keep'),
+              child: Text('Keep'.tr),
             ),
             primary: FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
@@ -432,8 +432,8 @@ class BuyerMyInterestsView extends StatelessWidget {
                       )
                     : null,
               ),
-              title: openOnly ? "Active Orders" : "My Interests",
-              subtitle: "Submitted commodity interests & negotiation status",
+              title: openOnly ? "Active Orders".tr : "My Interests".tr,
+              subtitle: "Submitted commodity interests & negotiation status".tr,
             )
           : null,
       body: Obx(() {
@@ -653,7 +653,7 @@ class BuyerMyInterestsView extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Offered Amount",
+                                  "Offered Amount".tr,
                                   style: GoogleFonts.inter(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
@@ -683,7 +683,7 @@ class BuyerMyInterestsView extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Required Qty",
+                                  "Required Qty".tr,
                                   style: GoogleFonts.inter(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
@@ -751,7 +751,7 @@ class BuyerMyInterestsView extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            "Interest Date: ${offer.createdAt!}",
+                            "${'Interest Date:'.tr} ${offer.createdAt!}",
                             style: GoogleFonts.inter(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -776,7 +776,7 @@ class BuyerMyInterestsView extends StatelessWidget {
                             color: theme.textTheme.bodyLarge?.color,
                           ),
                           label: Text(
-                            "View",
+                            "View".tr,
                             style: GoogleFonts.inter(
                               fontWeight: FontWeight.w600,
                               fontSize: 12.5,

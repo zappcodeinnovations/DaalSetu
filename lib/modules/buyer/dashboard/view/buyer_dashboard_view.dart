@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/app_translations.dart';
 import 'package:daalsetu/widgets/dashboard_period_bar.dart';
 import 'dart:async';
 
@@ -30,6 +31,10 @@ import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/widgets/dashboard_today.dart';
 import 'package:daalsetu/widgets/dashboard_identity.dart';
+import 'package:daalsetu/widgets/app_tour_overlay.dart';
+import 'package:daalsetu/widgets/language_picker_sheet.dart';
+import 'package:daalsetu/utils/app_preferences.dart';
+import 'package:daalsetu/modules/nav_bar/view/nav_page.dart';
 
 class BuyerDashboardView extends StatelessWidget {
   BuyerDashboardView({super.key});
@@ -38,6 +43,114 @@ class BuyerDashboardView extends StatelessWidget {
     BuyerDashboardController(),
   );
   final ProfileController profileController = Get.put(ProfileController());
+
+  static final GlobalKey _menuKey = GlobalKey();
+  static final GlobalKey _addReqFabKey = GlobalKey();
+  static final GlobalKey _todayBoardKey = GlobalKey();
+  static final GlobalKey _categoriesSectionKey = GlobalKey();
+  static final GlobalKey _businessSummaryKey = GlobalKey();
+  static final GlobalKey _analyticsSectionKey = GlobalKey();
+  static final GlobalKey _recentReqsKey = GlobalKey();
+  static final GlobalKey _recentOrdersKey = GlobalKey();
+  static int _lastTourSessionVersion = -1;
+
+  static void resetTourSession() {
+    _lastTourSessionVersion = -1;
+  }
+
+  void _maybeStartTour(BuildContext context) {
+    if (_lastTourSessionVersion == AppPreferences.sessionVersion) return;
+    _lastTourSessionVersion = AppPreferences.sessionVersion;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!context.mounted) return;
+      final done = await AppPreferences.isBuyerTourCompleted();
+      if (done || !context.mounted) return;
+      await AppTourController.promptAndStart(
+        context: context,
+        steps: [
+          AppTourStep(
+            targetKey: _menuKey,
+            titleKey: 'Side Menu',
+            descriptionKey:
+                'Open the menu anytime to access My Categories, Contracts, Consignments, Analytics, and Language Settings.',
+            borderRadius: 12,
+          ),
+          AppTourStep(
+            targetKey: _addReqFabKey,
+            titleKey: 'Post a Requirement',
+            descriptionKey:
+                'Tap here to post your commodity requirement and receive quotes from verified sellers.',
+            borderRadius: 28,
+          ),
+          AppTourStep(
+            targetKey: _todayBoardKey,
+            titleKey: "Today's To-Do Board",
+            descriptionKey:
+                'Track pending offer replies, quotes on your requirements, and goods waiting to be confirmed.',
+          ),
+          AppTourStep(
+            targetKey: _businessSummaryKey,
+            titleKey: 'Business Summary',
+            descriptionKey:
+                'Monitor your spend, active orders, contracts, and filter by any date range.',
+          ),
+          AppTourStep(
+            targetKey: _categoriesSectionKey,
+            titleKey: 'Shop by Category',
+            descriptionKey:
+                'Browse commodities by category and tap any item to view live seller lots.',
+          ),
+          AppTourStep(
+            targetKey: _analyticsSectionKey,
+            titleKey: 'Buyer Analytics',
+            descriptionKey:
+                'Track your spend trends, top suppliers, and order/transport status at a glance.',
+          ),
+          AppTourStep(
+            targetKey: _recentReqsKey,
+            titleKey: 'Recent Requirements & Negotiations',
+            descriptionKey:
+                'View your latest posted requirements and ongoing price negotiations.',
+          ),
+          AppTourStep(
+            targetKey: _recentOrdersKey,
+            titleKey: 'Recent Deals & Orders',
+            descriptionKey:
+                'Check your confirmed deals and recent purchase orders.',
+          ),
+          AppTourStep(
+            targetKey: GlassNavBar.buyerTabKeys[0],
+            titleKey: 'Dashboard Tab',
+            descriptionKey:
+                'Your home screen with today’s to-do board, categories, KPIs, and analytics.',
+            borderRadius: 14,
+          ),
+          AppTourStep(
+            targetKey: GlassNavBar.buyerTabKeys[1],
+            titleKey: 'Products Tab',
+            descriptionKey:
+                'Explore live seller offers, manage your interests, and post new requirements.',
+            borderRadius: 14,
+          ),
+          AppTourStep(
+            targetKey: GlassNavBar.buyerTabKeys[2],
+            titleKey: 'Challan Tab',
+            descriptionKey:
+                'View delivery challans, truck details, and confirm goods received.',
+            borderRadius: 14,
+          ),
+          AppTourStep(
+            targetKey: GlassNavBar.buyerTabKeys[3],
+            titleKey: 'Branch Tab',
+            descriptionKey:
+                'Manage your primary and additional branches or request access to a new branch.',
+            borderRadius: 14,
+          ),
+        ],
+        onCompleteOrSkip: () => AppPreferences.setBuyerTourCompleted(true),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +161,12 @@ class BuyerDashboardView extends StatelessWidget {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 84),
         child: FloatingActionButton.extended(
+          key: _addReqFabKey,
           heroTag: 'buyer_dashboard_add_requirement_fab',
           onPressed: () => Get.to(() => const AddBuyerOfferScreen()),
           icon: const Icon(IconlyLight.plus, color: Colors.white, size: 18),
           label: Text(
-            "Add Requirement",
+            "Add Requirement".tr,
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w600,
               color: Colors.white,
@@ -83,7 +197,7 @@ class BuyerDashboardView extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Dashboard could not be loaded',
+                  'Dashboard could not be loaded'.tr,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -100,7 +214,7 @@ class BuyerDashboardView extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: controller.fetchDashboardData,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Try Again'),
+                    label: Text('Try Again'.tr),
                   ),
                 ),
               ],
@@ -110,8 +224,10 @@ class BuyerDashboardView extends StatelessWidget {
 
         final data = controller.dashboardData.value;
         if (data == null) {
-          return const Center(child: Text("No Data Found"));
+          return Center(child: Text("No Data Found".tr));
         }
+
+        _maybeStartTour(context);
 
         return RefreshIndicator(
           onRefresh: () => Future.wait([
@@ -137,21 +253,27 @@ class BuyerDashboardView extends StatelessWidget {
                       const SizedBox(height: 12),
                       const DashboardQuickActions(role: 'buyer'),
                       const SizedBox(height: 10),
-                      const DashboardTodayBoard(role: 'buyer'),
+                      Container(
+                        key: _todayBoardKey,
+                        child: const DashboardTodayBoard(role: 'buyer'),
+                      ),
                       const SizedBox(height: 16),
-                      _buildSectionHeader(
-                        context,
-                        "Shop by Category",
-                        "View All",
-                        onTap: () {
-                          Get.to(() => CategoryPageView());
-                        },
+                      Container(
+                        key: _categoriesSectionKey,
+                        child: _buildSectionHeader(
+                          context,
+                          "Shop by Category".tr,
+                          "View All".tr,
+                          onTap: () {
+                            Get.to(() => CategoryPageView());
+                          },
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _buildCategoriesList(context, controller.categories),
                       const SizedBox(height: 18),
                       Text(
-                        "Business summary",
+                        "Business summary".tr,
                         style: GoogleFonts.poppins(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -160,6 +282,7 @@ class BuyerDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       DashboardPeriodBar(
+                        key: _businessSummaryKey,
                         margin: EdgeInsets.zero,
                         onChanged: () => controller.fetchDashboardData(),
                       ),
@@ -167,33 +290,42 @@ class BuyerDashboardView extends StatelessWidget {
                       _buildKPIGrid(context, data.kpis),
                       const SizedBox(height: 20),
                       Obx(
-                        () => BuyerDashboardAnalytics(
-                          charts: data.charts,
-                          transportTracking: data.transportTracking,
-                          selectedRange: controller.selectedRange.value,
-                          isRangeLoading: controller.isRangeLoading.value,
-                          onRangeChanged: controller.setRange,
+                        () => Container(
+                          key: _analyticsSectionKey,
+                          child: BuyerDashboardAnalytics(
+                            charts: data.charts,
+                            transportTracking: data.transportTracking,
+                            selectedRange: controller.selectedRange.value,
+                            isRangeLoading: controller.isRangeLoading.value,
+                            onRangeChanged: controller.setRange,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 20),
-                      _buildSectionHeader(
-                        context,
-                        "Recent Requirements & Negotiations",
-                        "View All",
-                        onTap: () {
-                          Get.to(() => const BuyerOffersView(initialIndex: 2));
-                        },
+                      Container(
+                        key: _recentReqsKey,
+                        child: _buildSectionHeader(
+                          context,
+                          "Recent Requirements & Negotiations".tr,
+                          "View All".tr,
+                          onTap: () {
+                            Get.to(() => const BuyerOffersView(initialIndex: 2));
+                          },
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _buildRecentRequirementsList(context, data.recentRfqs),
                       const SizedBox(height: 16),
-                      _buildSectionHeader(
-                        context,
-                        "Recent Deals & Orders",
-                        "View All",
-                        onTap: () {
-                          Get.to(() => const BuyerOrdersView());
-                        },
+                      Container(
+                        key: _recentOrdersKey,
+                        child: _buildSectionHeader(
+                          context,
+                          "Recent Deals & Orders".tr,
+                          "View All".tr,
+                          onTap: () {
+                            Get.to(() => const BuyerOrdersView());
+                          },
+                        ),
                       ),
                       const SizedBox(height: 10),
                       _buildRecentOrdersList(context, data.recentOrders),
@@ -222,7 +354,13 @@ class BuyerDashboardView extends StatelessWidget {
           : 0;
 
       return HeroHeader(
-        leading: const AppBarLeading(),
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBarLeading(key: _menuKey),
+            const SizedBox(width: 48),
+          ],
+        ),
         centerTitle: true,
         titleWidget: Center(
           child: SizedBox(
@@ -235,49 +373,63 @@ class BuyerDashboardView extends StatelessWidget {
             ),
           ),
         ),
-        trailing: Stack(
-          alignment: Alignment.center,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
               icon: const Icon(
-                IconlyLight.notification,
-                size: 26,
+                Icons.translate_rounded,
+                size: 22,
                 color: Colors.white,
               ),
-              onPressed: () => Get.to(() => const SellerNotificationView()),
+              tooltip: 'App Language'.tr,
+              onPressed: () => showLanguagePickerSheet(context),
             ),
-            if (count > 0)
-              Positioned(
-                right: 6,
-                top: 6,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 2,
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    IconlyLight.notification,
+                    size: 26,
+                    color: Colors.white,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 16,
-                    minHeight: 16,
-                  ),
-                  child: Text(
-                    count > 99 ? '99+' : '$count',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.bold,
+                  onPressed: () => Get.to(() => const SellerNotificationView()),
+                ),
+                if (count > 0)
+                  Positioned(
+                    right: 6,
+                    top: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
+                      child: Text(
+                        count > 99 ? '99+' : '$count',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+              ],
+            ),
           ],
         ),
         bottom: DashboardIdentity(
-          name: fullName.isEmpty ? 'Buyer' : fullName,
+          name: fullName.isEmpty ? 'Buyer'.tr : fullName,
           details: profile == null
               ? ''
               : (branchText.isEmpty ? 'No branch assigned' : branchText),
@@ -456,9 +608,9 @@ class BuyerDashboardView extends StatelessWidget {
       return _buildEmptySectionCard(
         context: context,
         icon: Icons.category_outlined,
-        title: "No categories assigned yet",
-        subtitle: "Request commodities from admin to browse available lots.",
-        actionLabel: "View All Categories",
+        title: "No categories assigned yet".tr,
+        subtitle: "Request commodities from admin to browse available lots.".tr,
+        actionLabel: "View All Categories".tr,
         onAction: () => Get.to(() => CategoryPageView()),
       );
     }
@@ -618,7 +770,7 @@ class BuyerDashboardView extends StatelessWidget {
     final averagePriceDelta =
         rawDeltaStr.toLowerCase().startsWith('vs last month')
         ? rawDeltaStr
-        : 'Vs last month: $rawDeltaStr';
+        : '${'Vs last month: '.tr}$rawDeltaStr';
 
     return Column(
       children: [
@@ -627,7 +779,7 @@ class BuyerDashboardView extends StatelessWidget {
             Expanded(
               child: _buildKPICard(
                 context,
-                title: "SPENT (MTD)",
+                title: "SPENT (MTD)".tr,
                 value: spentVal,
                 subtitle: spentDelta,
                 icon: Icons.currency_rupee_rounded,
@@ -639,9 +791,9 @@ class BuyerDashboardView extends StatelessWidget {
             Expanded(
               child: _buildKPICard(
                 context,
-                title: "ACTIVE ORDERS",
+                title: "ACTIVE ORDERS".tr,
                 value: activeOrders,
-                subtitle: "Open Requirements: $openReq",
+                subtitle: "${'Open Requirements: '.tr}$openReq",
                 icon: IconlyBold.buy,
                 // Active Orders counts the interests that are not a deal yet.
                 onTap: () =>
@@ -656,9 +808,9 @@ class BuyerDashboardView extends StatelessWidget {
             Expanded(
               child: _buildKPICard(
                 context,
-                title: "ACTIVE CONTRACTS",
+                title: "ACTIVE CONTRACTS".tr,
                 value: activeContracts,
-                subtitle: "Signed this month: $signedThisMonth",
+                subtitle: "${'Signed this month: '.tr}$signedThisMonth",
                 icon: IconlyBold.document,
                 onTap: () => Get.to(() => const ContractsScreen()),
               ),
@@ -667,9 +819,9 @@ class BuyerDashboardView extends StatelessWidget {
             Expanded(
               child: _buildKPICard(
                 context,
-                title: "IN TRANSIT",
+                title: "IN TRANSIT".tr,
                 value: inTransit,
-                subtitle: "Avg ETA: $avgEta",
+                subtitle: "${'Avg ETA: '.tr}$avgEta",
                 icon: Icons.local_shipping_rounded,
                 onTap: () => Get.to(
                   () => const ContractsScreen(initialFilter: 'In Transit'),
@@ -684,7 +836,7 @@ class BuyerDashboardView extends StatelessWidget {
             Expanded(
               child: _buildKPICard(
                 context,
-                title: "TOP SUPPLIER (MTD)",
+                title: "TOP SUPPLIER (MTD)".tr,
                 value: topSupplier,
                 subtitle: supplierShare,
                 icon: Icons.storefront_outlined,
@@ -696,7 +848,7 @@ class BuyerDashboardView extends StatelessWidget {
             Expanded(
               child: _buildKPICard(
                 context,
-                title: "AVG PURCHASE PRICE",
+                title: "AVG PURCHASE PRICE".tr,
                 value: averagePrice,
                 subtitle: averagePriceDelta,
                 icon: Icons.currency_rupee_rounded,
@@ -814,7 +966,7 @@ class BuyerDashboardView extends StatelessWidget {
             )),
             const SizedBox(height: 4),
             FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-              value,
+              AppTranslations.localizeDigits(value),
               style: GoogleFonts.poppins(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
@@ -843,14 +995,17 @@ class BuyerDashboardView extends StatelessWidget {
                           : const Color(0xFF059669),
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? const Color(0xFF34D399)
-                            : const Color(0xFF059669),
+                    Flexible(
+                      child: Text(
+                        AppTranslations.localizeDigits(subtitle),
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: isDark
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFF059669),
+                        ),
                       ),
                     ),
                   ],
@@ -858,7 +1013,7 @@ class BuyerDashboardView extends StatelessWidget {
               )
             else
               FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                subtitle,
+                AppTranslations.localizeDigits(subtitle),
                 style: GoogleFonts.inter(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w500,
@@ -880,10 +1035,10 @@ class BuyerDashboardView extends StatelessWidget {
       return _buildEmptySectionCard(
         context: context,
         icon: IconlyLight.swap,
-        title: "No active requirements or negotiations",
+        title: "No active requirements or negotiations".tr,
         subtitle:
-            "Post a buy requirement to receive quotes from verified sellers.",
-        actionLabel: "Post Requirement",
+            "Post a buy requirement to receive quotes from verified sellers.".tr,
+        actionLabel: "Post Requirement".tr,
         onAction: () => Get.to(() => const AddBuyerOfferScreen()),
       );
     }
@@ -1166,10 +1321,10 @@ class BuyerDashboardView extends StatelessWidget {
       return _buildEmptySectionCard(
         context: context,
         icon: IconlyLight.buy,
-        title: "No recent orders",
+        title: "No recent orders".tr,
         subtitle:
-            "Confirmed purchases and trade contracts will be listed here.",
-        actionLabel: "Browse Offers",
+            "Confirmed purchases and trade contracts will be listed here.".tr,
+        actionLabel: "Browse Offers".tr,
         onAction: () => Get.to(() => const BuyerOffersView()),
       );
     }
@@ -1422,7 +1577,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    "ACTIVE REQUIREMENTS & DEALS",
+                    "ACTIVE REQUIREMENTS & DEALS".tr,
                     style: GoogleFonts.inter(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -1435,7 +1590,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             ),
             const SizedBox(height: 6),
             Text(
-              "Looking for Bulk Supplies?",
+              "Looking for Bulk Supplies?".tr,
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -1445,7 +1600,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
             ),
             const SizedBox(height: 2),
             Text(
-              "Explore live offers or post your requirement to get quotes from verified sellers instantly.",
+              "Explore live offers or post your requirement to get quotes from verified sellers instantly.".tr,
               style: GoogleFonts.inter(
                 fontSize: 11,
                 color: theme.textTheme.bodyMedium?.color,
@@ -1464,7 +1619,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        "Post Requirement",
+                        "Post Requirement".tr,
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
@@ -1507,7 +1662,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        "Browse Offers",
+                        "Browse Offers".tr,
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
@@ -1534,7 +1689,7 @@ class _BuyerOffersCarouselSliderState extends State<BuyerOffersCarouselSlider> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 108,
+          height: 124,
           // Pause auto-slide while the user is touching the carousel.
           child: Listener(
             onPointerDown: (_) => _autoSlideTimer?.cancel(),

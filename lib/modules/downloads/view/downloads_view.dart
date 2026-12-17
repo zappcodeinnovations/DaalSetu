@@ -159,8 +159,8 @@ class _DownloadsViewState extends State<DownloadsView> {
                 )
               : null,
         ),
-        title: "Downloads",
-        subtitle: "Invoices, reports & exported files",
+        title: "Downloads".tr,
+        subtitle: "Invoices, reports & exported files".tr,
         trailing: IconButton(
           tooltip: 'Refresh downloads',
           onPressed: _loading ? null : _load,
@@ -174,7 +174,7 @@ class _DownloadsViewState extends State<DownloadsView> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
               child: AdminSearchBar(
                 controller: _searchController,
-                hint: 'Search downloaded files',
+                hint: 'Search downloaded files'.tr,
                 onChanged: (value) => setState(() => _query = value),
                 onClear: () => setState(() => _query = ''),
               ),
@@ -214,7 +214,7 @@ class _DownloadsViewState extends State<DownloadsView> {
           Icon(Icons.folder_open_outlined, size: 56, color: theme.colorScheme.primary),
           const SizedBox(height: 14),
           Text(
-            searching ? 'No matching files' : 'No downloaded files right now',
+            searching ? 'No matching files'.tr : 'No downloaded files right now'.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -222,7 +222,7 @@ class _DownloadsViewState extends State<DownloadsView> {
           Text(
             searching
                 ? 'Try a different name.'
-                : 'PDFs and Excel files you download in the app will appear here.',
+                : 'PDFs and Excel files you download in the app will appear here.'.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),
@@ -261,30 +261,40 @@ class _DownloadsViewState extends State<DownloadsView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      file.name,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            file.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: 'Delete file'.tr,
+                          onPressed: () => _delete(file),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                          color: theme.colorScheme.error,
+                          icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 4),
                     Text(
                       '${_formatSize(file.size)} • ${DateFormat('dd MMM yyyy, hh:mm a').format(file.modifiedAt.toLocal())}',
                       style: theme.textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
-              ),
-              IconButton(
-                tooltip: 'Open file',
-                onPressed: () => _open(file),
-                icon: const Icon(Icons.visibility_outlined),
-              ),
-              IconButton(
-                tooltip: 'Delete file',
-                onPressed: () => _delete(file),
-                color: theme.colorScheme.error,
-                icon: const Icon(Icons.delete_outline_rounded),
               ),
             ],
           ),

@@ -21,6 +21,7 @@ import 'package:daalsetu/modules/category/view/category_page.dart';
 import 'package:daalsetu/modules/contracts/view/contract_view.dart';
 import 'package:daalsetu/modules/nav_bar/controller/nav_controller.dart';
 import 'package:daalsetu/modules/seller/company/view/seller_company_view.dart';
+import 'package:daalsetu/widgets/language_picker_sheet.dart';
 import 'package:daalsetu/modules/settings/view/settings_page.dart';
 import 'package:daalsetu/routes/app_routes.dart';
 import 'package:daalsetu/services/realtime_notification_service.dart';
@@ -114,32 +115,27 @@ class AdminDrawer extends StatelessWidget {
       final subtitle = controller.isLoading.value || controller.isStale
           ? ''
           : isAdmin
-              ? 'ADMIN PANEL'
+              ? 'ADMIN PANEL'.tr
               : (role == 'seller'
-                  ? 'SELLER PANEL'
+                  ? 'SELLER PANEL'.tr
                   : (role == 'transporter'
-                      ? 'TRANSPORTER PANEL'
-                      : 'BUYER PANEL'));
+                      ? 'TRANSPORTER PANEL'.tr
+                      : 'BUYER PANEL'.tr));
 
       String title = 'DaalSetu';
-      if (controller.companyName.value.isNotEmpty) {
-        title = controller.companyName.value;
-      } else if (role == 'buyer' ||
-          (!isAdmin &&
-              role != 'seller' &&
-              role != 'transporter' &&
-              role != 'both_sellerandbuyer')) {
-        if (Get.isRegistered<ProfileController>()) {
-          final profile = Get.find<ProfileController>().profile.value;
-          if (profile != null) {
-            final fullName = '${profile.firstName} ${profile.lastName}'.trim();
-            if (fullName.isNotEmpty) {
-              title = fullName;
-            } else if (profile.username.isNotEmpty) {
-              title = profile.username;
-            }
+      if (Get.isRegistered<ProfileController>()) {
+        final profile = Get.find<ProfileController>().profile.value;
+        if (profile != null) {
+          final fullName = '${profile.firstName} ${profile.lastName}'.trim();
+          if (fullName.isNotEmpty) {
+            title = fullName;
+          } else if (profile.username.isNotEmpty) {
+            title = profile.username;
           }
         }
+      }
+      if (title == 'DaalSetu' && controller.companyName.value.isNotEmpty) {
+        title = controller.companyName.value;
       }
 
       return Container(
@@ -546,6 +542,17 @@ class AdminDrawer extends StatelessWidget {
         dark ? const Color(0xFF334155) : const Color(0xFFEEF2FF),
         () => Get.to(() => SettingsScreen()),
       ),
+      _MenuEntry(
+        'language',
+        'App Language',
+        Icons.translate_rounded,
+        const Color(0xFF0D9488),
+        const Color(0xFFF0FDFA),
+        () {
+          final ctx = Get.context;
+          if (ctx != null) showLanguagePickerSheet(ctx);
+        },
+      ),
       if (switchTo != null && controller.isCombinedAccount.value)
         _MenuEntry('switch_panel', 'Switch to ${switchTo == 'buyer' ? 'Buyer' : 'Seller'} panel',
             Icons.swap_horiz_rounded, const Color(0xFFEA580C), const Color(0xFFFFF7ED),
@@ -736,7 +743,7 @@ class AdminDrawer extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                "Log Out",
+                "Log Out".tr,
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -745,7 +752,7 @@ class AdminDrawer extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                "Are you sure you want to log out of your account?",
+                "Are you sure you want to log out of your account?".tr,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 14,
@@ -773,7 +780,7 @@ class AdminDrawer extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          "Stay Logged In",
+                          "Stay Logged In".tr,
                           style: GoogleFonts.inter(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -803,7 +810,7 @@ class AdminDrawer extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        "Log Out",
+                        "Log Out".tr,
                         style: GoogleFonts.inter(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -869,7 +876,7 @@ class AdminDrawer extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              text,
+              text.tr,
               style: GoogleFonts.inter(
                 fontSize: 10.5,
                 letterSpacing: 1.2,
@@ -965,7 +972,7 @@ class AdminDrawer extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  title,
+                  title.tr,
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w600,

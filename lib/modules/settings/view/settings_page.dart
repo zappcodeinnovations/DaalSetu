@@ -22,6 +22,10 @@ import 'package:daalsetu/modules/dashboard/view/simplified_trading_demo_view.dar
 import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart' show switchPanelFromMenu;
+import 'package:daalsetu/l10n/app_translations.dart';
+import 'package:daalsetu/widgets/language_picker_sheet.dart';
+import 'package:daalsetu/modules/buyer/dashboard/view/buyer_dashboard_view.dart';
+import 'package:daalsetu/modules/nav_bar/controller/nav_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -33,8 +37,8 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Settings",
-        subtitle: "Manage your administrative preferences",
+        title: "Settings".tr,
+        subtitle: "Manage your administrative preferences".tr,
         leading: const AppBarLeading(),
       ),
       body: SafeArea(
@@ -69,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           children: [
             /// ACCOUNT SECTION
-            _sectionLabel(context, "ACCOUNT"),
+            _sectionLabel(context, "ACCOUNT".tr),
             const SizedBox(height: 10),
             GlassCard(
               padding: EdgeInsets.zero,
@@ -78,16 +82,16 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: IconlyLight.profile,
-                    title: "Profile",
-                    subtitle: "View and edit profile details",
+                    title: "Profile".tr,
+                    subtitle: "View and edit profile details".tr,
                     onTap: () => Get.toNamed(AppRoutes.profilePage),
                   ),
                   _glassDivider(context),
                   _buildTile(
                     context,
                     icon: IconlyLight.work,
-                    title: "Register Company",
-                    subtitle: "Add or update your company profile",
+                    title: "Register Company".tr,
+                    subtitle: "Add or update your company profile".tr,
                     // Company registration opens once the KYC is approved.
                     onTap: () {
                       if (KycLock.guard(context, 'company')) return;
@@ -98,8 +102,8 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: IconlyLight.lock,
-                    title: "Change Password",
-                    subtitle: "Update your account password",
+                    title: "Change Password".tr,
+                    subtitle: "Update your account password".tr,
                     onTap: () => Get.toNamed(AppRoutes.changePassword),
                   ),
                   if (managerRoles.contains(role))
@@ -109,8 +113,8 @@ class SettingsScreen extends StatelessWidget {
                           _buildTile(
                             context,
                             icon: Icons.admin_panel_settings_outlined,
-                            title: "Sub Admins",
-                            subtitle: "Create and manage your team accounts",
+                            title: "Sub Admins".tr,
+                            subtitle: "Create and manage your team accounts".tr,
                             // Locked until KYC approval and company registration (as in the menu).
                             onTap: () => KycLock.guard(context, 'salesman') ? null : Navigator.push(
                               context,
@@ -126,8 +130,8 @@ class SettingsScreen extends StatelessWidget {
                           _buildTile(
                             context,
                             icon: Icons.badge_outlined,
-                            title: "Roles",
-                            subtitle: "Create and manage Sub Admin roles",
+                            title: "Roles".tr,
+                            subtitle: "Create and manage Sub Admin roles".tr,
                             onTap: () => KycLock.guard(context, 'roles') ? null : Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -150,7 +154,7 @@ class SettingsScreen extends StatelessWidget {
                             _buildTile(
                               context,
                               icon: Icons.swap_horiz_rounded,
-                              title: "Switch to ${PanelService.label(other)} panel",
+                              title: "Switch to ${PanelService.label(other)} panel".tr,
                               subtitle: "You are in the ${PanelService.label(activePanel)} panel",
                               onTap: () => switchPanelFromMenu(other),
                             ),
@@ -165,13 +169,13 @@ class SettingsScreen extends StatelessWidget {
                           _buildTile(
                             context,
                             icon: IconlyLight.shield_done,
-                            title: "Request KYC Re-approval",
-                            subtitle: "Ask admin to review your rejected KYC again",
+                            title: "Request KYC Re-approval".tr,
+                            subtitle: "Ask admin to review your rejected KYC again".tr,
                             onTap: () async {
                               final ok = await SellerUi.confirm(
-                                "KYC Re-approval",
-                                "Send your KYC to the admin for review again?",
-                                confirmText: "Send Request",
+                                "KYC Re-approval".tr,
+                                "Send your KYC to the admin for review again?".tr,
+                                confirmText: "Send Request".tr,
                               );
                               if (ok) {
                                 await SellerUi.run(SellerServices.requestKycApproval);
@@ -184,8 +188,8 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: Icons.delete_outline_rounded,
-                    title: "Delete Account",
-                    subtitle: "Deactivate your account and sign out",
+                    title: "Delete Account".tr,
+                    subtitle: "Deactivate your account and sign out".tr,
                     foregroundColor: theme.colorScheme.error,
                     onTap: () => _showDeleteAccountDialog(context),
                   ),
@@ -195,8 +199,52 @@ class SettingsScreen extends StatelessWidget {
 
             const SizedBox(height: 26),
 
+            /// PREFERENCES
+            _sectionLabel(context, "PREFERENCES".tr),
+            const SizedBox(height: 10),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _buildTile(
+                    context,
+                    icon: Icons.translate_rounded,
+                    title: "App Language".tr,
+                    subtitle: AppTranslations.optionForCode(
+                      AppTranslations.currentCode(),
+                    ).nativeName,
+                    onTap: () => showLanguagePickerSheet(context),
+                  ),
+                  if (role == 'buyer' ||
+                      role == AppPreferences.combinedRole ||
+                      role == 'buyer_seller' ||
+                      role == 'both') ...[
+                    _glassDivider(context),
+                    _buildTile(
+                      context,
+                      icon: Icons.explore_outlined,
+                      title: "Replay App Tour".tr,
+                      subtitle: "Watch the Buyer Dashboard walkthrough again".tr,
+                      onTap: () async {
+                        await AppPreferences.setBuyerTourCompleted(false);
+                        BuyerDashboardView.resetTourSession();
+                        if (Get.isRegistered<BottomNavController>()) {
+                          Get.find<BottomNavController>().changeIndex(0);
+                        }
+                        Get.until((route) =>
+                            route.settings.name == AppRoutes.mainNav ||
+                            route.isFirst);
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 26),
+
             /// APP INFO
-            _sectionLabel(context, "APP INFORMATION"),
+            _sectionLabel(context, "APP INFORMATION".tr),
             const SizedBox(height: 10),
             GlassCard(
               padding: EdgeInsets.zero,
@@ -205,11 +253,11 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: IconlyLight.info_square,
-                    title: "About App",
-                    subtitle: "DaalSetu v1.0 • Enterprise Agritech Platform",
+                    title: "About App".tr,
+                    subtitle: "DaalSetu v1.0 • Enterprise Agritech Platform".tr,
                     onTap: () => _showInfoDialog(
                       context,
-                      "About App",
+                      "About App".tr,
                       "DaalSetu is an enterprise agritech marketplace empowering Buyers, Sellers, and Transporters with seamless commodities trading and logistics.",
                     ),
                   ),
@@ -217,10 +265,10 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: IconlyLight.document,
-                    title: "Terms & Conditions",
+                    title: "Terms & Conditions".tr,
                     onTap: () => _showUrlDialog(
                       context,
-                      "Terms & Conditions",
+                      "Terms & Conditions".tr,
                       "https://www.daall-setu.com/terms-and-conditions/",
                     ),
                   ),
@@ -228,10 +276,10 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: IconlyLight.shield_done,
-                    title: "Privacy Policy",
+                    title: "Privacy Policy".tr,
                     onTap: () => _showUrlDialog(
                       context,
-                      "Privacy Policy",
+                      "Privacy Policy".tr,
                       "https://www.daall-setu.com/privacy-policy/",
                     ),
                   ),
@@ -239,8 +287,8 @@ class SettingsScreen extends StatelessWidget {
                   _buildTile(
                     context,
                     icon: Icons.preview_outlined,
-                    title: "UI Prototype Preview",
-                    subtitle: "Experience the simplified Mandi Trading layout",
+                    title: "UI Prototype Preview".tr,
+                    subtitle: "Experience the simplified Mandi Trading layout".tr,
                     onTap: () => Get.to(() => const SimplifiedTradingDemoView()),
                   ),
                 ],
@@ -281,11 +329,11 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   onTap: () {
                     Get.defaultDialog(
-                      title: "Log Out",
-                      middleText: "Do you want to log out?",
+                      title: "Log Out".tr,
+                      middleText: "Do you want to log out?".tr,
                       actions: confirmActions(
-                        confirmText: "OK",
-                        cancelText: "NO",
+                        confirmText: "Yes".tr,
+                        cancelText: "No".tr,
                         color: theme.colorScheme.error,
                         onConfirm: () async {
                           Get.back();
@@ -309,7 +357,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          "Log Out",
+                          "Log Out".tr,
                           style: GoogleFonts.poppins(
                             color: theme.colorScheme.error,
                             fontWeight: FontWeight.w600,
@@ -326,7 +374,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Center(
               child: Text(
-                "Version 1.0.0",
+                "Version 1.0.0".tr,
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   color: theme.textTheme.bodySmall?.color,

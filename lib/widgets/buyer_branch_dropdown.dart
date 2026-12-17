@@ -35,17 +35,19 @@ class BuyerBranchDropdown extends StatelessWidget {
 
       if (branches.isEmpty) return const SizedBox.shrink();
 
-      final selectedId = primary?.id ?? branches.first.id!;
+      final selectedId = branchCtrl.selectedFilterBranchId.value;
       final theme = Theme.of(context);
       final isDark = theme.brightness == Brightness.dark;
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: DropdownButtonFormField<int>(
-          initialValue: branches.any((b) => b.id == selectedId) ? selectedId : branches.first.id!,
+        child: DropdownButtonFormField<int?>(
+          initialValue: (selectedId != null && branches.any((b) => b.id == selectedId))
+              ? selectedId
+              : null,
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: 'Branch',
+            labelText: 'Branch'.tr,
             prefixIcon: const Icon(Icons.location_on_outlined, size: 20),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -69,17 +71,23 @@ class BuyerBranchDropdown extends StatelessWidget {
             fontWeight: FontWeight.w600,
             color: isDark ? Colors.white : const Color(0xFF0F172A),
           ),
-          items: branches.map((b) {
-            final isPrimary = primary != null && b.id == primary.id;
-            final label = '${b.locationName ?? b.city ?? 'Branch'} (${b.branchCode ?? ''})${isPrimary ? ' • Primary' : ''}';
-            return DropdownMenuItem<int>(
-              value: b.id!,
-              child: Text(label, overflow: TextOverflow.ellipsis),
-            );
-          }).toList(),
-          onChanged: (id) async {
-            if (id == null || id == selectedId) return;
-            await branchCtrl.makePrimaryBranch(id);
+          items: [
+            DropdownMenuItem<int?>(
+              value: null,
+              child: Text('All Branches'.tr, overflow: TextOverflow.ellipsis),
+            ),
+            ...branches.map((b) {
+              final isPrimary = primary != null && b.id == primary.id;
+              final label = '${b.locationName ?? b.city ?? 'Branch'} (${b.branchCode ?? ''})${isPrimary ? ' • Primary' : ''}';
+              return DropdownMenuItem<int?>(
+                value: b.id!,
+                child: Text(label, overflow: TextOverflow.ellipsis),
+              );
+            }),
+          ],
+          onChanged: (id) {
+            if (id == selectedId) return;
+            branchCtrl.selectedFilterBranchId.value = id;
             onBranchChanged();
           },
         ),

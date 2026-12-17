@@ -12,6 +12,7 @@ class BuyerBranchController extends GetxController {
   var primaryBranch = Rxn<SellerBranchModel>();
   var myBranches = <SellerBranchModel>[].obs;
   var pendingRequests = <SellerBranchModel>[].obs;
+  final selectedFilterBranchId = RxnInt(); // null = All joined branches
   bool _fetchingBranches = false;
 
   final Set<int> _leftBranchIds = {};

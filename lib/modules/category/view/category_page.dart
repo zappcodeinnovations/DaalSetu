@@ -49,7 +49,7 @@ class CategoryPageView extends StatelessWidget {
                   )
                 : null,
           ),
-          title: "My Categories",
+          title: "My Categories".tr,
           // Only on New Categories, and only when there is a category left to ask for.
           trailing: Builder(
             builder: (tabContext) {
@@ -86,13 +86,13 @@ class CategoryPageView extends StatelessWidget {
               fontSize: 13.5,
             ),
             tabs: [
-              const Tab(
+              Tab(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text("New Categories", softWrap: false),
+                  child: Text("New Categories".tr, softWrap: false),
                 ),
               ),
-              const Tab(text: "Approved"),
+              Tab(text: "Approved".tr),
               Obx(() {
                 final count = controller.recentRequests
                     .where((r) => r.status.toLowerCase() != 'approved')
@@ -102,8 +102,8 @@ class CategoryPageView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Shrinks on a narrow phone or with large text rather than overflowing.
-                      const Flexible(
-                        child: Text("Requests", softWrap: false, overflow: TextOverflow.fade),
+                      Flexible(
+                        child: Text("Requests".tr, softWrap: false, overflow: TextOverflow.fade),
                       ),
                       if (count > 0) ...[
                         const SizedBox(width: 6),
@@ -178,8 +178,8 @@ class CategoryPageView extends StatelessWidget {
                         ),
                         label: Text(
                           controller.selectedRequestIds.isEmpty
-                              ? "SEND FOR APPROVAL"
-                              : "SEND FOR APPROVAL (${controller.selectedRequestIds.length})",
+                              ? "SEND FOR APPROVAL".tr
+                              : "${'SEND FOR APPROVAL'.tr} (${controller.selectedRequestIds.length})",
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -276,9 +276,9 @@ class CategoryPageView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          "Send Categories for Approval",
+                          "Send Categories for Approval".tr,
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -446,7 +446,7 @@ class CategoryPageView extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final row = node.row;
-    final kind = depth == 0 ? 'Main Category' : (depth == 1 ? 'Subcategory' : 'Product Quality');
+    final kind = depth == 0 ? 'Main Category'.tr : (depth == 1 ? 'Subcategory'.tr : 'Product Quality'.tr);
     final kids = node.children.length;
     final avatar = Container(
       padding: const EdgeInsets.all(2),
@@ -487,7 +487,7 @@ class CategoryPageView extends StatelessWidget {
         if (row.isApproved)
           _infoRow(
             categoryStatusIcon(row.status),
-            'Status: APPROVED',
+            '${'Status:'.tr} ${'APPROVED'.tr}',
             theme,
             textColor: categoryStatusColor(row.status),
           ),
@@ -630,7 +630,7 @@ class CategoryPageView extends StatelessWidget {
         style: theme.textTheme.bodyMedium,
         onChanged: controller.searchCategories,
         decoration: InputDecoration(
-          hintText: "Search categories",
+          hintText: "Search categories".tr,
           hintStyle: theme.textTheme.bodySmall,
           prefixIcon: Icon(IconlyLight.search, color: theme.iconTheme.color),
           suffixIcon: Obx(() {
@@ -815,14 +815,14 @@ class CategoryPageView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                "No Recent Requests",
+                "No Recent Requests".tr,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                "Your category approval requests will appear here",
+                "Your category approval requests will appear here".tr,
                 style: theme.textTheme.bodySmall,
               ),
             ],

@@ -42,7 +42,7 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                 )
               : null,
         ),
-        title: "Delivery Challans",
+        title: "Delivery Challans".tr,
       ),
       body: Column(
         children: [
@@ -264,7 +264,7 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "Seller: ${challan.sellerNameDisplay ?? 'N/A'}",
+                        "${'Seller:'.tr} ${challan.sellerNameDisplay ?? 'N/A'}",
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           color: theme.textTheme.bodyMedium?.color,
@@ -273,7 +273,7 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                       if (challan.companyNameDisplay != null) ...[
                         const SizedBox(height: 3),
                         Text(
-                          "Company: ${challan.companyNameDisplay!}",
+                          "${'Company:'.tr} ${challan.companyNameDisplay!}",
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -325,14 +325,14 @@ class BuyerDeliveryChallanView extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    "Truck: ${challan.truckNumber ?? 'N/A'}",
+                    "${'Truck:'.tr} ${challan.truckNumber ?? 'N/A'}",
                     style: GoogleFonts.inter(fontSize: 11, color: Colors.grey[600]),
                   ),
                 ),
                 Icon(IconlyLight.profile, size: 14, color: Colors.grey[600]),
                 const SizedBox(width: 4),
                 Text(
-                  "Transporter: ${challan.transporterNameDisplay ?? 'N/A'}",
+                  "${'Transporter:'.tr} ${challan.transporterNameDisplay ?? 'N/A'}",
                   style: GoogleFonts.inter(fontSize: 11, color: Colors.grey[600]),
                 ),
               ],

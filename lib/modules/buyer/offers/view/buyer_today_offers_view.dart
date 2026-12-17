@@ -158,8 +158,8 @@ class BuyerTodayOffersView extends StatelessWidget {
                 )
               : null,
         ),
-        title: "Today's Offers",
-        subtitle: "Fresh commodity listings posted today",
+        title: "Today's Offers".tr,
+        subtitle: "Fresh commodity listings posted today".tr,
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -178,7 +178,7 @@ class BuyerTodayOffersView extends StatelessWidget {
         final offers = controller.offersList;
 
         if (offers.isEmpty) {
-          return const Center(child: Text("No offers found for today."));
+          return Center(child: Text("No offers found for today.".tr));
         }
 
         return ListView.separated(

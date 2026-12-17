@@ -2,6 +2,7 @@ import 'package:daalsetu/services/dispatch_bill_services.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:daalsetu/widgets/dialog_icon_title.dart';
@@ -306,7 +307,7 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Dispatch Bills',
+                  'Dispatch Bills'.tr,
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
               ),

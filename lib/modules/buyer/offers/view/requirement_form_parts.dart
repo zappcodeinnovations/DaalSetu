@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../services/buyer_services.dart';
 import '../../../../widgets/category_tree_picker.dart';
@@ -230,14 +231,14 @@ class _RequirementCategorySectionState extends State<RequirementCategorySection>
             key: const Key('send-category-for-approval'),
             onPressed: widget.onRequestApproval,
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Send more categories for approval'),
+            label: Text('Send more categories for approval'.tr),
           ),
         ),
         const SizedBox(height: 4),
-        Text('Brands', style: labelStyle),
+        Text('Brands'.tr, style: labelStyle),
         const SizedBox(height: 6),
         if (_categories.isEmpty)
-          const Text('Select a category: its brands come with it.')
+          Text('Select a category: its brands come with it.'.tr)
         else if (_brandsLoading)
           const Text('Loading the brands of these categories', key: Key('requirement-brands-loading'))
         else if (_brandError != null)

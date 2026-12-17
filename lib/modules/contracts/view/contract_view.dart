@@ -2,6 +2,7 @@ import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/l10n/app_translations.dart';
 import 'package:iconly/iconly.dart';
 
 import '../../../theme/app_theme.dart';
@@ -174,11 +175,11 @@ class _ContractsScreenState extends State<ContractsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Filters', style: Theme.of(sheetContext).textTheme.titleMedium),
+              Text('Filters'.tr, style: Theme.of(sheetContext).textTheme.titleMedium),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: category,
-                decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'Category'.tr, border: const OutlineInputBorder()),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('All categories')),
                   for (final e in categories.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -191,7 +192,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.date_range_outlined, size: 18),
-                      label: Text(dateFrom == null ? 'From' : AppDate.date(dateFrom)),
+                      label: Text(dateFrom == null ? 'From'.tr : AppDate.date(dateFrom)),
                       onPressed: () async {
                         final v = await pickDate(dateFrom);
                         setSheet(() => dateFrom = v);
@@ -202,7 +203,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.date_range_outlined, size: 18),
-                      label: Text(dateTo == null ? 'To' : AppDate.date(dateTo)),
+                      label: Text(dateTo == null ? 'To'.tr : AppDate.date(dateTo)),
                       onPressed: () async {
                         final v = await pickDate(dateTo);
                         setSheet(() => dateTo = v);
@@ -214,12 +215,12 @@ class _ContractsScreenState extends State<ContractsScreen> {
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: sort,
-                decoration: const InputDecoration(labelText: 'Sort by', border: OutlineInputBorder()),
-                items: const [
-                  DropdownMenuItem(value: '', child: Text('Default')),
-                  DropdownMenuItem(value: 'newest', child: Text('Newest')),
-                  DropdownMenuItem(value: 'oldest', child: Text('Oldest')),
-                  DropdownMenuItem(value: 'updated', child: Text('Recently updated')),
+                decoration: InputDecoration(labelText: 'Sort by'.tr, border: const OutlineInputBorder()),
+                items: [
+                  DropdownMenuItem(value: '', child: Text('Default'.tr)),
+                  DropdownMenuItem(value: 'newest', child: Text('Newest'.tr)),
+                  DropdownMenuItem(value: 'oldest', child: Text('Oldest'.tr)),
+                  DropdownMenuItem(value: 'updated', child: Text('Recently updated'.tr)),
                 ],
                 onChanged: (v) => setSheet(() => sort = v ?? ''),
               ),
@@ -229,7 +230,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(sheetContext, <String, String>{}),
-                      child: const Text('Clear Filters'),
+                      child: Text('Clear Filters'.tr),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -242,7 +243,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                         if (category != null) 'category': category!,
                         if (sort.isNotEmpty) 'sort': sort,
                       }),
-                      child: const Text('Apply'),
+                      child: Text('Apply'.tr),
                     ),
                   ),
                 ],
@@ -296,7 +297,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
             () => Text(
               isSelectionMode.value
                   ? '${selectedContracts.length} selected'
-                  : 'Contracts',
+                  : 'Contracts'.tr,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -399,7 +400,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                                       child: FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: Text(
-                                          entry.$2,
+                                          entry.$2.tr,
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontSize: 12,
@@ -423,7 +424,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   Obx(
                     () => IconButton.filledTonal(
                       key: const Key('contract-filters'),
-                      tooltip: 'Filters',
+                      tooltip: 'Filters'.tr,
                       onPressed: _openFilters,
                       icon: Badge(
                         isLabelVisible: controller.contractFilters.isNotEmpty,
@@ -466,8 +467,8 @@ class _ContractsScreenState extends State<ContractsScreen> {
                             controller.search(text);
                             selectedFilter.refresh();
                           },
-                          decoration: const InputDecoration(
-                            hintText: 'Search contracts',
+                          decoration: InputDecoration(
+                            hintText: 'Search contracts'.tr,
                             isDense: true,
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
@@ -505,7 +506,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   final filter = filters[index];
                   return Obx(
                     () => ChoiceChip(
-                      label: Text(filter),
+                      label: Text(filter.tr),
                       selected: selectedFilter.value == filter,
                       onSelected: (_) {
                         selectedFilter.value = filter;
@@ -616,13 +617,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Category: ${_text(contract.productCategory)}',
+                          '${'Category:'.tr} ${_text(contract.productCategory)}',
                           style: theme.textTheme.bodySmall,
                         ),
                         if (contract.productBrand.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Text(
-                            'Brand: ${contract.productBrand}',
+                            '${'Brand:'.tr} ${contract.productBrand}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w600,
@@ -673,13 +674,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 Icons.event_outlined,
                 'Timeline',
                 contract.completedAt.isNotEmpty
-                    ? 'Created → ${AppDate.date(contract.startDate)}\n'
-                        'Completed → ${AppDate.dateTime(contract.completedAt)}'
+                    ? '${'Created'.tr} → ${AppDate.date(contract.startDate)}\n'
+                        '${'Completed'.tr} → ${AppDate.dateTime(contract.completedAt)}'
                         '${contract.durationLabel.isEmpty ? '' : ' (${contract.durationLabel})'}'
-                    : 'Created → ${AppDate.date(contract.startDate)}\n'
-                        'Expected → ${AppDate.date(contract.expectedCompletionDate)}'
-                        '${contract.isOverdue ? ' (overdue)' : ''}\n'
-                        'Updated → ${AppDate.dateTime(contract.lastUpdatedAt)}',
+                    : '${'Created'.tr} → ${AppDate.date(contract.startDate)}\n'
+                        '${'Expected'.tr} → ${AppDate.date(contract.expectedCompletionDate)}'
+                        '${contract.isOverdue ? ' (overdue)'.tr : ''}\n'
+                        '${'Updated'.tr} → ${AppDate.dateTime(contract.lastUpdatedAt)}',
               ),
               const Divider(height: 18),
               Row(
@@ -735,7 +736,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                       ),
                       icon: Icon(Icons.local_shipping_outlined, size: 14, color: theme.colorScheme.primary),
                       label: Text(
-                        'Transporter Bids',
+                        'Transporter Bids'.tr,
                         style: TextStyle(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w600,
@@ -767,7 +768,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                'Tap to view complete details',
+                                'Tap to view complete details'.tr,
                                 style: TextStyle(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w700,
@@ -801,7 +802,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10)),
+              Text(label.tr, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10)),
               const SizedBox(height: 1),
               Text(
                 _text(name),
@@ -821,10 +822,10 @@ class _ContractsScreenState extends State<ContractsScreen> {
       const SizedBox(width: 8),
       SizedBox(
         width: 88,
-        child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        child: Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
       ),
       Expanded(
-        child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        child: Text(AppTranslations.localizeDigits(value), style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     ],
   );
@@ -834,10 +835,10 @@ class _ContractsScreenState extends State<ContractsScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 2),
         Text(
-          value,
+          AppTranslations.localizeDigits(value),
           style: TextStyle(
             color: color,
             fontSize: 16,
@@ -868,14 +869,14 @@ class _ContractsScreenState extends State<ContractsScreen> {
   }
 
   Widget _emptyState() => ListView(
-    children: const [
-      SizedBox(height: 90),
-      Icon(Icons.description_outlined, size: 60),
-      SizedBox(height: 12),
+    children: [
+      const SizedBox(height: 90),
+      const Icon(Icons.description_outlined, size: 60),
+      const SizedBox(height: 12),
       Text(
-        'No contracts found',
+        'No contracts found'.tr,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
       ),
     ],
   );

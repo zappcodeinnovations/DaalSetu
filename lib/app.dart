@@ -1,6 +1,7 @@
 import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'l10n/app_translations.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 import 'services/realtime_notification_service.dart';
@@ -10,7 +11,9 @@ import 'widgets/page_auto_refresh.dart';
 import 'widgets/keyboard_dismiss_layer.dart';
 
 class AgroBrokerApp extends StatelessWidget {
-  const AgroBrokerApp({super.key});
+  const AgroBrokerApp({super.key, this.initialLocale});
+
+  final Locale? initialLocale;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +22,9 @@ class AgroBrokerApp extends StatelessWidget {
     return GetMaterialApp(
         title: 'Daal Setu',
         debugShowCheckedModeBanner: false,
+        translations: AppTranslations(),
+        locale: initialLocale ?? AppTranslations.fallbackLocale,
+        fallbackLocale: AppTranslations.fallbackLocale,
 
         // Light theme only: the phone's dark setting does not change the app.
         theme: AppTheme.lightTheme,

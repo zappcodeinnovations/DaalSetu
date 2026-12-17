@@ -254,12 +254,12 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
                 )
               : null,
         ),
-        title: "Consignments",
-        subtitle: "Stock consignments & delivery receipts",
+        title: "Consignments".tr,
+        subtitle: "Stock consignments & delivery receipts".tr,
         trailing: IconButton(
           onPressed: _load,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
         ),
       ),
       body: Column(
@@ -275,7 +275,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
                 _searchController.clear();
                 _applyFilter();
               },
-              hintText: 'Search consignments',
+              hintText: 'Search consignments'.tr,
               suffixIcon: IconButton(
                 onPressed: _load,
                 icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFF57C00), size: 18),
@@ -292,7 +292,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
               itemBuilder: (_, index) {
                 final value = _workflows[index];
                 return ChoiceChip(
-                  label: Text(_label(value)),
+                  label: Text(_label(value).tr),
                   selected: _workflow == value,
                   onSelected: (_) {
                     if (_workflow != value) _selectWorkflow(value);
@@ -429,7 +429,7 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
                 ],
               ),
               const SizedBox(height: 4),
-              Text('Contract: $contract', style: theme.textTheme.bodySmall),
+              Text('${'Contract:'.tr} $contract', style: theme.textTheme.bodySmall),
               const SizedBox(height: 12),
               Container(
                 width: double.infinity,
@@ -496,19 +496,19 @@ class _BuyerConsignmentViewState extends State<BuyerConsignmentView> {
               IntrinsicHeight(
                 child: Row(
                   children: [
-                    metricCol('QUANTITY', qtyText),
+                    metricCol('QUANTITY'.tr, qtyText),
                     VerticalDivider(
                       width: 16,
                       thickness: 1,
                       color: theme.dividerColor.withValues(alpha: 0.5),
                     ),
-                    metricCol('RATE', rateText),
+                    metricCol('RATE'.tr, rateText),
                     VerticalDivider(
                       width: 16,
                       thickness: 1,
                       color: theme.dividerColor.withValues(alpha: 0.5),
                     ),
-                    metricCol('TRADE VALUE', tradeValueText),
+                    metricCol('TRADE VALUE'.tr, tradeValueText),
                   ],
                 ),
               ),

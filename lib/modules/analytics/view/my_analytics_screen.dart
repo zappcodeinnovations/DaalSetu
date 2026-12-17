@@ -273,7 +273,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
               )
             : null,
       ),
-      title: "My Analytics",
+      title: "My Analytics".tr,
       trailing: IconButton(
         tooltip: 'Refresh',
         onPressed: loading ? null : () => load(reset: true),
@@ -304,10 +304,10 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   _overview(),
                 ],
                 if (!priceHidden && _tradeGroups.isNotEmpty) ...[
-                  _heading('Trade by'),
+                  _heading('Trade by'.tr),
                   _trade(),
                 ],
-                _heading('Contracts'),
+                _heading('Contracts'.tr),
                 if (error != null) _errorCard(),
                 if (error == null && records.isEmpty) _emptyCard(),
                 ...records.map(_recordCard),
@@ -332,7 +332,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     textInputAction: TextInputAction.search,
     onSubmitted: (_) => load(reset: true),
     decoration: InputDecoration(
-      hintText: 'Search contracts',
+      hintText: 'Search contracts'.tr,
       prefixIcon: const Icon(Icons.search_rounded),
       suffixIcon: IconButton(
         tooltip: 'Search',
@@ -356,7 +356,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     textColor: Colors.white,
     child: IconButton.outlined(
       key: const Key('analytics-filters'),
-      tooltip: 'Filters',
+      tooltip: 'Filters'.tr,
       onPressed: _openFilters,
       icon: const Icon(Icons.tune_rounded),
       style: IconButton.styleFrom(
@@ -490,7 +490,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
             child: Row(
               children: [
-                Expanded(child: Text('Filters', style: theme.textTheme.titleLarge)),
+                Expanded(child: Text('Filters'.tr, style: theme.textTheme.titleLarge)),
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.pop(sheetContext),
@@ -507,19 +507,19 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (statuses.isNotEmpty) ...[
-                    group('Status'),
+                    group('Status'.tr),
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        statusChip('', 'All'),
-                        for (final item in statuses) statusChip('${item['value'] ?? ''}', '${item['label'] ?? item['value'] ?? ''}'),
+                        statusChip('', 'All'.tr),
+                        for (final item in statuses) statusChip('${item['value'] ?? ''}', '${item['label'] ?? item['value'] ?? ''}'.tr),
                       ],
                     ),
                   ],
                   const SizedBox(height: 16),
                   _dropdown(
-                    label: 'Brand',
+                    label: 'Brand'.tr,
                     value: brand,
                     options: brands,
                     valueOf: (item) => '${item['id'] ?? ''}',
@@ -528,7 +528,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   ),
                   gap,
                   _dropdown(
-                    label: 'Category',
+                    label: 'Category'.tr,
                     value: category,
                     options: categories,
                     valueOf: (item) => '${item['id'] ?? ''}',
@@ -539,7 +539,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   if (branches.length > 1 || isAdminView) ...[
                     gap,
                     _dropdown(
-                      label: 'Branch',
+                      label: 'Branch'.tr,
                       value: branch,
                       options: branches,
                       valueOf: (item) => '${item['id'] ?? ''}',
@@ -559,22 +559,22 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                     ),
                   ],
                   gap,
-                  TextField(controller: contractController, decoration: const InputDecoration(labelText: 'Contract ID')),
+                  TextField(controller: contractController, decoration: InputDecoration(labelText: 'Contract ID'.tr)),
                   if (isAdminView) ...[
                     gap,
                     TextField(controller: buyerController, decoration: const InputDecoration(labelText: 'Buyer')),
                     gap,
                     TextField(controller: sellerController, decoration: const InputDecoration(labelText: 'Seller')),
                   ],
-                  group('Contract date'),
+                  group('Contract date'.tr),
                   Row(
                     children: [
-                      Expanded(child: _dateButton('From date', dateFrom, () async {
+                      Expanded(child: _dateButton('From date'.tr, dateFrom, () async {
                         await pickDate(true);
                         change(() {});
                       })),
                       const SizedBox(width: 12),
-                      Expanded(child: _dateButton('To date', dateTo, () async {
+                      Expanded(child: _dateButton('To date'.tr, dateTo, () async {
                         await pickDate(false);
                         change(() {});
                       })),
@@ -593,7 +593,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   child: FilledButton(
                     key: const Key('filters-apply'),
                     onPressed: () => Navigator.pop(sheetContext, 'apply'),
-                    child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Apply Filters')),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text('Apply Filters'.tr)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -602,7 +602,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                     key: const Key('filters-reset'),
                     onPressed: () => Navigator.pop(sheetContext, 'reset'),
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                    child: const Text('Reset'),
+                    child: Text('Reset'.tr),
                   ),
                 ),
               ],
@@ -629,7 +629,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [
-        const DropdownMenuItem(value: '', child: Text('All')),
+        DropdownMenuItem(value: '', child: Text('All'.tr)),
         ...options.map(
           (option) => DropdownMenuItem(
             value: valueOf(option),
@@ -717,9 +717,9 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
   );
 
   List<(String, List<Map<String, dynamic>>)> get _tradeGroups => [
-    if (brandWise.isNotEmpty) ('Brand', brandWise),
-    if (categoryWise.isNotEmpty) ('Category', categoryWise),
-    if (productWise.isNotEmpty) ('Product', productWise),
+    if (brandWise.isNotEmpty) ('Brand'.tr, brandWise),
+    if (categoryWise.isNotEmpty) ('Category'.tr, categoryWise),
+    if (productWise.isNotEmpty) ('Product'.tr, productWise),
   ];
 
   /// One list at a time (brand, category or product), each row with its share of the traded value.
@@ -850,14 +850,14 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
               ],
             ),
             const LedgerRule(),
-            _line('Quantity', '${record['deal_quantity'] ?? '-'} ${record['quantity_unit'] ?? ''}'),
+            _line('Quantity'.tr, '${record['deal_quantity'] ?? '-'} ${record['quantity_unit'] ?? ''}'),
             if (record['price_hidden'] != true) ...[
-              _line('Rate', '₹${record['deal_amount'] ?? '-'} / ${record['amount_unit'] ?? ''}'),
-              _line('Trade value', formatInr(record['trade_value'])),
+              _line('Rate'.tr, '₹${record['deal_amount'] ?? '-'} / ${record['amount_unit'] ?? ''}'),
+              _line('Trade value'.tr, formatInr(record['trade_value'])),
             ],
             const LedgerRule(),
-            _line('Brand', record['brand']),
-            _line('Category', _categoryText(record)),
+            _line('Brand'.tr, record['brand']),
+            _line('Category'.tr, _categoryText(record)),
             // Company names instead of people/IDs for sellers, buyers and transporters (MoM 24).
             if (isAdminView) ...[
               _line('Buyer', record['buyer_id_display']),

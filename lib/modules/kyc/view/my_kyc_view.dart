@@ -313,8 +313,8 @@ class _MyKycViewState extends State<MyKycView> {
       onRefresh: _refreshDraft,
       child: Scaffold(
       appBar: HeroHeader(
-        title: 'My KYC',
-        subtitle: 'Verify your identity to register your company',
+        title: 'My KYC'.tr,
+        subtitle: 'Verify your identity to register your company'.tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -357,7 +357,7 @@ class _MyKycViewState extends State<MyKycView> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(
           children: [
-            Expanded(child: Text('KYC Status', style: theme.textTheme.titleMedium)),
+            Expanded(child: Text('KYC Status'.tr, style: theme.textTheme.titleMedium)),
             Container(
               key: const Key('kyc-status-badge'),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -380,22 +380,22 @@ class _MyKycViewState extends State<MyKycView> {
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
               onPressed: openCompanyRegistration,
               icon: const Icon(Icons.apartment_rounded),
-              label: const Text('Register'),
+              label: Text('Register'.tr),
             ),
           ),
           const SizedBox(height: 12),
         ],
         if (kyc.adminRemarks.isNotEmpty) _remarks(context, kyc),
-        _section(context, 'A', 'Registration Details', [
-          _readOnly('Full Name', '${registration['full_name'] ?? '-'}'),
-          _readOnly('Email Address', '${registration['email'] ?? '-'}'),
-          _readOnly('Mobile Number', '${registration['mobile'] ?? '-'}'),
-          _readOnly('Registration Date', _date(registration['registration_date'])),
-          _readOnly('User ID', '${registration['username'] ?? registration['mobile'] ?? '-'}'),
-          Text('These details come from your registration and cannot be changed here.',
+        _section(context, 'A', 'Registration Details'.tr, [
+          _readOnly('Full Name'.tr, '${registration['full_name'] ?? '-'}'),
+          _readOnly('Email Address'.tr, '${registration['email'] ?? '-'}'),
+          _readOnly('Mobile Number'.tr, '${registration['mobile'] ?? '-'}'),
+          _readOnly('Registration Date'.tr, _date(registration['registration_date'])),
+          _readOnly('User ID'.tr, '${registration['username'] ?? registration['mobile'] ?? '-'}'),
+          Text('These details come from your registration and cannot be changed here.'.tr,
               style: TextStyle(fontSize: 12, color: theme.disabledColor)),
         ]),
-        _section(context, 'B', 'Personal PAN Details', [
+        _section(context, 'B', 'Personal PAN Details'.tr, [
           SizedBox(key: _fieldKeys['pan_number']),
           TextField(
             key: const Key('kyc-pan-number'),
@@ -409,7 +409,7 @@ class _MyKycViewState extends State<MyKycView> {
               if (_errors.containsKey('pan_number')) setState(() => _errors.remove('pan_number'));
             },
             decoration: InputDecoration(
-              labelText: 'PAN Number *',
+              labelText: 'PAN Number *'.tr,
               hintText: 'ABCDE1234F',
               counterText: '',   // no 0/10 counter
               suffixIcon: !editable ? const Icon(Icons.lock_outline, size: 18) : null,
@@ -429,12 +429,12 @@ class _MyKycViewState extends State<MyKycView> {
             ),
           ),
         ]),
-        _section(context, 'C', 'Documents', [
+        _section(context, 'C', 'Documents'.tr, [
           for (final field in MyKycModel.documentFields) ...[
             SizedBox(key: _fieldKeys[field]),
             KycDocumentTile(
               key: Key('kyc-doc-$field'),
-              label: MyKycModel.documentLabels[field]!,
+              label: MyKycModel.documentLabels[field]!.tr,
               required: field == 'pan_document',
               stored: kyc.submission?.document(field),
               pickedPath: _picked[field],

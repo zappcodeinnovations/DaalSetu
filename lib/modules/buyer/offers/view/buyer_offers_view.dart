@@ -114,21 +114,21 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
         fontSize: 11.5,
       ),
       tabs: [
-        const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers"))),
+        Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("Offers".tr))),
         Tab(
           child: Row(
             children: [
               Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
-              const Expanded(
+              Expanded(
                 child: Center(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests")),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Interests".tr)),
                 ),
               ),
               Container(width: 1, height: 16, color: Colors.white.withValues(alpha: 0.3)),
             ],
           ),
         ),
-        const Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements"))),
+        Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text("My Requirements".tr))),
       ],
     );
 
@@ -146,7 +146,7 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
                 )
               : null,
         ),
-        title: "Offers & Requests",
+        title: "Offers & Requests".tr,
         bottom: PreferredSize(
           // The tab bar plus the box's 1 px border. HeroHeader already allows for the 8 px margin; a fixed
           // 50 was half a pixel short of the 2.5 px indicator.
@@ -180,7 +180,7 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
                 },
                 icon: const Icon(IconlyLight.plus, color: Colors.white),
                 label: Text(
-                  "Add Requirement",
+                  "Add Requirement".tr,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -196,7 +196,7 @@ class _BuyerOffersViewState extends State<BuyerOffersView>
         children: [
           BuyerBranchDropdown(
             onBranchChanged: () {
-              for (final tag in ['All', 'Today', 'Pending', 'Previous']) {
+              for (final tag in ['all', 'today', 'pending', 'previous']) {
                 if (Get.isRegistered<BuyerOffersController>(tag: tag)) {
                   Get.find<BuyerOffersController>(tag: tag).fetchOffers();
                 }
@@ -381,7 +381,7 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
           child: AppSearchBar(
             controller: _searchController,
             onChanged: _onSearchChanged,
-            hintText: "Search offers",
+            hintText: "Search offers".tr,
             onClear: () {
               _searchController.clear();
               _onSearchChanged('');
@@ -393,7 +393,7 @@ class _OffersSubTabsViewState extends State<_OffersSubTabsView> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: FilterPills(
-            labels: _subTabLabels,
+            labels: _subTabLabels.map((e) => e.tr).toList(),
             selected: _selectedSubTab,
             onSelected: (index) {
               setState(() {
@@ -533,7 +533,7 @@ class _OfferList extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: offerType == 'requirements'
                       ? "Search requirements"
-                      : "Search offers",
+                      : "Search offers".tr,
                   hintStyle: GoogleFonts.inter(
                     fontSize: 13,
                     color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
@@ -653,7 +653,7 @@ class _OfferList extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isFiltered ? "No Matching Offers" : "No Offers Found",
+                        isFiltered ? "No Matching Offers".tr : "No Offers Found".tr,
                         style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -669,8 +669,8 @@ class _OfferList extends StatelessWidget {
                             : (offerType == 'requirements'
                                   ? "You haven't posted any requirements yet."
                                   : (offerType == 'all'
-                                      ? "No offers are available at the moment."
-                                      : "No $offerType offers are available at the moment.")),
+                                      ? "No offers are available at the moment.".tr
+                                      : "No $offerType offers are available at the moment.".tr)),
                         textAlign: TextAlign.center,
                         style: GoogleFonts.inter(
                           fontSize: 14,

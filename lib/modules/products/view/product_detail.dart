@@ -138,8 +138,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget _page(BuildContext context) {
     return Scaffold(
       appBar: HeroHeader(
-        title: 'Product Details',
-        subtitle: 'Commodity specifications & seller terms',
+        title: 'Product Details'.tr,
+        subtitle: 'Commodity specifications & seller terms'.tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           // After an edit the list behind refreshes too.
@@ -242,7 +242,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   _buildSubmitOfferButton(product, context)
                 else if (_canManageInterests)
                   _buildDealActionButton(product, context),
-                _section('Offer information', [
+                _section('Offer information'.tr, [
                   _item('Title', product.title),
                   _item('Description', product.description),
                   _item('Category', product.category?.name),
@@ -253,7 +253,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   // The web has no seller login field (switched off, kept commented out).
                   // _item('Seller login', product.seller?.loginUsername),
                 ]),
-                _section('Pricing & inventory', [
+                _section('Pricing & inventory'.tr, [
                   _item('Rate', formatPricePerUnit(product.amount, product.amountUnit)),
                   _item(
                     'Original quantity',
@@ -271,14 +271,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   // _item('Remaining bags', product.remainingBagCount),
                   _item('Stock status', _label(product.stockStatus)),
                 ]),
-                _section('Loading & expiry', [
+                _section('Loading & expiry'.tr, [
                   _item('Loading from', _date(product.loadingFrom)),
                   _item('Loading to', _date(product.loadingTo)),
                   _item('Loading location', product.loadingLocation),
                   _item('Deal expiry', _date(product.dealExpiryDatetime)),
                   _item('Expired', product.isExpired ? 'Yes' : 'No'),
                 ]),
-                _section('Status & activity', [
+                _section('Status & activity'.tr, [
                   _item('Status', _label(product.status)),
                   _item('Deal status', _label(product.dealStatus)),
                   _item('Active', product.isActive ? 'Yes' : 'No'),
@@ -686,7 +686,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            name,
+            name.tr,
             style: theme.textTheme.bodySmall?.copyWith(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -695,7 +695,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           const SizedBox(height: 3),
           Text(
-            value.isEmpty ? '—' : value,
+            value.isEmpty ? '—' : value.tr,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,

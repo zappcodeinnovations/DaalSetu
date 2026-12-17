@@ -54,7 +54,7 @@ class SellerCompanyView extends StatelessWidget {
                 )
               : null,
         ),
-        title: "Registered Company",
+        title: "Registered Company".tr,
       ),
       floatingActionButton: Obx(() {
         if (controller.isReviewer.value && controller.showApprovals.value) return const SizedBox.shrink();
@@ -186,10 +186,10 @@ class SellerCompanyView extends StatelessWidget {
     final controller = Get.find<SellerCompanyController>();
     final city = [company.city, company.state].map((s) => s.trim()).where((s) => s.isNotEmpty).join(', ');
     final details = <(String, String)>[
-      ('Type', company.companyType.trim()),
-      ('Established', company.yearOfEstablishment > 0 ? '${company.yearOfEstablishment}' : ''),
-      ('City', city),
-      ('GST', (company.gstNumber).trim()),
+      ('Type'.tr, company.companyType.trim()),
+      ('Established'.tr, company.yearOfEstablishment > 0 ? '${company.yearOfEstablishment}' : ''),
+      ('City'.tr, city),
+      ('GST'.tr, (company.gstNumber).trim()),
     ].where((row) => row.$2.isNotEmpty).toList();
 
     return Container(
@@ -208,15 +208,34 @@ class SellerCompanyView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The whole name, on as many lines as it needs.
-          Text(
-            company.legalName,
-            style: GoogleFonts.poppins(
-              fontSize: 17,
-              height: 1.25,
-              fontWeight: FontWeight.w700,
-              color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  company.legalName,
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Delete company',
+                onPressed: () => controller.deleteCompany(company),
+                icon: const Icon(Icons.delete_outline_rounded),
+                style: IconButton.styleFrom(
+                  foregroundColor: Colors.red.shade700,
+                  backgroundColor: Colors.red.withValues(alpha: isDark ? 0.14 : 0.06),
+                  minimumSize: const Size(38, 38),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -244,7 +263,7 @@ class SellerCompanyView extends StatelessWidget {
                   Get.to(() => const AddCompanyView());
                 },
                 icon: const Icon(Icons.edit_outlined, size: 16),
-                label: Text(company.isRejected ? "Correct & resubmit" : "Edit"),
+                label: Text(company.isRejected ? "Correct & resubmit".tr : "Edit".tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _ink(theme),
                   side: const BorderSide(color: AppTheme.secondaryOrange),
@@ -259,7 +278,7 @@ class SellerCompanyView extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => controller.setPrimaryCompany(company.id),
                   icon: const Icon(Icons.star_border_rounded, size: 18),
-                  label: const Text("Set Primary"),
+                  label: Text("Set Primary".tr),
                   style: TextButton.styleFrom(
                     foregroundColor: isDark ? const Color(0xFFA5D6A7) : const Color(0xFF1B5E20),
                     minimumSize: const Size(0, 44),
@@ -268,18 +287,6 @@ class SellerCompanyView extends StatelessWidget {
                   ),
                 ),
               ],
-              const Spacer(),
-              IconButton(
-                tooltip: 'Delete company',
-                onPressed: () => controller.deleteCompany(company),
-                icon: const Icon(Icons.delete_outline_rounded),
-                color: isDark ? const Color(0xFFEF9A9A) : const Color(0xFFB71C1C),
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(44, 44),
-                  backgroundColor: const Color(0xFFD32F2F).withValues(alpha: 0.08),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
             ],
           ),
         ],
@@ -505,7 +512,7 @@ class SellerCompanyView extends StatelessWidget {
             'Contact',
             ['${owner['mobile'] ?? ''}', '${owner['email'] ?? ''}'].where((v) => v.trim().isNotEmpty).join(' · '),
           ),
-          _detail(theme, 'GST', '${row['gst_number'] ?? ''}'),
+          _detail(theme, 'GST'.tr, '${row['gst_number'] ?? ''}'),
           _detail(theme, 'PAN', '${row['pan_number'] ?? ''}'),
           _detail(theme, 'Branch', branch == null ? '' : '${branch['code'] ?? ''} ${branch['name'] ?? ''}'.trim()),
           _detail(theme, 'Address', '${row['address'] ?? ''}'),

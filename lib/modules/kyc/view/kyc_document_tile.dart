@@ -4,6 +4,7 @@ import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/widgets/authenticated_network_image.dart';
 import 'package:daalsetu/widgets/media_url.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../model/my_kyc_model.dart';
@@ -187,7 +188,7 @@ class KycDocumentTile extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
-              _chip(required ? 'Mandatory' : 'Optional', required ? Colors.red : Colors.blueGrey),
+              _chip(required ? 'Mandatory'.tr : 'Optional'.tr, required ? Colors.red : Colors.blueGrey),
             ],
           ),
           const SizedBox(height: 10),
@@ -268,7 +269,7 @@ class KycDocumentTile extends StatelessWidget {
                   children: [
                     Icon(Icons.note_add_outlined, size: 28, color: theme.disabledColor),
                     const SizedBox(height: 6),
-                    Text('No document uploaded', style: TextStyle(fontSize: 13, color: theme.hintColor)),
+                    Text('No document uploaded'.tr, style: TextStyle(fontSize: 13, color: theme.hintColor)),
                     if (editable) ...[
                       const SizedBox(height: 4),
                       actionLink(

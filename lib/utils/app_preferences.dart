@@ -11,6 +11,8 @@ class AppPreferences {
   /// KEYS
   /// ===============================
   static const _onboardingKey = "onboarding_completed";
+  static const _languageCodeKey = "app_language_code";
+  static const _buyerTourKey = "buyer_tour_completed";
 
   static const _accessTokenKey = "access_token";
   static const _refreshTokenKey = "refresh_token";
@@ -45,6 +47,42 @@ class AppPreferences {
   static Future<void> setOnboardingCompleted() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_onboardingKey, true);
+  }
+
+  /// ===============================
+  /// LANGUAGE PREFERENCE
+  /// ===============================
+  static Future<String> getLanguageCode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_languageCodeKey) ?? 'en';
+  }
+
+  static Future<void> setLanguageCode(String code) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_languageCodeKey, code);
+  }
+
+  /// ===============================
+  /// BUYER TOUR GUIDE (Per-User)
+  /// ===============================
+  static Future<String> _buyerTourKeyForUser() async {
+    final userId = await _secureStorage.read(key: _userIdKey);
+    final suffix = (userId == null || userId.trim().isEmpty)
+        ? 'guest'
+        : userId.trim();
+    return '${_buyerTourKey}_$suffix';
+  }
+
+  static Future<bool> isBuyerTourCompleted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = await _buyerTourKeyForUser();
+    return prefs.getBool(key) ?? false;
+  }
+
+  static Future<void> setBuyerTourCompleted([bool completed = true]) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = await _buyerTourKeyForUser();
+    await prefs.setBool(key, completed);
   }
 
   /// ===============================

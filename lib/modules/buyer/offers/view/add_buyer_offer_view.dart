@@ -256,8 +256,8 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Post Requirement",
-        subtitle: "Quantity, price & delivery",
+        title: "Post Requirement".tr,
+        subtitle: "Quantity, price & delivery".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -307,7 +307,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    sectionTitle("Category & Brand"),
+                    sectionTitle("Category & Brand".tr),
                     const SizedBox(height: 16),
                     RequirementCategorySection(
                       key: ValueKey('requirement-categories-$optionsVersion'),
@@ -318,7 +318,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                     ),
 
                     const SizedBox(height: 24),
-                    sectionTitle("Quantity & Price"),
+                    sectionTitle("Quantity & Price".tr),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -435,7 +435,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                       allow: (value) => _fits(value, 2),
                     ),
                     const SizedBox(height: 16),
-                    sectionTitle("Delivery & Validity"),
+                    sectionTitle("Delivery & Validity".tr),
                     const SizedBox(height: 16),
                     DeliveryPeriodPicker(
                       key: const Key('requirement-delivery-period'),
@@ -454,7 +454,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                         value: selectedValidityDays,
                         items: [
                           for (final days in const [1, 3, 7, 14, 30])
-                            DropdownMenuItem(value: days, child: Text('Valid for $days days')),
+                            DropdownMenuItem(value: days, child: Text('${'Valid for'.tr} $days ${'days'.tr}')),
                         ],
                         onChanged: (value) => setState(() => selectedValidityDays = value ?? 7),
                         icon: Icons.schedule,
@@ -462,7 +462,7 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                     ),
 
                     const SizedBox(height: 24),
-                    sectionTitle("Target Branches"),
+                    sectionTitle("Target Branches".tr),
                     const SizedBox(height: 12),
                     if (availableBranches.isEmpty)
                       Text(
@@ -497,11 +497,11 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                       ),
 
                     const SizedBox(height: 24),
-                    sectionTitle("Requirement Details"),
+                    sectionTitle("Requirement Details".tr),
                     const SizedBox(height: 16),
                     buildTextField(
                       descriptionController,
-                      "Detailed Description (optional)",
+                      "Detailed Description (optional)".tr,
                       IconlyLight.document,
                       minLines: 3,
                       maxLines: 3,
@@ -608,11 +608,11 @@ class _AddBuyerOfferScreenState extends State<AddBuyerOfferScreen> with OfferFor
                   width: 22,
                   child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "POST REQUIREMENT",
+                      "POST REQUIREMENT".tr,
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5),
                     ),
                     SizedBox(width: 8),

@@ -44,7 +44,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
         leading: const AppBarLeading(),
-        title: "Branches Network",
+        title: "Branches Network".tr,
       ),
       body: Obx(() {
         if (controller.isLoading.value &&
@@ -131,14 +131,14 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Join Branch",
+                              "Join Branch".tr,
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                               ),
                             ),
                             Text(
-                              "Connect via branch code",
+                              "Connect via branch code".tr,
                               style: GoogleFonts.inter(
                                 fontSize: 12,
                                 color: Colors.grey,
@@ -192,7 +192,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Search",
+                        "Search".tr,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -211,7 +211,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                           controller.setSearchQuery('');
                         },
                         hintText:
-                            "Branch code, location, city, area, admin, user",
+                            "Branch code, location, city, area, admin, user".tr,
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -238,7 +238,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                                 ),
                               ),
                               child: Text(
-                                "Reset",
+                                "Reset".tr,
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
@@ -265,7 +265,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                                 elevation: 0,
                               ),
                               child: Text(
-                                "Apply",
+                                "Apply".tr,
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
@@ -282,25 +282,25 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                           children: [
                             _buildFilterChip(
                               context,
-                              label: "All",
+                              label: "All".tr,
                               value: "all",
                             ),
                             const SizedBox(width: 8),
                             _buildFilterChip(
                               context,
-                              label: "Primary",
+                              label: "Primary".tr,
                               value: "primary",
                             ),
                             const SizedBox(width: 8),
                             _buildFilterChip(
                               context,
-                              label: "Additional",
+                              label: "Additional".tr,
                               value: "additional",
                             ),
                             const SizedBox(width: 8),
                             _buildFilterChip(
                               context,
-                              label: "Pending",
+                              label: "Pending".tr,
                               value: "pending",
                             ),
                           ],
@@ -358,7 +358,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                 // Primary Branch
                 if (controller.filteredPrimaryBranch != null) ...[
                   Text(
-                    "Primary Branch",
+                    "Primary Branch".tr,
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -412,7 +412,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                "Code: ${controller.filteredPrimaryBranch!.branchCode ?? '-'}",
+                                "${'Code:'.tr} ${controller.filteredPrimaryBranch!.branchCode ?? '-'}",
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -576,7 +576,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                                   if (branch.branchCode != null) ...[
                                     const SizedBox(height: 2),
                                     Text(
-                                      "Code: ${branch.branchCode}",
+                                      "${'Code:'.tr} ${branch.branchCode}",
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -691,7 +691,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "Request Branch",
+                    "Request Branch".tr,
                     style: GoogleFonts.poppins(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -700,14 +700,14 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Enter the reference code to request branch access from the Super Admin.",
+                    "Enter the reference code to request branch access from the Super Admin.".tr,
                     style: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
                   GlassTextField(
                     controller: codeCtrl,
-                    hintText: "Branch Code (e.g. NAG622M)",
+                    hintText: "Branch Code (e.g. NAG622M)".tr,
                     prefixIcon: IconlyLight.password,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: [UpperCaseTextFormatter()],
@@ -720,7 +720,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                         if (codeCtrl.text.trim().isEmpty) {
                           AppSnackbar.showWarning(
                             title: 'Required',
-                            message: 'Please enter a branch code',
+                            message: 'Please enter a branch code'.tr,
                           );
                           return;
                         }
@@ -732,7 +732,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
                         isSubmitting.value = false;
                       },
                       child: Text(
-                        "Submit Request",
+                        "Submit Request".tr,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -828,7 +828,7 @@ class _BuyerBranchViewState extends State<BuyerBranchView> {
 
   Widget _buildBranchTypeBadge({required bool isPrimary}) {
     final color = isPrimary ? Colors.blue : Colors.green;
-    final label = isPrimary ? "Primary" : "Additional";
+    final label = isPrimary ? "Primary".tr : "Additional".tr;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

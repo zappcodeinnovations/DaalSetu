@@ -21,8 +21,8 @@ class SellerNotificationView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Notifications",
-        subtitle: "Realtime updates & deal alerts",
+        title: "Notifications".tr,
+        subtitle: "Realtime updates & deal alerts".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),

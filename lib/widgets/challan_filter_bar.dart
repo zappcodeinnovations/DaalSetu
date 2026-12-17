@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../utils/app_date.dart';
 import '../utils/challan_filter.dart';
@@ -96,7 +97,7 @@ class _ChallanFilterBarState extends State<ChallanFilterBar> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
           child: AppSearchBar(
             controller: _search,
-            hintText: "Search challans",
+            hintText: "Search challans".tr,
             // Waits for a pause in typing, so one search is sent instead of one per letter.
             onChanged: (text) {
               _debounce?.cancel();
@@ -113,7 +114,7 @@ class _ChallanFilterBarState extends State<ChallanFilterBar> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: FilterPills(
-              labels: const ['All', 'Today', 'This week', 'This month', 'Dates'],
+              labels: ['All'.tr, 'Today'.tr, 'This week'.tr, 'This month'.tr, 'Dates'.tr],
               selected: _periods.indexOf(value.period),
               onSelected: _pickPeriod,
             ),
@@ -145,7 +146,7 @@ class _ChallanFilterBarState extends State<ChallanFilterBar> {
                         value: value.company,
                         allValue: '',
                         options: {
-                          '': 'All companies',
+                          '': 'All companies'.tr,
                           // The picked one stays listed even if it is no longer among the names.
                           if (value.company.isNotEmpty) value.company: value.company,
                           for (final name in widget.companies) name: name,

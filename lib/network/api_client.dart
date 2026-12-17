@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'package:daalsetu/modules/buyer/branch/controller/buyer_branch_controller.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
@@ -319,8 +321,24 @@ class ApiClient {
     bool suppressErrorDialog = false,
   }) async {
     try {
-      final uri = Uri.parse(ApiUrls.baseUrl + endpoint);
-      debugPrint("🔗 API CALL (GET): $endpoint");
+      var uri = Uri.parse(ApiUrls.baseUrl + endpoint);
+      if (Get.isRegistered<BuyerBranchController>()) {
+        final branchId = Get.find<BuyerBranchController>().selectedFilterBranchId.value;
+        if (branchId != null &&
+            !uri.queryParameters.containsKey('branch_id') &&
+            const {
+              '/api/products/',
+              '/api/offers/list/',
+              '/api/contracts/',
+              '/api/buyer/consignments/',
+              '/api/buyer/delivery-challans/',
+            }.contains(uri.path)) {
+          uri = uri.replace(
+            queryParameters: {...uri.queryParameters, 'branch_id': '$branchId'},
+          );
+        }
+      }
+      debugPrint("🔗 API CALL (GET): ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}");
 
       final response = await http
           .get(uri, headers: await _buildHeaders(requireAuth))

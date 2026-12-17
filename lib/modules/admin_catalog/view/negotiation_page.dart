@@ -1566,7 +1566,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final reason = _thread?['blocked_reason']?.toString() ?? '';
     return reason.isNotEmpty
         ? reason
-        : 'Deal has expired. Negotiation and accept stay closed until the offer is reactivated.';
+        : 'Deal has expired. Negotiation and accept stay closed until the offer is reactivated.'.tr;
   }
 
   Widget _buildBottomForm() {

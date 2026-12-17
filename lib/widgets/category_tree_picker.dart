@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// One row of the buyer category tree the server sends (`category_tree`, the same data as the web picker).
 /// Groups have no id and carry the server's [key]: `admin` (shown as "Default categories") first, then one
@@ -272,14 +273,14 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                    child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    child: Text(title.tr, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: TextField(
                       key: const Key('category-sheet-search'),
                       decoration: InputDecoration(
-                        hintText: 'Search ${title.toLowerCase()}',
+                        hintText: 'Search ${title.toLowerCase()}'.tr,
                         prefixIcon: const Icon(Icons.search),
                         isDense: true,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
@@ -294,7 +295,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                     value: allState,
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    title: Text('Select all${pickable.isEmpty ? '' : ' (${pickable.length})'}',
+                    title: Text('${'Select all'.tr}${pickable.isEmpty ? '' : ' (${pickable.length})'}',
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     onChanged: pickable.isEmpty ? null : (_) => toggle(pickable, allState != true),
                   ),
@@ -445,7 +446,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
             label: 'City',
             icon: Icons.location_city_outlined,
             picked: [for (final group in cities) if (_cities.contains(group.key)) group.name],
-            placeholder: 'Select cities',
+            placeholder: 'Select cities'.tr,
             onTap: () => _openSheet(
               title: 'City',
               options: () => [
@@ -466,7 +467,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
               icon: Icons.category_outlined,
               picked: [for (final row in steps[depth]) if (_chosen(row.id)) row.node.name],
               placeholder: steps[depth].isEmpty
-                  ? (depth == 0 ? 'No categories to show' : 'Select a ${CategoryTreePicker.stepLabel(depth - 1).toLowerCase()} first')
+                  ? (depth == 0 ? 'No categories to show'.tr : 'Select a ${CategoryTreePicker.stepLabel(depth - 1).toLowerCase()} first'.tr)
                   : 'Select ${label.toLowerCase()}',
               onTap: steps[depth].isEmpty
                   ? null
@@ -488,7 +489,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
           children: [
             Expanded(
               child: Text(
-                '${_selected.length} ${_selected.length == 1 ? 'category' : 'categories'} selected',
+                '${_selected.length} ${'categories selected'.tr}',
                 key: const Key('category-tree-count'),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
@@ -501,7 +502,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                         _selected.clear();
                         _opened.clear();
                       }),
-              child: const Text('Clear selections'),
+              child: Text('Clear selections'.tr),
             ),
           ],
         ),

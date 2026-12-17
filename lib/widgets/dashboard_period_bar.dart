@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../utils/dashboard_filter.dart';
 import 'package:daalsetu/widgets/app_calendar_picker.dart';
@@ -66,7 +67,7 @@ class DashboardPeriodBar extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Period:',
+                              'Period:'.tr,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontSize: 11.5,
                                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -76,7 +77,7 @@ class DashboardPeriodBar extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                value.label,
+                                value.label.tr,
                                 maxLines: 1,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -89,7 +90,7 @@ class DashboardPeriodBar extends StatelessWidget {
                       : Row(
                           children: [
                             Text(
-                              'Period: ',
+                              '${'Period:'.tr} ',
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontSize: 13,
                                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -97,7 +98,7 @@ class DashboardPeriodBar extends StatelessWidget {
                             ),
                             Expanded(
                               child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                                value.label,
+                                value.label.tr,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13.5,
@@ -124,7 +125,7 @@ class DashboardPeriodBar extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 ),
-                child: const Text('Change'),
+                child: Text('Change'.tr),
               ),
             ],
           ),
@@ -241,7 +242,7 @@ class _PeriodSheet extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                chip('All time', DashboardFilterValue.none, selected: !current.isActive),
+                chip('All time'.tr, DashboardFilterValue.none, selected: !current.isActive),
                 for (final entry in DashboardFilterValue.quickRanges.entries)
                   chip(entry.value, DashboardFilterValue(period: entry.key), selected: current.period == entry.key),
               ],

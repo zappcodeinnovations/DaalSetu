@@ -2,6 +2,8 @@ import 'package:daalsetu/widgets/chart_tooltips.dart';
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:daalsetu/l10n/app_translations.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../theme/glass_widgets.dart';
@@ -159,17 +161,17 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
             final cards = [
               _commodityMixRadialCard(
                 context,
-                'Commodity Mix (Volume)',
+                'Commodity Mix (Volume)'.tr,
                 commodities,
               ),
               // Same colours, in the same label order, as the buyer web panel.
-              _donutCard(context, 'Order Status', orderStatus, const [
+              _donutCard(context, 'Order Status'.tr, orderStatus, const [
                 Color(0xFF3BAA4A),
                 Color(0xFFFFC107),
                 Color(0xFFF4B400),
                 Color(0xFFEF4444),
               ]),
-              _donutCard(context, 'Transport Status', transportStatus, const [
+              _donutCard(context, 'Transport Status'.tr, transportStatus, const [
                 Color(0xFFFFC107),
                 Color(0xFFF4B400),
                 Color(0xFF3BAA4A),
@@ -247,7 +249,7 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
             children: [
               Expanded(
                 child: Text(
-                  'Spend & Orders Trend',
+                  'Spend & Orders Trend'.tr,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
@@ -318,8 +320,8 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    const Text(
-                      'Spend (₹ Lakhs)',
+                    Text(
+                      'Spend (₹ Lakhs)'.tr,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -340,8 +342,8 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    const Text(
-                      'Orders',
+                    Text(
+                      'Orders'.tr,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -379,11 +381,11 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                           sideTitles: SideTitles(showTitles: false),
                         ),
                         leftTitles: AxisTitles(
-                          axisNameWidget: const Padding(
-                            padding: EdgeInsets.only(bottom: 2),
+                          axisNameWidget: Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
                             child: Text(
-                              '₹ Lakhs',
-                              style: TextStyle(fontSize: 8, color: Colors.grey),
+                              '₹ Lakhs'.tr,
+                              style: const TextStyle(fontSize: 8, color: Colors.grey),
                             ),
                           ),
                           axisNameSize: 12,
@@ -409,11 +411,11 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                           ),
                         ),
                         rightTitles: AxisTitles(
-                          axisNameWidget: const Padding(
-                            padding: EdgeInsets.only(bottom: 2),
+                          axisNameWidget: Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
                             child: Text(
-                              'Orders',
-                              style: TextStyle(fontSize: 8, color: Colors.grey),
+                              'Orders'.tr,
+                              style: const TextStyle(fontSize: 8, color: Colors.grey),
                             ),
                           ),
                           axisNameSize: 12,
@@ -585,7 +587,7 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Supplier Spend (Top)',
+            'Supplier Spend (Top)'.tr,
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w700,
               fontSize: 14,
@@ -791,12 +793,12 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                               const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
-                                  data.labels[index],
+                                  data.labels[index].tr,
                                   style: const TextStyle(fontSize: 10),
                                 ),
                               ),
                               Text(
-                                _number(data.values[index]),
+                                AppTranslations.localizeDigits(_number(data.values[index])),
                                 style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -885,12 +887,12 @@ class _BuyerDashboardAnalyticsState extends State<BuyerDashboardAnalytics> {
                               const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
-                                  data.labels[index],
+                                  data.labels[index].tr,
                                   style: const TextStyle(fontSize: 10),
                                 ),
                               ),
                               Text(
-                                _number(data.values[index]),
+                                AppTranslations.localizeDigits(_number(data.values[index])),
                                 style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,

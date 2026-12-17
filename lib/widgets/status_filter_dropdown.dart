@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// The rounded status dropdown above a list (buyer Offers and Delivery Challans).
@@ -61,7 +62,7 @@ class StatusFilterDropdown extends StatelessWidget {
               for (final option in options.entries)
                 DropdownMenuItem(
                   value: option.key,
-                  child: Text(option.value, overflow: TextOverflow.ellipsis),
+                  child: Text(option.value.tr, overflow: TextOverflow.ellipsis),
                 ),
             ],
             onChanged: (next) => onChanged(next ?? allValue),

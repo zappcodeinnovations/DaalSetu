@@ -102,8 +102,8 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
                 )
               : null,
         ),
-        title: "Recent Deals & Orders",
-        subtitle: "Confirmed purchases & order fulfillment status",
+        title: "Recent Deals & Orders".tr,
+        subtitle: "Confirmed purchases & order fulfillment status".tr,
       ),
       body: RefreshIndicator(
         onRefresh: _fetchOrders,
@@ -120,12 +120,12 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
                           Icon(IconlyLight.bag, size: 64, color: Colors.grey.shade400),
                           const SizedBox(height: 16),
                           Text(
-                            "No Orders Found",
+                            "No Orders Found".tr,
                             style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            "When you confirm deals, your orders will appear here.",
+                            "When you confirm deals, your orders will appear here.".tr,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(color: Colors.grey),
                           ),

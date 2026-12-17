@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/l10n/app_translations.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controller/buyer_offer_detail_controller.dart';
@@ -153,7 +154,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
             onPressed: () => Get.back(),
           ),
         ),
-        title: widget.preferBuyerOffer ? "Buyer Offer Details" : "Requirement Details",
+        title: widget.preferBuyerOffer ? "Buyer Offer Details".tr : "Requirement Details".tr,
         trailing: IconButton(
           icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
           tooltip: "Refresh Details",
@@ -331,24 +332,24 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                         Text(kind, style: theme.textTheme.bodyMedium),
                       ],
                       const LedgerRule(),
-                      LedgerRow("Quantity",
+                      LedgerRow("Quantity".tr,
                           "${quantity == null ? rawQuantity : RfqTerms.trim(quantity)} ${quantityUnit.toUpperCase()}".trim()),
-                      LedgerRow("Target Price",
+                      LedgerRow("Target Price".tr,
                           "₹${price == null ? rawPrice : NumberFormat.decimalPattern('en_IN').format(price)} / ${priceUnit.toUpperCase()}"),
                       if (total != null) ...[
                         const LedgerRule(),
-                        LedgerRow("Total Value", formatInr(total), total: true),
+                        LedgerRow("Total Value".tr, formatInr(total), total: true),
                       ],
                       const LedgerRule(),
                       if ((data['delivery_from'] ?? '').toString().isNotEmpty)
-                        LedgerRow("Delivery Period", RfqTerms.period(data['delivery_from'], data['delivery_to'])),
+                        LedgerRow("Delivery Period".tr, RfqTerms.period(data['delivery_from'], data['delivery_to'])),
                       if (formattedExpiry != null && formattedExpiry.isNotEmpty)
                         LedgerRow(
-                          (widget.preferBuyerOffer && data['rfq_id'] == null) ? "Deal Expiry" : "Broadcast Expiry",
+                          (widget.preferBuyerOffer && data['rfq_id'] == null) ? "Deal Expiry".tr : "Broadcast Expiry".tr,
                           formattedExpiry,
                         )
                       else if (!widget.preferBuyerOffer || widget.preferBuyerRequirement || data['rfq_id'] != null)
-                        const LedgerRow("Broadcast Expiry", "N/A"),
+                        LedgerRow("Broadcast Expiry".tr, "N/A"),
                     ],
                   ),
                 ),
@@ -392,7 +393,7 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
 
                 if (quotations.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  _sectionTitle("Received Quotations (${quotations.length})"),
+                  _sectionTitle("${'Received Quotations'.tr} (${quotations.length})"),
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -449,9 +450,9 @@ class _BuyerOfferDetailsViewState extends State<BuyerOfferDetailsView> {
                             const SizedBox(height: 6),
                             Text(
                               [
-                                "Quantity: ${RfqTerms.quantity(quoteQty, terms.unit)}",
-                                if (terms.bagsText.isNotEmpty) "Bags: ${terms.bagsText}",
-                                "Delivery: ${terms.periodText}",
+                                "${'Quantity:'.tr} ${AppTranslations.localizeDigits(RfqTerms.quantity(quoteQty, terms.unit))}",
+                                if (terms.bagsText.isNotEmpty) "${'Bags:'.tr} ${AppTranslations.localizeDigits(terms.bagsText)}",
+                                "${'Delivery:'.tr} ${AppTranslations.localizeDigits(terms.periodText)}",
                               ].join('\n'),
                               style: GoogleFonts.inter(
                                 fontSize: 12,

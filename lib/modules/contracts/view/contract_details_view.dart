@@ -9,6 +9,7 @@ import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/modules/contracts/model/contract_details_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/l10n/app_translations.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/routes/app_routes.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -77,14 +78,14 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: HeroHeader(
-        title: 'Contract Details',
-        subtitle: 'Deal summary & legal agreement',
+        title: 'Contract Details'.tr,
+        subtitle: 'Deal summary & legal agreement'.tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
         trailing: IconButton(
-          tooltip: 'Download PDF',
+          tooltip: 'Download PDF'.tr,
           icon: const Icon(Icons.download_rounded, color: Colors.white),
           onPressed: () {
             final contract = controller.contractDetail.value;
@@ -259,7 +260,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 _item(
                   'Expected Completion',
                   '${AppDate.date(contract.timeline['expected_completion_date'])}'
-                      '${contract.timeline['is_overdue'] == true ? ' (overdue)' : ''}',
+                      '${contract.timeline['is_overdue'] == true ? ' (overdue)'.tr : ''}',
                 ),
                 _item('Completed At', AppDate.dateTime(contract.timeline['completed_at'])),
                 if ('${contract.timeline['duration_label'] ?? ''}'.isNotEmpty)
@@ -267,14 +268,14 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
               ]),
               _section('Activity History', [
                 if (contract.activity.isEmpty)
-                  _item('Activity', 'No activity recorded yet.')
+                  _item('Activity', 'No activity recorded yet.'.tr)
                 else
                   for (final row in contract.activity)
                     _item(
                       AppDate.dateTime(row['at']),
                       row['action'] == 'status_changed'
-                          ? 'Status: ${row['from_status_label'] ?? '-'} → ${row['to_status_label'] ?? '-'} (${row['by'] ?? 'System'})'
-                          : '${row['note'] ?? row['action']} (${row['by'] ?? 'System'})',
+                          ? '${'Status:'.tr} ${row['from_status_label'] ?? '-'} → ${row['to_status_label'] ?? '-'} (${row['by'] ?? 'System'.tr})'
+                          : '${row['note'] ?? row['action']} (${row['by'] ?? 'System'.tr})',
                     ),
               ]),
             ],
@@ -303,9 +304,9 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                         if (contract != null) _downloadContractPdf(context, contract);
                       },
                       icon: const Icon(Icons.picture_as_pdf_outlined, color: AppTheme.primaryGold),
-                      label: const Text(
-                        'Download PDF',
-                        style: TextStyle(color: AppTheme.primaryGold, fontWeight: FontWeight.bold),
+                      label: Text(
+                        'Download PDF'.tr,
+                        style: const TextStyle(color: AppTheme.primaryGold, fontWeight: FontWeight.bold),
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppTheme.primaryGold, width: 1.5),
@@ -366,8 +367,8 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
   Widget _header(ContractDetailModel contract) {
     final color = _statusColor(contract.status);
     final contractTitle = contract.contractId.isNotEmpty
-        ? 'Contract: ${contract.contractId}'
-        : 'Contract';
+        ? '${'Contract:'.tr} ${contract.contractId}'
+        : 'Contract'.tr;
     final totalPrice = _calculateTotalPrice(contract);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -391,7 +392,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                   if (totalPrice.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
-                      'Total: $totalPrice',
+                      '${'Total:'.tr} ${AppTranslations.localizeDigits(totalPrice)}',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -413,7 +414,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(
-                _label(contract.status),
+                _label(contract.status).tr,
                 style: TextStyle(color: color, fontWeight: FontWeight.w700),
               ),
             ),
@@ -432,7 +433,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              title,
+              title.tr,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -502,7 +503,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 const Icon(Icons.person_outline_rounded, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  title,
+                  title.tr,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ],
@@ -542,7 +543,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                       if (companyName.isNotEmpty) ...[
                         const SizedBox(height: 3),
                         Text(
-                          'Company: $companyName',
+                          '${'Company:'.tr} $companyName',
                           style: TextStyle(
                             color: Colors.grey.shade700,
                             fontSize: 12,
@@ -612,7 +613,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                   children: [
                     const Icon(Icons.receipt_long_outlined, size: 16, color: AppTheme.primaryGold),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('GST: $gst', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13))),
+                    Expanded(child: Text('${'GST:'.tr} $gst', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13))),
                   ],
                 ),
               ),
@@ -733,7 +734,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
           Expanded(
             flex: 5,
             child: Text(
-              label,
+              label.tr,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -743,7 +744,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
           Expanded(
             flex: 5,
             child: Text(
-              value.isEmpty ? '—' : value,
+              AppTranslations.localizeDigits(value.isEmpty ? '—' : value),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -995,26 +996,26 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
               children: [
                 Icon(Icons.business_rounded, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Choose your company for the bill',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    'Choose your company for the bill'.tr,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-              'This name will appear on your contract, delivery challans, and bills. You can select it only once.',
+              'This name will appear on your contract, delivery challans, and bills. You can select it only once.'.tr,
               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _companyId,
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Company',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'Company'.tr,
+                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final option in _options)
@@ -1034,7 +1035,7 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
                 icon: _saving
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.check_rounded),
-                label: const Text('Save (one time)'),
+                label: Text('Save (one time)'.tr),
               ),
             ),
           ],

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:daalsetu/l10n/app_translations.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
@@ -20,9 +22,9 @@ class LedgerRow extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final muted = dark ? AppTheme.textSecondary : AppTheme.textMutedLight;
     final ink = dark ? AppTheme.textPrimary : AppTheme.textPrimaryLight;
-    final labelText = Text(label, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: muted));
+    final labelText = Text(label.tr, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: muted));
     final valueText = Text(
-      value,
+      AppTranslations.localizeDigits(value),
       textAlign: TextAlign.right,
       style: total
           ? GoogleFonts.poppins(

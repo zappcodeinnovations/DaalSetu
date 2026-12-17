@@ -335,7 +335,7 @@ class _BuyerRequestManagementViewState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Filter ${_isRequirement ? 'requirements' : 'negotiations'}',
+                  'Filter ${_isRequirement ? 'requirements' : 'negotiations'}'.tr,
                   style: GoogleFonts.poppins(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -369,14 +369,14 @@ class _BuyerRequestManagementViewState
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Status',
+                                    'Status'.tr,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       fontSize: 11,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    _label(selectedStatus),
+                                    _label(selectedStatus).tr,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -425,7 +425,7 @@ class _BuyerRequestManagementViewState
                                               MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
-                                              _label(value),
+                                              _label(value).tr,
                                               style: TextStyle(
                                                 fontWeight:
                                                     selectedStatus == value
@@ -509,7 +509,7 @@ class _BuyerRequestManagementViewState
                         _load();
                         _revealStatusChip();
                       },
-                      child: const Text('Reset'),
+                      child: Text('Reset'.tr),
                     ),
                     const Spacer(),
                     ElevatedButton(
@@ -522,7 +522,7 @@ class _BuyerRequestManagementViewState
                         _load();
                         _revealStatusChip();
                       },
-                      child: const Text('Apply filters'),
+                      child: Text('Apply filters'.tr),
                     ),
                   ],
                 ),
@@ -769,7 +769,7 @@ class _BuyerRequestManagementViewState
                     _searchController.clear();
                     _load();
                   },
-                  hintText: 'Search $heading',
+                  hintText: 'Search $heading'.tr,
                 ),
               ),
               const SizedBox(width: 8),
@@ -799,7 +799,7 @@ class _BuyerRequestManagementViewState
               final status = _statuses[index];
               return ChoiceChip(
                 key: _chipKeys.putIfAbsent(status, GlobalKey.new),
-                label: Text(_label(status)),
+                label: Text(_label(status).tr),
                 selected: _status == status,
                 onSelected: (selected) {
                   final newStatus = selected ? status : 'all';
@@ -822,7 +822,7 @@ class _BuyerRequestManagementViewState
                     children: [
                       const SizedBox(height: 80),
                       Center(child: Text(_error)),
-                      TextButton(onPressed: _load, child: const Text('Retry')),
+                      TextButton(onPressed: _load, child: Text('Retry'.tr)),
                     ],
                   )
                 : _rows.isEmpty
@@ -831,7 +831,7 @@ class _BuyerRequestManagementViewState
                       const SizedBox(height: 80),
                       Center(
                         child: Text(
-                          'No ${_isRequirement ? 'requirements' : 'negotiations'} found.',
+                          'No ${_isRequirement ? 'requirements' : 'negotiations'} found.'.tr,
                         ),
                       ),
                     ],
@@ -873,8 +873,8 @@ class _BuyerRequestManagementViewState
                   )
                 : null,
           ),
-          title: heading,
-          subtitle: "Broadcast commodity demands & inquiries",
+          title: heading.tr,
+          subtitle: "Broadcast commodity demands & inquiries".tr,
         ),
         body: SafeArea(top: false, child: content),
       );
@@ -1023,7 +1023,7 @@ class _BuyerRequestManagementViewState
                 Expanded(
                   child: _infoTile(
                     theme,
-                    label: 'Quantity',
+                    label: 'Quantity'.tr,
                     value: '$qty $unit',
                   ),
                 ),
@@ -1031,7 +1031,7 @@ class _BuyerRequestManagementViewState
                 Expanded(
                   child: _infoTile(
                     theme,
-                    label: 'Target Price',
+                    label: 'Target Price'.tr,
                     value: price != null
                         ? '₹$price / ${item['price_unit'] ?? unit}'
                         : '—',
@@ -1045,15 +1045,15 @@ class _BuyerRequestManagementViewState
                 Expanded(
                   child: _infoTile(
                     theme,
-                    label: 'Quotations',
-                    value: '${quoteCount ?? 0} received',
+                    label: 'Quotations'.tr,
+                    value: '${quoteCount ?? 0} ${'received'.tr}',
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _infoTile(
                     theme,
-                    label: 'Expires',
+                    label: 'Expires'.tr,
                     value: (formattedExpiry != null && formattedExpiry.isNotEmpty)
                         ? formattedExpiry.split(',').first.trim()
                         : '—',
@@ -1066,7 +1066,7 @@ class _BuyerRequestManagementViewState
               const SizedBox(height: 10),
               _infoTile(
                 theme,
-                label: 'Delivery Period',
+                label: 'Delivery Period'.tr,
                 value: deliveryPeriod,
                 icon: Icons.local_shipping_outlined,
               ),
@@ -1130,7 +1130,7 @@ class _BuyerRequestManagementViewState
                         ),
                         foregroundColor: theme.textTheme.bodyLarge?.color,
                       ),
-                      child: const Text('History', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      child: Text('History'.tr, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1166,7 +1166,7 @@ class _BuyerRequestManagementViewState
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
-                    child: const Text('View Details', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    child: Text('View Details'.tr, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ],

@@ -671,7 +671,7 @@ class _OfferInterestNegotiationChatViewState
                           Padding(
                             padding: const EdgeInsets.all(24),
                             child: Text(
-                              'No counter proposals yet.',
+                              'No counter proposals yet.'.tr,
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.grey.shade600),
                             ),
@@ -873,7 +873,7 @@ class _OfferInterestNegotiationChatViewState
                       children: [
                   Flexible(
                     child: Text(
-                      'Deal summary',
+                      'Deal summary'.tr,
                       style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: inkColor),
                     ),
                   ),
@@ -896,7 +896,7 @@ class _OfferInterestNegotiationChatViewState
                     ),
                   ),
                   Text(
-                    _snapshotOpen ? 'Less' : 'Details',
+                    _snapshotOpen ? 'Less'.tr : 'Details'.tr,
                     style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: mutedColor),
                   ),
                   Icon(_snapshotOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: mutedColor),
@@ -912,27 +912,27 @@ class _OfferInterestNegotiationChatViewState
                 children: [
                   tile(
                     icon: Icons.payments_outlined,
-                    label: 'Price / $priceUnit',
+                    label: '${'Price'.tr} / $priceUnit',
                     value: currentPrice,
-                    reference: sellerPrice == '-' ? '' : 'Seller $sellerPrice',
+                    reference: sellerPrice == '-' ? '' : '${'Seller'.tr} $sellerPrice',
                     changed: currentPrice != '-' && sellerPrice != '-' && currentPrice != sellerPrice,
                   ),
                   const SizedBox(width: 8),
                   tile(
                     icon: Icons.inventory_2_outlined,
-                    label: 'Quantity',
+                    label: 'Quantity'.tr,
                     value: currentQty == '-' ? '-' : '$currentQty $qtyUnit',
                     detail: _bagsLine(thread['required_bag_count'], thread['packing_weight_kg']),
                     // A made deal: the figure above is the deal's quantity, there is nothing to compare it with.
                     reference: available == '-' || thread['status'] == 'deal_confirmed'
                         ? ''
-                        : (hasSellerQty ? 'Seller offered $available' : 'Available $available'),
+                        : (hasSellerQty ? '${'Seller offered'.tr} $available' : '${'Available'.tr} $available'),
                     changed: false,
                   ),
                   const SizedBox(width: 8),
                   tile(
                     icon: Icons.event_outlined,
-                    label: 'Delivery',
+                    label: 'Delivery'.tr,
                     value: deliveryValue,
                     reference: sellerDelivery.isNotEmpty && sellerDelivery != deliveryValue ? 'Seller $sellerDelivery' : '',
                     changed: currentDelivery.isNotEmpty && sellerDelivery.isNotEmpty && currentDelivery != sellerDelivery,
@@ -1442,8 +1442,8 @@ class _OfferInterestNegotiationChatViewState
             const SizedBox(height: 2),
             Text(
               displayQty == '-'
-                  ? "Requested: -"
-                  : "Requested: $displayQty $qtyUnit",
+                  ? "${'Requested:'.tr} -"
+                  : "${'Requested:'.tr} $displayQty $qtyUnit",
               style: GoogleFonts.inter(
                 fontSize: 12,
                 color: Theme.of(context).textTheme.bodyMedium?.color,
@@ -1465,7 +1465,7 @@ class _OfferInterestNegotiationChatViewState
             ).isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(
-                'Delivery: ${DeliveryPeriodPicker.periodText(thread['initial_delivery_date']?.toString(), thread['initial_delivery_date_to']?.toString())}',
+                '${'Delivery:'.tr} ${DeliveryPeriodPicker.periodText(thread['initial_delivery_date']?.toString(), thread['initial_delivery_date_to']?.toString())}',
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   color: Theme.of(context).textTheme.bodyMedium?.color,
@@ -1725,11 +1725,11 @@ class _OfferInterestNegotiationChatViewState
       bannerColor = const Color(0xFF10B981); // Emerald green
       bannerIcon = Icons.check_circle_outline_rounded;
       if (lower.contains('buyer') || role == 'buyer') {
-        displayTitle = 'Buyer Confirmed the Deal';
+        displayTitle = 'Buyer Confirmed the Deal'.tr;
       } else if (lower.contains('seller') || role == 'seller') {
-        displayTitle = 'Seller Confirmed the Deal';
+        displayTitle = 'Seller Confirmed the Deal'.tr;
       } else {
-        displayTitle = 'Deal Confirmed';
+        displayTitle = 'Deal Confirmed'.tr;
       }
     } else if (lower.contains('reject') ||
         lower.contains('cancel') ||
@@ -1820,11 +1820,11 @@ class _OfferInterestNegotiationChatViewState
     final packing = double.tryParse('${thread['initial_packing_weight_kg'] ?? thread['packing_weight_kg'] ?? ''}');
     if (bags == null || bags <= 0) return '';
     final bagsText = NumberFormat('#,##0', 'en_IN').format(bags);
-    if (packing == null || packing <= 0) return 'Bags: $bagsText';
+    if (packing == null || packing <= 0) return '${'Bags:'.tr} $bagsText';
     final kg = packing == packing.roundToDouble()
         ? packing.toStringAsFixed(0)
         : packing.toString();
-    return 'Bags: $bagsText × $kg kg';
+    return '${'Bags:'.tr} $bagsText × $kg kg';
   }
 
   static String _plain(dynamic value) =>
@@ -1902,13 +1902,13 @@ class _OfferInterestNegotiationChatViewState
     // Every changed parameter is shown as its own labelled, highlighted row.
     final changes = <MapEntry<String, String>>[
       if (price.isNotEmpty)
-        MapEntry('Target Price', '₹$price / ${message['price_unit'] ?? ''}'),
+        MapEntry('Target Price'.tr, '₹$price / ${message['price_unit'] ?? ''}'),
       if (quantity.isNotEmpty)
-        MapEntry('Quantity', '$quantity ${message['quantity_unit'] ?? ''}'),
-      if (bags.isNotEmpty) MapEntry('Bags', '$bags × $packing kg'),
+        MapEntry('Quantity'.tr, '$quantity ${message['quantity_unit'] ?? ''}'),
+      if (bags.isNotEmpty) MapEntry('Bags:'.tr, '$bags × $packing kg'),
       if (text(message['counter_delivery_from']).isNotEmpty)
         MapEntry(
-          'Delivery Date',
+          'Delivery Date'.tr,
           DeliveryPeriodPicker.periodText(
             text(message['counter_delivery_from']),
             text(message['counter_delivery_to']),

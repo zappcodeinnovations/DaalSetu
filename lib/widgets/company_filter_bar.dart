@@ -69,7 +69,7 @@ class _CompanyFilterBarState extends State<CompanyFilterBar> {
             setState(() {});
           },
           decoration: InputDecoration(
-            hintText: 'Search name, GST or city',
+            hintText: 'Search name, GST or city'.tr,
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: _text.text.isEmpty
                 ? null
@@ -140,7 +140,7 @@ class _CompanyFilterBarState extends State<CompanyFilterBar> {
                                       ),
                                     ),
                                     Text(
-                                      CompanyFilterBar.labels[filter]!,
+                                      CompanyFilterBar.labels[filter]!.tr,
                                       style: GoogleFonts.inter(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,

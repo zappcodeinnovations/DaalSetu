@@ -144,6 +144,8 @@ class MainNavigationScreen extends StatelessWidget {
 
 /// ─── FLOATING GLASS BOTTOM NAV BAR ────────────────────────────────────────
 class GlassNavBar extends StatelessWidget {
+  static final List<GlobalKey> buyerTabKeys = List.generate(4, (_) => GlobalKey());
+
   final int currentIndex;
   final String role;
   final ValueChanged<int> onTap;
@@ -319,7 +321,13 @@ class GlassNavBar extends StatelessWidget {
     final isSelected = currentIndex == index;
     final item = items[index];
 
+    final isBuyer = role == 'buyer' ||
+        role == 'both_sellerandbuyer' ||
+        role == 'buyer_seller' ||
+        role == 'both';
+
     return GestureDetector(
+      key: isBuyer && index < buyerTabKeys.length ? buyerTabKeys[index] : null,
       onTap: () => onTap(index),
       behavior: HitTestBehavior.opaque,
       child: Center(
@@ -366,7 +374,7 @@ class GlassNavBar extends StatelessWidget {
                       ? AppTheme.secondaryOrange
                       : theme.textTheme.bodySmall?.color,
                 ),
-                child: FittedBox(fit: BoxFit.scaleDown, child: Text(item.label)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(item.label.tr)),
               ),
             ],
           ),

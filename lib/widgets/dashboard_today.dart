@@ -239,7 +239,7 @@ class DashboardQuickActions extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  action.$1,
+                  action.$1.tr,
                   style: GoogleFonts.poppins(
                     fontSize: 12,
                     height: 1.25,
@@ -330,8 +330,8 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
       return Column(
         children: [
           _Card(
-            title: 'To do',
-            trailing: data.total > 0 ? '${data.total} waiting' : 'All done',
+            title: 'To do'.tr,
+            trailing: data.total > 0 ? '${data.total} waiting' : 'All done'.tr,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -344,7 +344,7 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
           if (shipments != null) ...[
             const SizedBox(height: 10),
             _Card(
-              title: shipments.title,
+              title: shipments.title.tr,
               trailing: '${shipments.count}',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -399,7 +399,7 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                group.title,
+                                group.title.tr,
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
                                   height: 1.2,
@@ -425,8 +425,8 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
     if (group.items.isEmpty) {
       return [
         _Empty(
-          message: group.empty,
-          action: shipments ? null : 'Open list',
+          message: group.empty.tr,
+          action: shipments ? null : 'Open list'.tr,
           onTap: () => _openGroup(context, group),
         ),
       ];
