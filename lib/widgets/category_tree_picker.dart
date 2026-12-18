@@ -295,8 +295,10 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                     value: allState,
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    title: Text('${'Select all'.tr}${pickable.isEmpty ? '' : ' (${pickable.length})'}',
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    title: Text(
+                      '${'Select all'.tr}${pickable.isEmpty ? '' : ' (${pickable.where((o) => o.checked).length}/${pickable.length})'}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                     onChanged: pickable.isEmpty ? null : (_) => toggle(pickable, allState != true),
                   ),
                   const Divider(height: 1),

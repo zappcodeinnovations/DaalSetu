@@ -67,79 +67,109 @@ class BuyerDeliveryChallanDetailView extends StatelessWidget {
         ),
         title: "Challan Details".tr,
         subtitle: "Consignment dispatch & delivery receipts".tr,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: 'Save PDF to Downloads',
-              icon: const Icon(Icons.picture_as_pdf_outlined, color: Colors.white, size: 21),
-              onPressed: () async {
-                final challan = controller.currentChallan.value;
-                if (challan == null) {
-                  AppSnackbar.showWarning(
-                    title: 'Please wait',
-                    message: 'Challan details are still loading.',
-                  );
-                  return;
-                }
-                try {
-                  await BuyerChallanPdfService.download(challan);
-                  AppSnackbar.showSuccess(
-                    title: 'PDF downloaded',
-                    message: 'Delivery challan was saved to Downloads.',
-                  );
-                } catch (error) {
-                  AppSnackbar.showError(
-                    title: 'PDF failed',
-                    message: error.toString().replaceFirst('Exception: ', ''),
-                  );
-                }
-              },
-            ),
-            IconButton(
-              tooltip: 'Share PDF',
-              icon: const Icon(Icons.share_outlined, color: Colors.white, size: 21),
-              onPressed: () async {
-                final challan = controller.currentChallan.value;
-                if (challan == null) {
-                  AppSnackbar.showWarning(
-                    title: 'Please wait',
-                    message: 'Challan details are still loading.',
-                  );
-                  return;
-                }
-                try {
-                  await BuyerChallanPdfService.downloadAndShare(challan);
-                } catch (error) {
-                  AppSnackbar.showError(
-                    title: 'PDF share failed',
-                    message: error.toString().replaceFirst('Exception: ', ''),
-                  );
-                }
-              },
-            ),
-          ],
-        ),
+        trailing: Obx(() {
+          final challan = controller.currentChallan.value;
+          final enabled = challan != null && !controller.isDetailLoading.value;
+          final iconColor = enabled ? Colors.white : Colors.white.withValues(alpha: 0.4);
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Save PDF to Downloads'.tr,
+                icon: Icon(Icons.picture_as_pdf_outlined, color: iconColor, size: 21),
+                onPressed: !enabled
+                    ? null
+                    : () async {
+                        try {
+                          await BuyerChallanPdfService.download(challan);
+                          AppSnackbar.showSuccess(
+                            title: 'PDF downloaded'.tr,
+                            message: 'Delivery challan was saved to Downloads.'.tr,
+                          );
+                        } catch (error) {
+                          AppSnackbar.showError(
+                            title: 'PDF failed'.tr,
+                            message: error.toString().replaceFirst('Exception: ', ''),
+                          );
+                        }
+                      },
+              ),
+              IconButton(
+                tooltip: 'Share PDF'.tr,
+                icon: Icon(Icons.share_outlined, color: iconColor, size: 21),
+                onPressed: !enabled
+                    ? null
+                    : () async {
+                        try {
+                          await BuyerChallanPdfService.downloadAndShare(challan);
+                        } catch (error) {
+                          AppSnackbar.showError(
+                            title: 'PDF share failed'.tr,
+                            message: error.toString().replaceFirst('Exception: ', ''),
+                          );
+                        }
+                      },
+              ),
+            ],
+          );
+        }),
       ),
       body: Obx(() {
         if (controller.isDetailLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (controller.errorMessage.value.isNotEmpty &&
+        if ((controller.errorMessage.value.isNotEmpty &&
+                controller.currentChallan.value == null) ||
             controller.currentChallan.value == null) {
+          final msg = controller.errorMessage.value.isNotEmpty
+              ? controller.errorMessage.value
+              : 'Challan details not found.';
           return Center(
-            child: Text(
-              controller.errorMessage.value,
-              style: TextStyle(color: theme.colorScheme.error),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 52,
+                    color: theme.colorScheme.error.withValues(alpha: 0.8),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    msg.tr,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: challanId > 0 ? () => controller.fetchChallanDetails(challanId) : null,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: Text('Retry'.tr),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => Get.back(),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                        label: Text('Go Back'.tr),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           );
         }
 
-        final challan = controller.currentChallan.value;
-        if (challan == null) {
-          return const Center(child: Text("Challan details not found."));
-        }
+        final challan = controller.currentChallan.value!;
 
         return Stack(
           children: [
