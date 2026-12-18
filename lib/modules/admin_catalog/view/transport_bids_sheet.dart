@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:daalsetu/network/api_client.dart';
+import 'package:daalsetu/services/realtime_socket.dart';
+import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:flutter/material.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/confirm_actions.dart';
@@ -37,6 +41,10 @@ class TransportBidsSheet extends StatefulWidget {
   final int contractId;
   final String contractNumber;
 
+  /// While the sheet is open, bids reload quietly this often (and on a live notification), so a
+  /// transporter's new or changed bid shows by itself (ClickUp 14yjutqj49a).
+  static const liveRefreshInterval = Duration(seconds: 10);
+
   /// TSK-036: Automatically elevate remaining active bids to top in contract section
   static List<Map<String, dynamic>> sortBids(List<Map<String, dynamic>> list) {
     final sorted = List<Map<String, dynamic>>.from(list);
@@ -73,24 +81,55 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
   Map<String, dynamic> contract = const {};
   List<Map<String, dynamic>> bids = const [];
 
+  Timer? _liveTimer;
+  RealtimeListener? _liveListener;
+  bool _quietLoading = false;
+
   @override
   void initState() {
     super.initState();
     loadBids();
+    _liveTimer = Timer.periodic(TransportBidsSheet.liveRefreshInterval, (_) => _quietReload());
+    _liveListener = RealtimeSocket.instance.listen(
+      {RealtimeSocket.notificationCreated},
+      _quietReload,
+    );
+  }
+
+  @override
+  void dispose() {
+    _liveTimer?.cancel();
+    _liveListener?.cancel();
+    super.dispose();
+  }
+
+  /// A reload nobody asked for: the list stays on screen, no spinner and no error popup; skipped
+  /// while a load or a bid action is running.
+  Future<void> _quietReload() async {
+    if (!mounted || loading || _quietLoading || processingBidId != null) return;
+    _quietLoading = true;
+    try {
+      await BackgroundRefresh.run(() => loadBids(quiet: true));
+    } finally {
+      _quietLoading = false;
+    }
   }
 
   String _message(Object value) =>
       value.toString().replaceFirst('Exception: ', '');
 
-  Future<void> loadBids() async {
-    setState(() {
-      loading = true;
-      error = null;
-    });
+  Future<void> loadBids({bool quiet = false}) async {
+    if (!quiet) {
+      setState(() {
+        loading = true;
+        error = null;
+      });
+    }
     try {
       final response = await ApiClient.get(
         endpoint: '/api/transport-bids/?contract_id=${widget.contractId}',
         requireAuth: true,
+        suppressErrorDialog: quiet,
       );
       if (!mounted) return;
       final rawBids = response is Map ? response['bids'] : null;
@@ -105,10 +144,11 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
         bids = TransportBidsSheet.sortBids(parsedList);
       });
     } catch (exception) {
-      if (!mounted) return;
+      // A quiet reload that fails keeps the bids already shown.
+      if (!mounted || quiet) return;
       setState(() => error = _message(exception));
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted && !quiet) setState(() => loading = false);
     }
   }
 

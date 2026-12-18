@@ -457,6 +457,18 @@ class RealtimeNotificationService extends GetxService {
   static bool _isNavigating = false;
 
   /// (offer id, interest id) of a `/products/<id>/interests/<id>/negotiation/` link.
+  /// A consignment notice ("Consignment Ready", ready for loading). It can also carry the offer or a
+  /// negotiation link, so it is checked before those (ClickUp 14yjutqj8g4).
+  static bool isConsignmentNotice({String? type, String? title, String? url}) {
+    final t = (type ?? '').toLowerCase();
+    final heading = (title ?? '').toLowerCase();
+    final link = (url ?? '').toLowerCase();
+    return t.contains('consignment') ||
+        heading.contains('consignment') ||
+        heading.contains('ready for loading') ||
+        link.contains('/consignment');
+  }
+
   static (int, int)? negotiationTarget(String url) {
     final match = RegExp(r'/products/(\d+)/interests/(\d+)/negotiation').firstMatch(url);
     if (match == null) return null;
@@ -558,6 +570,15 @@ class RealtimeNotificationService extends GetxService {
         } else {
           Get.toNamed(AppRoutes.adminDCDetails, arguments: challanId);
         }
+        return;
+      }
+
+      // An Admin's consignment notice opens Consignment Management, not the offer's negotiation.
+      const tradingRoles = {'seller', 'buyer', 'both_sellerandbuyer', 'transporter'};
+      if (role.isNotEmpty &&
+          !tradingRoles.contains(role) &&
+          isConsignmentNotice(type: type, title: title, url: url)) {
+        Get.toNamed(AppRoutes.adminModule('consignments'), preventDuplicates: false);
         return;
       }
 

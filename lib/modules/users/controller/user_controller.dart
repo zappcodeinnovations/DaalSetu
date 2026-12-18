@@ -15,8 +15,12 @@ class UserController extends GetxController {
   var searchQuery = ''.obs;
   var selectedRole = 'all'.obs;
 
+  /// The trading users this page is for. Sub Admins / Salesmen have their own Salesman page,
+  /// as on the web (ClickUp 14yjutqh50y).
+  Iterable<UserModel> get _tradingUsers => users.where((u) => !_isSalesman(u.role));
+
   // ── Stats (computed from users list) ──────────────────────────────────────
-  int get totalCount => users.length;
+  int get totalCount => _tradingUsers.length;
   int get buyerCount =>
       users.where((u) => u.role.toLowerCase() == 'buyer').length;
   int get sellerCount =>
@@ -24,10 +28,10 @@ class UserController extends GetxController {
   int get transporterCount =>
       users.where((u) => u.role.toLowerCase() == 'transporter').length;
   int get kycApprovedCount =>
-      users.where((u) => u.kycStatus.toLowerCase() == 'approved').length;
+      _tradingUsers.where((u) => u.kycStatus.toLowerCase() == 'approved').length;
   int get kycPendingCount =>
-      users.where((u) => u.kycStatus.toLowerCase() == 'pending').length;
-  int get activeCount => users.where((u) => u.isActive).length;
+      _tradingUsers.where((u) => u.kycStatus.toLowerCase() == 'pending').length;
+  int get activeCount => _tradingUsers.where((u) => u.isActive).length;
 
   static const roleFilters = [
     'all',
@@ -101,10 +105,11 @@ class UserController extends GetxController {
 
   // ── Filter ────────────────────────────────────────────────────────────────
   void _applyFilter() {
-    var result = users.toList();
+    final sel = selectedRole.value.toLowerCase().trim();
+    // Only an explicit Salesman / Sub Admin filter lists them here.
+    var result = (sel == 'salesman' || sel == 'sub_admin' ? users : _tradingUsers).toList();
 
     if (selectedRole.value != 'all') {
-      final sel = selectedRole.value.toLowerCase().trim();
       result = result.where((u) {
         if (sel == 'salesman' || sel == 'sub_admin') {
           return _isSalesman(u.role);

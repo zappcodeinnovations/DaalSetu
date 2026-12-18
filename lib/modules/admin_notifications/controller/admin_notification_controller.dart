@@ -339,6 +339,13 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
 
     debugPrint("🔔 [ADMIN NOTIFICATIONS] Tapped on #${item.id} (Type: $t, Ref: ${item.referenceId}, RelProd: ${item.relatedProduct}, ExtractedOffer: $offerId, Url: $url)");
 
+    // A consignment notice can carry the offer or a negotiation link too: it opens Consignment
+    // Management first (ClickUp 14yjutqj8g4).
+    if (RealtimeNotificationService.isConsignmentNotice(type: t, title: item.title, url: url)) {
+      Get.toNamed(AppRoutes.adminModule('consignments'));
+      return;
+    }
+
     // A negotiation link opens that negotiation; the offer's interest list is the fallback.
     final negotiation = RealtimeNotificationService.negotiationTarget(url);
     if (negotiation != null) {

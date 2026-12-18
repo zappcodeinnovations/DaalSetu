@@ -1,5 +1,55 @@
 # Bug Log & Historical Fixes
 
+## Bug 97: Admin Create Offer Hid the Server's Reason (ClickUp 14yjutqjcrp)
+- **Symptom**: Create Offer always said "Offer could not be created. Please verify all fields."
+- **Root Cause**: `_friendlyError` only read raw JSON (`"field": ["msg"]`), but `ApiClient` throws `ApiRequestException` with a readable message, so every server reason was replaced by the general text. The new offer's id was read only as a top-level `int`.
+- **Fix**: `AddProductScreen.offerErrorText()` shows the server's message; `offerIdFrom()` reads `id`, `data.id` or `product.id` (string or int).
+- **Open**: The real server rejection is not yet known. Run a debug build and read `❌ API RESPONSE ERROR`, or read the message the screen now shows. Suspect: price unit different from quantity unit since `1bb9bb6`.
+- **Files Changed**: `add_product.dart`
+- **Verification**: `flutter test test/admin_create_offer_response_test.dart` (**5/5 passed**).
+
+## Bug 96: Transport Bids Sheet Did Not Show New Bids (ClickUp 14yjutqj49a)
+- **Root Cause**: The sheet loaded once in `initState`; no timer, no live event (the server has no transport-bid socket event).
+- **Fix**: Quiet reload every `TransportBidsSheet.liveRefreshInterval` (10 s) and on `notification.created`, as a `BackgroundRefresh` (no spinner, no popup, list kept, skipped during a bid action).
+- **Backend Note**: A `transport_bid.updated` event and a faster `/api/transport-bids/?contract_id=` are requested.
+- **Files Changed**: `transport_bids_sheet.dart`
+- **Verification**: `flutter test test/transport_bids_live_refresh_test.dart` (**1/1 passed**).
+
+## Bug 95: Branch Reports Showed "Could not refresh" Twice (ClickUp 14yjutqjcrr)
+- **Root Cause**: No guard against overlapping loads (open, pull down, refresh button); each failed load showed its own popup, and a late older answer could overwrite a newer one.
+- **Fix**: One load per period at a time, a sequence number drops late answers, and a failed refresh keeps reports on screen without a popup. `loadReports()` is overridable for tests.
+- **Files Changed**: `admin_reports_controller.dart`
+- **Verification**: `flutter test test/branch_reports_single_fetch_test.dart` (**4/4 passed; 4/4 failed on the old code**).
+
+## Bug 94: "Consignment Ready" Notification Opened the Negotiation (ClickUp 14yjutqj8g4)
+- **Root Cause**: Routing checked the negotiation link and the offer id before the consignment type; the notice carries the offer too.
+- **Fix**: `RealtimeNotificationService.isConsignmentNotice()` is checked first, in the Admin notifications list and in the banner / push tap (Admin roles only); it opens `AppRoutes.adminModule('consignments')`.
+- **Files Changed**: `realtime_notification_service.dart`, `admin_notification_controller.dart`
+- **Verification**: `flutter test test/consignment_ready_notification_routing_test.dart` (**3/3 passed**).
+
+## Bug 93: User Management Listed Sub Admins (ClickUp 14yjutqh50y)
+- **Root Cause**: "All" and the summary counts used every user; Sub Admins / Salesmen have their own Salesman page on the web.
+- **Fix**: `UserController` lists and counts trading users only; an explicit Salesman / Sub Admin filter still lists them.
+- **Files Changed**: `user_controller.dart`
+- **Verification**: `flutter test test/user_management_excludes_salesman_test.dart` (**3/3 passed**).
+
+## Bug 92: Brokerage Bill Period "— — —" and Line Rate Without a Unit (ClickUp 14yjutqj8hu, 14yjutqj8hr)
+- **Fix**: `billingPeriodText()` shows "dd/MM/yyyy - dd/MM/yyyy", one date, or a single "-". `brokerageRateUnit()` puts "%" or "₹ / QTL" (from the challan's unit) beside the line rate.
+- **Open**: If dates were entered but the details still show "-", the server does not return `period_from` / `period_to` for the bill (backend request sent).
+- **Files Changed**: `admin_brokerage_bills_screen.dart`
+- **Verification**: `flutter test test/brokerage_bill_period_and_rate_unit_test.dart` (**8/8 passed**).
+
+## Bug 91: Download Toast Stayed On After Logout (ClickUp 14yjutqhhbf)
+- **Root Cause**: In the Flutter SDK in use (3.41) a `SnackBar` with an action has `persist: true` by default; the "Delivery challan saved in Downloads. OPEN" toast never closed and stayed on the Sign In screen.
+- **Fix**: `persist: false` on the app's SnackBars.
+- **Files Changed**: `app_snackbar.dart`
+- **Verification**: `flutter test test/snackbar_action_auto_dismiss_test.dart` (**1/1 passed**).
+
+## Bug 90: Product Details Showed "OUT OF STOCK" (ClickUp 14yjutqh50q)
+- **Fix**: `ProductDetailScreen.statusLabel()` lowercases first: "Out of Stock".
+- **Files Changed**: `product_detail.dart`
+- **Verification**: `flutter test test/product_detail_status_label_test.dart` (**1/1 passed**).
+
 ## Bug 88: Create Brokerage Bill Filled In the Optional Line Rate
 - **Symptom**: Selecting a challan showed 200.0000 in "Line brokerage rate (optional)" although the default rate was 100.
 - **Root Cause**: The field was filled from the server's `brokerage_rate` when the challans loaded, and was sent as an override. A default typed later was ignored for that line, so the bill could have the wrong amount.

@@ -1644,6 +1644,11 @@ class _AdminCreateBrokerageBillScreenState
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
                         hintText: 'Default rate: ${_rate.text.trim()}',
+                        // % or Rupees per unit, from the bill's commission type.
+                        suffixText: brokerageRateUnit(
+                          _commissionType,
+                          unit: _billingText(challan['quantity_unit']),
+                        ),
                         hintStyle: TextStyle(
                           fontSize: 13,
                           color: Colors.grey.shade500,
@@ -2781,7 +2786,7 @@ class _AdminBrokerageBillDetailScreenState
             _summaryRow('Bill date', _formatDate(bill['bill_date'])),
             _summaryRow(
               'Period',
-              '${_formatDate(bill['period_from'])} — ${_formatDate(bill['period_to'])}',
+              billingPeriodText(bill['period_from'], bill['period_to']),
             ),
             _summaryRow(
               'Commission',
@@ -3114,6 +3119,31 @@ String billingDateShown(dynamic value) {
   if (parsed == null) return text;
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(parsed.day)}-${two(parsed.month)}-${parsed.year}';
+}
+
+/// A bill's period as the details screen shows it: "14/12/2026 - 20/12/2026", one date when only one
+/// is set, and a single "-" when there is none (ClickUp 14yjutqj8hu).
+String billingPeriodText(dynamic from, dynamic to) {
+  String shown(dynamic value) {
+    final text = (value ?? '').toString().trim();
+    return text.isEmpty || text == 'null' ? '' : _formatDate(text);
+  }
+
+  final dates = [shown(from), shown(to)].where((d) => d.isNotEmpty).toList();
+  return dates.isEmpty ? '-' : dates.join(' - ');
+}
+
+/// What a brokerage rate means for a commission type: "%" for a percentage, Rupees per [unit]
+/// for a per-quantity rate (ClickUp 14yjutqj8hr). Unknown types show no unit.
+String brokerageRateUnit(String commissionType, {String unit = 'qtl'}) {
+  final type = commissionType.trim().toLowerCase();
+  if (type.startsWith('percent')) return '%';
+  if (type == 'per_quantity' || type == 'per_qtl' || type == 'per_unit') {
+    return '₹ / ${(unit.trim().isEmpty ? 'qtl' : unit.trim()).toUpperCase()}';
+  }
+  if (type == 'per_bag') return '₹ / bag';
+  if (type == 'fixed' || type == 'flat' || type == 'fixed_amount') return '₹';
+  return '';
 }
 
 /// What the user typed (DD-MM-YYYY, DD/MM/YYYY or YYYY-MM-DD) as the YYYY-MM-DD the server expects.

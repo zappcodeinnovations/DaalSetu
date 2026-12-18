@@ -1,6 +1,17 @@
 # Current Task State
 
-## Current Task: Create Brokerage Bill Date and Line Rate (ClickUp "Dalsetu App", To Do)
+## Current Task: Shubhangi's ClickUp Bugs, 17 Dec 2026 (ClickUp "Dalsetu App")
+- **Goal**: Fix the app side of the bugs assigned only to Shubhangi; list what the backend must do.
+- **Status**: **Implemented with automated tests (Bugs 90-97 in `BUG_LOG.md`); not yet checked on a phone or against the live server; not committed**
+- **Not changed (decision needed)**: Admin sidebar parity (14yjutqh4vj) - app-only items (Sub-Category Master, Offer Images / Videos, Branch Settings, Reports) would have to be removed or moved.
+- **Retest only**: the "prem bug" tickets whose fixes are already in code (cd54e10, 5d2d974, de04a85, 6b428d7 ...).
+- **Backend requests**: `docs/BACKEND_REQUIREMENTS_2026-12-17.md`.
+- **Next Steps**: Create an offer as Admin on a debug build and read the error the screen now shows; retest on the next APK.
+
+---
+
+## Previous Tasks
+- **Task**: Create Brokerage Bill Date and Line Rate (ClickUp "Dalsetu App", To Do)
 - **Goal**: No past bill dates, and an empty optional line rate that means the default rate.
 - **Status**: **Implemented with automated tests; not yet checked on a phone or against the live server**
 - **Details**: See Bugs 87 and 88 in `BUG_LOG.md`.

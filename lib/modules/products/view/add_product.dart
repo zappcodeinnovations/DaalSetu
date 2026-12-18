@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:daalsetu/modules/products/controller/product_controller.dart';
 import 'package:daalsetu/modules/products/model/offer_option_model.dart';
+import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/services/product_services.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/theme/app_theme.dart';
@@ -19,6 +20,31 @@ import 'package:daalsetu/utils/price_unit_rules.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
+
+  static const _offerErrorFallback = 'Offer could not be created. Please verify all fields.';
+
+  /// What the Admin sees when creating fails: the server's own reason (the API client has already
+  /// made it readable), not always the general message (ClickUp 14yjutqjcrp).
+  static String offerErrorText(Object error) {
+    if (error is ApiRequestException) {
+      final message = error.message.trim();
+      return message.isEmpty ? _offerErrorFallback : message;
+    }
+    final match = RegExp(r'"([^"]+)":\s*\["([^"]+)"\]').firstMatch(error.toString());
+    return match == null ? _offerErrorFallback : '${match.group(1)}: ${match.group(2)}';
+  }
+
+  /// The new offer's id: at the top of the answer, or under "data" / "product".
+  static int? offerIdFrom(Object? response) {
+    if (response is! Map) return null;
+    for (final source in [response, response['data'], response['product']]) {
+      if (source is Map && source['id'] != null) {
+        final id = int.tryParse('${source['id']}');
+        if (id != null) return id;
+      }
+    }
+    return null;
+  }
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -244,7 +270,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         'status': 'available',
         'is_active': true,
       });
-      final id = response['id'] as int?;
+      final id = AddProductScreen.offerIdFrom(response);
       if (id == null) throw Exception('Offer ID missing');
       for (var i = 0; i < images.length; i++) {
         await ProductService.uploadProductImage(
@@ -665,13 +691,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   String _apiDateTime(DateTime value) =>
       '${_apiDate(value)}T${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
 
-  String _friendlyError(Object error) {
-    final text = error.toString();
-    final match = RegExp(r'"([^"]+)":\s*\["([^"]+)"\]').firstMatch(text);
-    return match == null
-        ? 'Offer could not be created. Please verify all fields.'
-        : '${match.group(1)}: ${match.group(2)}';
-  }
+  String _friendlyError(Object error) => AddProductScreen.offerErrorText(error);
 
   void _message(String message, {bool error = false}) {
     AppSnackbar.snackbar(

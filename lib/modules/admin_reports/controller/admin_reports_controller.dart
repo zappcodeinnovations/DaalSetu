@@ -67,20 +67,38 @@ class AdminReportsController extends GetxController {
     return ['All', ...set];
   }
 
+  /// The server call; a test replaces it.
+  @protected
+  Future<List<BranchReportModel>> loadReports(String period) =>
+      AdminReportsService.getBranchReports(period: period);
+
+  /// The period being loaded now, and a number for the newest load: opening the screen, pulling down
+  /// and the refresh button no longer send the same request together, and an older answer that comes
+  /// late is dropped (ClickUp 14yjutqjcrr: the error popup came twice).
+  String? _loadingPeriod;
+  int _loadSeq = 0;
+
   // ── Fetch Branch Reports ─────────────────────────────────────────────────
   Future<void> fetchReports({bool isRefresh = false, String? period}) async {
+    final activeRange = period ?? selectedDateRange.value;
+    if (_loadingPeriod == activeRange) return;
+    _loadingPeriod = activeRange;
+    final seq = ++_loadSeq;
+    final hadReports = reports.isNotEmpty;
     try {
       if (!BackgroundRefresh.active) isLoading.value = true;
-      final activeRange = period ?? selectedDateRange.value;
       debugPrint("📊 [AdminReportsController] Fetching reports for $activeRange... (isRefresh: $isRefresh)");
 
-      final list = await AdminReportsService.getBranchReports(period: activeRange);
+      final list = await loadReports(activeRange);
+      if (seq != _loadSeq) return;
       reports.assignAll(list);
       applyFilters();
 
       debugPrint("✅ [AdminReportsController] Loaded ${reports.length} branch reports for $activeRange.");
     } catch (e) {
       debugPrint("❌ [AdminReportsController] Error loading reports: $e");
+      // An older load, or a refresh while reports are on screen: keep them, no popup.
+      if (seq != _loadSeq || hadReports) return;
       AppSnackbar.snackbar(
         "Notice",
         "Could not refresh branch reports. Please try again.",
@@ -90,7 +108,10 @@ class AdminReportsController extends GetxController {
         margin: const EdgeInsets.all(16),
       );
     } finally {
-      isLoading.value = false;
+      if (seq == _loadSeq) {
+        _loadingPeriod = null;
+        isLoading.value = false;
+      }
     }
   }
 

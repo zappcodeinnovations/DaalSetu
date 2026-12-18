@@ -19,6 +19,18 @@ import 'package:daalsetu/utils/money_format.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 
 class ProductDetailScreen extends StatefulWidget {
+  /// A server code as words: OUT_OF_STOCK / out_of_stock -> "Out of Stock", deal_confirmed -> "Deal Confirmed".
+  static String statusLabel(String value) => value
+      .trim()
+      .toLowerCase()
+      .split('_')
+      .map(
+        (word) => word.isEmpty || word == 'of'
+            ? word
+            : '${word[0].toUpperCase()}${word.substring(1)}',
+      )
+      .join(' ');
+
   /// Buyer screens pass this to show "Submit Offer" on the offer page (MoM 7);
   /// it opens the same Submit Offer dialog as the offers list.
   final void Function(BuildContext context)? onSubmitOffer;
@@ -707,14 +719,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  String _label(String value) => value
-      .split('_')
-      .map(
-        (word) => word.isEmpty
-            ? word
-            : '${word[0].toUpperCase()}${word.substring(1)}',
-      )
-      .join(' ');
+  String _label(String value) => ProductDetailScreen.statusLabel(value);
 
   String _date(String value) {
     if (value.trim().isEmpty || value == '-') return '—';

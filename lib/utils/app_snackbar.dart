@@ -174,6 +174,7 @@ class AppSnackbar {
           content: snackBar.content,
           duration: snackBar.duration,
           action: action,
+          persist: false,
           backgroundColor: isError ? AppTheme.errorRed : AppTheme.successGreen,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
@@ -302,6 +303,9 @@ class AppSnackbar {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             duration: duration,
+            // A SnackBar with an action persists by default (Flutter 3.41 SDK): it never closed and
+            // stayed on the Sign In screen after logout.
+            persist: false,
             dismissDirection: DismissDirection.down,
           ),
         );
