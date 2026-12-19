@@ -49,6 +49,10 @@ const List<String> kCoveredFiles = [
   'lib/modules/admin_catalog/controller/admin_offers_controller.dart',
   // Task 9: Brokerage bills
   'lib/modules/admin_catalog/view/admin_brokerage_bills_screen.dart',
+  // Task 10: Category & complaints
+  'lib/modules/admin_catalog/view/admin_category_master_screen.dart',
+  'lib/modules/admin_catalog/view/admin_complaints_view.dart',
+  'lib/modules/admin_catalog/controller/admin_category_master_controller.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -59,6 +63,8 @@ const Set<String> kSameAsEnglishAllowed = {
   'PAN',
   'OK',
   'DaalSetu',
+  'L1', // category level codes, same as the L1/L2 badge
+  'L2',
   'kg',
   'MT',
   'KYC @status', // the status word is translated via trStatus

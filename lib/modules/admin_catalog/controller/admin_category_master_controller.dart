@@ -192,7 +192,7 @@ class AdminCategoryMasterController extends GetxController {
     }
     await brands;
     if (error != null) {
-      AppSnackbar.snackbar('Error', 'Failed to load data: $error', 
+      AppSnackbar.snackbar('Error', 'Failed to load data: @error', params: {'error': '$error'}, 
         backgroundColor: Colors.red.shade100, colorText: Colors.red.shade900);
     }
   }
@@ -428,7 +428,7 @@ class AdminCategoryMasterController extends GetxController {
         await _fetchCategoriesTree();
       }
     } catch (e) {
-      AppSnackbar.snackbar('Error', 'Failed to delete category: $e', backgroundColor: Colors.red.shade100);
+      AppSnackbar.snackbar('Error', 'Failed to delete category: @error', params: {'error': '$e'}, backgroundColor: Colors.red.shade100);
     }
   }
 
@@ -492,7 +492,8 @@ class AdminCategoryMasterController extends GetxController {
         } catch (imgErr) {
           AppSnackbar.snackbar(
             'Warning',
-            'Category saved but image upload failed: $imgErr',
+            'Category saved but image upload failed: @error',
+            params: {'error': '$imgErr'},
             backgroundColor: Colors.orange.shade100,
             duration: const Duration(seconds: 3),
           );
@@ -518,7 +519,8 @@ class AdminCategoryMasterController extends GetxController {
     } catch (e) {
       AppSnackbar.snackbar(
         'Error',
-        'Failed to save category: $e',
+        'Failed to save category: @error',
+        params: {'error': '$e'},
         backgroundColor: Colors.red.shade100,
         duration: const Duration(seconds: 3),
       );

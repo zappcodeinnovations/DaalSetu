@@ -42,11 +42,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: 'Category Master',
-        subtitle: 'Manage agricultural commodity categories & hierarchy',
+        title: 'Category Master'.tr,
+        subtitle: 'Manage agricultural commodity categories & hierarchy'.tr,
         trailing: IconButton(
           icon: const Icon(Icons.refresh, color: Colors.white),
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: () => controller.fetchData(),
         ),
       ),
@@ -66,15 +66,15 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('Could not load the categories.'),
+                      Text('Could not load the categories.'.tr),
                       const SizedBox(height: 12),
-                      OutlinedButton(onPressed: controller.fetchData, child: const Text('Retry')),
+                      OutlinedButton(onPressed: controller.fetchData, child: Text('Retry'.tr)),
                     ],
                   ),
                 );
               }
               if (list.isEmpty) {
-                return const Center(child: Text("No categories found."));
+                return Center(child: Text("No categories found.".tr));
               }
               return ListView.builder(
                 padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80, top: 8),
@@ -112,7 +112,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
           child: InkWell(
             borderRadius: BorderRadius.circular(30),
             onTap: () => _showFormSheet(context),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -120,7 +120,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                   Icon(Icons.add, color: Colors.white, size: 20),
                   SizedBox(width: 8),
                   Text(
-                    'Add Category',
+                    'Add Category'.tr,
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -224,11 +224,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         children: [
-          Obx(() => _summaryCard('Total', controller.countText(controller.totalCount.value), Icons.category, AppTheme.primaryGold)),
-          Obx(() => _summaryCard('Root', controller.countText(controller.rootCount.value), Icons.account_tree, AppTheme.secondaryOrange)),
-          Obx(() => _summaryCard('Sub', controller.countText(controller.subCount.value), Icons.subdirectory_arrow_right, AppTheme.primaryGold)),
-          Obx(() => _summaryCard('Active', controller.countText(controller.activeCount.value), Icons.check_circle, AppTheme.successGreen)),
-          Obx(() => _summaryCard('Inactive', controller.countText(controller.inactiveCount.value), Icons.cancel, AppTheme.errorRed)),
+          Obx(() => _summaryCard('Total'.tr, controller.countText(controller.totalCount.value), Icons.category, AppTheme.primaryGold)),
+          Obx(() => _summaryCard('Root'.tr, controller.countText(controller.rootCount.value), Icons.account_tree, AppTheme.secondaryOrange)),
+          Obx(() => _summaryCard('Sub'.tr, controller.countText(controller.subCount.value), Icons.subdirectory_arrow_right, AppTheme.primaryGold)),
+          Obx(() => _summaryCard('Active'.tr, controller.countText(controller.activeCount.value), Icons.check_circle, AppTheme.successGreen)),
+          Obx(() => _summaryCard('Inactive'.tr, controller.countText(controller.inactiveCount.value), Icons.cancel, AppTheme.errorRed)),
         ],
       ),
     );
@@ -301,11 +301,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
-              tab('All', controller.totalCount.value, null),
-              tab('Approved', controller.activeCount.value, 'active'),
-              tab('Pending', controller.pendingCount.value, 'pending'),
-              tab('Rejected', controller.rejectedCount.value, 'rejected'),
-              tab('Inactive', controller.inactiveCount.value, 'inactive'),
+              tab('All'.tr, controller.totalCount.value, null),
+              tab('Approved'.tr, controller.activeCount.value, 'active'),
+              tab('Pending'.tr, controller.pendingCount.value, 'pending'),
+              tab('Rejected'.tr, controller.rejectedCount.value, 'rejected'),
+              tab('Inactive'.tr, controller.inactiveCount.value, 'inactive'),
             ],
           );
         }),
@@ -393,7 +393,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  _badge('L${node.level}', AppTheme.textMuted),
+                  _badge('L${node.level}', AppTheme.textMuted), // l10n-ignore: level code
                   _badge(node.statusLabel, statusColor),
                   if (node.brands.isNotEmpty)
                     GestureDetector(
@@ -419,12 +419,12 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 }
               },
               itemBuilder: (context) => [
-                const PopupMenuItem(value: 'view_brands', child: Row(children: [Icon(Icons.branding_watermark_outlined, size: 20), SizedBox(width: 12), Text('View Brands')])),
+                PopupMenuItem(value: 'view_brands', child: Row(children: [Icon(Icons.branding_watermark_outlined, size: 20), SizedBox(width: 12), Text('View Brands'.tr)])),
                 if (node.canEdit)
-                  const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 20), SizedBox(width: 12), Text('Edit')])),
-                const PopupMenuItem(value: 'add_child', child: Row(children: [Icon(Icons.add, size: 20), SizedBox(width: 12), Text('Add Sub Category')])),
+                  PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit, size: 20), SizedBox(width: 12), Text('Edit'.tr)])),
+                PopupMenuItem(value: 'add_child', child: Row(children: [Icon(Icons.add, size: 20), SizedBox(width: 12), Text('Add Sub Category'.tr)])),
                 if (node.canEdit)
-                  PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, size: 20, color: AppTheme.errorRed), SizedBox(width: 12), Text('Delete', style: TextStyle(color: AppTheme.errorRed))])),
+                  PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete, size: 20, color: AppTheme.errorRed), SizedBox(width: 12), Text('Delete'.tr, style: TextStyle(color: AppTheme.errorRed))])),
               ],
             ),
           ),
@@ -436,17 +436,17 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (node.seller.isNotEmpty)
-                    Text('Sent by ${node.seller}', style: TextStyle(color: colorTextDark, fontSize: 13, fontWeight: FontWeight.w600)),
+                    Text('Sent by @name'.trParams({'name': node.seller}), style: TextStyle(color: colorTextDark, fontSize: 13, fontWeight: FontWeight.w600)),
                   if (node.seller.isNotEmpty && node.city.isNotEmpty)
-                    Text('City: ${node.city}${node.cityCode.isNotEmpty ? ' (${node.cityCode})' : ''}',
+                    Text('City: @city'.trParams({'city': '${node.city}${node.cityCode.isNotEmpty ? ' (${node.cityCode})' : ''}'}),
                         key: ValueKey('category-city-${node.id}'),
                         style: TextStyle(color: colorTextLight, fontSize: 12)),
                   if (node.submittedAt.isNotEmpty && (node.seller.isNotEmpty || nodeStatus == 'pending'))
-                    Text('Submitted ${node.submittedAt}', style: TextStyle(color: colorTextLight, fontSize: 12)),
+                    Text('Submitted @date'.trParams({'date': node.submittedAt}), style: TextStyle(color: colorTextLight, fontSize: 12)),
                   if (nodeStatus == 'rejected' && node.rejectionReason.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text('Rejected: ${node.rejectionReason}', style: TextStyle(color: AppTheme.errorRed, fontSize: 13)),
+                      child: Text('Rejected: @reason'.trParams({'reason': node.rejectionReason}), style: TextStyle(color: AppTheme.errorRed, fontSize: 13)),
                     ),
                   if (awaitsDecision)
                     Padding(
@@ -460,7 +460,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                                 key: ValueKey('category-approve-${node.id}'),
                                 onPressed: busy ? null : () => _confirmApprove(node),
                                 icon: const Icon(Icons.check_circle_outline, size: 18),
-                                label: const Text('Approve'),
+                                label: Text('Approve'.tr),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: AppTheme.successGreen,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -473,7 +473,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                                 key: ValueKey('category-reject-${node.id}'),
                                 onPressed: busy ? null : () => _showRejectDialog(node),
                                 icon: const Icon(Icons.cancel_outlined, size: 18),
-                                label: const Text('Reject'),
+                                label: Text('Reject'.tr),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppTheme.errorRed,
                                   side: BorderSide(color: AppTheme.errorRed.withValues(alpha: 0.6)),
@@ -496,7 +496,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               child: ExpansionTile(
                 initiallyExpanded: _hasPendingBelow(node),
                 tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text('View ${node.children.length} Sub Categories', style: TextStyle(color: colorPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                title: Text('View @count Sub Categories'.trParams({'count': '${node.children.length}'}), style: TextStyle(color: colorPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
                 iconColor: colorPrimary,
                 collapsedIconColor: colorPrimary,
                 childrenPadding: const EdgeInsets.only(left: 24, right: 8, bottom: 8),
@@ -544,7 +544,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${node.displayName} — Brands (${node.brands.length})',
+                    '@name — Brands (@count)'.trParams({'name': node.displayName, 'count': '${node.brands.length}'}),
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -557,11 +557,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
             const Divider(height: 8),
             const SizedBox(height: 6),
             if (node.brands.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Center(
                   child: Text(
-                    'No brands mapped to this category yet.',
+                    'No brands mapped to this category yet.'.tr,
                     style: TextStyle(color: Colors.grey),
                   ),
                 ),
@@ -598,7 +598,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                     _showFormSheet(context, category: node);
                   },
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Edit / Map Brands'),
+                  label: Text('Edit / Map Brands'.tr),
                 ),
               ),
             ),
@@ -615,7 +615,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Approve Category?'),
+        title: Text('Approve Category?'.tr),
         // A seller's category stays private to that seller once approved; only a shared one reaches every seller.
         content: Text(node.seller.isNotEmpty
             ? (withSubs
@@ -626,7 +626,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 : 'Approving "${node.displayName}" will make it available to all sellers.')),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: Text('Cancel'.tr)),
             primary: FilledButton(
             key: const ValueKey('category-approve-confirm'),
             style: FilledButton.styleFrom(backgroundColor: AppTheme.successGreen),
@@ -634,7 +634,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               Navigator.pop(dialogContext);
               controller.decideCategory(node, approve: true);
             },
-              child: const Text('Approve'),
+              child: Text('Approve'.tr),
             ),
           ),
         ],
@@ -646,7 +646,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
   Future<void> _showRejectDialog(CategoryTreeModel node) async {
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => _RejectReasonDialog(name: node.displayName, decoration: _inputDecoration('Reason for rejecting')),
+      builder: (_) => _RejectReasonDialog(name: node.displayName, decoration: _inputDecoration('Reason for rejecting'.tr)),
     );
     if (reason != null) {
       controller.decideCategory(node, approve: false, reason: reason);
@@ -658,18 +658,18 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Category?'),
-        content: Text('Are you sure you want to delete "${node.displayName}"?\nDeleting this category may affect child categories.'),
+        title: Text('Delete Category?'.tr),
+        content: Text('Are you sure you want to delete "@name"?\nDeleting this category may affect child categories.'.trParams({'name': node.displayName})),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('Cancel'.tr)),
             primary: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
             onPressed: () {
               Navigator.pop(context);
               controller.deleteCategory(node.id);
             },
-              child: const Text('Delete'),
+              child: Text('Delete'.tr),
             ),
           ),
         ],
@@ -692,30 +692,30 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Filter Categories', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colorTextDark)),
+            Text('Filter Categories'.tr, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colorTextDark)),
             const SizedBox(height: 24),
             
-            Text('Level', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colorTextDark)),
+            Text('Level'.tr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colorTextDark)),
             const SizedBox(height: 8),
             Obx(() => Wrap(
               spacing: 8,
               children: [
-                _filterChip('All', controller.filterLevel.value == null, () => controller.filterLevel.value = null),
-                _filterChip('L0 (Root)', controller.filterLevel.value == 0, () => controller.filterLevel.value = 0),
-                _filterChip('L1', controller.filterLevel.value == 1, () => controller.filterLevel.value = 1),
-                _filterChip('L2', controller.filterLevel.value == 2, () => controller.filterLevel.value = 2),
+                _filterChip('All'.tr, controller.filterLevel.value == null, () => controller.filterLevel.value = null),
+                _filterChip('L0 (Root)'.tr, controller.filterLevel.value == 0, () => controller.filterLevel.value = 0),
+                _filterChip('L1'.tr, controller.filterLevel.value == 1, () => controller.filterLevel.value = 1),
+                _filterChip('L2'.tr, controller.filterLevel.value == 2, () => controller.filterLevel.value = 2),
               ],
             )),
             
             const SizedBox(height: 20),
-            Text('Image', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colorTextDark)),
+            Text('Image'.tr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colorTextDark)),
             const SizedBox(height: 8),
             Obx(() => Wrap(
               spacing: 8,
               children: [
-                _filterChip('All', controller.filterHasImage.value == null, () => controller.filterHasImage.value = null),
-                _filterChip('Has Image', controller.filterHasImage.value == true, () => controller.filterHasImage.value = true),
-                _filterChip('No Image', controller.filterHasImage.value == false, () => controller.filterHasImage.value = false),
+                _filterChip('All'.tr, controller.filterHasImage.value == null, () => controller.filterHasImage.value = null),
+                _filterChip('Has Image'.tr, controller.filterHasImage.value == true, () => controller.filterHasImage.value = true),
+                _filterChip('No Image'.tr, controller.filterHasImage.value == false, () => controller.filterHasImage.value = false),
               ],
             )),
             
@@ -732,7 +732,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Clear All'),
+                    child: Text('Clear All'.tr),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -744,7 +744,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Apply'),
+                    child: Text('Apply'.tr),
                   ),
                 ),
               ],
@@ -816,14 +816,14 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFormLabel('Category Name'),
+                    _buildFormLabel('Category Name'.tr),
                     TextField(
                       controller: controller.nameCtrl,
-                      decoration: _inputDecoration('Enter category name'),
+                      decoration: _inputDecoration('Enter category name'.tr),
                     ),
                     const SizedBox(height: 20),
                     
-                    _buildFormLabel('Parent Category'),
+                    _buildFormLabel('Parent Category'.tr),
                     Obx(() => Container(
                       decoration: BoxDecoration(
                         border: Border.all(color: colorBorder),
@@ -835,9 +835,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         child: DropdownButton<int?>(
                           isExpanded: true,
                           value: controller.selectedParentId.value,
-                          hint: const Text('None (Root Category)'),
+                          hint: Text('None (Root Category)'.tr),
                           items: [
-                            const DropdownMenuItem(value: null, child: Text('None (Root Category)')),
+                            DropdownMenuItem(value: null, child: Text('None (Root Category)'.tr)),
                             ...controller.rootCategories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.displayName))),
                           ],
                           onChanged: (v) => controller.selectedParentId.value = v,
@@ -846,7 +846,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                     )),
                     
                     const SizedBox(height: 20),
-                    _buildFormLabel('Status'),
+                    _buildFormLabel('Status'.tr),
                     Obx(() => Container(
                       decoration: BoxDecoration(
                         border: Border.all(color: colorBorder),
@@ -858,11 +858,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         child: DropdownButton<String>(
                           isExpanded: true,
                           value: controller.selectedStatus.value,
-                          items: const [
-                            DropdownMenuItem(value: 'active', child: Text('Active')),
-                            DropdownMenuItem(value: 'pending', child: Text('Pending')),
-                            DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
-                            DropdownMenuItem(value: 'rejected', child: Text('Rejected')),
+                          items: [
+                            DropdownMenuItem(value: 'active', child: Text('Active'.tr)),
+                            DropdownMenuItem(value: 'pending', child: Text('Pending'.tr)),
+                            DropdownMenuItem(value: 'inactive', child: Text('Inactive'.tr)),
+                            DropdownMenuItem(value: 'rejected', child: Text('Rejected'.tr)),
                           ],
                           onChanged: (v) => controller.selectedStatus.value = v!,
                         ),
@@ -874,14 +874,14 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildFormLabel('Reason for Rejection'),
+                                _buildFormLabel('Reason for Rejection'.tr),
                                 TextField(
                                   key: const ValueKey('category-form-reason'),
                                   controller: controller.rejectionReasonCtrl,
                                   maxLines: 3,
                                   maxLength: 300,
                                   textCapitalization: TextCapitalization.sentences,
-                                  decoration: _inputDecoration('Why is it rejected?'),
+                                  decoration: _inputDecoration('Why is it rejected?'.tr),
                                 ),
                               ],
                             ),
@@ -896,9 +896,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildFormLabel('Brands (from the main category)'),
+                            _buildFormLabel('Brands (from the main category)'.tr),
                             if (inherited.isEmpty)
-                              Text('The main category has no brands yet.', style: TextStyle(color: colorTextLight, fontSize: 13))
+                              Text('The main category has no brands yet.'.tr, style: TextStyle(color: colorTextLight, fontSize: 13))
                             else
                               Wrap(
                                 spacing: 8,
@@ -915,14 +915,14 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildFormLabel('Mapped Brands'),
+                          _buildFormLabel('Mapped Brands'.tr),
                           _mappedBrandsEditor(context),
                         ],
                       );
                     }),
 
                     const SizedBox(height: 24),
-                    _buildFormLabel('Category Image'),
+                    _buildFormLabel('Category Image'.tr),
                     InkWell(
                       onTap: () async {
                         final picker = ImagePicker();
@@ -979,9 +979,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Upload Image', style: TextStyle(fontWeight: FontWeight.bold, color: colorTextDark)),
+                                  Text('Upload Image'.tr, style: TextStyle(fontWeight: FontWeight.bold, color: colorTextDark)),
                                   const SizedBox(height: 4),
-                                  Text('JPG, PNG or WEBP, max 2MB.', style: TextStyle(color: colorTextLight, fontSize: 12)),
+                                  Text('JPG, PNG or WEBP, max 2MB.'.tr, style: TextStyle(color: colorTextLight, fontSize: 12)),
                                 ],
                               ),
                             ),
@@ -1026,7 +1026,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         side: BorderSide(color: colorBorder),
                       ),
-                      child: Text('Cancel', style: TextStyle(color: colorTextDark)),
+                      child: Text('Cancel'.tr, style: TextStyle(color: colorTextDark)),
                     ),
                   ),
                 ],
@@ -1064,7 +1064,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                           OutlinedButton.icon(
                             onPressed: () => _showBrandPicker(context),
                             icon: const Icon(Icons.add_circle_outline, size: 18),
-                            label: const Text('Add Brands'),
+                            label: Text('Add Brands'.tr),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: colorTextDark,
                               side: BorderSide(color: colorBorder),
@@ -1111,7 +1111,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Select Brands',
+                          'Select Brands'.tr,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -1120,7 +1120,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         ),
                         const SizedBox(height: 2),
                         Obx(() => Text(
-                          "${controller.selectedBrandIds.length} of ${controller.allBrands.length} selected",
+                          "@count of @total selected".trParams({'count': '${controller.selectedBrandIds.length}', 'total': '${controller.allBrands.length}'}),
                           style: TextStyle(
                             fontSize: 12,
                             color: colorTextLight,
@@ -1147,7 +1147,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                           Icon(Icons.select_all_rounded, size: 14, color: colorPrimary),
                           const SizedBox(width: 4),
                           Text(
-                            'All',
+                            'All'.tr,
                             style: TextStyle(
                               color: colorPrimary,
                               fontWeight: FontWeight.bold,
@@ -1176,7 +1176,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                           Icon(Icons.deselect_rounded, size: 14, color: colorTextLight),
                           const SizedBox(width: 4),
                           Text(
-                            'None',
+                            'None'.tr,
                             style: TextStyle(
                               color: colorTextDark,
                               fontWeight: FontWeight.w600,
@@ -1202,7 +1202,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: TextField(
                 onChanged: (val) => controller.brandSearchQuery.value = val,
-                decoration: _inputDecoration('Search brands').copyWith(
+                decoration: _inputDecoration('Search brands'.tr).copyWith(
                   prefixIcon: const Icon(Icons.search),
                 ),
               ),
@@ -1215,7 +1215,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (brands.isEmpty) {
-                  return const Center(child: Text("No brands found."));
+                  return Center(child: Text("No brands found.".tr));
                 }
                 return ListView.builder(
                   controller: scrollController,
@@ -1295,7 +1295,7 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text('Reject "${widget.name}"?'),
+      title: Text('Reject "@name"?'.trParams({'name': widget.name})),
       content: TextField(
         key: const ValueKey('category-reject-reason'),
         controller: _reasonCtrl,
@@ -1310,12 +1310,12 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
       ),
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('Cancel'.tr)),
           primary: FilledButton(
           key: const ValueKey('category-reject-confirm'),
           style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
           onPressed: _submit,
-            child: const Text('Reject'),
+            child: Text('Reject'.tr),
           ),
         ),
       ],

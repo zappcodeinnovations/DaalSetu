@@ -1,6 +1,7 @@
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 
@@ -124,15 +125,15 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: 'Complaints & Issues',
-        subtitle: 'Platform trade dispute management & audit logs',
+        title: 'Complaints & Issues'.tr,
+        subtitle: 'Platform trade dispute management & audit logs'.tr,
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: () {
             setState(() {});
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Complaints list updated.')),
+              SnackBar(content: Text('Complaints list updated.'.tr)),
             );
           },
         ),
@@ -148,7 +149,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                 Expanded(
                   child: _kpiPill(
                     context,
-                    label: 'Open Issues',
+                    label: 'Open Issues'.tr,
                     count: '$openCount',
                     color: AppTheme.errorRed,
                     icon: IconlyBold.danger,
@@ -158,7 +159,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                 Expanded(
                   child: _kpiPill(
                     context,
-                    label: 'In Investigation',
+                    label: 'In Investigation'.tr,
                     count: '1',
                     color: AppTheme.secondaryOrange,
                     icon: IconlyBold.time_circle,
@@ -168,7 +169,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                 Expanded(
                   child: _kpiPill(
                     context,
-                    label: 'Resolved MTD',
+                    label: 'Resolved MTD'.tr,
                     count: '12',
                     color: AppTheme.successGreen,
                     icon: IconlyBold.shield_done,
@@ -185,7 +186,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
               controller: searchController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Search complaints',
+                hintText: 'Search complaints'.tr,
                 prefixIcon: const Icon(IconlyLight.search, size: 20),
                 suffixIcon: searchController.text.isNotEmpty
                     ? IconButton(
@@ -242,8 +243,8 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                       children: [
                         Icon(IconlyLight.info_circle, size: 48, color: Colors.grey.shade400),
                         const SizedBox(height: 12),
-                        const Text(
-                          'No complaints found matching criteria',
+                        Text(
+                          'No complaints found matching criteria'.tr,
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -369,7 +370,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '${item['severity']} Priority',
+                        '@level Priority'.trParams({'level': (item['severity'] ?? '').toString().tr}),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -423,7 +424,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                     Icon(Icons.description_outlined, size: 14, color: theme.colorScheme.primary),
                     const SizedBox(width: 4),
                     Text(
-                      'Contract: ${item['contract_id']}',
+                      'Contract: @id'.trParams({'id': '${item['contract_id']}'}),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -447,7 +448,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                       _showTicketActionDialog(context, item);
                     },
                     icon: const Icon(Icons.support_agent_outlined, size: 16),
-                    label: const Text('Update Status'),
+                    label: Text('Update Status'.tr),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -460,12 +461,12 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Notified party for ${item['id']}'),
+                          content: Text('Notified party for @id'.trParams({'id': '${item['id']}'})),
                         ),
                       );
                     },
                     icon: const Icon(Icons.send_rounded, size: 16),
-                    label: const Text('Contact Party'),
+                    label: Text('Contact Party'.tr),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -484,20 +485,20 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Update ${item['id']}'),
+        title: Text('Update @id'.trParams({'id': '${item['id']}'})),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Current Status: ${item['status']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('Current Status: @status'.trParams({'status': (item['status'] ?? '').toString().tr}), style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 14),
-            const Text('Change status to:'),
+            Text('Change status to:'.tr),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: ['Open', 'Under Review', 'Resolved'].map((st) {
                 return ChoiceChip(
-                  label: Text(st),
+                  label: Text(st.tr),
                   selected: item['status'] == st,
                   onSelected: (val) {
                     if (val) {
@@ -506,7 +507,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                       });
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Status updated to $st')),
+                        SnackBar(content: Text('Status updated to @status'.trParams({'status': st.tr}))),
                       );
                     }
                   },
@@ -518,7 +519,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
         ],
       ),
