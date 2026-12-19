@@ -21,8 +21,8 @@ class AdminTranslations {
     'Quick Actions & Modules': 'Quick Actions & Modules',
     'View recent platform activity, approvals, and admin actions.':
         'View recent platform activity, approvals, and admin actions.',
-    'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.',
+    'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.':
+        'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.',
     'Admin Notifications': 'Admin Notifications',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
         'Stay updated on new registrations, deal approvals, and dispatch alerts.',
@@ -1226,12 +1226,16 @@ class AdminTranslations {
     'Shipment marked as Dispatched successfully!': 'Shipment marked as Dispatched successfully!',
     'Vehicle assigned successfully': 'Vehicle assigned successfully',
     'Vehicle unassigned successfully': 'Vehicle unassigned successfully',
+
+    // App tour: step counter and activity step
+    'Step @current of @total': 'Step @current of @total',
+    'Recent Activity': 'Recent Activity',
   };
 
   static const Map<String, String> hi = {
     // Admin Tour
     'Take a quick 30-second tour of the Admin Dashboard to see where everything lives.':
-        'एडमिन डैशबोर्ड में कौन-सी चीज़ कहाँ है, 30 सेकंड में देख लें।',
+        'एडमिन डैशबोर्ड में कौन-सी चीज़ कहाँ है, ३० सेकंड में देख लें।',
     'Admin Menu': 'एडमिन मेनू',
     'Open the side drawer to access users, offers, brokerage bills, reports, roles, and branch settings.':
         'यूज़र, ऑफ़र, ब्रोकरेज बिल, रिपोर्ट, रोल और ब्रांच सेटिंग्स के लिए साइड मेनू खोलें।',
@@ -1244,8 +1248,8 @@ class AdminTranslations {
     'Quick Actions & Modules': 'झटपट काम और सेक्शन',
     'View recent platform activity, approvals, and admin actions.':
         'हाल में क्या हुआ, मंज़ूरियाँ और एडमिन के काम देखें।',
-    'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'KYC जाँच, ऑफ़र, डिलीवरी चालान और बिल जैसे ज़रूरी काम सीधे खोलें।',
+    'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.':
+        'चालू कॉन्ट्रैक्ट, व्यापार रकम, ब्रोकरेज, भेजना बाकी माल और चालू विक्रेता-खरीदार के आंकड़े एक नज़र में देखें।',
     'Admin Notifications': 'एडमिन सूचनाएं',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
         'नए रजिस्ट्रेशन, सौदे की मंज़ूरी और माल रवाना होने की ख़बर पाते रहें।',
@@ -2428,6 +2432,10 @@ class AdminTranslations {
     'Shipment marked as Dispatched successfully!': 'माल रवाना मार्क हो गया!',
     'Vehicle assigned successfully': 'गाड़ी सौंप दी गई',
     'Vehicle unassigned successfully': 'गाड़ी हटा दी गई',
+
+    // App tour: step counter and activity step
+    'Step @current of @total': 'चरण @current / @total',
+    'Recent Activity': 'हाल की गतिविधि',
   };
 
   static const Map<String, String> mr = {
@@ -2446,8 +2454,8 @@ class AdminTranslations {
     'Quick Actions & Modules': 'झटपट कामे आणि विभाग',
     'View recent platform activity, approvals, and admin actions.':
         'अलीकडे काय झाले, मंजुरी आणि अॅडमिनची कामे पहा.',
-    'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'KYC तपासणी, ऑफर, डिलिव्हरी चलन आणि बिले ही महत्त्वाची कामे थेट उघडा.',
+    'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.':
+        'चालू कॉन्ट्रॅक्ट, व्यापार रक्कम, ब्रोकरेज, पाठवणे बाकी माल आणि चालू विक्रेते-खरेदीदार यांचे आकडे एका नजरेत पहा.',
     'Admin Notifications': 'अॅडमिन सूचना',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
         'नवीन नोंदणी, सौद्यांची मंजुरी आणि माल रवाना झाल्याची माहिती मिळवत रहा.',
@@ -3631,6 +3639,10 @@ class AdminTranslations {
     'Shipment marked as Dispatched successfully!': 'माल रवाना म्हणून खूण झाली!',
     'Vehicle assigned successfully': 'गाडी नेमली',
     'Vehicle unassigned successfully': 'गाडी काढली',
+
+    // App tour: step counter and activity step
+    'Step @current of @total': 'पायरी @current / @total',
+    'Recent Activity': 'अलीकडील घडामोडी',
   };
 
   static const Map<String, String> gu = {
@@ -3649,8 +3661,8 @@ class AdminTranslations {
     'Quick Actions & Modules': 'ઝટપટ કામ અને વિભાગ',
     'View recent platform activity, approvals, and admin actions.':
         'તાજેતરમાં શું થયું, મંજૂરીઓ અને એડમિનનાં કામ જુઓ.',
-    'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'KYC તપાસ, ઑફર, ડિલિવરી ચલણ અને બિલ જેવાં જરૂરી કામ સીધાં ખોલો.',
+    'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.':
+        'ચાલુ કોન્ટ્રાક્ટ, વેપાર રકમ, બ્રોકરેજ, મોકલવાનો બાકી માલ અને ચાલુ વેચનાર-ખરીદનારના આંકડા એક નજરે જુઓ.',
     'Admin Notifications': 'એડમિન સૂચનાઓ',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
         'નવા રજિસ્ટ્રેશન, સોદાની મંજૂરી અને માલ રવાના થયાની જાણ મેળવતા રહો.',
@@ -4823,5 +4835,9 @@ class AdminTranslations {
     'Shipment marked as Dispatched successfully!': 'માલ રવાના તરીકે નોંધાયો!',
     'Vehicle assigned successfully': 'ગાડી સોંપાઈ ગઈ',
     'Vehicle unassigned successfully': 'ગાડી હટાવાઈ ગઈ',
+
+    // App tour: step counter and activity step
+    'Step @current of @total': 'પગલું @current / @total',
+    'Recent Activity': 'તાજેતરની ગતિવિધિ',
   };
 }

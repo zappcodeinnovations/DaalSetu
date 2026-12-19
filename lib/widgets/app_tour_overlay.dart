@@ -28,6 +28,12 @@ class AppTourController {
 
   static OverlayEntry? _activeOverlay;
 
+  /// Changes the app language (saved + applied). Replaceable in tests,
+  /// where a full app reassemble cannot run inside a frame pump.
+  @visibleForTesting
+  static Future<void> Function(String code) setLanguage =
+      AppTranslations.setLanguage;
+
   static void dismiss() {
     _activeOverlay?.remove();
     _activeOverlay = null;
@@ -39,13 +45,15 @@ class AppTourController {
     required Future<void> Function() onCompleteOrSkip,
     String subtitleKey =
         'Take a quick 30-second tour of the Buyer Dashboard to see where everything lives.',
+    bool showLanguageSwitcher = false,
   }) async {
     if (!context.mounted || _activeOverlay != null) return;
 
     final startTour = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) {
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
         final theme = Theme.of(dialogContext);
         return Dialog(
           shape: RoundedRectangleBorder(
@@ -102,6 +110,10 @@ class AppTourController {
                     color: theme.textTheme.bodyMedium?.color,
                   ),
                 ),
+                if (showLanguageSwitcher) ...[
+                  const SizedBox(height: 16),
+                  _TourLanguageChips(onChanged: () => setDialogState(() {})),
+                ],
                 const SizedBox(height: 22),
                 Row(
                   children: [
@@ -159,7 +171,8 @@ class AppTourController {
             ),
           ),
         );
-      },
+        },
+      ),
     );
 
     if (startTour != true) {
@@ -172,6 +185,7 @@ class AppTourController {
       context: context,
       steps: steps,
       onFinish: onCompleteOrSkip,
+      showLanguageSwitcher: showLanguageSwitcher,
     );
   }
 
@@ -179,6 +193,7 @@ class AppTourController {
     required BuildContext context,
     required List<AppTourStep> steps,
     Future<void> Function()? onFinish,
+    bool showLanguageSwitcher = false,
   }) {
     dismiss();
     // Skip steps whose target widget is not mounted (e.g. role-gated sections).
@@ -192,6 +207,7 @@ class AppTourController {
     _activeOverlay = OverlayEntry(
       builder: (_) => _AppTourOverlayWidget(
         steps: validSteps,
+        showLanguageSwitcher: showLanguageSwitcher,
         onClose: () async {
           dismiss();
           if (onFinish != null) await onFinish();
@@ -206,10 +222,12 @@ class _AppTourOverlayWidget extends StatefulWidget {
   const _AppTourOverlayWidget({
     required this.steps,
     required this.onClose,
+    this.showLanguageSwitcher = false,
   });
 
   final List<AppTourStep> steps;
   final VoidCallback onClose;
+  final bool showLanguageSwitcher;
 
   @override
   State<_AppTourOverlayWidget> createState() => _AppTourOverlayWidgetState();
@@ -219,6 +237,7 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _pulseController;
   int _index = 0;
+  bool _showLanguages = false;
 
   @override
   void initState() {
@@ -350,7 +369,10 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          '${'Step'.tr} ${AppTranslations.localizeDigits('${_index + 1}')} ${'of'.tr} ${AppTranslations.localizeDigits('${widget.steps.length}')}',
+                          'Step @current of @total'.trParams({
+                            'current': AppTranslations.localizeDigits('${_index + 1}'),
+                            'total': AppTranslations.localizeDigits('${widget.steps.length}'),
+                          }),
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -359,6 +381,20 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                         ),
                       ),
                       const Spacer(),
+                      if (widget.showLanguageSwitcher)
+                        IconButton(
+                          key: const ValueKey('tour-language-toggle'),
+                          tooltip: 'App Language'.tr,
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            Icons.translate_rounded,
+                            size: 18,
+                            color: _showLanguages
+                                ? AppTheme.secondaryOrange
+                                : Theme.of(context).textTheme.bodySmall?.color,
+                          ),
+                          onPressed: () => setState(() => _showLanguages = !_showLanguages),
+                        ),
                       TextButton(
                         onPressed: widget.onClose,
                         style: TextButton.styleFrom(
@@ -377,6 +413,12 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                       ),
                     ],
                   ),
+                  if (widget.showLanguageSwitcher && _showLanguages) ...[
+                    const SizedBox(height: 8),
+                    _TourLanguageChips(onChanged: () {
+                      if (mounted) setState(() {});
+                    }),
+                  ],
                   const SizedBox(height: 8),
                   Text(
                     step.titleKey.tr,
@@ -431,6 +473,47 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Language chips shown inside the tour (each name in its own script, so a
+/// user who cannot read English can still find their language). Saves the
+/// choice like the app language picker, then asks the tour to rebuild.
+class _TourLanguageChips extends StatelessWidget {
+  const _TourLanguageChips({required this.onChanged});
+
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = AppTranslations.currentCode();
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final lang in AppTranslations.supportedLanguages)
+          ChoiceChip(
+            label: Text(lang.nativeName),
+            selected: lang.code == current,
+            visualDensity: VisualDensity.compact,
+            selectedColor: AppTheme.secondaryOrange.withValues(alpha: 0.18),
+            labelStyle: GoogleFonts.inter(
+              fontSize: 12.5,
+              fontWeight: lang.code == current ? FontWeight.w700 : FontWeight.w500,
+              color: lang.code == current
+                  ? AppTheme.secondaryOrange
+                  : Theme.of(context).textTheme.bodyMedium?.color,
+            ),
+            onSelected: (_) async {
+              if (lang.code == current) return;
+              HapticFeedback.selectionClick();
+              await AppTourController.setLanguage(lang.code);
+              onChanged();
+            },
+          ),
+      ],
     );
   }
 }

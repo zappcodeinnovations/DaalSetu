@@ -6,7 +6,8 @@
 - **Status**: **Implemented with automated tests (Bug 98 in `BUG_LOG.md`); not yet checked on a phone**
 - **Done**: drawer/settings/notifications, pop-ups (AppSnackbar), status codes (`trStatus`), wording glossary, dashboard, users, generic module screens + config, offers & deals, brokerage bills, category & complaints, roles/permissions/branch/reports, delivery challans & transport.
 - **Left English on purpose**: server data, amounts, KYC/GST/brand names, challan PDF, `adminOnBehalfTitle()` (shared with Buyer), Buyer screens (out of scope).
-- **Next Steps**: Phone check as Admin in all four languages (dashboard → drawer → each module → one form → one error pop-up → switch language on a screen); look for text overflow in Gujarati/Hindi.
+- **Tour (Bug 99)**: Admin tour now has language chips (welcome box + 🌐 on each step) and corrected step texts.
+- **Next Steps**: Phone check as Admin in all four languages, including the tour language chips (dashboard → drawer → each module → one form → one error pop-up → switch language on a screen); look for text overflow in Gujarati/Hindi.
 
 ---
 

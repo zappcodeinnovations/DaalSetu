@@ -60,7 +60,7 @@ void main() {
                             targetKey: mountedKey2,
                             titleKey: 'Trading KPIs',
                             descriptionKey:
-                                'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.',
+                                'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.',
                           ),
                         ],
                         onCompleteOrSkip: () =>

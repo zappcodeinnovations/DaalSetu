@@ -102,15 +102,16 @@ class AdminDashboardScreen extends StatelessWidget {
             targetKey: _kpiKey,
             titleKey: 'Trading KPIs',
             descriptionKey:
-                'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.',
+                'See key numbers at a glance: active contracts, trade value, brokerage, pending dispatches, and active sellers and buyers.',
           ),
           AppTourStep(
             targetKey: _activityKey,
-            titleKey: 'Quick Actions & Modules',
+            titleKey: 'Recent Activity',
             descriptionKey:
                 'View recent platform activity, approvals, and admin actions.',
           ),
         ],
+        showLanguageSwitcher: true,
         onCompleteOrSkip: () => AppPreferences.setAdminTourCompleted(true),
       );
     });

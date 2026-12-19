@@ -1,5 +1,11 @@
 # Bug Log & Historical Fixes
 
+## Bug 99: Admin App Tour – Wrong Step Order Text, Wrong Step Texts, No Language Choice (19 Dec 2026)
+- **Symptom**: In Hindi/Marathi/Gujarati the counter read "चरण १ में से ६"; the "Trading KPIs" step described shortcuts that section does not have; the last step was titled "Quick Actions & Modules" but highlights "Activity"; a user who cannot read English could not change language during the tour.
+- **Fix**: One key `Step @current of @total` (चरण १ / ६); KPI step text now lists what the section shows; last step titled "Recent Activity"; Hindi digits and Marathi "चालान" made consistent. New `showLanguageSwitcher` option (Admin tour only): language chips in the welcome box and a 🌐 button on each step card; picking a language saves it (same as the app picker) and the tour text changes at once.
+- **Files Changed**: `lib/widgets/app_tour_overlay.dart`, `lib/modules/dashboard/view/dashboard_page.dart`, `lib/l10n/admin_translations.dart`, `test/admin_tour_guide_test.dart`, new `test/admin_tour_language_test.dart`.
+- **Verification**: `flutter test test/admin_tour_language_test.dart` (**4/4 passed**, compile-RED before the change), `admin_tour_guide_test`, `admin_l10n_coverage_test`, `admin_localization_test`, `buyer_localization_test` pass. `buyer_tour_guide_test` times out exactly as in the pre-change baseline.
+
 ## Bug 98: Admin Panel Stayed in English After a Language Change (18–19 Dec 2026)
 - **Symptom**: After picking Hindi, Marathi or Gujarati, most Admin screens, dialogs and pop-ups still showed English.
 - **Root Cause**: (1) Most Admin texts had no `.tr`. (2) Many keys that did use `.tr` had no entry, and GetX silently shows the key (English) when an entry is missing. (3) Pop-ups, config labels (`admin_module_config.dart`), backend status codes and sentences built with `$variables` could not be translated as written. Some existing words were bookish.
