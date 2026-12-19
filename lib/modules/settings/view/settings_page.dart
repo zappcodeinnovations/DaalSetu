@@ -23,6 +23,7 @@ import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart' show switchPanelFromMenu;
 import 'package:daalsetu/l10n/app_translations.dart';
+import 'package:daalsetu/modules/dashboard/view/dashboard_page.dart';
 import 'package:daalsetu/widgets/language_picker_sheet.dart';
 import 'package:daalsetu/modules/buyer/dashboard/view/buyer_dashboard_view.dart';
 import 'package:daalsetu/modules/nav_bar/controller/nav_controller.dart';
@@ -233,6 +234,28 @@ class SettingsScreen extends StatelessWidget {
                         }
                         Get.until((route) =>
                             route.settings.name == AppRoutes.mainNav ||
+                            route.isFirst);
+                      },
+                    ),
+                  ],
+                  if (role == 'admin' ||
+                      role == 'super_admin' ||
+                      role.contains('admin')) ...[
+                    _glassDivider(context),
+                    _buildTile(
+                      context,
+                      icon: Icons.explore_outlined,
+                      title: "Replay App Tour".tr,
+                      subtitle: "Watch the Admin Dashboard walkthrough again".tr,
+                      onTap: () async {
+                        await AppPreferences.setAdminTourCompleted(false);
+                        AdminDashboardScreen.resetTourSession();
+                        if (Get.isRegistered<BottomNavController>()) {
+                          Get.find<BottomNavController>().changeIndex(0);
+                        }
+                        Get.until((route) =>
+                            route.settings.name == AppRoutes.mainNav ||
+                            route.settings.name == AppRoutes.dashboard ||
                             route.isFirst);
                       },
                     ),

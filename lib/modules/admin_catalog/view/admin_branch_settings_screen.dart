@@ -4,6 +4,7 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
 
 class AdminBranchSettingsScreen extends StatefulWidget {
@@ -108,14 +109,14 @@ class _AdminBranchSettingsScreenState extends State<AdminBranchSettingsScreen> {
         leading: Builder(
           builder: (ctx) => IconButton(
             icon: const Icon(Icons.menu, color: Colors.white),
-            tooltip: 'Open navigation menu',
+            tooltip: 'Open navigation menu'.tr,
             onPressed: () => AppShell.openDrawer(activeKey: 'branch_settings'),
           ),
         ),
-        title: 'Branch Settings',
-        subtitle: 'Configure enterprise cross-branch permissions',
+        title: 'Branch Settings'.tr,
+        subtitle: 'Configure enterprise cross-branch permissions'.tr,
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: loading || savingKey != null ? null : loadSettings,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
         ),

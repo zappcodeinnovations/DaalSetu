@@ -42,8 +42,8 @@ class AdminBranchReportsView extends StatelessWidget {
                 Get.back();
               },
             ),
-            title: "Branch Reports",
-            subtitle: "Branch analytics, GTV & fulfillment metrics",
+            title: "Branch Reports".tr,
+            subtitle: "Branch analytics, GTV & fulfillment metrics".tr,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

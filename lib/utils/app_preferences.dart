@@ -13,6 +13,7 @@ class AppPreferences {
   static const _onboardingKey = "onboarding_completed";
   static const _languageCodeKey = "app_language_code";
   static const _buyerTourKey = "buyer_tour_completed";
+  static const _adminTourKey = "admin_tour_completed";
 
   static const _accessTokenKey = "access_token";
   static const _refreshTokenKey = "refresh_token";
@@ -63,25 +64,37 @@ class AppPreferences {
   }
 
   /// ===============================
-  /// BUYER TOUR GUIDE (Per-User)
+  /// BUYER & ADMIN TOUR GUIDE (Per-User)
   /// ===============================
-  static Future<String> _buyerTourKeyForUser() async {
+  static Future<String> _tourKeyForUser(String prefix) async {
     final userId = await _secureStorage.read(key: _userIdKey);
     final suffix = (userId == null || userId.trim().isEmpty)
         ? 'guest'
         : userId.trim();
-    return '${_buyerTourKey}_$suffix';
+    return '${prefix}_$suffix';
   }
 
   static Future<bool> isBuyerTourCompleted() async {
     final prefs = await SharedPreferences.getInstance();
-    final key = await _buyerTourKeyForUser();
+    final key = await _tourKeyForUser(_buyerTourKey);
     return prefs.getBool(key) ?? false;
   }
 
   static Future<void> setBuyerTourCompleted([bool completed = true]) async {
     final prefs = await SharedPreferences.getInstance();
-    final key = await _buyerTourKeyForUser();
+    final key = await _tourKeyForUser(_buyerTourKey);
+    await prefs.setBool(key, completed);
+  }
+
+  static Future<bool> isAdminTourCompleted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = await _tourKeyForUser(_adminTourKey);
+    return prefs.getBool(key) ?? false;
+  }
+
+  static Future<void> setAdminTourCompleted([bool completed = true]) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = await _tourKeyForUser(_adminTourKey);
     await prefs.setBool(key, completed);
   }
 

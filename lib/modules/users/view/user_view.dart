@@ -70,7 +70,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: 'User Management',
+        title: 'User Management'.tr,
         leading: Builder(
           builder: (ctx) {
             if (Navigator.of(ctx).canPop()) {

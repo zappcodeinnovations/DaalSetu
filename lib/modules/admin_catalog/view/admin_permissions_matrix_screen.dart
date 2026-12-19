@@ -3,6 +3,7 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
 
 const _matrixRoles = <String>[
@@ -163,14 +164,14 @@ class _AdminPermissionsMatrixScreenState
         leading: Builder(
           builder: (ctx) => IconButton(
             icon: const Icon(Icons.menu, color: Colors.white),
-            tooltip: 'Open navigation menu',
+            tooltip: 'Open navigation menu'.tr,
             onPressed: () => AppShell.openDrawer(activeKey: 'permissions_matrix'),
           ),
         ),
-        title: 'Permissions Matrix',
-        subtitle: 'Global role-based access control rules',
+        title: 'Permissions Matrix'.tr,
+        subtitle: 'Global role-based access control rules'.tr,
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: _load,
         ),

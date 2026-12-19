@@ -34,7 +34,7 @@ class AdminNotificationView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              "Notifications",
+              "Notifications".tr,
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,

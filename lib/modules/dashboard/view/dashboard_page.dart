@@ -22,7 +22,9 @@ import 'admin_global_search.dart';
 import '../../../utils/app_preferences.dart';
 import '../../../utils/money_format.dart';
 import '../../../widgets/app_shell.dart';
+import '../../../widgets/app_tour_overlay.dart';
 import '../../../widgets/hero_header.dart';
+import '../../../widgets/language_picker_sheet.dart';
 import 'package:daalsetu/modules/dashboard/view/my_branches_sheet.dart';
 
 /// A chart axis for values up to [peak]: a round step (1, 2 or 5 x 10^n, about five of them) and the first
@@ -43,6 +45,77 @@ class AdminDashboardScreen extends StatelessWidget {
   final DashboardController controller = Get.put(DashboardController());
   final ProfileController profileController = Get.put(ProfileController());
 
+  static final GlobalKey _menuKey = GlobalKey();
+  static final GlobalKey _languageKey = GlobalKey();
+  static final GlobalKey _notificationsKey = GlobalKey();
+  static final GlobalKey _overviewKey = GlobalKey();
+  static final GlobalKey _kpiKey = GlobalKey();
+  static final GlobalKey _activityKey = GlobalKey();
+  static int _lastTourSessionVersion = -1;
+  static final RxInt _replayTrigger = 0.obs;
+
+  static void resetTourSession() {
+    _lastTourSessionVersion = -1;
+    _replayTrigger.value++;
+  }
+
+  void _maybeStartTour(BuildContext context) {
+    if (_lastTourSessionVersion == AppPreferences.sessionVersion) return;
+    _lastTourSessionVersion = AppPreferences.sessionVersion;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!context.mounted) return;
+      final done = await AppPreferences.isAdminTourCompleted();
+      if (done || !context.mounted) return;
+      await AppTourController.promptAndStart(
+        context: context,
+        subtitleKey:
+            'Take a quick 30-second tour of the Admin Dashboard to see where everything lives.',
+        steps: [
+          AppTourStep(
+            targetKey: _menuKey,
+            titleKey: 'Admin Menu',
+            descriptionKey:
+                'Open the side drawer to access users, offers, brokerage bills, reports, roles, and branch settings.',
+            borderRadius: 12,
+          ),
+          AppTourStep(
+            targetKey: _languageKey,
+            titleKey: 'Switch App Language',
+            descriptionKey:
+                'Switch between English, Hindi, Marathi, and Gujarati at any time.',
+            borderRadius: 12,
+          ),
+          AppTourStep(
+            targetKey: _notificationsKey,
+            titleKey: 'Admin Notifications',
+            descriptionKey:
+                'Stay updated on new registrations, deal approvals, and dispatch alerts.',
+            borderRadius: 12,
+          ),
+          AppTourStep(
+            targetKey: _overviewKey,
+            titleKey: 'Platform Overview',
+            descriptionKey:
+                'Monitor total users, active companies, live offers, and pending approvals at a glance.',
+          ),
+          AppTourStep(
+            targetKey: _kpiKey,
+            titleKey: 'Trading KPIs',
+            descriptionKey:
+                'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.',
+          ),
+          AppTourStep(
+            targetKey: _activityKey,
+            titleKey: 'Quick Actions & Modules',
+            descriptionKey:
+                'View recent platform activity, approvals, and admin actions.',
+          ),
+        ],
+        onCompleteOrSkip: () => AppPreferences.setAdminTourCompleted(true),
+      );
+    });
+  }
+
   static void _navigateToContracts() {
     if (Get.isRegistered<BottomNavController>()) {
       Get.find<BottomNavController>().changeIndex(1);
@@ -58,6 +131,7 @@ class AdminDashboardScreen extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       appBar: _buildAppBar(context),
       body: Obx(() {
+        _replayTrigger.value;
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -76,7 +150,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "Unable to load dashboard",
+                    "Unable to load dashboard".tr,
                     style: GoogleFonts.inter(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -101,7 +175,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: controller.fetchDashboard,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text("Retry"),
+                    label: Text("Retry".tr),
                   ),
                 ],
               ),
@@ -110,7 +184,9 @@ class AdminDashboardScreen extends StatelessWidget {
         }
 
         final data = controller.dashboardData.value;
-        if (data == null) return const Center(child: Text("No Data Found"));
+        if (data == null) return Center(child: Text("No Data Found".tr));
+
+        _maybeStartTour(context);
 
         return RefreshIndicator(
           onRefresh: controller.fetchDashboard,
@@ -137,13 +213,22 @@ class AdminDashboardScreen extends StatelessWidget {
                 ],
 
                 if (data.hasOverview) ...[
-                  PlatformOverviewPanel(overview: data.overview, onOpen: _openOverview),
+                  KeyedSubtree(
+                    key: _overviewKey,
+                    child: PlatformOverviewPanel(
+                      overview: data.overview,
+                      onOpen: _openOverview,
+                    ),
+                  ),
                   const SizedBox(height: 24),
                 ],
 
-                _buildSectionHeader(context, "Trading KPIs"),
+                _buildSectionHeader(context, "Trading KPIs".tr),
                 const SizedBox(height: 12),
-                _buildKpiGrid(context, data.kpis),
+                KeyedSubtree(
+                  key: _kpiKey,
+                  child: _buildKpiGrid(context, data.kpis),
+                ),
 
                 if (data.hasOverview) ...[
                   const SizedBox(height: 24),
@@ -163,9 +248,12 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 24),
-                ActivityPanel(
-                  activities: data.recentActivities,
-                  adminActions: data.adminActions,
+                KeyedSubtree(
+                  key: _activityKey,
+                  child: ActivityPanel(
+                    activities: data.recentActivities,
+                    adminActions: data.adminActions,
+                  ),
                 ),
 
                 const SizedBox(height: 24),
@@ -202,7 +290,8 @@ class AdminDashboardScreen extends StatelessWidget {
         children: [
           Builder(
             builder: (ctx) => IconButton(
-              tooltip: 'Open navigation menu',
+              key: _menuKey,
+              tooltip: 'Open navigation menu'.tr,
               icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
               onPressed: () => AppShell.openDrawer(activeKey: 'dashboard'),
             ),
@@ -223,9 +312,15 @@ class AdminDashboardScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: 'Search pages and users',
+            tooltip: 'Search pages and users'.tr,
             icon: const Icon(IconlyLight.search, color: Colors.white),
             onPressed: () => Get.to(() => const AdminGlobalSearchScreen()),
+          ),
+          IconButton(
+            key: _languageKey,
+            tooltip: 'App Language'.tr,
+            icon: const Icon(Icons.translate_rounded, color: Colors.white),
+            onPressed: () => showLanguagePickerSheet(context),
           ),
           GetBuilder<AdminNotificationController>(
             init: AdminNotificationController(),
@@ -234,7 +329,8 @@ class AdminDashboardScreen extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   IconButton(
-                    tooltip: 'Notifications',
+                    key: _notificationsKey,
+                    tooltip: 'Notifications'.tr,
                     icon: const Icon(IconlyLight.notification, color: Colors.white),
                     onPressed: () => Get.toNamed(AppRoutes.notifications),
                   ),

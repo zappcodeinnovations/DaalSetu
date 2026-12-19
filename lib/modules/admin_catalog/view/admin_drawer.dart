@@ -316,10 +316,10 @@ class AdminDrawer extends StatelessWidget {
     }
 
     if (controller.menuSections.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('No menu items available'),
+          padding: const EdgeInsets.all(24),
+          child: Text('No menu items available'.tr),
         ),
       );
     }
@@ -439,7 +439,7 @@ class AdminDrawer extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      section.sectionTitle,
+                      section.sectionTitle.tr,
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         letterSpacing: 1.3,

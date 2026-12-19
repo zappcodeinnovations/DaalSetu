@@ -1,6 +1,18 @@
 # Current Task State
 
-## Current Task: Shubhangi's ClickUp Bugs, 17 Dec 2026 (ClickUp "Dalsetu App")
+## Current Task: Admin Panel Multi-Language (EN/HI/MR/GU) & App Tour Guide (18 Dec 2026)
+- **Goal**: Safely bring the 4-language localization and interactive App Tour from Buyer panel to Admin panel, following `GEMINI.md` rules.
+- **Status**: **Implemented with automated tests (`test/admin_localization_test.dart`, `test/admin_tour_guide_test.dart`); core Admin Dashboard, Drawer, Settings replay, and primary Admin module headers localized**
+- **Details**:
+  - Added per-user `isAdminTourCompleted()` / `setAdminTourCompleted()` in `lib/utils/app_preferences.dart`.
+  - Added optional `subtitleKey` and unmounted/permission-gated step skipping in `lib/widgets/app_tour_overlay.dart`.
+  - Added `lib/l10n/admin_translations.dart` and merged into `lib/l10n/app_translations.dart` with zero Buyer key collisions.
+  - Wired language picker button and tour steps into `AdminDashboardScreen` (`lib/modules/dashboard/view/dashboard_page.dart`) and replay into `SettingsScreen` (`lib/modules/settings/view/settings_page.dart`).
+- **Next Steps**: Verify on a debug build/phone across Admin roles and expand screen-level `.tr` coverage to remaining inner form/dialog labels in `admin_catalog` and `admin_dc` as needed.
+
+---
+
+## Previous Task: Shubhangi's ClickUp Bugs, 17 Dec 2026 (ClickUp "Dalsetu App")
 - **Goal**: Fix the app side of the bugs assigned only to Shubhangi; list what the backend must do.
 - **Status**: **Implemented with automated tests (Bugs 90-97 in `BUG_LOG.md`); not yet checked on a phone or against the live server; not committed**
 - **Not changed (decision needed)**: Admin sidebar parity (14yjutqh4vj) - app-only items (Sub-Category Master, Offer Images / Videos, Branch Settings, Reports) would have to be removed or moved.

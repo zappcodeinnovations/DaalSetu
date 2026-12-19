@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../l10n/app_translations.dart';
@@ -36,6 +37,8 @@ class AppTourController {
     required BuildContext context,
     required List<AppTourStep> steps,
     required Future<void> Function() onCompleteOrSkip,
+    String subtitleKey =
+        'Take a quick 30-second tour of the Buyer Dashboard to see where everything lives.',
   }) async {
     if (!context.mounted || _activeOverlay != null) return;
 
@@ -91,7 +94,7 @@ class AppTourController {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Take a quick 30-second tour of the Buyer Dashboard to see where everything lives.'.tr,
+                  subtitleKey.tr,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 13.5,
@@ -104,7 +107,10 @@ class AppTourController {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        onPressed: () {
+                        HapticFeedback.selectionClick();
+                        Navigator.of(dialogContext).pop(false);
+                      },
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           side: BorderSide(
@@ -126,7 +132,10 @@ class AppTourController {
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        onPressed: () {
+                        HapticFeedback.selectionClick();
+                        Navigator.of(dialogContext).pop(true);
+                      },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.secondaryOrange,
                           foregroundColor: Colors.white,
@@ -172,10 +181,17 @@ class AppTourController {
     Future<void> Function()? onFinish,
   }) {
     dismiss();
+    // Skip steps whose target widget is not mounted (e.g. role-gated sections).
+    final validSteps =
+        steps.where((s) => s.targetKey.currentContext != null).toList();
+    if (validSteps.isEmpty) {
+      if (onFinish != null) onFinish();
+      return;
+    }
     final overlay = Overlay.of(context, rootOverlay: true);
     _activeOverlay = OverlayEntry(
       builder: (_) => _AppTourOverlayWidget(
-        steps: steps,
+        steps: validSteps,
         onClose: () async {
           dismiss();
           if (onFinish != null) await onFinish();
@@ -200,13 +216,14 @@ class _AppTourOverlayWidget extends StatefulWidget {
 }
 
 class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _pulseController;
   int _index = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -216,8 +233,16 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pulseController.dispose();
     super.dispose();
+  }
+
+  @override
+  Future<bool> didPopRoute() async {
+    // Dismiss the active tour overlay instead of popping the route behind it.
+    widget.onClose();
+    return true;
   }
 
   Future<void> _ensureVisible() async {
@@ -244,6 +269,7 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
   }
 
   void _next() {
+    HapticFeedback.selectionClick();
     if (_index + 1 >= widget.steps.length) {
       widget.onClose();
       return;
