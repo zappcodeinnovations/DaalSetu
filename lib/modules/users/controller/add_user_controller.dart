@@ -152,11 +152,11 @@ class AddUserController extends GetxController {
         }
         reset();
         onSuccess?.call();
-        AppSnackbar.showSuccess(message: '${response['message'] ?? 'User created successfully'}');
+        AppSnackbar.showSuccess(message: '${response['message'] ?? 'User created successfully'}'); // l10n-ignore: server text; fallback is a key
         Future.delayed(const Duration(milliseconds: 900), () => Get.back(result: true));
         return true;
       }
-      AppSnackbar.showError(message: '${response['message'] ?? 'Something went wrong'}');
+      AppSnackbar.showError(message: '${response['message'] ?? 'Something went wrong'}'); // l10n-ignore: server text; fallback is a key
       return false;
     } catch (e) {
       AppSnackbar.showError(message: e.toString().replaceFirst('Exception: ', ''));

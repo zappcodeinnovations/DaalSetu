@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 import '../../../network/api_client.dart';
@@ -60,20 +61,21 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Convert to Buyer & Seller'),
+        title: Text('Convert to Buyer & Seller'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${_info?['confirm_message'] ?? 'Are you sure you want to convert this account into Seller + Buyer (Both)? This action can only be performed once and cannot be reversed.'}',
+              // Server text first (shown as sent); the app's own fallback is translated.
+              '${_info?['confirm_message'] ?? 'Are you sure you want to convert this account into Seller + Buyer (Both)? This action can only be performed once and cannot be reversed.'.tr}', // l10n-ignore: server text
             ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
               maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Reason (optional)',
+              decoration: InputDecoration(
+                labelText: 'Reason (optional)'.tr,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -81,8 +83,8 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
         ),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Convert')),
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Cancel'.tr)),
+            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text('Convert'.tr)),
           ),
         ],
       ),
@@ -99,7 +101,7 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
         requireAuth: true,
         suppressErrorDialog: true,
       );
-      AppSnackbar.showSuccess(message: '${response['message'] ?? 'Account converted to Buyer & Seller.'}');
+      AppSnackbar.showSuccess(message: '${response['message'] ?? 'Account converted to Buyer & Seller.'}'); // l10n-ignore: server text; fallback is a key
       await _load();
       widget.onConverted?.call();
     } catch (error) {
@@ -120,23 +122,23 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Conversion History', style: Theme.of(sheetContext).textTheme.titleMedium),
+              Text('Conversion History'.tr, style: Theme.of(sheetContext).textTheme.titleMedium),
               const SizedBox(height: 8),
               if (_history.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text('No role conversion yet.'),
+                  child: Text('No role conversion yet.'.tr),
                 )
               else
                 for (final row in _history)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.swap_horiz_rounded),
-                    title: Text('${row['previous_role_label']} → ${row['new_role_label']}'),
+                    title: Text('${row['previous_role_label']} → ${row['new_role_label']}'), // l10n-ignore: server labels
                     subtitle: Text([
-                      'By ${row['converted_by'] ?? '-'}',
+                      'By @name'.trParams({'name': '${row['converted_by'] ?? '-'}'}),
                       AppDate.dateTime(row['converted_at']?.toString()),
-                      if ('${row['reason'] ?? ''}'.isNotEmpty) 'Reason: ${row['reason']}',
+                      if ('${row['reason'] ?? ''}'.isNotEmpty) 'Reason: @reason'.trParams({'reason': '${row['reason']}'}),
                       'Status: ${row['status'] == 'successful' ? 'Successful' : row['status']}',
                     ].join('\n')),
                   ),
@@ -179,13 +181,13 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
             children: [
               const Icon(Icons.manage_accounts_outlined, size: 18),
               const SizedBox(width: 8),
-              Text('Role Management', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text('Role Management'.tr, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 12),
-          _row('Current Role', '${info['current_role_label'] ?? '-'}'),
-          _row('Conversion Status', '${info['conversion_status_label'] ?? '-'}', color: statusColor),
-          if (info['converted_at'] != null) _row('Converted On', AppDate.dateTime(info['converted_at'].toString())),
+          _row('Current Role'.tr, '${info['current_role_label'] ?? '-'}'),
+          _row('Conversion Status'.tr, '${info['conversion_status_label'] ?? '-'}', color: statusColor),
+          if (info['converted_at'] != null) _row('Converted On'.tr, AppDate.dateTime(info['converted_at'].toString())),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -197,12 +199,12 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
                   icon: _converting
                       ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.swap_horiz_rounded, size: 18),
-                  label: const Text('Convert to Buyer & Seller'),
+                  label: Text('Convert to Buyer & Seller'.tr),
                 ),
               OutlinedButton.icon(
                 onPressed: _showHistory,
                 icon: const Icon(Icons.history_rounded, size: 18),
-                label: const Text('View History'),
+                label: Text('View History'.tr),
               ),
             ],
           ),

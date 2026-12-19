@@ -22,6 +22,15 @@ const List<String> kCoveredFiles = [
   'lib/modules/dashboard/view/admin_global_search.dart',
   'lib/modules/dashboard/view/my_branches_sheet.dart',
   'lib/modules/dashboard/view/admin_deals_in_negotiation_view.dart',
+  // Task 6: users
+  'lib/modules/users/view/user_view.dart',
+  'lib/modules/users/view/add_user_screen.dart',
+  'lib/modules/users/view/edit_user_screen.dart',
+  'lib/modules/users/view/role_management_card.dart',
+  'lib/modules/users/view/user_detail_screen.dart',
+  'lib/modules/users/view/user_form_parts.dart',
+  'lib/modules/users/controller/user_controller.dart',
+  'lib/modules/users/controller/add_user_controller.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -34,6 +43,7 @@ const Set<String> kSameAsEnglishAllowed = {
   'DaalSetu',
   'kg',
   'MT',
+  'KYC @status', // the status word is translated via trStatus
 };
 
 const String kIgnoreMarker = '// l10n-ignore';
@@ -52,6 +62,28 @@ final RegExp _namedLiteral = RegExp(
       _notTr,
 );
 final RegExp _trLiteral = RegExp(_lit + r'\s*\.tr(?:Params)?\b');
+
+// First positional text argument of a helper (`_infoRow('Status', ...)`,
+// `UserFormSection('Documents')`): visible text unless the call is plumbing.
+// Group 1 = function name, 2 = quote, 3 = body. Only text starting with a
+// capital letter: lowercase literals are keys, codes and field names.
+final RegExp _positionalLiteral = RegExp(
+  r'''\b(_?[A-Za-z]\w*)\(\s*(['"])([A-Z](?:(?!\2)[^\\]|\\.)*)\2(?!\s*\.tr(?:Params)?\b)''',
+);
+const Set<String> kNonDisplayCalls = {
+  'Text', // checked by _textLiteral
+  'replaceFirst', 'replaceAll', 'contains', 'startsWith', 'endsWith', 'split',
+  'indexOf', 'writeln', 'write', 'print', 'debugPrint', 'log', 'Exception',
+  'FormatException', 'StateError', 'ArgumentError', 'DateFormat', 'NumberFormat',
+  'RegExp', 'Uri', 'parse', 'tryParse', 'Key', 'ValueKey', 'ObjectKey',
+  'PageStorageKey', 'GlobalObjectKey', 'setFilter', 'containsKey', 'remove',
+  'add', 'toNamed', 'offNamed', 'offAllNamed', 'byKey', 'adminModule',
+  'TextCellValue', 'Locale', 'snackbar', 'showError', 'showSuccess',
+  'showWarning', 'showInfo', 'showNotice', 'showValidation', 'trStatus',
+};
+
+/// Helpers that apply .tr themselves: their literal must be a known key.
+const Set<String> kTranslatedInsideCalls = {'_MenuGroup'};
 final RegExp _placeholder = RegExp(r'@\w+');
 
 class _Hit {
@@ -105,6 +137,26 @@ Iterable<_Hit> _scan(
   }
 }
 
+Iterable<_Hit> _scanPositional(String path, Map<String, Map<String, String>> keys) sync* {
+  final content = File(path).readAsStringSync();
+  final lines = content.split('\n');
+  for (final m in _positionalLiteral.allMatches(content)) {
+    if (kNonDisplayCalls.contains(m[1])) continue;
+    if (kTranslatedInsideCalls.contains(m[1]) &&
+        ['hi_IN', 'mr_IN', 'gu_IN'].every((l) => keys[l]![m[3]] != null)) {
+      continue;
+    }
+    final body = m[3]!;
+    if (!_hasWords(body)) continue;
+    final litStart = m.end - body.length - 2;
+    final lineNo = '\n'.allMatches(content.substring(0, litStart)).length + 1;
+    final line = lines[lineNo - 1];
+    if (line.contains(kIgnoreMarker) || line.trimLeft().startsWith('//')) continue;
+    if (_insideSnackbarCall(content, litStart)) continue;
+    yield _Hit(path, lineNo, _unescape(body));
+  }
+}
+
 Set<String> _trKeysInCoveredFiles() => {
       for (final f in kCoveredFiles)
         for (final hit in _scan(f, _trLiteral)) hit.text,
@@ -118,6 +170,7 @@ void main() {
       for (final f in kCoveredFiles) ...[
         ..._scan(f, _textLiteral, wordsOnly: true, skipSnackbar: true),
         ..._scan(f, _namedLiteral, wordsOnly: true, skipSnackbar: true),
+        ..._scanPositional(f, keys),
       ],
     ];
     expect(hits, isEmpty, reason: 'Wrap with .tr / .trParams:\n${hits.join('\n')}');

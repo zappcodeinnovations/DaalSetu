@@ -75,20 +75,20 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           builder: (ctx) {
             if (Navigator.of(ctx).canPop()) {
               return IconButton(
-                tooltip: 'Back',
+                tooltip: 'Back'.tr,
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
                 onPressed: () => Navigator.of(ctx).maybePop(),
               );
             }
             return IconButton(
-              tooltip: 'Open menu',
+              tooltip: 'Open menu'.tr,
               icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
               onPressed: () => AppShell.openDrawer(activeKey: 'users'),
             );
           },
         ),
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: controller.fetchUsers,
         ),
@@ -102,7 +102,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           if (result == true) await controller.fetchUsers();
         },
         icon: const Icon(IconlyLight.add_user, size: 20),
-        label: Text('Add User', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
+        label: Text('Add User'.tr, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,7 +271,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           Icon(Icons.people_outline_rounded, size: 48, color: _muted(context)),
           const SizedBox(height: 12),
           Text(
-            'No users found',
+            'No users found'.tr,
             style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: _ink(context)),
           ),
         ],
@@ -355,8 +355,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     children: [
                       if (mobile.isNotEmpty || email.isNotEmpty) ...[
                         const LedgerRule(),
-                        if (mobile.isNotEmpty) LedgerRow('Mobile', mobile),
-                        if (email.isNotEmpty) LedgerRow('Email', email),
+                        if (mobile.isNotEmpty) LedgerRow('Mobile'.tr, mobile),
+                        if (email.isNotEmpty) LedgerRow('Email'.tr, email),
                       ],
                       const LedgerRule(),
                       Wrap(
@@ -395,7 +395,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           ]),
         );
     return PopupMenuButton<String>(
-      tooltip: 'Actions for ${_name(user)}',
+      tooltip: 'Actions for @name'.trParams({'name': _name(user)}),
       icon: Icon(Icons.more_vert_rounded, color: _muted(context), size: 22),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (val) => _handleAction(val, user),
@@ -444,12 +444,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-                'User: ${user.fullName.isNotEmpty ? user.fullName : user.username}'),
+                'User: @name'.trParams({'name': user.fullName.isNotEmpty ? user.fullName : user.username})),
             const SizedBox(height: 12),
             TextField(
               controller: reasonCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Reason (optional)',
+              decoration: InputDecoration(
+                labelText: 'Reason (optional)'.tr,
                 border: OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -458,7 +458,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         ),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: Text('Cancel'.tr)),
             primary: ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: _solid, foregroundColor: Colors.white),
               onPressed: () {
@@ -478,13 +478,15 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       AlertDialog(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete User'),
+        title: Text('Delete User'.tr),
         content: Text(
-          'Are you sure you want to delete\n"${user.fullName.isNotEmpty ? user.fullName : user.username}"?\n\nThis cannot be undone.',
+          'Are you sure you want to delete\n"@name"?\n\nThis cannot be undone.'.trParams({
+            'name': user.fullName.isNotEmpty ? user.fullName : user.username,
+          }),
         ),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: Text('Cancel'.tr)),
             primary: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.errorRed,
@@ -494,7 +496,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 Get.back();
                 controller.deleteUser(user.id);
               },
-              child: const Text('Delete'),
+              child: Text('Delete'.tr),
             ),
           ),
         ],

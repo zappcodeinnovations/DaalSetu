@@ -401,12 +401,12 @@ class AdminDashboardScreen extends StatelessWidget {
         quickActions: role == 'sub_admin'
             ? const []
             : [
-                QuickAction('Create offer', Icons.add_rounded, () => Get.toNamed(AppRoutes.adminCreateOffer)),
-                QuickAction('Create challan', Icons.local_shipping_outlined,
+                QuickAction('Create offer'.tr, Icons.add_rounded, () => Get.toNamed(AppRoutes.adminCreateOffer)),
+                QuickAction('Create challan'.tr, Icons.local_shipping_outlined,
                     () => Get.toNamed(AppRoutes.adminCreateManualDC)),
-                QuickAction('Users', Icons.people_alt_outlined, () => Get.toNamed(AppRoutes.users)),
-                const QuickAction('Contracts', Icons.description_outlined, _navigateToContracts),
-                QuickAction('Brokerage bills', Icons.receipt_long_outlined,
+                QuickAction('Users'.tr, Icons.people_alt_outlined, () => Get.toNamed(AppRoutes.users)),
+                QuickAction('Contracts'.tr, Icons.description_outlined, _navigateToContracts),
+                QuickAction('Brokerage bills'.tr, Icons.receipt_long_outlined,
                     () => Get.toNamed(AppRoutes.adminBrokerageBills)),
               ],
       );
@@ -1616,7 +1616,10 @@ class AdminDashboardScreen extends StatelessWidget {
                                 ? payments.outstanding[groupIndex] / 100000
                                 : 0.0;
                             return BarTooltipItem(
-                              'Received: ₹${received.toStringAsFixed(2)}L\nOutstanding: ₹${outstanding.toStringAsFixed(2)}L',
+                              'Received: ₹@receivedL\nOutstanding: ₹@outstandingL'.trParams({
+                                'received': received.toStringAsFixed(2),
+                                'outstanding': outstanding.toStringAsFixed(2),
+                              }),
                               const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,

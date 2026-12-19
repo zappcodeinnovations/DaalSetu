@@ -2,6 +2,7 @@ import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/l10n/status_labels.dart';
 import '../model/user_model.dart';
 import '../../../services/users_services.dart';
 import '../../../comman/api_url.dart';
@@ -93,7 +94,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
         title: user.fullName.isNotEmpty
             ? user.fullName
             : (user.username.isNotEmpty ? user.username : "User Details"),
-        subtitle: "Profile, permissions & KYC verification",
+        subtitle: "Profile, permissions & KYC verification".tr,
         trailing: _isLoadingDetails
             ? const SizedBox(
                 width: 22,
@@ -106,7 +107,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   IconButton(
                     key: const Key('user-detail-edit'),
                     icon: const Icon(Icons.edit_outlined, color: Colors.white),
-                    tooltip: "Edit User",
+                    tooltip: "Edit User".tr,
                     onPressed: user.id == 0
                         ? null
                         : () async {
@@ -116,7 +117,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   IconButton(
                     icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                     onPressed: _fetchDetailedData,
-                    tooltip: "Refresh Details",
+                    tooltip: "Refresh Details".tr,
                   ),
                 ],
               ),
@@ -134,15 +135,15 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
             _buildInfoCard(
               context,
               isDark: isDark,
-              title: "Basic Information",
+              title: "Basic Information".tr,
               icon: Icons.person_outline_rounded,
               children: [
-                _infoRow("Full Name", user.fullName.isNotEmpty ? user.fullName : "-"),
-                _infoRow("Username", user.username.isNotEmpty ? user.username : "-"),
-                _infoRow("Mobile", user.mobile.isNotEmpty ? user.mobile : "-"),
-                _infoRow("Email", user.email ?? "-"),
-                _infoRow("Gender", user.gender ?? "-"),
-                _infoRow("DOB", AppDate.date(user.dob)),
+                _infoRow("Full Name".tr, user.fullName.isNotEmpty ? user.fullName : "-"),
+                _infoRow("Username".tr, user.username.isNotEmpty ? user.username : "-"),
+                _infoRow("Mobile".tr, user.mobile.isNotEmpty ? user.mobile : "-"),
+                _infoRow("Email".tr, user.email ?? "-"),
+                _infoRow("Gender".tr, user.gender ?? "-"),
+                _infoRow("DOB".tr, AppDate.date(user.dob)),
               ],
             ),
 
@@ -152,14 +153,14 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
             _buildInfoCard(
               context,
               isDark: isDark,
-              title: "Company & Assignment",
+              title: "Company & Assignment".tr,
               icon: Icons.business_outlined,
               children: [
-                _infoRow("Company Name", user.companyName ?? "-"),
-                _infoRow("Brand", user.brand ?? "-"),
-                _infoRow("Branch Codes", user.branchCodes ?? "-"),
-                _infoRow("Parent Admin", user.parentAdmin ?? "-"),
-                _infoRow("Custom Roles", user.customRoles ?? "-"),
+                _infoRow("Company Name".tr, user.companyName ?? "-"),
+                _infoRow("Brand".tr, user.brand ?? "-"),
+                _infoRow("Branch Codes".tr, user.branchCodes ?? "-"),
+                _infoRow("Parent Admin".tr, user.parentAdmin ?? "-"),
+                _infoRow("Custom Roles".tr, user.customRoles ?? "-"),
               ],
             ),
 
@@ -169,12 +170,12 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
             _buildInfoCard(
               context,
               isDark: isDark,
-              title: "Account & System Details",
+              title: "Account & System Details".tr,
               icon: Icons.security_rounded,
               children: [
                 _passwordRow(context),
-                _infoRow("Registration Reason", user.registrationReason ?? "-"),
-                _infoRow("Date Joined", AppDate.dateTime(user.dateJoined)),
+                _infoRow("Registration Reason".tr, user.registrationReason ?? "-"),
+                _infoRow("Date Joined".tr, AppDate.dateTime(user.dateJoined)),
               ],
             ),
 
@@ -198,16 +199,16 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
             _buildInfoCard(
               context,
               isDark: isDark,
-              title: "KYC Details",
+              title: "KYC Details".tr,
               icon: Icons.verified_user_outlined,
               children: [
-                _infoRow("PAN Number", user.panNumber ?? "-"),
-                _infoRow("GST Number", user.gstNumber ?? "-"),
-                _infoRow("KYC Status", user.kycStatus.isNotEmpty ? user.kycStatus : "-"),
-                _infoRow("Account Status", user.accountStatus.isNotEmpty ? user.accountStatus : "-"),
-                _infoRow("Active", user.isActive ? "Yes" : "No"),
+                _infoRow("PAN Number".tr, user.panNumber ?? "-"),
+                _infoRow("GST Number".tr, user.gstNumber ?? "-"),
+                _infoRow("KYC Status".tr, user.kycStatus.isNotEmpty ? user.kycStatus : "-"),
+                _infoRow("Account Status".tr, user.accountStatus.isNotEmpty ? user.accountStatus : "-"),
+                _infoRow("Active".tr, user.isActive ? "Yes" : "No"),
                 if ((user.kycRejectionReason ?? "").isNotEmpty)
-                  _infoRow("Rejection Reason", user.kycRejectionReason!),
+                  _infoRow("Rejection Reason".tr, user.kycRejectionReason!),
               ],
             ),
 
@@ -286,7 +287,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
             ),
             child: TapToZoomImage(
               url: avatarUrl ?? '',
-              title: 'Profile photo',
+              title: 'Profile photo'.tr,
               child: ClipOval(
               child: avatarUrl != null
                   ? Image.network(
@@ -351,7 +352,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                     ),
                   ),
                   child: Text(
-                    "KYC ${user.kycStatus.toUpperCase()}",
+                    "KYC @status".trParams({"status": trStatus(user.kycStatus).toUpperCase()}),
                     style: TextStyle(
                       color: kycColor,
                       fontWeight: FontWeight.bold,
@@ -485,10 +486,10 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(
+          SizedBox(
             width: 130,
             child: Text(
-              "Plain Password",
+              "Plain Password".tr,
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
@@ -579,7 +580,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  "Assigned Tags",
+                  "Assigned Tags".tr,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
@@ -592,8 +593,8 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
           const Divider(height: 1),
           const SizedBox(height: 14),
           if (user.tags.isEmpty)
-            const Text(
-              "No tags assigned",
+            Text(
+              "No tags assigned".tr,
               style: TextStyle(color: Colors.grey, fontSize: 13),
             )
           else
@@ -664,7 +665,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
               ),
               const SizedBox(width: 10),
               Text(
-                "Uploaded Documents",
+                "Uploaded Documents".tr,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
@@ -752,13 +753,13 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   height: 60,
                   alignment: Alignment.center,
                   color: theme.cardColor,
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.description_outlined, size: 20, color: Colors.grey),
                       SizedBox(width: 8),
                       Text(
-                        "Document attached (preview unavailable)",
+                        "Document attached (preview unavailable)".tr,
                         style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
@@ -809,7 +810,7 @@ class _DocumentViewer extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(title, style: const TextStyle(fontSize: 16)),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: 'Back'.tr,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),

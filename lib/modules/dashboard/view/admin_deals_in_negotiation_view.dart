@@ -228,9 +228,9 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
                 style: TextStyle(fontSize: 12, color: muted),
               ),
               const SizedBox(height: 12),
-              Row(children: [fact('Seller', text(row['seller_name'])), fact('Buyer', text(row['buyer_name']))]),
+              Row(children: [fact('Seller'.tr, text(row['seller_name'])), fact('Buyer'.tr, text(row['buyer_name']))]),
               const SizedBox(height: 10),
-              Row(children: [fact('Offered Price', price), fact('Required Qty', quantity)]),
+              Row(children: [fact('Offered Price'.tr, price), fact('Required Qty'.tr, quantity)]),
               if (updated != null) ...[
                 const SizedBox(height: 10),
                 Text('Updated @time'.trParams({'time': DateFormat('dd MMM yyyy, hh:mm a').format(updated)}),

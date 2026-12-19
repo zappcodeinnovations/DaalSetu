@@ -1,6 +1,7 @@
 import '../model/user_model.dart';
 import '../../../services/users_services.dart';
 import 'package:get/get.dart';
+import 'package:daalsetu/l10n/status_labels.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 
@@ -166,7 +167,8 @@ class UserController extends GetxController {
       await fetchUsers(); // refresh list
       AppSnackbar.snackbar(
         'Updated',
-        'User status updated to $status',
+        'User status updated to @status',
+        params: {'status': trStatus(status)},
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {

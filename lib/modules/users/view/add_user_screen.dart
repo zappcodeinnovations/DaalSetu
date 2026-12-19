@@ -109,8 +109,8 @@ class AddUserScreenState extends State<AddUserScreen> {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
     if (firstName.isEmpty) return 'Please enter first name';
-    final nameError = InputValidators.personName(firstName, label: 'First name') ??
-        InputValidators.personName(lastNameController.text, label: 'Last name');
+    final nameError = InputValidators.personName(firstName, label: 'First name'.tr) ??
+        InputValidators.personName(lastNameController.text, label: 'Last name'.tr);
     if (nameError != null) return nameError;
     if (email.isEmpty) return 'Please enter email';
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return 'Please enter a valid email';
@@ -161,8 +161,8 @@ class AddUserScreenState extends State<AddUserScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: "Add User",
-        subtitle: "Register platform member & assign permissions",
+        title: "Add User".tr,
+        subtitle: "Register platform member & assign permissions".tr,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -203,8 +203,8 @@ class AddUserScreenState extends State<AddUserScreen> {
                         shadowColor: Colors.transparent,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      child: const Text(
-                        "Create User",
+                      child: Text(
+                        "Create User".tr,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                     ),
@@ -257,12 +257,12 @@ class AddUserScreenState extends State<AddUserScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Create Platform User",
+                  "Create Platform User".tr,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  "Enter contact, credentials & identity details",
+                  "Enter contact, credentials & identity details".tr,
                   style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
                 ),
               ],
@@ -304,17 +304,17 @@ class AddUserScreenState extends State<AddUserScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ── 1. Personal Information ──
-            const UserFormSection("Personal Information"),
-            _textField("First Name *", firstNameController),
-            _textField("Last Name (Optional)", lastNameController),
+            UserFormSection("Personal Information".tr),
+            _textField("First Name *".tr, firstNameController),
+            _textField("Last Name (Optional)".tr, lastNameController),
             _textField(
-              "Email *",
+              "Email *".tr,
               emailController,
               keyboardType: TextInputType.emailAddress,
               inputFormatters: [lowerCaseEmailFormatter],
             ),
             _textField(
-              "Mobile (10 Digits) *",
+              "Mobile (10 Digits) *".tr,
               mobileController,
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -326,7 +326,7 @@ class AddUserScreenState extends State<AddUserScreen> {
             ValueListenableBuilder<TextEditingValue>(
               valueListenable: mobileController,
               builder: (context, value, _) => ReadOnlyUserField(
-                label: 'Username',
+                label: 'Username'.tr,
                 value: value.text.trim().isEmpty ? 'Auto from Mobile Number' : value.text.trim(),
               ),
             ),
@@ -336,21 +336,21 @@ class AddUserScreenState extends State<AddUserScreen> {
               items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(role.label))],
               onChanged: (value) => selectedRole.value = value ?? roles.first.value,
               decoration: InputDecoration(
-                labelText: 'Role *',
+                labelText: 'Role *'.tr,
                 filled: true,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
             const SizedBox(height: 14),
             _textField(
-              "Branch Code(s)",
+              "Branch Code(s)".tr,
               branchController,
               readOnly: branchLocked,
               inputFormatters: [UpperCaseTextFormatter()],
             ),
             if (selectedRole.value == 'sub_admin')
               UserChoiceChips(
-                title: 'Custom Roles *',
+                title: 'Custom Roles *'.tr,
                 options: options.accessRoles,
                 selected: controller.selectedAccessRoleIds,
                 emptyText: 'Create roles from Settings > Roles first.',
@@ -358,14 +358,14 @@ class AddUserScreenState extends State<AddUserScreen> {
               ),
             if (_isBuyerRole)
               UserChoiceChips(
-                title: 'Assigned Categories (Buyer)',
+                title: 'Assigned Categories (Buyer)'.tr,
                 options: options.categories,
                 selected: controller.selectedCategoryIds,
                 emptyText: 'No categories yet.',
                 keyPrefix: 'add-user-category',
               ),
             UserChoiceChips(
-              title: 'Tags (Optional, max ${options.maxTags})',
+              title: 'Tags (Optional, max @count)'.trParams({'count': '${options.maxTags}'}),
               options: options.tags,
               selected: controller.selectedTagIds,
               max: options.maxTags,
@@ -378,9 +378,9 @@ class AddUserScreenState extends State<AddUserScreen> {
             const SizedBox(height: 12),
 
             // ── 2. Authentication ──
-            const UserFormSection("Authentication"),
+            UserFormSection("Authentication".tr),
             _textField(
-              "Password *",
+              "Password *".tr,
               passwordController,
               obscureText: obscurePassword.value,
               suffixIcon: IconButton(
@@ -397,14 +397,14 @@ class AddUserScreenState extends State<AddUserScreen> {
             const SizedBox(height: 12),
 
             // ── 3. Business Information ──
-            const UserFormSection("Business Information"),
-            _textField("PAN Number (Optional)", panController, inputFormatters: [UpperCaseTextFormatter()]),
-            _textField("GST Number (Optional)", gstController, inputFormatters: [UpperCaseTextFormatter()]),
+            UserFormSection("Business Information".tr),
+            _textField("PAN Number (Optional)".tr, panController, inputFormatters: [UpperCaseTextFormatter()]),
+            _textField("GST Number (Optional)".tr, gstController, inputFormatters: [UpperCaseTextFormatter()]),
             const SizedBox(height: 6),
-            UserDocumentPicker(label: "PAN Image", image: panImage),
-            UserDocumentPicker(label: "GST Image", image: gstImage),
-            UserDocumentPicker(label: "Shop Act Image", image: shopActImage),
-            UserDocumentPicker(label: "Aadhaar Card Image", image: aadhaarImage),
+            UserDocumentPicker(label: "PAN Image".tr, image: panImage),
+            UserDocumentPicker(label: "GST Image".tr, image: gstImage),
+            UserDocumentPicker(label: "Shop Act Image".tr, image: shopActImage),
+            UserDocumentPicker(label: "Aadhaar Card Image".tr, image: aadhaarImage),
           ],
         );
       }),

@@ -180,7 +180,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
       }
       if (Get.isRegistered<UserController>()) Get.find<UserController>().fetchUsers();
       if (!mounted) return;
-      AppSnackbar.showSuccess(message: '${response['message'] ?? 'User updated successfully.'}');
+      AppSnackbar.showSuccess(message: '${response['message'] ?? 'User updated successfully.'}'); // l10n-ignore: server text; fallback is a key
       Navigator.of(context).pop(true);
     } catch (e) {
       AppSnackbar.showError(message: e.toString().replaceFirst('Exception: ', ''));
@@ -248,7 +248,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: 'Edit User',
+        title: 'Edit User'.tr,
         subtitle: _loading ? 'Loading' : _text('full_name').isNotEmpty ? _text('full_name') : _text('username'),
       ),
       body: _loading
@@ -260,8 +260,8 @@ class _EditUserScreenState extends State<EditUserScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
-                      const UserFormSection('Account'),
-                      ReadOnlyUserField(label: 'Username', value: _text('username')),
+                      UserFormSection('Account'.tr),
+                      ReadOnlyUserField(label: 'Username'.tr, value: _text('username')),
                       _field(_email, 'Email', keyboard: TextInputType.emailAddress),
                       _field(_mobile, 'Mobile number *',
                           keyboard: TextInputType.phone,
@@ -273,7 +273,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
                           initialValue: roles.any((role) => role.value == _role) ? _role : null,
-                          decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder()),
+                          decoration: InputDecoration(labelText: 'Role'.tr, border: OutlineInputBorder()),
                           items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(role.label))],
                           onChanged: (value) => setState(() => _role = value ?? _role),
                         ),
@@ -282,14 +282,14 @@ class _EditUserScreenState extends State<EditUserScreen> {
                           readOnly: _options.activeBranchCode.isNotEmpty, formatters: [UpperCaseTextFormatter()]),
                       if (_role == 'sub_admin')
                         UserChoiceChips(
-                          title: 'Custom Roles *',
+                          title: 'Custom Roles *'.tr,
                           options: _options.accessRoles,
                           selected: _accessRoleIds,
                           emptyText: 'Create roles from Settings > Roles first.',
                           keyPrefix: 'edit-user-access-role',
                         ),
 
-                      const UserFormSection('Personal Information'),
+                      UserFormSection('Personal Information'.tr),
                       _field(_firstName, 'First name *',
                           validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the first name' : null),
                       _field(_lastName, 'Last name'),
@@ -297,11 +297,11 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
                           initialValue: const {'male', 'female', 'other'}.contains(_gender) ? _gender : null,
-                          decoration: const InputDecoration(labelText: 'Gender', border: OutlineInputBorder()),
-                          items: const [
-                            DropdownMenuItem(value: 'male', child: Text('Male')),
-                            DropdownMenuItem(value: 'female', child: Text('Female')),
-                            DropdownMenuItem(value: 'other', child: Text('Other')),
+                          decoration: InputDecoration(labelText: 'Gender'.tr, border: OutlineInputBorder()),
+                          items: [
+                            DropdownMenuItem(value: 'male', child: Text('Male'.tr)),
+                            DropdownMenuItem(value: 'female', child: Text('Female'.tr)),
+                            DropdownMenuItem(value: 'other', child: Text('Other'.tr)),
                           ],
                           onChanged: (value) => setState(() => _gender = value ?? ''),
                         ),
@@ -311,8 +311,8 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         child: InkWell(
                           onTap: _pickDob,
                           child: InputDecorator(
-                            decoration: const InputDecoration(
-                              labelText: 'Date of birth',
+                            decoration: InputDecoration(
+                              labelText: 'Date of birth'.tr,
                               border: OutlineInputBorder(),
                               suffixIcon: Icon(Icons.calendar_month_outlined),
                             ),
@@ -330,7 +330,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         ),
                       ),
 
-                      const UserFormSection('Business Information'),
+                      UserFormSection('Business Information'.tr),
                       _field(_pan, 'PAN number', formatters: [UpperCaseTextFormatter()]),
                       _field(_gst, 'GST number', formatters: [UpperCaseTextFormatter()]),
                       _field(_company, 'Company name'),
@@ -347,23 +347,23 @@ class _EditUserScreenState extends State<EditUserScreen> {
                             controller: controller,
                             focusNode: focusNode,
                             onChanged: (value) => _brand.text = value,
-                            decoration: const InputDecoration(labelText: 'Brand', border: OutlineInputBorder()),
+                            decoration: InputDecoration(labelText: 'Brand'.tr, border: OutlineInputBorder()),
                           ),
                         ),
                       ),
-                      ReadOnlyUserField(label: 'KYC Status', value: _kycLabel(_text('kyc_status'))),
+                      ReadOnlyUserField(label: 'KYC Status'.tr, value: _kycLabel(_text('kyc_status'))),
                       if (_text('kyc_rejection_reason').isNotEmpty)
-                        ReadOnlyUserField(label: 'KYC Remarks', value: _text('kyc_rejection_reason')),
+                        ReadOnlyUserField(label: 'KYC Remarks'.tr, value: _text('kyc_rejection_reason')),
                       if (_isBuyerRole)
                         UserChoiceChips(
-                          title: 'Assigned Categories (Buyer)',
+                          title: 'Assigned Categories (Buyer)'.tr,
                           options: _options.categories,
                           selected: _categoryIds,
                           emptyText: 'No categories yet.',
                           keyPrefix: 'edit-user-category',
                         ),
                       UserChoiceChips(
-                        title: 'Tags (Optional, max ${_options.maxTags})',
+                        title: 'Tags (Optional, max @count)'.trParams({'count': '${_options.maxTags}'}),
                         options: _options.tags,
                         selected: _tagIds,
                         max: _options.maxTags,
@@ -371,13 +371,13 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         keyPrefix: 'edit-user-tag',
                       ),
 
-                      const UserFormSection('Documents'),
-                      UserDocumentPicker(label: 'Profile Image', image: _profileImage, currentUrl: _text('profile_image')),
-                      UserDocumentPicker(label: 'PAN Image', image: _panImage, currentUrl: _text('pan_image')),
-                      UserDocumentPicker(label: 'GST Image', image: _gstImage, currentUrl: _text('gst_image')),
-                      UserDocumentPicker(label: 'Shop Act Image', image: _shopActImage, currentUrl: _text('shopact_image')),
+                      UserFormSection('Documents'.tr),
+                      UserDocumentPicker(label: 'Profile Image'.tr, image: _profileImage, currentUrl: _text('profile_image')),
+                      UserDocumentPicker(label: 'PAN Image'.tr, image: _panImage, currentUrl: _text('pan_image')),
+                      UserDocumentPicker(label: 'GST Image'.tr, image: _gstImage, currentUrl: _text('gst_image')),
+                      UserDocumentPicker(label: 'Shop Act Image'.tr, image: _shopActImage, currentUrl: _text('shopact_image')),
                       UserDocumentPicker(
-                          label: 'Aadhaar Card Image', image: _aadhaarImage, currentUrl: _text('adharcard_image')),
+                          label: 'Aadhaar Card Image'.tr, image: _aadhaarImage, currentUrl: _text('adharcard_image')),
                       const SizedBox(height: 12),
                       SizedBox(
                         height: 48,
@@ -387,7 +387,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                           icon: _saving
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.save_outlined),
-                          label: const Text('Save Changes'),
+                          label: Text('Save Changes'.tr),
                         ),
                       ),
                     ],

@@ -138,7 +138,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
         ),
       ),
       body: q.isEmpty
-          ? DashEmpty('Type a page name, or a user\'s name, mobile or email', icon: Icons.search_rounded)
+          ? DashEmpty('Type a page name, or a user\'s name, mobile or email'.tr, icon: Icons.search_rounded)
           : Builder(builder: (context) {
               final pages = _pages(q);
               final users = _matchingUsers(q);
@@ -147,7 +147,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
                 children: [
                   _heading(context, 'Pages'),
                   if (pages.isEmpty)
-                    const DashEmpty('No page matches', icon: Icons.web_asset_off_outlined)
+                    DashEmpty('No page matches'.tr, icon: Icons.web_asset_off_outlined)
                   else
                     for (final item in pages)
                       ListTile(
@@ -164,9 +164,9 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
                       child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
                     )
                   else if (_usersFailed)
-                    Center(child: DashLink('Users could not be loaded. Try again', onTap: _loadUsers))
+                    Center(child: DashLink('Users could not be loaded. Try again'.tr, onTap: _loadUsers))
                   else if (users.isEmpty)
-                    const DashEmpty('No user matches', icon: Icons.person_search_outlined)
+                    DashEmpty('No user matches'.tr, icon: Icons.person_search_outlined)
                   else
                     for (final u in users)
                       ListTile(

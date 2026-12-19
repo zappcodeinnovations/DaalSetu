@@ -302,9 +302,9 @@ class AdminGreeting extends StatelessWidget {
                   ),
                   // A Super Admin is in no branch: no branch code or location.
                   if (!isSuperAdmin) ...[
-                    fact('Branch', branchName.isEmpty ? 'N/A' : branchName),
-                    fact('Branch code', branchCode.isEmpty ? 'N/A' : branchCode),
-                    fact('Location', location.isEmpty ? 'N/A' : location),
+                    fact('Branch'.tr, branchName.isEmpty ? 'N/A' : branchName),
+                    fact('Branch code'.tr, branchCode.isEmpty ? 'N/A' : branchCode),
+                    fact('Location'.tr, location.isEmpty ? 'N/A' : location),
                   ],
                 ],
               ),
@@ -654,7 +654,7 @@ class _GrowthPanelState extends State<GrowthPanel> {
           SizedBox(
             height: 190,
             child: empty
-                ? const DashEmpty('Nothing recorded in the last six months', icon: Icons.show_chart_rounded)
+                ? DashEmpty('Nothing recorded in the last six months'.tr, icon: Icons.show_chart_rounded)
                 : _tab == 0
                     ? _lines(context, g)
                     : _bars(context, g.labels, primary.map((v) => v.toDouble()).toList(), money: _tab == 3),
@@ -973,9 +973,9 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
 
     return DashPanel(
       title: 'Branch performance'.tr,
-      trailing: DashLink('View all', onTap: widget.onViewAll),
+      trailing: DashLink('View all'.tr, onTap: widget.onViewAll),
       child: widget.branches.isEmpty
-          ? const DashEmpty('No branch figures yet', icon: Icons.storefront_outlined)
+          ? DashEmpty('No branch figures yet'.tr, icon: Icons.storefront_outlined)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1037,7 +1037,7 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                 ),
                 const SizedBox(height: 10),
                 if (visible.isEmpty)
-                  DashEmpty('No branch matches "$_query"', icon: Icons.search_off_rounded)
+                  DashEmpty('No branch matches "@query"'.trParams({'query': _query}), icon: Icons.search_off_rounded)
                 else
                   for (final b in visible)
                     Container(
@@ -1081,7 +1081,7 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                     ),
                 if (rows.length > visible.length)
                   Center(
-                    child: DashLink('Show ${math.min(_pageSize, rows.length - visible.length)} more',
+                    child: DashLink('Show @count more'.trParams({'count': '${math.min(_pageSize, rows.length - visible.length)}'}),
                         onTap: () => setState(() => _shown += _pageSize)),
                   ),
               ],
@@ -1133,9 +1133,9 @@ class RecentContractsPanel extends StatelessWidget {
     final p = DashPalette.of(context);
     return DashPanel(
       title: 'Recent contracts'.tr,
-      trailing: DashLink('View all', onTap: onViewAll),
+      trailing: DashLink('View all'.tr, onTap: onViewAll),
       child: contracts.isEmpty
-          ? const DashEmpty('No contracts yet', icon: Icons.description_outlined)
+          ? DashEmpty('No contracts yet'.tr, icon: Icons.description_outlined)
           : Column(
               children: [
                 for (final c in contracts.take(5))
