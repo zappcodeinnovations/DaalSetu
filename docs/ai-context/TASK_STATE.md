@@ -1,6 +1,16 @@
 # Current Task State
 
-## Current Task: Admin Panel Multi-Language (EN/HI/MR/GU) & App Tour Guide (18 Dec 2026)
+## Current Task: Admin Panel Full Localization (19 Dec 2026)
+- **Goal**: Every Admin screen, dialog and pop-up shows everyday Hindi / Marathi / Gujarati words when that language is picked.
+- **Plan**: `docs/superpowers/plans/2026-12-19-admin-panel-full-localization.md` (Tasks 0–13, one commit per task on `dashbord_ui`, not pushed).
+- **Status**: **Implemented with automated tests (Bug 98 in `BUG_LOG.md`); not yet checked on a phone**
+- **Done**: drawer/settings/notifications, pop-ups (AppSnackbar), status codes (`trStatus`), wording glossary, dashboard, users, generic module screens + config, offers & deals, brokerage bills, category & complaints, roles/permissions/branch/reports, delivery challans & transport.
+- **Left English on purpose**: server data, amounts, KYC/GST/brand names, challan PDF, `adminOnBehalfTitle()` (shared with Buyer), Buyer screens (out of scope).
+- **Next Steps**: Phone check as Admin in all four languages (dashboard → drawer → each module → one form → one error pop-up → switch language on a screen); look for text overflow in Gujarati/Hindi.
+
+---
+
+## Previous Task: Admin Panel Multi-Language (EN/HI/MR/GU) & App Tour Guide (18 Dec 2026)
 - **Goal**: Safely bring the 4-language localization and interactive App Tour from Buyer panel to Admin panel, following `GEMINI.md` rules.
 - **Status**: **Implemented with automated tests (`test/admin_localization_test.dart`, `test/admin_tour_guide_test.dart`); core Admin Dashboard, Drawer, Settings replay, and primary Admin module headers localized**
 - **Details**:

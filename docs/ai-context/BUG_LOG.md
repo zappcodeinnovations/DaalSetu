@@ -1,5 +1,13 @@
 # Bug Log & Historical Fixes
 
+## Bug 98: Admin Panel Stayed in English After a Language Change (18–19 Dec 2026)
+- **Symptom**: After picking Hindi, Marathi or Gujarati, most Admin screens, dialogs and pop-ups still showed English.
+- **Root Cause**: (1) Most Admin texts had no `.tr`. (2) Many keys that did use `.tr` had no entry, and GetX silently shows the key (English) when an entry is missing. (3) Pop-ups, config labels (`admin_module_config.dart`), backend status codes and sentences built with `$variables` could not be translated as written. Some existing words were bookish.
+- **Fix**: `.tr` / `trParams` on shown text only (display-only rule); AppSnackbar translates after deciding error/success; `trStatus()` for status codes; everyday wording per `LOCALIZATION_GLOSSARY.md`; about 1,100 Admin keys in all four languages. Done group by group: drawer/settings, dashboard, users, generic module screens + config, offers & deals, brokerage bills, category & complaints, roles/permissions/reports, delivery challans & transport.
+- **Not translated on purpose**: server data (names, remarks, server messages), amounts, KYC/GST/brand names, the challan PDF, and `adminOnBehalfTitle()` (shared with Buyer).
+- **Files Changed**: `lib/l10n/admin_translations.dart`, `lib/l10n/status_labels.dart`, `lib/utils/app_snackbar.dart`, Admin views/controllers under `lib/modules/{dashboard,users,admin_catalog,admin_dc,admin_reports,settings,admin_notification}`, `lib/widgets/admin_common_widgets.dart`.
+- **Verification**: `test/admin_l10n_coverage_test.dart` (11 tests), `test/admin_localization_test.dart`, `test/app_snackbar_l10n_test.dart`, `test/status_labels_test.dart`, `test/admin_overview_kpis_l10n_test.dart`; full suite compared with the pre-change baseline (see TASK_STATE).
+
 ## Bug 97: Admin Create Offer Hid the Server's Reason (ClickUp 14yjutqjcrp)
 - **Symptom**: Create Offer always said "Offer could not be created. Please verify all fields."
 - **Root Cause**: `_friendlyError` only read raw JSON (`"field": ["msg"]`), but `ApiClient` throws `ApiRequestException` with a readable message, so every server reason was replaced by the general text. The new offer's id was read only as a top-level `int`.

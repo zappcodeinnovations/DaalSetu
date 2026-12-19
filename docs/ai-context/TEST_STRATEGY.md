@@ -51,3 +51,13 @@ Testing is mandatory for every bug fix and feature implementation under the Euro
 6. **Analyze**: If tests fail, inspect full trace and refine fix (up to 5 bounded iterations).
 7. **Regression Check**: Run existing related test suites.
 8. **Static Analysis**: Verify zero errors or warnings via `flutter analyze`.
+
+---
+
+## Admin Localization Coverage Test (added 2026-12-19)
+- **File**: `test/admin_l10n_coverage_test.dart`.
+- **What it checks** for every file in `kCoveredFiles`: no shown English text without `.tr`; every `.tr` key exists in en/hi/mr/gu; HI/MR/GU differ from English (except `kSameAsEnglishAllowed`: KYC, GST, brand names, ...); each language uses only its own script; AppSnackbar messages are keys (use `params:` for values); `@placeholders` match across languages; Admin config labels, confirm messages and drawer menu titles are translated.
+- **When you add an Admin screen**: add its path to `kCoveredFiles`, run the test, and the failure list is the exact to-do list.
+- **Skipping a line**: end it with `// l10n-ignore: <reason>` only for server data, amounts or codes.
+- **Pop-up titles** passed to `_showAdminToast` / `_toast` stay English (they decide error vs success); these helpers are in `kNonDisplayCalls`.
+- **Run**: `flutter test test/admin_l10n_coverage_test.dart test/admin_localization_test.dart`.
