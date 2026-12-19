@@ -106,6 +106,12 @@ class AdminTranslations {
     'Something went wrong. Please try again.': 'Something went wrong. Please try again.',
     'Please enter your current password.': 'Please enter your current password.',
     'Could not open link': 'Could not open link',
+
+    // Status words (trStatus)
+    'Suspended': 'Suspended',
+    'Issued': 'Issued',
+    'Accepted': 'Accepted',
+    'Partial': 'Partial',
   };
 
   static const Map<String, String> hi = {
@@ -209,6 +215,12 @@ class AdminTranslations {
     'Something went wrong. Please try again.': 'कुछ गड़बड़ हो गई। फिर से कोशिश करें।',
     'Please enter your current password.': 'कृपया अपना अभी का पासवर्ड डालें।',
     'Could not open link': 'लिंक नहीं खुल पाया',
+
+    // Status words (trStatus)
+    'Suspended': 'सस्पेंड',
+    'Issued': 'जारी',
+    'Accepted': 'मान लिया',
+    'Partial': 'अधूरा',
   };
 
   static const Map<String, String> mr = {
@@ -312,6 +324,12 @@ class AdminTranslations {
     'Something went wrong. Please try again.': 'काहीतरी चुकले. पुन्हा प्रयत्न करा.',
     'Please enter your current password.': 'कृपया तुमचा सध्याचा पासवर्ड टाका.',
     'Could not open link': 'लिंक उघडता आली नाही',
+
+    // Status words (trStatus)
+    'Suspended': 'सस्पेंड',
+    'Issued': 'जारी केले',
+    'Accepted': 'मान्य केले',
+    'Partial': 'अर्धवट',
   };
 
   static const Map<String, String> gu = {
@@ -415,5 +433,11 @@ class AdminTranslations {
     'Something went wrong. Please try again.': 'કંઈક ગડબડ થઈ. ફરી પ્રયાસ કરો.',
     'Please enter your current password.': 'કૃપા કરીને તમારો હાલનો પાસવર્ડ નાખો.',
     'Could not open link': 'લિંક ખૂલી નહીં',
+
+    // Status words (trStatus)
+    'Suspended': 'સસ્પેન્ડ',
+    'Issued': 'જારી કરેલ',
+    'Accepted': 'સ્વીકાર્યું',
+    'Partial': 'અધૂરું',
   };
 }
