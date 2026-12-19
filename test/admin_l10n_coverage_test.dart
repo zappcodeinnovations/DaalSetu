@@ -195,6 +195,20 @@ void main() {
     expect(bad, isEmpty, reason: 'Menu text not translated:\n${bad.join('\n')}');
   });
 
+  test('each admin translation uses only its own script', () {
+    final devanagari = RegExp(r'[\u0900-\u097F]');
+    final gujarati = RegExp(r'[\u0A80-\u0AFF]');
+    final mixed = <String>[
+      for (final e in AdminTranslations.hi.entries)
+        if (gujarati.hasMatch(e.value)) 'hi: "${e.key}" -> ${e.value}',
+      for (final e in AdminTranslations.mr.entries)
+        if (gujarati.hasMatch(e.value)) 'mr: "${e.key}" -> ${e.value}',
+      for (final e in AdminTranslations.gu.entries)
+        if (devanagari.hasMatch(e.value)) 'gu: "${e.key}" -> ${e.value}',
+    ];
+    expect(mixed, isEmpty, reason: 'Mixed scripts:\n${mixed.join('\n')}');
+  });
+
   test('trParams placeholders match across locales', () {
     final maps = {
       'hi': AdminTranslations.hi,

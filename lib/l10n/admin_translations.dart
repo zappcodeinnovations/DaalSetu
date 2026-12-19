@@ -111,55 +111,55 @@ class AdminTranslations {
   static const Map<String, String> hi = {
     // Admin Tour
     'Take a quick 30-second tour of the Admin Dashboard to see where everything lives.':
-        'एडमिन डैशबोर्ड में सब कुछ कहाँ है, यह देखने के लिए 30 सेकंड का त्वरित टूर लें।',
+        'एडमिन डैशबोर्ड में कौन-सी चीज़ कहाँ है, 30 सेकंड में देख लें।',
     'Admin Menu': 'एडमिन मेनू',
     'Open the side drawer to access users, offers, brokerage bills, reports, roles, and branch settings.':
-        'यूज़र्स, ऑफ़र, ब्रोकरेज बिल, रिपोर्ट्स, रोल्स और ब्रांच सेटिंग्स खोलने के लिए साइड ड्रॉअर खोलें।',
-    'Switch App Language': 'ऐप भाषा बदलें',
+        'यूज़र, ऑफ़र, ब्रोकरेज बिल, रिपोर्ट, रोल और ब्रांच सेटिंग्स के लिए साइड मेनू खोलें।',
+    'Switch App Language': 'ऐप की भाषा बदलें',
     'Switch between English, Hindi, Marathi, and Gujarati at any time.':
-        'किसी भी समय अंग्रेज़ी, हिंदी, मराठी और गुजराती के बीच बदलें।',
-    'Platform Overview': 'प्लेटफ़ॉर्म अवलोकन',
+        'कभी भी अंग्रेज़ी, हिंदी, मराठी या गुजराती चुनें।',
+    'Platform Overview': 'कुल जानकारी',
     'Monitor total users, active companies, live offers, and pending approvals at a glance.':
-        'कुल यूज़र्स, सक्रिय कंपनियाँ, लाइव ऑफ़र और लंबित स्वीकृतियाँ एक नज़र में देखें।',
-    'Quick Actions & Modules': 'त्वरित कार्य और मॉड्यूल',
+        'कुल यूज़र, चालू कंपनियाँ, चालू ऑफ़र और बाकी मंज़ूरियाँ एक नज़र में देखें।',
+    'Quick Actions & Modules': 'झटपट काम और सेक्शन',
     'View recent platform activity, approvals, and admin actions.':
-        'हाल की प्लेटफ़ॉर्म गतिविधि, स्वीकृतियाँ और एडमिन कार्य देखें।',
+        'हाल में क्या हुआ, मंज़ूरियाँ और एडमिन के काम देखें।',
     'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'KYC समीक्षा, ऑफ़र, डिलीवरी चालान और बिल जैसे मुख्य एडमिन कार्यों पर सीधे जाएं।',
+        'KYC जाँच, ऑफ़र, डिलीवरी चालान और बिल जैसे ज़रूरी काम सीधे खोलें।',
     'Admin Notifications': 'एडमिन सूचनाएं',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
-        'नए पंजीकरण, डील स्वीकृति और डिस्पैच अलर्ट की जानकारी तुरंत पाएं।',
+        'नए रजिस्ट्रेशन, सौदे की मंज़ूरी और माल रवाना होने की ख़बर पाते रहें।',
 
     // Admin Dashboard & Core Modules
     'Admin Dashboard': 'एडमिन डैशबोर्ड',
-    'User Management': 'यूज़र प्रबंधन',
-    'Registered Companies': 'पंजीकृत कंपनियाँ',
+    'User Management': 'यूज़र मैनेजमेंट',
+    'Registered Companies': 'रजिस्टर्ड कंपनियाँ',
     'Brokerage Bills': 'ब्रोकरेज बिल',
-    'Branch Reports': 'ब्रांच रिपोर्ट्स',
+    'Branch Reports': 'ब्रांच रिपोर्ट',
     'Branch Settings': 'ब्रांच सेटिंग्स',
-    'Permissions Matrix': 'अनुमति मैट्रिक्स',
-    'Roles & Access': 'रोल्स और एक्सेस',
-    'Category Master': 'श्रेणी मास्टर',
-    'Category Requests': 'श्रेणी अनुरोध',
+    'Permissions Matrix': 'परमिशन टेबल',
+    'Roles & Access': 'रोल और एक्सेस',
+    'Category Master': 'कैटेगरी लिस्ट',
+    'Category Requests': 'कैटेगरी रिक्वेस्ट',
     'Complaints': 'शिकायतें',
     'Transport Bids': 'ट्रांसपोर्ट बोलियाँ',
     'Admin Panel': 'एडमिन पैनल',
-    'Pending Approvals': 'लंबित स्वीकृतियाँ',
-    'Live Offers': 'लाइव ऑफ़र',
-    'Active Companies': 'सक्रिय कंपनियाँ',
-    'Total Users': 'कुल यूज़र्स',
-    'Unable to load dashboard': 'डैशबोर्ड लोड करने में असमर्थ',
-    'Trading KPIs': 'ट्रेडिंग KPIs',
-    'Open navigation menu': 'नेविगेशन मेनू खोलें',
-    'Search pages and users': 'पेज और यूज़र्स खोजें',
+    'Pending Approvals': 'मंज़ूरी बाकी',
+    'Live Offers': 'चालू ऑफ़र',
+    'Active Companies': 'चालू कंपनियाँ',
+    'Total Users': 'कुल यूज़र',
+    'Unable to load dashboard': 'डैशबोर्ड लोड नहीं हो पाया',
+    'Trading KPIs': 'कारोबार के आंकड़े',
+    'Open navigation menu': 'मेनू खोलें',
+    'Search pages and users': 'पेज और यूज़र खोजें',
     'Watch the Admin Dashboard walkthrough again':
-        'एडमिन डैशबोर्ड वॉकथ्रू फिर से देखें',
+        'एडमिन डैशबोर्ड की जानकारी फिर से देखें',
     'Branch analytics, GTV & fulfillment metrics':
-        'ब्रांच एनालिटिक्स, GTV और पूर्ति मेट्रिक्स',
+        'ब्रांच के आंकड़े, GTV और माल पूरा होने की जानकारी',
     'Configure enterprise cross-branch permissions':
-        'एंटरप्राइज़ क्रॉस-ब्रांच अनुमतियाँ कॉन्फ़िगर करें',
+        'सभी ब्रांच की परमिशन सेट करें',
     'Global role-based access control rules':
-        'ग्लोबल रोल-आधारित एक्सेस नियंत्रण नियम',
+        'किस रोल को क्या दिखेगा और क्या कर सकेगा, इसके नियम',
 
     // Admin drawer menu
     'MASTERS': 'मास्टर लिस्ट',
@@ -214,55 +214,55 @@ class AdminTranslations {
   static const Map<String, String> mr = {
     // Admin Tour
     'Take a quick 30-second tour of the Admin Dashboard to see where everything lives.':
-        'अॅडमिन डॅशबोर्डवर सर्व काही कुठे आहे हे पाहण्यासाठी ३० सेकंदांचा झटपट टूर घ्या.',
+        'अॅडमिन डॅशबोर्डवर काय कुठे आहे, ३० सेकंदात पाहून घ्या.',
     'Admin Menu': 'अॅडमिन मेनू',
     'Open the side drawer to access users, offers, brokerage bills, reports, roles, and branch settings.':
-        'युझर्स, ऑफर्स, ब्रोकरेज बिले, रिपोर्ट्स, रोल्स आणि ब्रँच सेटिंग्ज उघडण्यासाठी साइड ड्रॉवर उघडा.',
+        'युझर, ऑफर, ब्रोकरेज बिले, रिपोर्ट, रोल आणि ब्रँच सेटिंग्जसाठी बाजूचा मेनू उघडा.',
     'Switch App Language': 'अॅपची भाषा बदला',
     'Switch between English, Hindi, Marathi, and Gujarati at any time.':
-        'कधीही इंग्रजी, हिंदी, मराठी आणि गुजराती यापैकी भाषा निवडा.',
-    'Platform Overview': 'प्लॅटफॉर्म आढावा',
+        'कधीही इंग्रजी, हिंदी, मराठी किंवा गुजराती निवडा.',
+    'Platform Overview': 'एकूण माहिती',
     'Monitor total users, active companies, live offers, and pending approvals at a glance.':
-        'एकूण युझर्स, सक्रिय कंपन्या, थेट ऑफर्स आणि प्रलंबित मंजुरी एका दृष्टीक्षेपात पहा.',
-    'Quick Actions & Modules': 'जलद कृती आणि मॉड्यूल्स',
+        'एकूण युझर, चालू कंपन्या, चालू ऑफर आणि बाकी मंजुरी एका नजरेत पहा.',
+    'Quick Actions & Modules': 'झटपट कामे आणि विभाग',
     'View recent platform activity, approvals, and admin actions.':
-        'अलीकडील प्लॅटफॉर्म क्रियाकलाप, मंजुरी आणि अॅडमिन कृती पहा.',
+        'अलीकडे काय झाले, मंजुरी आणि अॅडमिनची कामे पहा.',
     'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'KYC तपासणी, ऑफर्स, डिलिव्हरी चलन आणि बिले या मुख्य कामांवर थेट जा.',
+        'KYC तपासणी, ऑफर, डिलिव्हरी चलन आणि बिले ही महत्त्वाची कामे थेट उघडा.',
     'Admin Notifications': 'अॅडमिन सूचना',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
-        'नवीन नोंदणी, डील मंजुरी आणि डिस्पॅच अलर्टबद्दल अद्ययावत रहा.',
+        'नवीन नोंदणी, सौद्यांची मंजुरी आणि माल रवाना झाल्याची माहिती मिळवत रहा.',
 
     // Admin Dashboard & Core Modules
     'Admin Dashboard': 'अॅडमिन डॅशबोर्ड',
     'User Management': 'युझर व्यवस्थापन',
-    'Registered Companies': 'नोंदणीकृत कंपन्या',
+    'Registered Companies': 'नोंदणी झालेल्या कंपन्या',
     'Brokerage Bills': 'ब्रोकरेज बिले',
-    'Branch Reports': 'ब्रँच रिपोर्ट्स',
+    'Branch Reports': 'ब्रँच रिपोर्ट',
     'Branch Settings': 'ब्रँच सेटिंग्ज',
-    'Permissions Matrix': 'परवानगी मॅट्रिक्स',
-    'Roles & Access': 'रोल्स आणि प्रवेश',
-    'Category Master': 'श्रेणी मास्टर',
-    'Category Requests': 'श्रेणी विनंत्या',
+    'Permissions Matrix': 'परवानगी तक्ता',
+    'Roles & Access': 'रोल आणि अॅक्सेस',
+    'Category Master': 'कॅटेगरी यादी',
+    'Category Requests': 'कॅटेगरी विनंत्या',
     'Complaints': 'तक्रारी',
     'Transport Bids': 'ट्रान्सपोर्ट बोली',
     'Admin Panel': 'अॅडमिन पॅनेल',
-    'Pending Approvals': 'प्रलंबित मंजुरी',
-    'Live Offers': 'थेट ऑफर्स',
-    'Active Companies': 'सक्रिय कंपन्या',
-    'Total Users': 'एकूण युझर्स',
-    'Unable to load dashboard': 'डॅशबोर्ड लोड करता आला नाही',
-    'Trading KPIs': 'ट्रेडिंग KPIs',
-    'Open navigation menu': 'नेव्हिगेशन मेनू उघडा',
-    'Search pages and users': 'पेजेस आणि युझर्स शोधा',
+    'Pending Approvals': 'मंजुरी बाकी',
+    'Live Offers': 'चालू ऑफर',
+    'Active Companies': 'चालू कंपन्या',
+    'Total Users': 'एकूण युझर',
+    'Unable to load dashboard': 'डॅशबोर्ड लोड झाला नाही',
+    'Trading KPIs': 'व्यवहाराची आकडेवारी',
+    'Open navigation menu': 'मेनू उघडा',
+    'Search pages and users': 'पेज आणि युझर शोधा',
     'Watch the Admin Dashboard walkthrough again':
-        'अॅडमिन डॅशबोर्ड वॉकथ्रू पुन्हा पहा',
+        'अॅडमिन डॅशबोर्डची माहिती पुन्हा पहा',
     'Branch analytics, GTV & fulfillment metrics':
-        'ब्रँच अॅनालिटिक्स, GTV आणि पूर्तता मेट्रिक्स',
+        'ब्रँचची आकडेवारी, GTV आणि माल पूर्ण झाल्याची माहिती',
     'Configure enterprise cross-branch permissions':
-        'एंटरप्राइझ क्रॉस-ब्रँच परवानग्या कॉन्फिगर करा',
+        'सर्व ब्रँचच्या परवानग्या सेट करा',
     'Global role-based access control rules':
-        'ग्लोबल रोल-आधारित प्रवेश नियंत्रण नियम',
+        'कोणत्या रोलला काय दिसेल आणि काय करता येईल याचे नियम',
 
     // Admin drawer menu
     'MASTERS': 'मास्टर यादी',
@@ -317,55 +317,55 @@ class AdminTranslations {
   static const Map<String, String> gu = {
     // Admin Tour
     'Take a quick 30-second tour of the Admin Dashboard to see where everything lives.':
-        'એડમિન ડેશબોર્ડમાં બધું ક્યાં છે તે જોવા માટે ૩૦ સેકન્ડનો ઝડપી ટૂર લો.',
-    'Admin Menu': 'એડમિન મેનૂ',
+        'એડમિન ડેશબોર્ડમાં શું ક્યાં છે, ૩૦ સેકન્ડમાં જોઈ લો.',
+    'Admin Menu': 'એડમિન મેનુ',
     'Open the side drawer to access users, offers, brokerage bills, reports, roles, and branch settings.':
-        'યુઝર્સ, ઑફર્સ, બ્રોકરેજ બિલ, રિપોર્ટ્સ, રોલ્સ અને બ્રાન્ચ સેટિંગ્સ જોવા સાઇડ ડ્રોઅર ખોલો.',
+        'યુઝર, ઑફર, બ્રોકરેજ બિલ, રિપોર્ટ, રોલ અને બ્રાન્ચ સેટિંગ્સ માટે બાજુનું મેનુ ખોલો.',
     'Switch App Language': 'એપની ભાષા બદલો',
     'Switch between English, Hindi, Marathi, and Gujarati at any time.':
-        'કોઈપણ સમયે અંગ્રેજી, હિન્દી, મરાઠી અને ગુજરાતી વચ્ચે બદલો.',
-    'Platform Overview': 'પ્લેટફોર્મ ઝાંખી',
+        'ગમે ત્યારે અંગ્રેજી, હિન્દી, મરાઠી કે ગુજરાતી પસંદ કરો.',
+    'Platform Overview': 'કુલ માહિતી',
     'Monitor total users, active companies, live offers, and pending approvals at a glance.':
-        'કુલ યુઝર્સ, સક્રિય કંપનીઓ, લાઇવ ઑફર્સ અને બાકી મંજૂરીઓ એક નજરમાં જુઓ.',
-    'Quick Actions & Modules': 'ઝડપી ક્રિયાઓ અને મોડ્યુલ્સ',
+        'કુલ યુઝર, ચાલુ કંપનીઓ, ચાલુ ઑફર અને બાકી મંજૂરી એક નજરમાં જુઓ.',
+    'Quick Actions & Modules': 'ઝટપટ કામ અને વિભાગ',
     'View recent platform activity, approvals, and admin actions.':
-        'તાજેતરની પ્લેટફોર્મ પ્રવૃત્તિ, મંજૂરીઓ અને એડમિન ક્રિયાઓ જુઓ.',
+        'તાજેતરમાં શું થયું, મંજૂરીઓ અને એડમિનનાં કામ જુઓ.',
     'Jump straight to key admin workflows like KYC review, offers, delivery challans, and bills.':
-        'KYC સમીક્ષા, ઑફર્સ, ડિલિવરી ચલણ અને બિલ જેવા મુખ્ય કાર્યો પર સીધા જાઓ.',
+        'KYC તપાસ, ઑફર, ડિલિવરી ચલણ અને બિલ જેવાં જરૂરી કામ સીધાં ખોલો.',
     'Admin Notifications': 'એડમિન સૂચનાઓ',
     'Stay updated on new registrations, deal approvals, and dispatch alerts.':
-        'નવી નોંધણી, ડીલ મંજૂરી અને ડિસ્પેચ એલર્ટ વિશે અપડેટ રહો.',
+        'નવા રજિસ્ટ્રેશન, સોદાની મંજૂરી અને માલ રવાના થયાની જાણ મેળવતા રહો.',
 
     // Admin Dashboard & Core Modules
     'Admin Dashboard': 'એડમિન ડેશબોર્ડ',
     'User Management': 'યુઝર મેનેજમેન્ટ',
-    'Registered Companies': 'નોંધાયેલ કંપનીઓ',
+    'Registered Companies': 'રજિસ્ટર્ડ કંપનીઓ',
     'Brokerage Bills': 'બ્રોકરેજ બિલ',
-    'Branch Reports': 'બ્રાન્ચ રિપોર્ટ્સ',
+    'Branch Reports': 'બ્રાન્ચ રિપોર્ટ',
     'Branch Settings': 'બ્રાન્ચ સેટિંગ્સ',
-    'Permissions Matrix': 'પરવાનગી મેટ્રિક્સ',
-    'Roles & Access': 'રોલ્સ અને એક્સેસ',
-    'Category Master': 'કેટેગરી માસ્ટર',
+    'Permissions Matrix': 'પરવાનગી ટેબલ',
+    'Roles & Access': 'રોલ અને એક્સેસ',
+    'Category Master': 'કેટેગરી લિસ્ટ',
     'Category Requests': 'કેટેગરી વિનંતીઓ',
     'Complaints': 'ફરિયાદો',
     'Transport Bids': 'ટ્રાન્સપોર્ટ બોલી',
     'Admin Panel': 'એડમિન પેનલ',
-    'Pending Approvals': 'બાકી મંજૂરીઓ',
-    'Live Offers': 'લાઇવ ઑફર્સ',
-    'Active Companies': 'સક્રિય કંપનીઓ',
-    'Total Users': 'કુલ યુઝર્સ',
-    'Unable to load dashboard': 'ડેશબોર્ડ લોડ કરવામાં અસમર્થ',
-    'Trading KPIs': 'ટ્રેડिंग KPIs',
-    'Open navigation menu': 'નેવિગેશન મેનૂ ખોલો',
-    'Search pages and users': 'પેજ અને યુઝર્સ શોધો',
+    'Pending Approvals': 'મંજૂરી બાકી',
+    'Live Offers': 'ચાલુ ઑફર',
+    'Active Companies': 'ચાલુ કંપનીઓ',
+    'Total Users': 'કુલ યુઝર',
+    'Unable to load dashboard': 'ડેશબોર્ડ લોડ ન થયું',
+    'Trading KPIs': 'વેપારના આંકડા',
+    'Open navigation menu': 'મેનુ ખોલો',
+    'Search pages and users': 'પેજ અને યુઝર શોધો',
     'Watch the Admin Dashboard walkthrough again':
-        'એડમિન ડેશબોર્ડ વૉકથ્રૂ ફરીથી જુઓ',
+        'એડમિન ડેશબોર્ડની માહિતી ફરી જુઓ',
     'Branch analytics, GTV & fulfillment metrics':
-        'બ્રાન્ચ એનાલિટિક્સ, GTV અને પૂર્ણતા મેટ્રિક્સ',
+        'બ્રાન્ચના આંકડા, GTV અને માલ પૂરો થયાની માહિતી',
     'Configure enterprise cross-branch permissions':
-        'એન્ટરપ્રાઇઝ ક્રોસ-બ્રાન્ચ પરવાનગીઓ ગોઠવો',
+        'બધી બ્રાન્ચની પરવાનગી સેટ કરો',
     'Global role-based access control rules':
-        'ગ્લોબલ રોલ-આધારિત એક્સેસ નિયમો',
+        'કયા રોલને શું દેખાશે અને શું કરી શકશે તેના નિયમો',
 
     // Admin drawer menu
     'MASTERS': 'માસ્ટર લિસ્ટ',
