@@ -494,7 +494,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                   DropdownButtonFormField<String>(
                     initialValue: selectedReason,
                     decoration: InputDecoration(
-                      labelText: "Reason",
+                      labelText: "Reason".tr,
                       labelStyle: TextStyle(color: textLight),
                       enabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(
@@ -519,7 +519,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                     controller: remarkCtrl,
                     style: TextStyle(color: textDark),
                     decoration: InputDecoration(
-                      labelText: "Remarks (Optional)",
+                      labelText: "Remarks (Optional)".tr,
                       labelStyle: TextStyle(color: textLight),
                       enabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(
@@ -542,8 +542,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                             backgroundColor: AppTheme.errorRed,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          child: const Text(
-                            "Reject",
+                          child: Text(
+                            "Reject".tr,
                             style: TextStyle(color: Colors.white),
                           ),
                         ),
@@ -559,7 +559,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          child: const Text("Cancel"),
+                          child: Text("Cancel".tr),
                         ),
                       ),
                     ],
@@ -685,8 +685,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFF8B4B4)),
                     ),
-                    child: const Text(
-                      "Deal has expired. You cannot show interest.",
+                    child: Text(
+                      "Deal has expired. You cannot show interest.".tr,
                       style: TextStyle(
                         color: Color(0xFF9B1C1C),
                         fontSize: 13,
@@ -719,7 +719,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
         children: [
           Expanded(
             child: Text(
-              "Manage Offer: $displayTitle",
+              "Manage Offer: @title".trParams({'title': displayTitle}),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 15,
@@ -849,7 +849,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
               ElevatedButton.icon(
                 onPressed: _loadInterests,
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text("Retry"),
+                label: Text("Retry".tr),
               ),
             ],
           ),
@@ -862,7 +862,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
-            "No interested buyers found for this offer.",
+            "No interested buyers found for this offer.".tr,
             style: TextStyle(color: textLight, fontSize: 13),
           ),
         ),
@@ -977,8 +977,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "INTERESTED CODE",
+                    Text(
+                      "INTERESTED CODE".tr,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
@@ -1023,8 +1023,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "INTERESTED AMOUNT",
+                  Text(
+                    "INTERESTED AMOUNT".tr,
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -1049,7 +1049,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      "REQ QUANTITY",
+                      "REQ QUANTITY".tr,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -1059,7 +1059,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "${interest.requiredQuantity} QTL",
+                      "${interest.requiredQuantity} ${'QTL'.tr}",
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -1164,13 +1164,13 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFFFCA5A5)),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.close_rounded, size: 14, color: Color(0xFFDC2626)),
             SizedBox(width: 4),
             Text(
-              "Reject",
+              "Reject".tr,
               style: TextStyle(
                 color: Color(0xFFDC2626),
                 fontSize: 12,
@@ -1222,12 +1222,12 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
     return Container(
       color: headerBg,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(
             flex: 3,
             child: Text(
-              "INTERESTED CODE",
+              "INTERESTED CODE".tr,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -1239,7 +1239,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
           Expanded(
             flex: 2,
             child: Text(
-              "INTERESTED AMOUNT",
+              "INTERESTED AMOUNT".tr,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -1251,7 +1251,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
           Expanded(
             flex: 2,
             child: Text(
-              "STATUS",
+              "STATUS".tr,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -1263,7 +1263,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
           Expanded(
             flex: 5,
             child: Text(
-              "ACTION",
+              "ACTION".tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11,
@@ -1401,8 +1401,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text(
-              "Close",
+            child: Text(
+              "Close".tr,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),

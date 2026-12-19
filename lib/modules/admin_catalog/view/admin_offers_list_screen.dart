@@ -46,15 +46,15 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: HeroHeader(
         leading: IconButton(
-          tooltip: 'Open menu',
+          tooltip: 'Open menu'.tr,
           icon: const Icon(Icons.menu_rounded, color: Colors.white),
           onPressed: () => AppShell.openDrawer(activeKey: 'offers'),
         ),
-        title: 'Seller Products',
-        subtitle: 'Live commodity trading offers & deal approvals',
+        title: 'Seller Products'.tr,
+        subtitle: 'Live commodity trading offers & deal approvals'.tr,
         trailing: IconButton(
           icon: const Icon(Icons.refresh, color: Colors.white),
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: controller.fetchOffers,
         ),
       ),
@@ -75,7 +75,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                     style: TextStyle(color: AppTheme.errorRed, fontSize: 14),
                   ),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: controller.fetchOffers, child: const Text('Try again')),
+                  FilledButton(onPressed: controller.fetchOffers, child: Text('Try again'.tr)),
                 ],
               ),
             ),
@@ -86,7 +86,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         if (controller.offers.isEmpty && !hasMore) {
           return Center(
             child: Text(
-              "No seller products yet",
+              "No seller products yet".tr,
               style: TextStyle(color: textSecondary),
             ),
           );
@@ -184,11 +184,11 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                 child: IntrinsicHeight(
                   child: Row(
                     children: [
-                      _buildFigure('Rate', '₹${offer.amount}', '/${offer.amountUnit.toUpperCase()}', AppTheme.successGreen),
+                      _buildFigure('Rate'.tr, '₹${offer.amount}', '/${offer.amountUnit.toUpperCase()}', AppTheme.successGreen),
                       VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
-                      _buildFigure('Bags', (offer.remainingBagCount ?? offer.originalBagCount)?.toString() ?? '-', '', textPrimary),
+                      _buildFigure('Bags'.tr, (offer.remainingBagCount ?? offer.originalBagCount)?.toString() ?? '-', '', textPrimary),
                       VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
-                      _buildFigure('Quantity', offer.availableQuantity.toString(), 'QTL', AppTheme.accentDeepSaffron),
+                      _buildFigure('Quantity'.tr, offer.availableQuantity.toString(), 'QTL', AppTheme.accentDeepSaffron),
                     ],
                   ),
                 ),
@@ -217,7 +217,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
                 child: Row(
                   children: [
-                    Text('Visible', style: TextStyle(color: textSecondary, fontSize: 13)),
+                    Text('Visible'.tr, style: TextStyle(color: textSecondary, fontSize: 13)),
                     const SizedBox(width: 6),
                     SizedBox(
                       height: 24,
@@ -251,7 +251,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                             const Icon(Icons.favorite, color: Colors.redAccent, size: 15),
                             const SizedBox(width: 6),
                             Text(
-                              '${offer.interestCount} interest${offer.interestCount == 1 ? '' : 's'}',
+                              (offer.interestCount == 1 ? '@count interest' : '@count interests').trParams({'count': '${offer.interestCount}'}),
                               style: TextStyle(color: textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
                             ),
                           ],
@@ -296,7 +296,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                         onPressed: () => _showInterestsDialog(offer.id, offer.title),
                         icon: const Icon(Icons.handshake_outlined, size: 18),
                         label: Text(
-                          'Manage Bids (${offer.interestCount})',
+                          'Manage Bids (@count)'.trParams({'count': '${offer.interestCount}'}),
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                         ),
                         style: FilledButton.styleFrom(
@@ -313,7 +313,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                         Expanded(
                           child: _buildOutlinedButton(
                             icon: Icons.edit_outlined,
-                            label: 'Edit',
+                            label: 'Edit'.tr,
                             color: isDark ? AppTheme.primaryGold : const Color(0xFFB37E00),
                             onPressed: () async {
                               final saved = await Get.to(() => EditProductScreen(product: offer));
@@ -325,7 +325,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                         Expanded(
                           child: _buildOutlinedButton(
                             icon: Icons.history,
-                            label: 'History',
+                            label: 'History'.tr,
                             color: AppTheme.secondaryOrange,
                             onPressed: () => _showStockHistoryDialog(offer),
                           ),
@@ -334,7 +334,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                         Expanded(
                           child: _buildOutlinedButton(
                             icon: Icons.delete_outline,
-                            label: 'Delete',
+                            label: 'Delete'.tr,
                             color: AppTheme.errorRed,
                             onPressed: () => _confirmDelete(offer.id, offer.title),
                           ),
@@ -544,13 +544,13 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: cardColor,
-        title: Text("Delete Offer", style: TextStyle(color: textPrimary)),
-        content: Text("Are you sure you want to delete '$title'?", style: TextStyle(color: textSecondary)),
+        title: Text("Delete Offer".tr, style: TextStyle(color: textPrimary)),
+        content: Text("Are you sure you want to delete '@title'?".trParams({'title': title}), style: TextStyle(color: textSecondary)),
         actions: [
           DialogActionPair(
             cancel: OutlinedButton(
               onPressed: () => Navigator.pop(context),
-              child: Text("Cancel", style: TextStyle(color: textSecondary)),
+              child: Text("Cancel".tr, style: TextStyle(color: textSecondary)),
             ),
             primary: FilledButton(
             onPressed: () {
@@ -558,7 +558,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
               controller.deleteOffer(offerId);
             },
             style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
-              child: const Text("Delete"),
+              child: Text("Delete".tr),
             ),
           ),
         ],
@@ -694,7 +694,7 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                 children: [
                   Icon(Icons.inventory_2_outlined, color: textPrimary, size: 20),
                   const SizedBox(width: 8),
-                  Text('Manage Stock', style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Manage Stock'.tr, style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
                   const Spacer(),
                   Icon(_isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: textPrimary, size: 20),
                 ],
@@ -714,7 +714,7 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                       // Action Dropdown
                       Expanded(
                         flex: 3,
-                        child: _buildLabeledWidget('Action', 
+                        child: _buildLabeledWidget('Action'.tr, 
                           Container(
                             height: 40,
                             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -731,8 +731,8 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                                 isExpanded: true,
                                 style: TextStyle(color: textPrimary, fontSize: 13),
                                 items: [
-                                  DropdownMenuItem(value: 'Add', child: Text('Add', style: TextStyle(color: textPrimary))),
-                                  DropdownMenuItem(value: 'Remove', child: Text('Remove', style: TextStyle(color: textPrimary))),
+                                  DropdownMenuItem(value: 'Add', child: Text('Add'.tr, style: TextStyle(color: textPrimary))),
+                                  DropdownMenuItem(value: 'Remove', child: Text('Remove'.tr, style: TextStyle(color: textPrimary))),
                                 ],
                                 onChanged: (v) {
                                   if (v != null) setState(() => _action = v);
@@ -746,16 +746,16 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                       // Qty Field
                       Expanded(
                         flex: 3,
-                        child: _buildLabeledWidget('Qty (QTL)', 
-                          _buildTextField('Enter qty', _quantityCtrl, _syncBagsFromQuantity),
+                        child: _buildLabeledWidget('Qty (QTL)'.tr, 
+                          _buildTextField('Enter qty'.tr, _quantityCtrl, _syncBagsFromQuantity),
                         ),
                       ),
                       const SizedBox(width: 8),
                       // Bags Field
                       Expanded(
                         flex: 3,
-                        child: _buildLabeledWidget('Bags', 
-                          _buildTextField('Enter bags', _bagsCtrl, _syncQuantityFromBags, isHighlight: true),
+                        child: _buildLabeledWidget('Bags'.tr, 
+                          _buildTextField('Enter bags'.tr, _bagsCtrl, _syncQuantityFromBags, isHighlight: true),
                         ),
                       ),
                     ],
@@ -767,8 +767,8 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                     children: [
                       SizedBox(
                         width: 70,
-                        child: _buildLabeledWidget('Pkg KG', 
-                          _buildTextField('KG', _packingKgCtrl, (v) {
+                        child: _buildLabeledWidget('Pkg KG'.tr, 
+                          _buildTextField('KG'.tr, _packingKgCtrl, (v) {
                             if (_quantityCtrl.text.isNotEmpty) _syncBagsFromQuantity(_quantityCtrl.text);
                           }),
                         ),
@@ -783,7 +783,7 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: IconButton(
-                          tooltip: 'Recalculate Bags & Qty',
+                          tooltip: 'Recalculate Bags & Qty'.tr,
                           icon: const Icon(Icons.sync_rounded, color: AppTheme.primaryGold, size: 18),
                           onPressed: _onRefreshOrRecalculate,
                         ),
@@ -808,7 +808,7 @@ class _ManageStockRowState extends State<_ManageStockRow> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       icon: const Icon(Icons.send_outlined, size: 16),
-                      label: const Text('Submit', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: Text('Submit'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/modules/buyer/offers/view/buyer_offer_details_view.dart';
 import 'package:daalsetu/modules/admin_catalog/view/assign_vehicle_dialog.dart';
 import 'package:daalsetu/modules/admin_catalog/view/assign_driver_dialog.dart';
@@ -1358,7 +1359,7 @@ class AdminModules {
             context,
             title: 'Approve Brand',
             message:
-                'Make "${record['brand_name']}" active so sellers can use it.',
+                'Make "@name" active so sellers can use it.'.trParams({'name': '${record['brand_name']}'}),
             confirmText: 'Approve',
             request: (_) => ApiClient.patch(
               endpoint: '/api/brands/${record['id']}/',

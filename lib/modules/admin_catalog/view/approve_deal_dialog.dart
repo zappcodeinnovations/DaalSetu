@@ -133,7 +133,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              "Approve Deal",
+              "Approve Deal".tr,
               style: TextStyle(color: textDark, fontWeight: FontWeight.bold),
             ),
           ),
@@ -147,13 +147,13 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Confirm and approve deal with ${widget.buyerName ?? 'Buyer'}?",
+                "Confirm and approve deal with @name?".trParams({'name': widget.buyerName ?? 'Buyer'.tr}),
                 style: TextStyle(color: textDark, fontSize: 14),
               ),
               if (widget.offerTitle != null && widget.offerTitle!.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  "Offer: ${widget.offerTitle}",
+                  "Offer: @title".trParams({'title': '${widget.offerTitle}'}),
                   style: TextStyle(color: textLight, fontSize: 12, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -166,7 +166,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      "Assign Contract Under Sub Admin *",
+                      "Assign Contract Under Sub Admin *".tr,
                       style: TextStyle(
                         color: textDark,
                         fontSize: 13,
@@ -223,7 +223,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
               ),
               const SizedBox(height: 4),
               Text(
-                "Only Sub Admins available under your admin account are listed. This field is required for accept/approve.",
+                "Only Sub Admins available under your admin account are listed. This field is required for accept/approve.".tr,
                 style: TextStyle(
                   color: textLight,
                   fontSize: 11,
@@ -243,7 +243,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
 
               // ── Admin Remark Field ────────────────────────────────────────
               Text(
-                "Admin Remark",
+                "Admin Remark".tr,
                 style: TextStyle(
                   color: textDark,
                   fontSize: 13,
@@ -255,7 +255,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                 controller: _remarkCtrl,
                 style: TextStyle(color: textDark),
                 decoration: InputDecoration(
-                  hintText: "Enter remarks (optional)",
+                  hintText: "Enter remarks (optional)".tr,
                   hintStyle: TextStyle(color: textLight, fontSize: 13),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   enabledBorder: OutlineInputBorder(
@@ -279,7 +279,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
         DialogActionPair(
           cancel: OutlinedButton(
             onPressed: () => Navigator.pop(context, null),
-            child: Text("Cancel", style: TextStyle(color: textLight)),
+            child: Text("Cancel".tr, style: TextStyle(color: textLight)),
           ),
           primary: FilledButton(
           onPressed: () {
@@ -306,9 +306,9 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
             // Always one centred line: on a small phone the text shrinks instead of wrapping.
-            child: const FittedBox(
+            child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text("Approve Deal", maxLines: 1, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: Text("Approve Deal".tr, maxLines: 1, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ),
           ),
         ),

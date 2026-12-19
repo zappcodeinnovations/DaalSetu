@@ -281,7 +281,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                     dropdownColor: cardColor,
                     style: TextStyle(color: textDark),
                     decoration: InputDecoration(
-                      labelText: "Reason",
+                      labelText: "Reason".tr,
                       labelStyle: TextStyle(color: textLight),
                       enabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(
@@ -306,7 +306,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                     controller: remarkCtrl,
                     style: TextStyle(color: textDark),
                     decoration: InputDecoration(
-                      labelText: "Remarks (Optional)",
+                      labelText: "Remarks (Optional)".tr,
                       labelStyle: TextStyle(color: textLight),
                       enabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(
@@ -329,8 +329,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
                             backgroundColor: AppTheme.errorRed,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          child: const Text(
-                            "Reject",
+                          child: Text(
+                            "Reject".tr,
                             style: TextStyle(color: Colors.white),
                           ),
                         ),
@@ -346,7 +346,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          child: const Text("Cancel"),
+                          child: Text("Cancel".tr),
                         ),
                       ),
                     ],
@@ -492,10 +492,10 @@ class _NegotiationPageState extends State<NegotiationPage> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: "Negotiation: ${widget.offerTitle}",
-        subtitle: 'Live negotiation • auto-refresh',
+        title: "Negotiation: @title".trParams({'title': widget.offerTitle}),
+        subtitle: 'Live negotiation • auto-refresh'.tr,
         trailing: IconButton(
-          tooltip: 'Refresh negotiation',
+          tooltip: 'Refresh negotiation'.tr,
           onPressed: _isLoading ? null : _loadThread,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
         ),
@@ -651,7 +651,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               children: [
                 Expanded(
                   child: Text(
-                    "Negotiation Summary",
+                    "Negotiation Summary".tr,
                     style: TextStyle(
                       color: textDark,
                       fontWeight: FontWeight.bold,
@@ -689,22 +689,22 @@ class _NegotiationPageState extends State<NegotiationPage> {
             child: Column(
               children: [
                 _buildSummaryRow(
-                  "Seller Price:",
+                  "Seller Price:".tr,
                   _formatPrice(widget.sellerOfferAmount),
                 ),
                 const SizedBox(height: 10),
                 _buildSummaryRow(
-                  "Available Qty:",
+                  "Available Qty:".tr,
                   _formatQty(widget.availableStock),
                 ),
                 const SizedBox(height: 10),
                 _buildSummaryRow(
-                  "Current Offer:",
+                  "Current Offer:".tr,
                   _formatPrice(_liveInterest.buyerOfferedAmount),
                 ),
                 const SizedBox(height: 10),
                 _buildSummaryRow(
-                  "Current Qty:",
+                  "Current Qty:".tr,
                   _formatQty(_liveInterest.requiredQuantity),
                 ),
                 if (widget.interest.condition != null &&
@@ -716,7 +716,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Buyer Remark: ",
+                        "Buyer Remark: ".tr,
                         style: TextStyle(
                           color: textDark.withValues(alpha: 0.85),
                           fontWeight: FontWeight.bold,
@@ -774,8 +774,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
                         Expanded(
                           child: FilledButton.icon(
                             icon: const Icon(Icons.check, size: 16),
-                            label: const Text(
-                              "Accept",
+                            label: Text(
+                              "Accept".tr,
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             style: FilledButton.styleFrom(
@@ -794,8 +794,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
                         Expanded(
                           child: OutlinedButton.icon(
                             icon: const Icon(Icons.close, size: 16),
-                            label: const Text(
-                              "Reject",
+                            label: Text(
+                              "Reject".tr,
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -1007,12 +1007,12 @@ class _NegotiationPageState extends State<NegotiationPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.history, color: Colors.white, size: 18),
                     SizedBox(width: 8),
                     Text(
-                      "Negotiation Log",
+                      "Negotiation Log".tr,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -1040,7 +1040,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: _loadThread,
-                    tooltip: 'Refresh Log',
+                    tooltip: 'Refresh Log'.tr,
                   ),
               ],
             ),
@@ -1067,7 +1067,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                   const SizedBox(height: 20),
                   Center(
                     child: Text(
-                      "No further negotiation proposals yet.",
+                      "No further negotiation proposals yet.".tr,
                       style: TextStyle(
                         color: textLight,
                         fontWeight: FontWeight.w500,
@@ -1108,7 +1108,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             children: [
               Expanded(
                 child: Text(
-                  "$buyerCode (Initial Offer)",
+                  "@code (Initial Offer)".trParams({'code': buyerCode}),
                   style: TextStyle(
                     color: textDark,
                     fontWeight: FontWeight.bold,
@@ -1130,7 +1130,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Price: ${_formatPrice(widget.interest.buyerOfferedAmount)}",
+            "Price: @value".trParams({'value': _formatPrice(widget.interest.buyerOfferedAmount)}),
             style: TextStyle(
               color: textDark,
               fontWeight: FontWeight.w600,
@@ -1140,7 +1140,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
           if (widget.interest.requiredQuantity != null) ...[
             const SizedBox(height: 2),
             Text(
-              "Requested: ${_formatQty(widget.interest.requiredQuantity)}",
+              "Requested: @value".trParams({'value': _formatQty(widget.interest.requiredQuantity)}),
               style: TextStyle(
                 color: textDark,
                 fontWeight: FontWeight.w600,
@@ -1159,7 +1159,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               widget.interest.condition!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              "Remark: ${widget.interest.condition}",
+              "Remark: @value".trParams({'value': '${widget.interest.condition}'}),
               style: TextStyle(
                 color: textLight,
                 fontSize: 12,
@@ -1190,19 +1190,22 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final role = (msg['responder_role'] ?? msg['actor_role'] ?? '').toString();
     final who = role.isEmpty ? 'Someone' : role[0].toUpperCase() + role.substring(1);
     final accepted = (msg['decision'] ?? '').toString().toLowerCase().startsWith('accept');
-    final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
+    final adminProposal = msg['is_admin_proposal'] == true;
     final time = _formatTimestamp((msg['timestamp'] ?? msg['created_at'])?.toString());
     final onBehalf = adminOnBehalfTitle(msg);
     final line = onBehalf.isNotEmpty
         ? onBehalf
-        : '$who ${accepted ? 'accepted' : 'rejected'} $subject';
+        : (adminProposal
+                ? (accepted ? '@who accepted the Admin proposal' : '@who rejected the Admin proposal')
+                : (accepted ? '@who accepted the proposal' : '@who rejected the proposal'))
+            .trParams({'who': who.tr});
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = accepted
         ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
         : (isDark ? const Color(0xFFE57373) : const Color(0xFFC62828));
     return Center(
       child: Text(
-        '$line${time.isNotEmpty ? ' \u00b7 $time' : ''}',
+        '$line${time.isNotEmpty ? ' \u00b7 $time' : ''}', // l10n-ignore: line is translated where it is built
         key: Key('admin-negotiation-response-${msg['proposal_id'] ?? ''}-$role'),
         textAlign: TextAlign.center,
         style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600),
@@ -1369,7 +1372,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             const SizedBox(height: 8),
             if (price.isNotEmpty)
               Text(
-                "Price: ${_formatPrice(price)}",
+                "Price: @value".trParams({'value': _formatPrice(price)}),
                 style: TextStyle(
                   color: textDark,
                   fontWeight: FontWeight.w600,
@@ -1379,7 +1382,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             if (bags.isNotEmpty || packingKg.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(
-                "Bags: ${bags.isNotEmpty ? '$bags bags' : ''}${packingKg.isNotEmpty ? ' ($packingKg KG)' : ''}",
+                "Bags: @value".trParams({'value': '${bags.isNotEmpty ? '@count bags'.trParams({'count': bags}) : ''}${packingKg.isNotEmpty ? ' ($packingKg KG)' : ''}'}),
                 style: TextStyle(
                   color: textDark,
                   fontWeight: FontWeight.w600,
@@ -1390,7 +1393,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             if (quantity.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(
-                "Quantity: ${_formatQty(quantity)}",
+                "Quantity: @value".trParams({'value': _formatQty(quantity)}),
                 style: TextStyle(
                   color: textDark,
                   fontWeight: FontWeight.w600,
@@ -1401,7 +1404,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             if (deliveryText.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(
-                "Delivery Period: $deliveryText",
+                "Delivery Period: @period".trParams({'period': deliveryText}),
                 style: TextStyle(
                   color: textDark,
                   fontWeight: FontWeight.w600,
@@ -1426,7 +1429,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                   _buildProposalStatusChip(proposalStatus),
                   if (proposalStatus == 'pending' && waitingFor.isNotEmpty)
                     Text(
-                      'Waiting for $waitingFor',
+                      'Waiting for @who'.trParams({'who': waitingFor.tr}),
                       style: TextStyle(color: textLight, fontSize: 11.5, fontWeight: FontWeight.w500),
                     ),
                 ],
@@ -1442,12 +1445,12 @@ class _NegotiationPageState extends State<NegotiationPage> {
             if (isAdminProposal) ...[
               const SizedBox(height: 6),
               Text(
-                'Seller response: ${_responseLabel(msg['seller_response'])}',
+                'Seller response: @value'.trParams({'value': _responseLabel(msg['seller_response']).tr}),
                 key: const Key('admin-negotiation-seller-response'),
                 style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
               ),
               Text(
-                'Buyer response: ${_responseLabel(msg['buyer_response'])}',
+                'Buyer response: @value'.trParams({'value': _responseLabel(msg['buyer_response']).tr}),
                 key: const Key('admin-negotiation-buyer-response'),
                 style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
               ),
@@ -1647,7 +1650,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             children: [
               Expanded(
                 child: _buildInput(
-                  label: "Price (₹)",
+                  label: "Price (₹)".tr,
                   hint: "Price",
                   controller: _negPriceCtrl,
                   suffix: "/$priceUnit",
@@ -1656,7 +1659,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInput(
-                  label: "Quantity",
+                  label: "Quantity".tr,
                   hint: "Quantity",
                   controller: _negQtyCtrl,
                   suffix: _currentQuantityUnit,
@@ -1666,7 +1669,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
           ),
           const SizedBox(height: 10),
           DeliveryPeriodPicker(
-            label: "Delivery Period",
+            label: "Delivery Period".tr,
             from: _negDeliveryFrom,
             to: _negDeliveryTo,
             onChanged: (from, to) => setState(() {
@@ -1682,7 +1685,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             minLines: 1,
             style: TextStyle(color: textDark, fontSize: 13, fontWeight: FontWeight.w600),
             decoration: InputDecoration(
-              labelText: 'Message (optional)',
+              labelText: 'Message (optional)'.tr,
               isDense: true,
               counterText: '',
               filled: true,
@@ -1720,7 +1723,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
                 onTap: _isLoading ? null : _submitNegotiation,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 14),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1728,7 +1731,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                       Icon(Icons.send_rounded, size: 18, color: Colors.white),
                       SizedBox(width: 8),
                       Text(
-                        "Send Proposal",
+                        "Send Proposal".tr,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,

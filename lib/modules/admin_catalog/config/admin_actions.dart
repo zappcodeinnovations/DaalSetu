@@ -328,7 +328,7 @@ Future<List<AdminOption>> loadAvailableBillingCompanyOptions() async {
 
 /// Web "Change Status" on a user: Active, Deactivated or Suspended (suspension needs a reason).
 AdminCustomAction userStatusAction() => AdminCustomAction(
-      title: 'Change Status',
+      title: 'Change Status', // l10n-ignore: shown via action.title.tr; actionStyle compares English
       icon: Icons.manage_accounts_outlined,
       onPressed: (context, record) async {
         const labels = {'active': 'Active', 'deactivated': 'Deactivated', 'suspended': 'Suspended'};
@@ -339,7 +339,7 @@ AdminCustomAction userStatusAction() => AdminCustomAction(
           context: context,
           builder: (dialogContext) => StatefulBuilder(
             builder: (dialogContext, setState) => AlertDialog(
-              title: const Text('Change Status'),
+              title: Text('Change Status'.tr),
               content: RadioGroup<String>(
                 groupValue: selected,
                 onChanged: (value) => setState(() => selected = value ?? selected),
@@ -349,22 +349,22 @@ AdminCustomAction userStatusAction() => AdminCustomAction(
                     for (final entry in labels.entries)
                       RadioListTile<String>(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(entry.value),
+                        title: Text(entry.value.tr),
                         value: entry.key,
                       ),
                     if (selected == 'suspended')
                       TextField(
                         controller: reason,
                         maxLines: 2,
-                        decoration: const InputDecoration(labelText: 'Suspension reason *', border: OutlineInputBorder()),
+                        decoration: InputDecoration(labelText: 'Suspension reason *'.tr, border: OutlineInputBorder()),
                       ),
                   ],
                 ),
               ),
               actions: [
                 DialogActionPair(
-                  cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                  primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
+                  cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Cancel'.tr)),
+                  primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text('Save'.tr)),
                 ),
               ],
             ),
@@ -424,7 +424,7 @@ Future<bool> adminConfirmAndRun(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        title,
+                        title.tr,
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -440,7 +440,7 @@ Future<bool> adminConfirmAndRun(
                 )
               : Padding(
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                  child: Text(title),
+                  child: Text(title.tr),
                 ),
           contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
           content: Column(
@@ -448,12 +448,12 @@ Future<bool> adminConfirmAndRun(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (message.isNotEmpty && (!isReject || noteLabel == null)) ...[
-                Text(message),
+                Text(message.tr),
                 const SizedBox(height: 12),
               ],
               if (noteLabel != null) ...[
                 Text(
-                  noteLabel,
+                  noteLabel.tr,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -463,8 +463,8 @@ Future<bool> adminConfirmAndRun(
                   controller: noteController,
                   maxLines: 3,
                   decoration: InputDecoration(
-                    hintText: 'Enter ${noteLabel.toLowerCase()}',
-                    errorText: showError ? '$noteLabel is required' : null,
+                    hintText: 'Enter @label'.trParams({'label': noteLabel.tr.toLowerCase()}),
+                    errorText: showError ? '@label is required'.trParams({'label': noteLabel.tr}) : null,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -482,7 +482,7 @@ Future<bool> adminConfirmAndRun(
                 style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-                child: const Text('Cancel'),
+                child: Text('Cancel'.tr),
               ),
               primary: isReject
                   ? OutlinedButton(
@@ -498,7 +498,7 @@ Future<bool> adminConfirmAndRun(
                   }
                   Navigator.pop(dialogContext, true);
                 },
-                child: Text(confirmText),
+                child: Text(confirmText.tr),
               )
                   : FilledButton(
                 style: FilledButton.styleFrom(
@@ -511,7 +511,7 @@ Future<bool> adminConfirmAndRun(
                   }
                   Navigator.pop(dialogContext, true);
                 },
-                child: Text(confirmText),
+                child: Text(confirmText.tr),
               ),
             ),
           ],
@@ -600,7 +600,7 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Approve Deal'),
+      title: Text('Approve Deal'.tr),
       content: FutureBuilder<List<AdminOption>>(
         future: options,
         builder: (context, snapshot) {
@@ -611,16 +611,16 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Create the contract for "${record['title'] ?? 'this offer'}".'),
+              Text('Create the contract for "@title".'.trParams({'title': (record['title'] ?? 'this offer'.tr).toString()})),
               if ((record['delivery_from'] ?? '').toString().isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text('Delivery Period: ${RfqTerms.period(record['delivery_from'], record['delivery_to'])}'),
+                Text('Delivery Period: @period'.trParams({'period': RfqTerms.period(record['delivery_from'], record['delivery_to'])})),
               ],
               const SizedBox(height: 14),
               if (pickSubAdmin) ...[
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Assign Sub Admin *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: 'Assign Sub Admin *'.tr, border: OutlineInputBorder()),
                   items: subAdmins
                       .map((option) => DropdownMenuItem(value: option.value, child: Text(option.label,)))
                       .toList(),
@@ -631,7 +631,7 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
               TextField(
                 controller: remark,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Remark', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'Remark'.tr, border: OutlineInputBorder()),
               ),
             ],
           );
@@ -639,8 +639,8 @@ Future<bool> confirmBuyerOffer(BuildContext context, Map<String, dynamic> record
       ),
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve Deal')),
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Cancel'.tr)),
+          primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text('Approve Deal'.tr)),
         ),
       ],
     ),

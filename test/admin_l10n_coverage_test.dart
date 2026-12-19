@@ -37,6 +37,16 @@ const List<String> kCoveredFiles = [
   'lib/modules/admin_catalog/view/admin_record_form_screen.dart',
   'lib/widgets/admin_common_widgets.dart',
   'lib/modules/admin_catalog/controller/admin_catalog_controller.dart',
+  // Task 8: Offers & deals
+  'lib/modules/admin_catalog/view/admin_offers_list_screen.dart',
+  'lib/modules/admin_catalog/view/negotiation_page.dart',
+  'lib/modules/admin_catalog/view/offer_interests_dialog.dart',
+  'lib/modules/admin_catalog/view/approve_deal_dialog.dart',
+  'lib/modules/admin_catalog/view/on_behalf_actions.dart',
+  'lib/modules/admin_catalog/view/tag_users_sheet.dart',
+  'lib/modules/admin_catalog/view/stock_history_dialog.dart',
+  'lib/modules/admin_catalog/config/admin_actions.dart',
+  'lib/modules/admin_catalog/controller/admin_offers_controller.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -86,7 +96,7 @@ const Set<String> kNonDisplayCalls = {
   'RegExp', 'Uri', 'parse', 'tryParse', 'Key', 'ValueKey', 'ObjectKey',
   'PageStorageKey', 'GlobalObjectKey', 'setFilter', 'containsKey', 'remove',
   'add', 'toNamed', 'offNamed', 'offAllNamed', 'byKey', 'adminModule',
-  'TextCellValue', 'Locale', 'snackbar', 'showError', 'showSuccess',
+  'TextCellValue', 'Locale', 'snackbar', 'showError', 'showSuccess', '_showAdminToast',
   'showWarning', 'showInfo', 'showNotice', 'showValidation', 'trStatus',
 };
 
@@ -252,6 +262,9 @@ void main() {
       for (final m in RegExp(r"\bAdmin(?:Field|DetailField)\w*\(\s*'[^']*',\s*'([^']+)'").allMatches(src)) m[1]!,
       for (final block in RegExp(r'optionLabels:\s*(?:const\s*)?\{([^}]*)\}').allMatches(src))
         for (final m in RegExp(r"'[^']*'\s*:\s*'([^']+)'").allMatches(block[1]!)) m[1]!,
+      // Dialog texts shown by adminConfirmAndRun (title.tr, message.tr, ...).
+      for (final m in RegExp(r'''\b(?:confirmMessage|noteLabel|confirmText):\s*(?:'([^'$]+)'|"([^"$]+)")''').allMatches(src))
+        (m[1] ?? m[2])!,
     }..removeWhere((l) => !RegExp(r'[A-Za-z]').hasMatch(l) || kSameAsEnglishAllowed.contains(l));
     final bad = <String>[
       for (final l in labels)

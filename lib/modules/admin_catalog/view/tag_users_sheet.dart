@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../network/api_client.dart';
 import '../../../utils/app_snackbar.dart';
@@ -139,7 +140,7 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Users with tag "${widget.tagName}"',
+                      'Users with tag "@tag"'.trParams({'tag': widget.tagName}),
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -155,9 +156,9 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
               child: TextField(
                 key: const Key('tag-users-search'),
                 controller: _search,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search),
-                  hintText: 'Search name, mobile or company',
+                  hintText: 'Search name, mobile or company'.tr,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -170,7 +171,7 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Text(
-                'Tick the buyers / sellers who should have this tag, then Save. ${_checked.length} assigned.',
+                'Tick the buyers / sellers who should have this tag, then Save. @count assigned.'.trParams({'count': '${_checked.length}'}),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -180,7 +181,7 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
                   : _error != null
                       ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!)))
                       : rows.isEmpty
-                          ? const Center(child: Text('No buyers or sellers found.'))
+                          ? Center(child: Text('No buyers or sellers found.'.tr))
                           : ListView.builder(
                               itemCount: rows.length,
                               itemBuilder: (_, index) {
@@ -192,7 +193,7 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
                                   key: Key('tag-user-$id'),
                                   value: _checked.contains(id),
                                   controlAffinity: ListTileControlAffinity.leading,
-                                  title: Text('${row['name'] ?? ''}'),
+                                  title: Text('${row['name'] ?? ''}'), // l10n-ignore: user name from server
                                   subtitle: Text(
                                     [
                                       '${row['mobile'] ?? ''}',
@@ -223,7 +224,7 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
                     icon: _saving
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.save_outlined),
-                    label: const Text('Save'),
+                    label: Text('Save'.tr),
                   ),
                 ),
               ),

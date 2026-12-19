@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
@@ -23,7 +24,7 @@ class OnBehalfActions extends StatelessWidget {
     final blocks = <Widget>[
       if (thread['can_admin_accept_for_buyer'] == true || thread['can_admin_reject_for_buyer'] == true)
         _block(
-          'Buyer Action (on behalf)',
+          'Buyer Action (on behalf)'.tr,
           'buyer',
           accept: thread['can_admin_accept_for_buyer'] == true,
           reject: thread['can_admin_reject_for_buyer'] == true,
@@ -32,7 +33,7 @@ class OnBehalfActions extends StatelessWidget {
       for (final party in const ['seller', 'buyer'])
         if (pendingProposal && thread['can_admin_answer_proposal_for_$party'] == true)
           _block(
-            'Admin Proposal: answer for ${party == 'seller' ? 'Seller' : 'Buyer'}',
+            'Admin Proposal: answer for @who'.trParams({'who': (party == 'seller' ? 'Seller' : 'Buyer').tr}),
             party,
             accept: true,
             reject: true,
@@ -65,7 +66,7 @@ class OnBehalfActions extends StatelessWidget {
                   child: FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: AppTheme.successGreen, shape: shape),
                     onPressed: () => onAnswer(party, true, adminProposal),
-                    child: const Text('Accept', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: Text('Accept'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               if (accept && reject) const SizedBox(width: 12),
@@ -78,7 +79,7 @@ class OnBehalfActions extends StatelessWidget {
                       shape: shape,
                     ),
                     onPressed: () => onAnswer(party, false, adminProposal),
-                    child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: Text('Reject'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
             ],
@@ -100,17 +101,17 @@ Future<String?> askOnBehalfReason(
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('${accept ? 'Accept' : 'Reject'} on behalf of $who'),
+      title: Text((accept ? 'Accept on behalf of @who' : 'Reject on behalf of @who').trParams({'who': who.tr})),
       content: TextField(
         controller: controller,
         maxLength: 500,
         maxLines: 2,
         minLines: 1,
-        decoration: const InputDecoration(labelText: 'Reason (optional)', counterText: ''),
+        decoration: InputDecoration(labelText: 'Reason (optional)'.tr, counterText: ''),
       ),
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel'.tr)),
           primary: FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: accept ? AppTheme.successGreen : AppTheme.errorRed,

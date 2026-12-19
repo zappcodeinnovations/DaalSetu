@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/services/seller_services.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
@@ -155,8 +156,8 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                "Stock History",
+                              Text(
+                                "Stock History".tr,
                                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 2),
@@ -194,9 +195,9 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                     ),
                     child: Column(
                       children: [
-                        _infoRow('Product', widget.productTitle),
-                        _infoRow('Seller', widget.sellerName),
-                        _infoRow('Current Stock', widget.currentStock),
+                        _infoRow('Product'.tr, widget.productTitle),
+                        _infoRow('Seller'.tr, widget.sellerName),
+                        _infoRow('Current Stock'.tr, widget.currentStock),
                       ],
                     ),
                   ),
@@ -212,14 +213,14 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                       child: Column(
                         children: [
                           Text(_error!, textAlign: TextAlign.center),
-                          TextButton(onPressed: _load, child: const Text('Retry')),
+                          TextButton(onPressed: _load, child: Text('Retry'.tr)),
                         ],
                       ),
                     )
                   else if (_history.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(24),
-                      child: Center(child: Text('No stock movements yet.')),
+                      child: Center(child: Text('No stock movements yet.'.tr)),
                     )
                   else
                     for (final record in _history) StockHistoryRecordCard(record: record),
@@ -254,8 +255,8 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                         minimumSize: const Size(0, 46),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: const Text(
-                        'Open Full Page',
+                      child: Text(
+                        'Open Full Page'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -268,7 +269,7 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                         minimumSize: const Size(0, 46),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: const Text('Close'),
+                      child: Text('Close'.tr),
                     ),
                   ),
                 ],
@@ -334,22 +335,22 @@ class StockHistoryRecordCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: _detailItem('Quantity Change', record['quantityChange']?.toString() ?? '')),
+                Expanded(child: _detailItem('Quantity Change'.tr, record['quantityChange']?.toString() ?? '')),
                 Expanded(
-                  child: _detailItem('Bags / Packing', '${record['bags']} / ${record['packingKg']} kg'),
+                  child: _detailItem('Bags / Packing'.tr, '${record['bags']} / ${record['packingKg']} kg'),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(child: _detailItem('Previous Stock', record['previousStock']?.toString() ?? '')),
-                Expanded(child: _detailItem('Updated Stock', record['updatedStock']?.toString() ?? '')),
+                Expanded(child: _detailItem('Previous Stock'.tr, record['previousStock']?.toString() ?? '')),
+                Expanded(child: _detailItem('Updated Stock'.tr, record['updatedStock']?.toString() ?? '')),
               ],
             ),
             const Divider(height: 16),
             Text(
-              'Performed by: ${record['performedBy'] ?? ''}',
+              'Performed by: @name'.trParams({'name': '${record['performedBy'] ?? ''}'}),
               style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
             ),
           ],
@@ -380,7 +381,7 @@ class StockHistoryFullScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Stock History: $productTitle',
+          'Stock History: @title'.trParams({'title': productTitle}),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
@@ -407,23 +408,23 @@ class StockHistoryFullScreen extends StatelessWidget {
                     ],
                   ),
                   const Divider(height: 20),
-                  Text('Seller: $sellerName', style: TextStyle(color: AppTheme.textMuted)),
+                  Text('Seller: @name'.trParams({'name': sellerName}), style: TextStyle(color: AppTheme.textMuted)),
                   const SizedBox(height: 4),
-                  Text('Current Stock: $currentStock', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('Current Stock: @value'.trParams({'value': currentStock}), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 16),
           Text(
-            'Transaction Records (${history.length})',
+            'Transaction Records (@count)'.trParams({'count': '${history.length}'}),
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           if (history.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(24),
-              child: Center(child: Text('No stock movements yet.')),
+              child: Center(child: Text('No stock movements yet.'.tr)),
             )
           else
             for (final record in history) StockHistoryRecordCard(record: record),

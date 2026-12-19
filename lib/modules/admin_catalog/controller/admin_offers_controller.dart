@@ -158,7 +158,8 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
 
       AppSnackbar.snackbar(
         'Stock Updated ✅',
-        'Stock $action action applied successfully.',
+        'Stock @action action applied successfully.',
+        params: {'action': action.tr},
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
         snackPosition: SnackPosition.BOTTOM,
@@ -169,7 +170,8 @@ class AdminOffersController extends GetxController with RealtimeRefresh {
     } catch (e) {
       AppSnackbar.snackbar(
         'Error ❌',
-        'Failed to update stock: ${e.toString()}',
+        'Failed to update stock: @error',
+        params: {'error': e.toString()},
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,
         snackPosition: SnackPosition.BOTTOM,
