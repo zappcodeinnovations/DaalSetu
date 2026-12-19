@@ -4,6 +4,7 @@ import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/services/realtime_socket.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/confirm_actions.dart';
 import '../../../widgets/dialog_action_pair.dart';
@@ -167,9 +168,9 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
               controller: amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               // The label stays raised so the ₹ shows even while the box is empty.
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixText: '₹ ',
-                labelText: 'Amount (₹)',
+                labelText: 'Amount (₹)'.tr,
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 border: OutlineInputBorder(),
               ),
@@ -179,15 +180,15 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
               TextField(
                 controller: note,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Note (optional)', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'Note (optional)'.tr, border: OutlineInputBorder()),
               ),
             ],
           ],
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: confirmActions(
-          confirmText: 'Save',
-          cancelText: 'Cancel',
+          confirmText: 'Save'.tr,
+          cancelText: 'Cancel'.tr,
           onConfirm: () => Navigator.pop(dialogContext, true),
           onCancel: () => Navigator.pop(dialogContext, false),
         ),
@@ -227,7 +228,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
   Future<void> setMaxBid({bool clear = false}) async {
     String value = '';
     if (!clear) {
-      final input = await _askAmount('Set max bid (admin price)', initial: '${contract['max_bid'] ?? ''}');
+      final input = await _askAmount('Set max bid (admin price)'.tr, initial: '${contract['max_bid'] ?? ''}');
       if (input == null) return;
       value = input.amount;
     }
@@ -237,7 +238,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
   Future<void> counterBid(Map<String, dynamic> bid) async {
     final bidId = int.tryParse('${bid['bid_id'] ?? ''}');
     if (bidId == null) return;
-    final input = await _askAmount('Counter offer',
+    final input = await _askAmount('Counter offer'.tr,
         initial: '${bid['admin_counter_amount'] ?? bid['bid_amount'] ?? ''}', withNote: true);
     if (input == null) return;
     await _post('/api/transport-bids/$bidId/',
@@ -290,7 +291,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
             if (maxBid != null)
               TextButton(
                 onPressed: processingBidId != null ? null : () => setMaxBid(clear: true),
-                child: const Text('Open Bidding'),
+                child: Text('Open Bidding'.tr),
               ),
           ],
         ],
@@ -317,7 +318,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
           DialogActionPair(
             cancel: OutlinedButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             primary: FilledButton(
               style: isAccept
@@ -394,7 +395,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Transport Bids',
+                          'Transport Bids'.tr,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                             fontSize: 18,
@@ -402,7 +403,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '$title${contract['product_title'] == null ? '' : ' • ${contract['product_title']}'}',
+                          '$title${contract['product_title'] == null ? '' : ' • ${contract['product_title']}'}', // l10n-ignore: server data
                           style: TextStyle(
                             fontSize: 12,
                             color: Theme.of(context).textTheme.bodySmall?.color,
@@ -412,7 +413,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: 'Close'.tr,
                     onPressed: () => Navigator.pop(context, changed),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -444,7 +445,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
               FilledButton.icon(
                 onPressed: loadBids,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
+                label: Text('Try again'.tr),
               ),
             ],
           ),
@@ -452,11 +453,11 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
       );
     }
     if (bids.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(28),
           child: Text(
-            'No transport bids yet. Mark the consignment ready to receive bids.',
+            'No transport bids yet. Mark the consignment ready to receive bids.'.tr,
             textAlign: TextAlign.center,
           ),
         ),
@@ -568,7 +569,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      'Bid amount: ',
+                      'Bid amount: '.tr,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -576,7 +577,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                       ),
                     ),
                     Text(
-                      '₹${bid['bid_amount'] ?? '—'}',
+                      '₹${bid['bid_amount'] ?? '—'}', // l10n-ignore: amount
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
@@ -586,7 +587,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                   ],
                 ),
                 Text(
-                  '${bid['bid_date'] ?? ''}',
+                  '${bid['bid_date'] ?? ''}', // l10n-ignore: server data
                   style: TextStyle(fontSize: 11, color: theme.textTheme.bodySmall?.color),
                 ),
               ],
@@ -604,7 +605,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                   ),
                 ),
                 child: Text(
-                  '${bid['bid_type_label']}',
+                  '${bid['bid_type_label']}', // l10n-ignore: server label
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -617,7 +618,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
             if ('${bid['transporter_note'] ?? ''}'.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                'Note: ${bid['transporter_note']}',
+                'Note: @note'.trParams({'note': '${bid['transporter_note']}'}),
                 style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12),
               ),
             ],
@@ -625,7 +626,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
             if (bid['admin_counter_amount'] != null) ...[
               const SizedBox(height: 6),
               Text(
-                'Your counter: ₹${bid['admin_counter_amount']} (awaiting transporter)',
+                'Your counter: ₹@amount (awaiting transporter)'.trParams({'amount': '${bid['admin_counter_amount']}'}),
                 style: TextStyle(
                   color: Colors.blue.shade700,
                   fontWeight: FontWeight.w600,
@@ -637,7 +638,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
             if (history.length > 1)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: Text('Negotiation history (${history.length})', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                title: Text('Negotiation history (@count)'.trParams({'count': '${history.length}'}), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 children: history
                     .map((step) => Align(
                           alignment: Alignment.centerLeft,
@@ -645,7 +646,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                             padding: const EdgeInsets.symmetric(vertical: 2),
                             // Who did what first, the date and time at the end.
                             child: Text(
-                              '${step['by'] == 'admin' ? 'Admin' : 'Transporter'}: '
+                              '${(step['by'] == 'admin' ? 'Admin' : 'Transporter').tr}: ' // l10n-ignore: rest is server data
                               '${'${step['action'] ?? ''}'.replaceAll('_', ' ')} '
                               '${'${step['amount'] ?? ''}'.isEmpty ? '' : '₹${step['amount']}'}'
                               '${'${step['note'] ?? ''}'.isEmpty ? '' : ' – ${step['note']}'}'
@@ -679,7 +680,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.check_circle_outline, size: 18),
-                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Accept', style: TextStyle(fontWeight: FontWeight.bold))),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('Accept'.tr, style: TextStyle(fontWeight: FontWeight.bold))),
                       )),
                     if (canAccept && (canCounter || canReject)) const SizedBox(width: 8),
                     if (canCounter)
@@ -689,7 +690,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Counter')),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('Counter'.tr)),
                       )),
                     if (canCounter && canReject) const SizedBox(width: 8),
                     if (canReject)
@@ -701,7 +702,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.cancel_outlined, size: 18),
-                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Reject', style: TextStyle(fontWeight: FontWeight.bold))),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('Reject'.tr, style: TextStyle(fontWeight: FontWeight.bold))),
                       )),
                   ],
                 ),

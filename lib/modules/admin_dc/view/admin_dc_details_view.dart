@@ -38,8 +38,8 @@ class AdminChallanDetailsView extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => Get.back(),
         ),
-        title: "Delivery Challan Slip",
-        subtitle: "Consignment dispatch tracking & documentation",
+        title: "Delivery Challan Slip".tr,
+        subtitle: "Consignment dispatch tracking & documentation".tr,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -50,12 +50,12 @@ class AdminChallanDetailsView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: "Download PDF",
+                    tooltip: "Download PDF".tr,
                     icon: const Icon(Icons.picture_as_pdf_outlined, color: Colors.white),
                     onPressed: () => _downloadPdf(context, challan),
                   ),
                   IconButton(
-                    tooltip: "Share PDF",
+                    tooltip: "Share PDF".tr,
                     icon: const Icon(Icons.share_outlined, color: Colors.white),
                     onPressed: () => _sharePdf(context, challan),
                   ),
@@ -63,7 +63,7 @@ class AdminChallanDetailsView extends StatelessWidget {
               );
             }),
             IconButton(
-              tooltip: "Refresh Details",
+              tooltip: "Refresh Details".tr,
               icon: const Icon(Icons.refresh_rounded, color: Colors.white),
               onPressed: () {
                 if (controller.challanId.value > 0) {
@@ -172,7 +172,7 @@ class AdminChallanDetailsView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "STATUS: ${challan.statusTitle.toUpperCase()}",
+                  "STATUS: @status".trParams({'status': challan.statusTitle.tr.toUpperCase()}),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
@@ -247,11 +247,11 @@ class AdminChallanDetailsView extends StatelessWidget {
           ),
           const Divider(height: 18),
           if (challan.orderId != null)
-            _metaRow("Contract", challan.displayContract, isDark),
+            _metaRow("Contract".tr, challan.displayContract, isDark),
           if (challan.dispatchedAt != null)
-            _metaRow("Dispatched At", _formatDate(challan.dispatchedAt), isDark),
+            _metaRow("Dispatched At".tr, _formatDate(challan.dispatchedAt), isDark),
           if (challan.receivedAt != null)
-            _metaRow("Delivered / Received At", _formatDate(challan.receivedAt), isDark),
+            _metaRow("Delivered / Received At".tr, _formatDate(challan.receivedAt), isDark),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -264,8 +264,8 @@ class AdminChallanDetailsView extends StatelessWidget {
                   ),
                   onPressed: () => _downloadPdf(context, challan),
                   icon: const Icon(Icons.picture_as_pdf_rounded, size: 18, color: Colors.white),
-                  label: const Text(
-                    "Download PDF",
+                  label: Text(
+                    "Download PDF".tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
                   ),
                 ),
@@ -279,8 +279,8 @@ class AdminChallanDetailsView extends StatelessWidget {
                 ),
                 onPressed: () => _sharePdf(context, challan),
                 icon: const Icon(Icons.share_outlined, size: 18, color: Color(0xFFE07A28)),
-                label: const Text(
-                  "Share",
+                label: Text(
+                  "Share".tr,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFFE07A28)),
                 ),
               ),
@@ -302,8 +302,8 @@ class AdminChallanDetailsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Consignor & Consignee Details",
+          Text(
+            "Consignor & Consignee Details".tr,
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
           const Divider(height: 18),
@@ -314,8 +314,8 @@ class AdminChallanDetailsView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "DISPATCHED FROM (SELLER)",
+                    Text(
+                      "DISPATCHED FROM (SELLER)".tr,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
@@ -349,8 +349,8 @@ class AdminChallanDetailsView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "DELIVER TO (BUYER)",
+                    Text(
+                      "DELIVER TO (BUYER)".tr,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
@@ -397,8 +397,8 @@ class AdminChallanDetailsView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Commodity & Quantity",
+              Text(
+                "Commodity & Quantity".tr,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               Container(
@@ -443,7 +443,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                         ),
                         if (item.bagCount > 0)
                           Text(
-                            "${item.bagCount} Bags",
+                            "@count Bags".trParams({'count': '${item.bagCount}'}),
                             style: TextStyle(
                               fontSize: 12,
                               color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -460,10 +460,10 @@ class AdminChallanDetailsView extends StatelessWidget {
               );
             }),
           ] else ...[
-            _metaRow("Commodity", challan.displayCommodity, isDark),
-            _metaRow("Total Weight", challan.displayQuantity, isDark),
+            _metaRow("Commodity".tr, challan.displayCommodity, isDark),
+            _metaRow("Total Weight".tr, challan.displayQuantity, isDark),
             if (challan.displayBagCount > 0)
-              _metaRow("Total Bags", "${challan.displayBagCount} Bags", isDark),
+              _metaRow("Total Bags".tr, "${challan.displayBagCount} Bags", isDark),
           ],
         ],
       ),
@@ -481,20 +481,20 @@ class AdminChallanDetailsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Transport & Driver Information",
+          Text(
+            "Transport & Driver Information".tr,
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
           const Divider(height: 18),
-          _metaRow("Vehicle / Truck No.", challan.displayTruck, isDark),
-          _metaRow("Driver Name", challan.displayDriver, isDark),
+          _metaRow("Vehicle / Truck No.".tr, challan.displayTruck, isDark),
+          _metaRow("Driver Name".tr, challan.displayDriver, isDark),
           if (challan.driverMobile != null && challan.driverMobile!.isNotEmpty) ...[
             const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Driver Phone",
+                  "Driver Phone".tr,
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -522,7 +522,7 @@ class AdminChallanDetailsView extends StatelessWidget {
             ),
           ],
           if (challan.transporterNameDisplay != null && challan.transporterNameDisplay!.isNotEmpty)
-            _metaRow("Transporter", challan.transporterNameDisplay!, isDark),
+            _metaRow("Transporter".tr, challan.transporterNameDisplay!, isDark),
         ],
       ),
     );
@@ -539,8 +539,8 @@ class AdminChallanDetailsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Special Instructions / Remarks",
+          Text(
+            "Special Instructions / Remarks".tr,
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
           const Divider(height: 18),
@@ -617,35 +617,35 @@ class AdminChallanDetailsView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(children: [
-              secondary('Edit', Icons.edit_outlined, const Color(0xFF2563EB), () => _showEditSheet(context, controller)),
+              secondary('Edit'.tr, Icons.edit_outlined, const Color(0xFF2563EB), () => _showEditSheet(context, controller)),
               const SizedBox(width: 8),
-              secondary('Cancel', Icons.block, const Color(0xFFD97706), () => _confirm(
+              secondary('Cancel'.tr, Icons.block, const Color(0xFFD97706), () => _confirm(
                     context,
-                    title: 'Cancel Challan',
-                    message: 'Cancel this draft challan? Its truck and driver become free again.',
-                    confirmText: 'Cancel Challan',
-                    cancelText: 'Back', // "Cancel" would read as cancelling the challan
+                    title: 'Cancel Challan'.tr,
+                    message: 'Cancel this draft challan? Its truck and driver become free again.'.tr,
+                    confirmText: 'Cancel Challan'.tr,
+                    cancelText: 'Back'.tr, // "Cancel" would read as cancelling the challan
                     onConfirm: () => controller.runAction('cancel'),
                   )),
               const SizedBox(width: 8),
-              secondary('Delete', Icons.delete_outline, const Color(0xFFDC2626), () => _confirm(
+              secondary('Delete'.tr, Icons.delete_outline, const Color(0xFFDC2626), () => _confirm(
                     context,
-                    title: 'Delete Challan',
-                    message: 'Delete this draft challan permanently?',
-                    confirmText: 'Delete',
+                    title: 'Delete Challan'.tr,
+                    message: 'Delete this draft challan permanently?'.tr,
+                    confirmText: 'Delete'.tr,
                     onConfirm: controller.deleteChallan,
                   )),
             ]),
             const SizedBox(height: 10),
-            primary('MARK AS DISPATCHED', Icons.send_rounded, const Color(0xFF2563EB), () => _confirmDispatch(context, controller)),
+            primary('MARK AS DISPATCHED'.tr, Icons.send_rounded, const Color(0xFF2563EB), () => _confirmDispatch(context, controller)),
           ],
         );
       } else if (isDispatched) {
-        content = primary('MARK AS DELIVERED', Icons.task_alt_rounded, const Color(0xFF059669), () => _confirm(
+        content = primary('MARK AS DELIVERED'.tr, Icons.task_alt_rounded, const Color(0xFF059669), () => _confirm(
               context,
-              title: 'Mark Delivered',
-              message: 'Confirm the goods reached the buyer?',
-              confirmText: 'Mark Delivered',
+              title: 'Mark Delivered'.tr,
+              message: 'Confirm the goods reached the buyer?'.tr,
+              confirmText: 'Mark Delivered'.tr,
               onConfirm: () => controller.runAction('deliver'),
             ));
       } else {
@@ -758,7 +758,7 @@ class AdminChallanDetailsView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Edit Draft Challan', style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text('Edit Draft Challan'.tr, style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 14),
               for (final entry in fields.entries)
                 Padding(
@@ -789,7 +789,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                             final saved = await controller.saveEdit(body);
                             if (saved && sheetContext.mounted) Navigator.pop(sheetContext);
                           },
-                    child: const Text('Save changes'),
+                    child: Text('Save changes'.tr),
                   )),
             ],
           ),
@@ -804,9 +804,9 @@ class AdminChallanDetailsView extends StatelessWidget {
 
   void _confirmDispatch(BuildContext context, AdminDCDetailsController controller) => _confirm(
         context,
-        title: 'Confirm Dispatch',
-        message: 'Are you sure you want to mark this shipment as Dispatched? The status will update to In-Transit.',
-        confirmText: 'Mark Dispatched',
+        title: 'Confirm Dispatch'.tr,
+        message: 'Are you sure you want to mark this shipment as Dispatched? The status will update to In-Transit.'.tr,
+        confirmText: 'Mark Dispatched'.tr,
         onConfirm: controller.dispatchShipment,
       );
 
@@ -879,13 +879,13 @@ class AdminChallanDetailsView extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline_rounded, size: 54, color: Color(0xFFDC2626)),
             const SizedBox(height: 16),
-            const Text(
-              "Challan Details Not Found",
+            Text(
+              "Challan Details Not Found".tr,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
-              "Could not retrieve details for this Delivery Challan.",
+              "Could not retrieve details for this Delivery Challan.".tr,
               style: TextStyle(
                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                 fontSize: 13,
@@ -894,7 +894,7 @@ class AdminChallanDetailsView extends StatelessWidget {
             const SizedBox(height: 24),
             OutlinedButton(
               onPressed: () => Get.back(),
-              child: const Text("Go Back"),
+              child: Text("Go Back".tr),
             ),
           ],
         ),

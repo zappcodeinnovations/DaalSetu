@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import '../../../utils/app_snackbar.dart';
@@ -74,8 +75,8 @@ class _AssignVehicleDialogState extends State<AssignVehicleDialog> {
       context,
       title: unassign ? 'Confirm Unassign' : 'Confirm Assignment',
       message: unassign
-          ? 'Unassign ${widget.assignedVehicleNumber ?? 'the vehicle'} from ${widget.driverName}?'
-          : 'Assign ${number ?? 'this vehicle'} to ${widget.driverName}?',
+          ? 'Unassign @vehicle from @driver?'.trParams({'vehicle': widget.assignedVehicleNumber ?? 'the vehicle'.tr, 'driver': widget.driverName})
+          : 'Assign @vehicle to @driver?'.trParams({'vehicle': number ?? 'this vehicle'.tr, 'driver': widget.driverName}),
       confirmText: unassign ? 'Unassign' : 'Assign',
       confirmColor: unassign ? Colors.red : const Color(0xFFF05A28),
     );
@@ -98,7 +99,8 @@ class _AssignVehicleDialogState extends State<AssignVehicleDialog> {
     } catch (e) {
       AppSnackbar.snackbar(
         'Error',
-        'Failed to ${unassign ? 'unassign' : 'assign'} vehicle: $e',
+        unassign ? 'Failed to unassign vehicle: @error' : 'Failed to assign vehicle: @error',
+        params: {'error': '$e'},
         backgroundColor: AppTheme.errorRed,
         colorText: Colors.white,
       );
@@ -119,8 +121,8 @@ class _AssignVehicleDialogState extends State<AssignVehicleDialog> {
           ),
     ];
     return AssignPickerSheet(
-      title: 'Assign Vehicle',
-      subtitle: 'Driver: ${widget.driverName}',
+      title: 'Assign Vehicle'.tr,
+      subtitle: 'Driver: @name'.trParams({'name': widget.driverName}),
       icon: Icons.local_shipping_outlined,
       noun: 'vehicle',
       items: items,

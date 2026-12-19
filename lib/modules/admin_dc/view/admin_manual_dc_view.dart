@@ -197,7 +197,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (result['success'] != true) {
-      AppSnackbar.showError(message: '${result['message'] ?? 'Could not create the delivery challan.'}');
+      AppSnackbar.showError(message: (result['message'] ?? 'Could not create the delivery challan.').toString());
       return;
     }
     if (Get.isRegistered<AdminDCListController>()) {
@@ -208,7 +208,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
     } else {
       Get.offNamed(AppRoutes.adminDeliveryChallans);
     }
-    AppSnackbar.showSuccess(message: '${result['message'] ?? 'Challan saved as draft successfully.'}');
+    AppSnackbar.showSuccess(message: (result['message'] ?? 'Challan saved as draft successfully.').toString());
   }
 
   static String _unitFor(dynamic raw) {
@@ -308,7 +308,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
         _narration.text = '${_narration.text}\n\n$details'.trim();
       }
     });
-    AppSnackbar.showSuccess(message: 'Filled from accepted bid $_linkedContract.');
+    AppSnackbar.showSuccess(message: 'Filled from accepted bid @id.', params: {'id': _linkedContract});
   }
 
   Widget _linkedBanner(bool isDark) => Container(
@@ -325,12 +325,12 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'From accepted bid, contract ${_linkedContract.isEmpty ? '-' : _linkedContract}',
+                'From accepted bid, contract @id'.trParams({'id': _linkedContract.isEmpty ? '-' : _linkedContract}),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             IconButton(
-              tooltip: 'Remove the link to this contract',
+              tooltip: 'Remove the link to this contract'.tr,
               icon: const Icon(Icons.link_off_rounded),
               onPressed: () => setState(() {
                 _interestId = null;
@@ -352,7 +352,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => Get.back(),
         ),
-        title: 'Create Delivery Challan',
+        title: 'Create Delivery Challan'.tr,
       ),
       bottomNavigationBar: _loading || _error.isNotEmpty ? null : _submitBar(theme, isDark),
       body: _loading
@@ -366,7 +366,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                       children: [
                         Text(_error, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        FilledButton(onPressed: _loadOptions, child: const Text('Try Again')),
+                        FilledButton(onPressed: _loadOptions, child: Text('Try Again'.tr)),
                       ],
                     ),
                   ),
@@ -386,7 +386,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                                 ? const SizedBox(
                                     width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                                 : const Icon(Icons.search_rounded, size: 18),
-                            label: const Text('Find Accepted Bid'),
+                            label: Text('Find Accepted Bid'.tr),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppTheme.secondaryOrange,
                               side: const BorderSide(color: AppTheme.secondaryOrange),
@@ -400,19 +400,19 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                           _linkedBanner(isDark),
                           const SizedBox(height: 12),
                         ],
-                        _section('Parties', isDark, [
-                          _picker('Seller', _seller, isDark, () async {
-                            final picked = await _pick('Select Seller', _sellers, _seller);
+                        _section('Parties'.tr, isDark, [
+                          _picker('Seller'.tr, _seller, isDark, () async {
+                            final picked = await _pick('Select Seller'.tr, _sellers, _seller);
                             if (picked != null) setState(() => _seller = picked);
                           }),
                           const SizedBox(height: 12),
-                          _picker('Buyer', _buyer, isDark, () async {
-                            final picked = await _pick('Select Buyer', _buyers, _buyer);
+                          _picker('Buyer'.tr, _buyer, isDark, () async {
+                            final picked = await _pick('Select Buyer'.tr, _buyers, _buyer);
                             if (picked != null) setState(() => _buyer = picked);
                           }),
                         ]),
                         const SizedBox(height: 16),
-                        _section('Items', isDark, [
+                        _section('Items'.tr, isDark, [
                           for (var index = 0; index < _items.length; index++) ...[
                             if (index > 0) Divider(height: 28, color: theme.dividerColor),
                             _itemCard(index, isDark),
@@ -423,7 +423,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                             child: OutlinedButton.icon(
                               onPressed: () => setState(() => _items.add(_ItemRow())),
                               icon: const Icon(Icons.add_rounded, size: 18),
-                              label: const Text('Add Item'),
+                              label: Text('Add Item'.tr),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.successGreen,
                                 side: const BorderSide(color: AppTheme.successGreen),
@@ -433,9 +433,9 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                           ),
                         ]),
                         const SizedBox(height: 16),
-                        _section('Transport Details', isDark, [
-                          _picker('Transporter', _transporter, isDark, () async {
-                            final picked = await _pick('Select Transporter', _transporters, _transporter);
+                        _section('Transport Details'.tr, isDark, [
+                          _picker('Transporter'.tr, _transporter, isDark, () async {
+                            final picked = await _pick('Select Transporter'.tr, _transporters, _transporter);
                             if (picked != null) setState(() => _transporter = picked);
                           }, onClear: _transporter == null ? null : () => setState(() => _transporter = null)),
                           const SizedBox(height: 12),
@@ -452,7 +452,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                               _field(_lessAdvance, 'Less Advance ₹', isDark, keyboard: _decimal)),
                         ]),
                         const SizedBox(height: 16),
-                        _section('Narration', isDark, [
+                        _section('Narration'.tr, isDark, [
                           _field(_narration, 'Narration', isDark, maxLines: 4),
                         ]),
                       ],
@@ -472,8 +472,8 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
         Row(
           children: [
             Expanded(
-              child: _picker('Offer', item.offer, isDark, () async {
-                final picked = await _pick('Select Offer', _offers, item.offer);
+              child: _picker('Offer'.tr, item.offer, isDark, () async {
+                final picked = await _pick('Select Offer'.tr, _offers, item.offer);
                 if (picked != null) setState(() => item.offer = picked);
               }),
             ),
@@ -482,7 +482,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: IconButton(
-                  tooltip: 'Remove item',
+                  tooltip: 'Remove item'.tr,
                   icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorRed),
                   onPressed: () => setState(() => _items.removeAt(index).dispose()),
                 ),
@@ -498,16 +498,16 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
         const SizedBox(height: 12),
         _pair(
           _field(item.quantity, 'Quantity', isDark, keyboard: _decimal, onChanged: (_) => setState(() {})),
-          _dropdown('Unit', item.unit, _units, isDark, (value) => setState(() => item.unit = value)),
+          _dropdown('Unit'.tr, item.unit, _units, isDark, (value) => setState(() => item.unit = value)),
         ),
         const SizedBox(height: 12),
         _pair(
           _field(item.rate, 'Rate', isDark, keyboard: _decimal, onChanged: (_) => setState(() {})),
-          _readOnly('Amount', item.amount > 0 ? item.amount.toStringAsFixed(2) : '', isDark),
+          _readOnly('Amount'.tr, item.amount > 0 ? item.amount.toStringAsFixed(2) : '', isDark),
         ),
         const SizedBox(height: 12),
         _pair(
-          _dropdown('Comm Type', item.commissionType, _commissionTypes, isDark,
+          _dropdown('Comm Type'.tr, item.commissionType, _commissionTypes, isDark,
               (value) => setState(() => item.commissionType = value)),
           _field(item.brokerage, 'Brok Rate', isDark, keyboard: _decimal),
         ),
@@ -532,7 +532,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Total', style: theme.textTheme.bodySmall),
+                    Text('Total'.tr, style: theme.textTheme.bodySmall),
                     Text('₹${_total.toStringAsFixed(2)}',
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   ],
@@ -549,7 +549,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                 child: _saving
                     ? const SizedBox(
                         width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Save Challan'),
+                    : Text('Save Challan'.tr),
               ),
             ],
           ),
@@ -675,7 +675,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                 ),
                 if (onClear != null)
                   IconButton(
-                    tooltip: 'Clear',
+                    tooltip: 'Clear'.tr,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.close_rounded, size: 18),
                     onPressed: onClear,
@@ -744,12 +744,12 @@ class _AcceptedBidsSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Accepted Transport Bids', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              child: Text('Accepted Transport Bids'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             ),
             if (bids.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
                 child: Center(
                   child: Column(
@@ -757,7 +757,7 @@ class _AcceptedBidsSheet extends StatelessWidget {
                     children: [
                       Icon(Icons.local_shipping_outlined, size: 40, color: AppTheme.secondaryOrange),
                       SizedBox(height: 10),
-                      Text('No accepted transport bids found.'),
+                      Text('No accepted transport bids found.'.tr),
                     ],
                   ),
                 ),
@@ -787,16 +787,16 @@ class _AcceptedBidsSheet extends StatelessWidget {
                                 child: Text(_t(bid['contract_id']),
                                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                               ),
-                              Text('₹${_t(bid['bid_amount'])}',
+                              Text('₹${_t(bid['bid_amount'])}', // l10n-ignore: amount
                                   style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.secondaryOrange)),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(_t(bid['product_title']), style: const TextStyle(fontWeight: FontWeight.w600)),
                           const SizedBox(height: 6),
-                          Text('Seller: ${_name(bid, 'seller')}', style: TextStyle(color: muted)),
-                          Text('Buyer: ${_name(bid, 'buyer')}', style: TextStyle(color: muted)),
-                          Text('Transporter: ${_name(bid, 'transporter')} (${_t(bid['transporter_mobile'])})',
+                          Text('Seller: @name'.trParams({'name': _name(bid, 'seller')}), style: TextStyle(color: muted)),
+                          Text('Buyer: @name'.trParams({'name': _name(bid, 'buyer')}), style: TextStyle(color: muted)),
+                          Text('Transporter: @name (@mobile)'.trParams({'name': _name(bid, 'transporter'), 'mobile': _t(bid['transporter_mobile'])}),
                               style: TextStyle(color: muted)),
                           Text(
                             vehicleMissing
@@ -805,7 +805,7 @@ class _AcceptedBidsSheet extends StatelessWidget {
                                     '(${_t(bid['driver_mobile'])})',
                             style: TextStyle(color: vehicleMissing ? AppTheme.errorRed : muted),
                           ),
-                          Text('Route: ${_t(bid['loading_from'])} to ${_t(bid['loading_to'])}',
+                          Text('Route: @from to @to'.trParams({'from': _t(bid['loading_from']), 'to': _t(bid['loading_to'])}),
                               style: TextStyle(color: muted)),
                           const SizedBox(height: 10),
                           Align(
@@ -815,27 +815,27 @@ class _AcceptedBidsSheet extends StatelessWidget {
                                     onPressed: () => showDialog<void>(
                                       context: context,
                                       builder: (dialogContext) => AlertDialog(
-                                        title: const Text('Vehicle not assigned yet'),
+                                        title: Text('Vehicle not assigned yet'.tr),
                                         content: Text(_t(bid['vehicle_missing_message']) == '-'
                                             ? 'The transporter has not assigned a vehicle yet.'
                                             : _t(bid['vehicle_missing_message'])),
                                         actions: [
                                           FilledButton(
                                             onPressed: () => Navigator.of(dialogContext).pop(),
-                                            child: const Text('OK'),
+                                            child: Text('OK'.tr),
                                           ),
                                         ],
                                       ),
                                     ),
                                     icon: const Icon(Icons.phone_outlined, size: 18),
-                                    label: const Text('Contact Transporter'),
+                                    label: Text('Contact Transporter'.tr),
                                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                                   )
                                 : FilledButton.icon(
                                     key: Key('select-bid-$index'),
                                     onPressed: () => Navigator.of(context).pop(bid),
                                     icon: const Icon(Icons.check_rounded, size: 18),
-                                    label: const Text('Select'),
+                                    label: Text('Select'.tr),
                                     style: FilledButton.styleFrom(
                                       backgroundColor: AppTheme.secondaryOrange,
                                       minimumSize: const Size(0, 44),

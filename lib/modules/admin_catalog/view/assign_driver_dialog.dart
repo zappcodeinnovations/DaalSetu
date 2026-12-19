@@ -1,5 +1,6 @@
 import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
 import 'assign_picker_sheet.dart';
 
@@ -86,13 +87,13 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
 
   Future<void> _setDriver(Object? driverId, {String? driverName}) async {
     final unassign = driverId == null;
-    final action = unassign
-        ? 'unassign ${widget.assignedDriverName ?? 'the driver'}'
-        : 'assign ${driverName ?? 'this driver'}';
+    final message = unassign
+        ? 'Do you want to unassign @name for @vehicle?'.trParams({'name': widget.assignedDriverName ?? 'the driver'.tr, 'vehicle': widget.vehicleNumber})
+        : 'Do you want to assign @name for @vehicle?'.trParams({'name': driverName ?? 'this driver'.tr, 'vehicle': widget.vehicleNumber});
     final confirmed = await confirmAssignment(
       context,
-      title: 'Confirm driver assignment',
-      message: 'Do you want to $action for ${widget.vehicleNumber}?',
+      title: 'Confirm driver assignment'.tr,
+      message: message,
       confirmText: unassign ? 'Unassign' : 'Assign',
       confirmColor: unassign ? Colors.red : const Color(0xFFF05A28),
     );
@@ -135,7 +136,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
           ),
     ];
     return AssignPickerSheet(
-      title: 'Assign Driver',
+      title: 'Assign Driver'.tr,
       subtitle: widget.vehicleNumber,
       icon: Icons.badge_outlined,
       noun: 'driver',

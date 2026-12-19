@@ -17,8 +17,8 @@ class AdminChallanListView extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Mark Delivered'),
-        content: const Text('Confirm the goods reached the buyer?'),
+        title: Text('Mark Delivered'.tr),
+        content: Text('Confirm the goods reached the buyer?'.tr),
         actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
         actions: [
           Row(
@@ -26,7 +26,7 @@ class AdminChallanListView extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'.tr),
                 ),
               ),
               const SizedBox(width: 12),
@@ -37,7 +37,7 @@ class AdminChallanListView extends StatelessWidget {
                     Navigator.pop(dialogContext);
                     controller.markDelivered(challan);
                   },
-                  child: const Text('Mark Delivered'),
+                  child: Text('Mark Delivered'.tr),
                 ),
               ),
             ],
@@ -60,10 +60,10 @@ class AdminChallanListView extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: "Delivery Challans",
-        subtitle: "Freight dispatch tracking & documentation",
+        title: "Delivery Challans".tr,
+        subtitle: "Freight dispatch tracking & documentation".tr,
         trailing: IconButton(
-          tooltip: "Refresh List",
+          tooltip: "Refresh List".tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: () => controller.fetchChallans(isRefresh: true),
         ),
@@ -99,7 +99,7 @@ class AdminChallanListView extends StatelessWidget {
                 }
               });
             },
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -107,7 +107,7 @@ class AdminChallanListView extends StatelessWidget {
                   Icon(Icons.add_rounded, color: Colors.white, size: 22),
                   SizedBox(width: 8),
                   Text(
-                    "Create DC",
+                    "Create DC".tr,
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -243,13 +243,13 @@ class AdminChallanListView extends StatelessWidget {
     return Obx(() {
       return Row(
         children: [
-          _kpiCard("Total", controller.totalCount, AppTheme.primaryGold, isDark),
+          _kpiCard("Total".tr, controller.totalCount, AppTheme.primaryGold, isDark),
           const SizedBox(width: 8),
-          _kpiCard("Pending", controller.pendingCount, const Color(0xFFD97706), isDark),
+          _kpiCard("Pending".tr, controller.pendingCount, const Color(0xFFD97706), isDark),
           const SizedBox(width: 8),
-          _kpiCard("Dispatched", controller.dispatchedCount, const Color(0xFF2563EB), isDark),
+          _kpiCard("Dispatched".tr, controller.dispatchedCount, const Color(0xFF2563EB), isDark),
           const SizedBox(width: 8),
-          _kpiCard("Delivered", controller.deliveredCount, const Color(0xFF059669), isDark),
+          _kpiCard("Delivered".tr, controller.deliveredCount, const Color(0xFF059669), isDark),
         ],
       );
     });

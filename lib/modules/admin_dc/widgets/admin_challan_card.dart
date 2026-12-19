@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import '../../../theme/app_theme.dart';
 import '../model/admin_challan_model.dart';
@@ -125,7 +126,7 @@ class AdminChallanCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          challan.statusTitle,
+                          challan.statusTitle.tr,
                           style: TextStyle(
                             color: challan.statusColor,
                             fontWeight: FontWeight.w600,
@@ -150,7 +151,7 @@ class AdminChallanCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "SELLER",
+                          "SELLER".tr,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -181,7 +182,7 @@ class AdminChallanCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "BUYER",
+                          "BUYER".tr,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -319,8 +320,8 @@ class AdminChallanCard extends StatelessWidget {
                     ),
                     onPressed: onMarkDelivered,
                     icon: const Icon(Icons.task_alt_rounded, size: 18),
-                    label: const Text(
-                      'Mark as Delivered',
+                    label: Text(
+                      'Mark as Delivered'.tr,
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                   ),

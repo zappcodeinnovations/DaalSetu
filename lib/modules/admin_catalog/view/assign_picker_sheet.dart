@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// One choice in [AssignPickerSheet] (a driver or a vehicle).
 class AssignPickerItem {
@@ -75,12 +76,12 @@ Future<bool> confirmAssignment(
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
+      title: Text(title.tr),
+      content: Text(message.tr),
       actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       actions: [
         PairedDialogActions(
-          confirmText: confirmText,
+          confirmText: confirmText.tr,
           confirmColor: confirmColor,
           onConfirm: () => Navigator.pop(dialogContext, true),
           onCancel: () => Navigator.pop(dialogContext, false),
@@ -134,6 +135,8 @@ class AssignPickerSheet extends StatefulWidget {
 }
 
 class _AssignPickerSheetState extends State<AssignPickerSheet> {
+  String get _nounPlural => '${widget.noun}s';
+  String get _nounTitle => '${widget.noun[0].toUpperCase()}${widget.noun.substring(1)}';
   Object? _selectedId;
 
   AssignPickerItem? get _selected {
@@ -249,12 +252,12 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Could not load ${widget.noun}s', style: TextStyle(color: primaryText, fontWeight: FontWeight.w700)),
+          Text('Could not load @items'.trParams({'items': _nounPlural.tr}), style: TextStyle(color: primaryText, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(widget.error!, textAlign: TextAlign.center, style: TextStyle(color: mutedText)),
           const SizedBox(height: 12),
           if (widget.onRetry != null)
-            OutlinedButton.icon(onPressed: widget.onRetry, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+            OutlinedButton.icon(onPressed: widget.onRetry, icon: const Icon(Icons.refresh), label: Text('Retry'.tr)),
         ],
       );
     }
@@ -279,7 +282,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Currently assigned ${widget.noun}', style: TextStyle(color: mutedText, fontSize: 12)),
+                    Text('Currently assigned @item'.trParams({'item': widget.noun.tr}), style: TextStyle(color: mutedText, fontSize: 12)),
                     const SizedBox(height: 2),
                     Text(
                       hasCurrent ? widget.currentLabel! : 'No ${widget.noun} assigned',
@@ -314,7 +317,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
             dropdownColor: card,
             style: TextStyle(color: primaryText),
             decoration: InputDecoration(
-              labelText: 'Select ${widget.noun}',
+              labelText: 'Select @item'.trParams({'item': widget.noun.tr}),
               filled: true,
               fillColor: card,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -334,7 +337,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
           icon: widget.saving
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.check_circle_outline),
-          label: Text('Assign ${widget.noun[0].toUpperCase()}${widget.noun.substring(1)}'),
+          label: Text('Assign @item'.trParams({'item': _nounTitle.tr})),
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFFF05A28),
             foregroundColor: Colors.white,
@@ -349,7 +352,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
           OutlinedButton.icon(
             onPressed: widget.saving ? null : widget.onUnassign,
             icon: const Icon(Icons.link_off),
-            label: Text('Unassign ${widget.noun[0].toUpperCase()}${widget.noun.substring(1)}'),
+            label: Text('Unassign @item'.trParams({'item': _nounTitle.tr})),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.red,
               side: const BorderSide(color: Colors.red),

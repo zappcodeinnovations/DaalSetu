@@ -22,8 +22,8 @@ class AdminCreateChallanView extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => Get.back(),
         ),
-        title: "Create Delivery Challan",
-        subtitle: "Generate official dispatch note from contract",
+        title: "Create Delivery Challan".tr,
+        subtitle: "Generate official dispatch note from contract".tr,
       ),
       bottomNavigationBar: _buildBottomSubmitBar(context, controller, isDark),
       body: LayoutBuilder(
@@ -142,8 +142,8 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "Tap to Select Contract / Accepted Bid",
+                      Text(
+                        "Tap to Select Contract / Accepted Bid".tr,
                         style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                       ),
                       const SizedBox(height: 3),
@@ -185,7 +185,7 @@ class AdminCreateChallanView extends StatelessWidget {
                     const Icon(Icons.check_circle, color: Color(0xFF059669), size: 18),
                     const SizedBox(width: 6),
                     Text(
-                      "Contract #${contract.contractId}",
+                      "Contract #@id".trParams({'id': contract.contractId}),
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                     if (controller.isLoadingDetail.value) ...[
@@ -200,23 +200,23 @@ class AdminCreateChallanView extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => _openContractPickerSheet(context, controller, isDark),
-                  child: const Text("Change", style: TextStyle(color: AppTheme.primaryGold)),
+                  child: Text("Change".tr, style: TextStyle(color: AppTheme.primaryGold)),
                 ),
               ],
             ),
             const Divider(height: 1),
             const SizedBox(height: 12),
-            _infoRow("Commodity", contract.productTitle, isDark),
-            _infoRow("Seller", contract.displaySellerId.isNotEmpty ? contract.displaySellerId : contract.sellerName, isDark),
-            _infoRow("Buyer", contract.displayBuyerId.isNotEmpty ? contract.displayBuyerId : contract.buyerName, isDark),
-            _infoRow("Deal Quantity", "${contract.dealQuantity} ${contract.quantityUnit}", isDark),
-            _infoRow("Deal Rate", "₹${contract.dealAmount} / ${contract.amountUnit}", isDark),
+            _infoRow("Commodity".tr, contract.productTitle, isDark),
+            _infoRow("Seller".tr, contract.displaySellerId.isNotEmpty ? contract.displaySellerId : contract.sellerName, isDark),
+            _infoRow("Buyer".tr, contract.displayBuyerId.isNotEmpty ? contract.displayBuyerId : contract.buyerName, isDark),
+            _infoRow("Deal Quantity".tr, "${contract.dealQuantity} ${contract.quantityUnit}", isDark),
+            _infoRow("Deal Rate".tr, "₹${contract.dealAmount} / ${contract.amountUnit}", isDark),
             if (controller.bagCountController.text.isNotEmpty)
-              _infoRow("Total Bags", "${controller.bagCountController.text} Bags", isDark),
+              _infoRow("Total Bags".tr, "${controller.bagCountController.text} Bags", isDark),
             if (controller.transporterNameController.text.isNotEmpty)
-              _infoRow("Transporter", controller.transporterNameController.text, isDark),
+              _infoRow("Transporter".tr, controller.transporterNameController.text, isDark),
             if (controller.truckNumberController.text.isNotEmpty)
-              _infoRow("Truck No.", controller.truckNumberController.text, isDark),
+              _infoRow("Truck No.".tr, controller.truckNumberController.text, isDark),
           ],
         ),
       );
@@ -241,7 +241,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.quantityController,
-                    label: "Quantity to Dispatch *",
+                    label: "Quantity to Dispatch *".tr,
                     hint: "e.g. 500.100",
                     icon: Icons.scale_outlined,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -252,7 +252,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.bagCountController,
-                    label: "Total Bags (Bori) *",
+                    label: "Total Bags (Bori) *".tr,
                     hint: "e.g. 1667",
                     icon: Icons.inventory_2_outlined,
                     keyboardType: TextInputType.number,
@@ -264,7 +264,7 @@ class AdminCreateChallanView extends StatelessWidget {
           else ...[
             _textField(
               controller: controller.quantityController,
-              label: "Quantity to Dispatch *",
+              label: "Quantity to Dispatch *".tr,
               hint: "e.g. 500.100",
               icon: Icons.scale_outlined,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -273,7 +273,7 @@ class AdminCreateChallanView extends StatelessWidget {
             const SizedBox(height: 14),
             _textField(
               controller: controller.bagCountController,
-              label: "Total Bags (Bori) *",
+              label: "Total Bags (Bori) *".tr,
               hint: "e.g. 1667",
               icon: Icons.inventory_2_outlined,
               keyboardType: TextInputType.number,
@@ -287,7 +287,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.packingWeightController,
-                    label: "Packing Weight (KG)",
+                    label: "Packing Weight (KG)".tr,
                     hint: "e.g. 30.000",
                     icon: Icons.fitness_center_outlined,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -298,7 +298,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.rateController,
-                    label: "Rate (₹)",
+                    label: "Rate (₹)".tr,
                     hint: "e.g. 50.00",
                     icon: Icons.currency_rupee_outlined,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -309,7 +309,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.amountController,
-                    label: "Total Amount (₹)",
+                    label: "Total Amount (₹)".tr,
                     hint: "e.g. 25005.00",
                     icon: Icons.calculate_outlined,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -321,7 +321,7 @@ class AdminCreateChallanView extends StatelessWidget {
           else ...[
             _textField(
               controller: controller.packingWeightController,
-              label: "Packing Weight (KG)",
+              label: "Packing Weight (KG)".tr,
               hint: "e.g. 30.000",
               icon: Icons.fitness_center_outlined,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -333,7 +333,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.rateController,
-                    label: "Rate (₹)",
+                    label: "Rate (₹)".tr,
                     hint: "e.g. 50.00",
                     icon: Icons.currency_rupee_outlined,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -344,7 +344,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.amountController,
-                    label: "Total Amount (₹)",
+                    label: "Total Amount (₹)".tr,
                     hint: "e.g. 25005.00",
                     icon: Icons.calculate_outlined,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -376,7 +376,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.transporterNameController,
-                    label: "Transporter Name",
+                    label: "Transporter Name".tr,
                     hint: "e.g. Transporter First",
                     icon: Icons.business_outlined,
                     isDark: isDark,
@@ -386,7 +386,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.truckNumberController,
-                    label: "Truck / Vehicle Number *",
+                    label: "Truck / Vehicle Number *".tr,
                     hint: "e.g. MH31AB1236",
                     icon: Icons.local_shipping_outlined,
                     isDark: isDark,
@@ -397,7 +397,7 @@ class AdminCreateChallanView extends StatelessWidget {
           else ...[
             _textField(
               controller: controller.transporterNameController,
-              label: "Transporter Name",
+              label: "Transporter Name".tr,
               hint: "e.g. Transporter First",
               icon: Icons.business_outlined,
               isDark: isDark,
@@ -405,7 +405,7 @@ class AdminCreateChallanView extends StatelessWidget {
             const SizedBox(height: 14),
             _textField(
               controller: controller.truckNumberController,
-              label: "Truck / Vehicle Number *",
+              label: "Truck / Vehicle Number *".tr,
               hint: "e.g. MH31AB1236",
               icon: Icons.local_shipping_outlined,
               isDark: isDark,
@@ -418,7 +418,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.driverNameController,
-                    label: "Driver Name *",
+                    label: "Driver Name *".tr,
                     hint: "e.g. Jay Deep",
                     icon: IconlyLight.user,
                     isDark: isDark,
@@ -428,7 +428,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.driverPhoneController,
-                    label: "Driver Mobile Number",
+                    label: "Driver Mobile Number".tr,
                     hint: "e.g. 3234568909",
                     icon: IconlyLight.call,
                     keyboardType: TextInputType.phone,
@@ -439,7 +439,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.driverLicenseController,
-                    label: "Driver License Number",
+                    label: "Driver License Number".tr,
                     hint: "e.g. Q833874HD92",
                     icon: Icons.badge_outlined,
                     isDark: isDark,
@@ -450,7 +450,7 @@ class AdminCreateChallanView extends StatelessWidget {
           else ...[
             _textField(
               controller: controller.driverNameController,
-              label: "Driver Name *",
+              label: "Driver Name *".tr,
               hint: "e.g. Jay Deep",
               icon: IconlyLight.user,
               isDark: isDark,
@@ -461,7 +461,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.driverPhoneController,
-                    label: "Driver Mobile Number",
+                    label: "Driver Mobile Number".tr,
                     hint: "e.g. 3234568909",
                     icon: IconlyLight.call,
                     keyboardType: TextInputType.phone,
@@ -472,7 +472,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.driverLicenseController,
-                    label: "Driver License",
+                    label: "Driver License".tr,
                     hint: "e.g. Q833874HD92",
                     icon: Icons.badge_outlined,
                     isDark: isDark,
@@ -503,7 +503,7 @@ class AdminCreateChallanView extends StatelessWidget {
             child: IgnorePointer(
               child: _textField(
                 controller: controller.dispatchDateController,
-                label: "Dispatch Date",
+                label: "Dispatch Date".tr,
                 hint: "DD/MM/YYYY",
                 icon: IconlyLight.calendar,
                 isDark: isDark,
@@ -517,7 +517,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.loadingFromController,
-                    label: "Loading From (Origin)",
+                    label: "Loading From (Origin)".tr,
                     hint: "e.g. Bhopal Mandi",
                     icon: Icons.location_on_outlined,
                     isDark: isDark,
@@ -527,7 +527,7 @@ class AdminCreateChallanView extends StatelessWidget {
                 Expanded(
                   child: _textField(
                     controller: controller.loadingToController,
-                    label: "Loading To (Destination)",
+                    label: "Loading To (Destination)".tr,
                     hint: "e.g. Nagpur Warehouse",
                     icon: Icons.flag_outlined,
                     isDark: isDark,
@@ -538,7 +538,7 @@ class AdminCreateChallanView extends StatelessWidget {
           else ...[
             _textField(
               controller: controller.loadingFromController,
-              label: "Loading From (Origin)",
+              label: "Loading From (Origin)".tr,
               hint: "e.g. Bhopal Mandi",
               icon: Icons.location_on_outlined,
               isDark: isDark,
@@ -546,7 +546,7 @@ class AdminCreateChallanView extends StatelessWidget {
             const SizedBox(height: 14),
             _textField(
               controller: controller.loadingToController,
-              label: "Loading To (Destination)",
+              label: "Loading To (Destination)".tr,
               hint: "e.g. Nagpur Warehouse",
               icon: Icons.flag_outlined,
               isDark: isDark,
@@ -567,7 +567,7 @@ class AdminCreateChallanView extends StatelessWidget {
       isDark,
       child: _textField(
         controller: controller.remarksController,
-        label: "Selected Contract Details & Narration",
+        label: "Selected Contract Details & Narration".tr,
         hint: "Contract, seller and buyer details",
         icon: IconlyLight.chat,
         maxLines: 5,
@@ -639,14 +639,14 @@ class AdminCreateChallanView extends StatelessWidget {
                         height: 24,
                         child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
                           SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              "Generate Delivery Challan",
+                              "Generate Delivery Challan".tr,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -701,12 +701,12 @@ class AdminCreateChallanView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    "Select Confirmed Contract / Bid",
+                  Text(
+                    "Select Confirmed Contract / Bid".tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                   IconButton(
-                    tooltip: "Refresh Contracts",
+                    tooltip: "Refresh Contracts".tr,
                     icon: const Icon(Icons.refresh_rounded, color: AppTheme.primaryGold),
                     onPressed: () => controller.fetchContracts(isRefresh: true),
                   ),
@@ -717,7 +717,7 @@ class AdminCreateChallanView extends StatelessWidget {
               TextField(
                 onChanged: controller.filterContracts,
                 decoration: InputDecoration(
-                  hintText: "Search contracts",
+                  hintText: "Search contracts".tr,
                   prefixIcon: const Icon(IconlyLight.search, size: 18),
                   filled: true,
                   fillColor: isDark ? const Color(0xFF161D2B) : const Color(0xFFF1F5F9),
@@ -744,12 +744,12 @@ class AdminCreateChallanView extends StatelessWidget {
                         children: [
                           Icon(IconlyLight.document, size: 48, color: isDark ? Colors.white30 : Colors.grey[400]),
                           const SizedBox(height: 12),
-                          const Text("No contracts ready for a challan"),
+                          Text("No contracts ready for a challan".tr),
                           const SizedBox(height: 6),
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(horizontal: 24),
                             child: Text(
-                              "A challan can be created once a transporter's bid on the contract is accepted.",
+                              "A challan can be created once a transporter's bid on the contract is accepted.".tr,
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 12, color: Colors.grey),
                             ),
@@ -797,12 +797,12 @@ class AdminCreateChallanView extends StatelessWidget {
             builder: (dialogContext) => AlertDialog(
               key: const Key('vehicle-missing-dialog'),
               icon: const Icon(Icons.local_shipping_outlined, color: Color(0xFFD97706), size: 40),
-              title: const Text('Vehicle not assigned yet'),
+              title: Text('Vehicle not assigned yet'.tr),
               content: Text(vehicleMissing, textAlign: TextAlign.center),
               actions: [
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK')),
+                  child: FilledButton(onPressed: () => Navigator.pop(dialogContext), child: Text('OK'.tr)),
                 ),
               ],
             ),
@@ -865,7 +865,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   Icon(Icons.inventory_2_outlined, size: 12, color: isDark ? Colors.white60 : Colors.black54),
                   const SizedBox(width: 4),
                   Text(
-                    "${c.bagCount} Bags",
+                    "@count Bags".trParams({'count': '${c.bagCount}'}),
                     style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : Colors.black54),
                   ),
                   if (vehicleMissing != null) ...[
@@ -876,8 +876,8 @@ class AdminCreateChallanView extends StatelessWidget {
                         color: const Color(0xFFD97706).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        'Vehicle not assigned',
+                      child: Text(
+                        'Vehicle not assigned'.tr,
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
                       ),
                     ),

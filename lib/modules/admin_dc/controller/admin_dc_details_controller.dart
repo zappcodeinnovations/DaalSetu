@@ -107,7 +107,8 @@ class AdminDCDetailsController extends GetxController {
       debugPrint("❌ [AdminDCDetailsController] Dispatch Error: $e");
       AppSnackbar.snackbar(
         "Dispatch Error",
-        "Could not dispatch the delivery challan: $e",
+        "Could not dispatch the delivery challan: @error",
+        params: {'error': '$e'},
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFDC2626),
         colorText: Colors.white,

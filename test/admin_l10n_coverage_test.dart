@@ -61,6 +61,19 @@ const List<String> kCoveredFiles = [
   'lib/modules/admin_catalog/view/admin_branch_settings_screen.dart',
   'lib/modules/admin_reports/view/admin_branch_reports_view.dart',
   'lib/modules/admin_reports/controller/admin_reports_controller.dart',
+  // Task 12: Logistics
+  'lib/modules/admin_dc/controller/admin_create_dc_controller.dart',
+  'lib/modules/admin_dc/controller/admin_dc_details_controller.dart',
+  'lib/modules/admin_dc/controller/admin_dc_list_controller.dart',
+  'lib/modules/admin_dc/view/admin_create_dc_view.dart',
+  'lib/modules/admin_dc/view/admin_dc_details_view.dart',
+  'lib/modules/admin_dc/view/admin_dc_list_view.dart',
+  'lib/modules/admin_dc/view/admin_manual_dc_view.dart',
+  'lib/modules/admin_catalog/view/transport_bids_sheet.dart',
+  'lib/modules/admin_catalog/view/assign_driver_dialog.dart',
+  'lib/modules/admin_catalog/view/assign_vehicle_dialog.dart',
+  'lib/modules/admin_catalog/view/assign_picker_sheet.dart',
+  'lib/modules/admin_dc/widgets/admin_challan_card.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -112,7 +125,7 @@ const Set<String> kNonDisplayCalls = {
   'RegExp', 'Uri', 'parse', 'tryParse', 'Key', 'ValueKey', 'ObjectKey',
   'PageStorageKey', 'GlobalObjectKey', 'setFilter', 'containsKey', 'remove',
   'add', 'toNamed', 'offNamed', 'offAllNamed', 'byKey', 'adminModule',
-  'TextCellValue', 'Locale', 'snackbar', 'showError', 'showSuccess', '_showAdminToast',
+  'TextCellValue', 'Locale', 'snackbar', 'showError', 'showSuccess', '_showAdminToast', '_toast',
   'showWarning', 'showInfo', 'showNotice', 'showValidation', 'trStatus',
 };
 

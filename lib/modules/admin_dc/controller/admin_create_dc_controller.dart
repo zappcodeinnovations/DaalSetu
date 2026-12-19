@@ -547,7 +547,8 @@ class AdminCreateDCController extends GetxController {
       debugPrint("❌ [AdminCreateDCController] Submit Error: $e");
       AppSnackbar.snackbar(
         "Submission Error",
-        "Could not submit the delivery challan: $e",
+        "Could not submit the delivery challan: @error",
+        params: {'error': '$e'},
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFDC2626),
         colorText: Colors.white,
