@@ -31,6 +31,12 @@ const List<String> kCoveredFiles = [
   'lib/modules/users/view/user_form_parts.dart',
   'lib/modules/users/controller/user_controller.dart',
   'lib/modules/users/controller/add_user_controller.dart',
+  // Task 7: generic module screens
+  'lib/modules/admin_catalog/view/admin_module_list_screen.dart',
+  'lib/modules/admin_catalog/view/admin_record_detail_screen.dart',
+  'lib/modules/admin_catalog/view/admin_record_form_screen.dart',
+  'lib/widgets/admin_common_widgets.dart',
+  'lib/modules/admin_catalog/controller/admin_catalog_controller.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -44,6 +50,8 @@ const Set<String> kSameAsEnglishAllowed = {
   'kg',
   'MT',
   'KYC @status', // the status word is translated via trStatus
+  // Vehicle brand names and fuel codes are written the same everywhere.
+  'Ashok Leyland', 'BharatBenz', 'Eicher', 'Isuzu', 'Mahindra', 'Tata', 'CNG',
 };
 
 const String kIgnoreMarker = '// l10n-ignore';
@@ -233,6 +241,26 @@ void main() {
       }
     }
     expect(bad, isEmpty, reason: bad.join('\n'));
+  });
+
+  test('admin module config titles, field labels and option labels are translated', () {
+    // These screens show config text through variables (field.label.tr,
+    // config.title.tr), so the literals live here, not in the screens.
+    final src = File('lib/modules/admin_catalog/config/admin_module_config.dart').readAsStringSync();
+    final labels = <String>{
+      for (final m in RegExp(r"\b(?:title|createLabel):\s*'([^']+)'").allMatches(src)) m[1]!,
+      for (final m in RegExp(r"\bAdmin(?:Field|DetailField)\w*\(\s*'[^']*',\s*'([^']+)'").allMatches(src)) m[1]!,
+      for (final block in RegExp(r'optionLabels:\s*(?:const\s*)?\{([^}]*)\}').allMatches(src))
+        for (final m in RegExp(r"'[^']*'\s*:\s*'([^']+)'").allMatches(block[1]!)) m[1]!,
+    }..removeWhere((l) => !RegExp(r'[A-Za-z]').hasMatch(l) || kSameAsEnglishAllowed.contains(l));
+    final bad = <String>[
+      for (final l in labels)
+        for (final locale in ['hi_IN', 'mr_IN', 'gu_IN'])
+          if (keys[locale]![l] == null || (keys[locale]![l] == l && !kSameAsEnglishAllowed.contains(l)))
+            '$locale: "$l"',
+    ];
+    expect(labels.length, greaterThan(100), reason: 'config scan found too few labels');
+    expect(bad, isEmpty, reason: 'Config text not translated:\n${bad.join('\n')}');
   });
 
   test('admin drawer menu titles and section headings are translated', () async {

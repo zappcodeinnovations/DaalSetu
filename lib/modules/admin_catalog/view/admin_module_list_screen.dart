@@ -210,7 +210,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
       // system back still returns to the previous page.
       leading: widget.showAdminDrawer
           ? IconButton(
-              tooltip: 'Open menu',
+              tooltip: 'Open menu'.tr,
               icon: const Icon(Icons.menu_rounded, color: Colors.white),
               onPressed: () => AppShell.openDrawer(activeKey: _drawerKey),
             )
@@ -219,12 +219,12 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
               onPressed: () => goBackOrHome(context),
             ),
       title: widget.moduleKey == 'category_requests'
-          ? 'Category Requests'
+          ? 'Category Requests'.tr
           : _isBuyerRequirements
-          ? 'Buyer Requirements'
-          : config.title,
+          ? 'Buyer Requirements'.tr
+          : config.title.tr,
       trailing: IconButton(
-        tooltip: 'Refresh',
+        tooltip: 'Refresh'.tr,
         onPressed: _refresh,
         icon: const Icon(Icons.refresh_rounded, color: Colors.white),
       ),
@@ -241,7 +241,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             backgroundColor: _solid, // white text keeps 4.5:1 on it
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded, size: 22),
-            label: Text('Create', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
+            label: Text('Create'.tr, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
           )
         : null,
     body: Column(
@@ -258,7 +258,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             child: AdminSearchBar(
               controller: _searchController,
-              hint: 'Search ${config.title}',
+              hint: 'Search @name'.trParams({'name': config.title.tr}),
               onChanged: _onSearch,
               onClear: () {
                 debounce?.cancel();
@@ -476,7 +476,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Approval Queue',
+                        'Approval Queue'.tr,
                         style: TextStyle(
                           color: _activeCategoryRequestTab == 0
                               ? Colors.white
@@ -520,7 +520,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'All Buyers',
+                        'All Buyers'.tr,
                         style: TextStyle(
                           color: _activeCategoryRequestTab == 1
                               ? Colors.white
@@ -571,7 +571,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
           child: Row(
             children: [
               Text(
-                '${filtered.length} buyers found',
+                '@count buyers found'.trParams({'count': '${filtered.length}'}),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -583,7 +583,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
               : RefreshIndicator(
                   onRefresh: _fetchBuyers,
                   child: filtered.isEmpty
-                      ? const AdminEmptyWidget(title: 'Buyers')
+                      ? AdminEmptyWidget(title: 'Buyers'.tr)
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
                           itemCount: filtered.length,
@@ -701,7 +701,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _openManageBuyerCategories(buyer),
                   icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('Manage'),
+                  label: Text('Manage'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFF57C00),
                     side: const BorderSide(color: Color(0xFFF57C00)),
@@ -896,11 +896,11 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Manage Categories',
+                          Text('Manage Categories'.tr,
                               style: theme.textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
-                          Text('Update assigned categories for $buyerName.',
+                          Text('Update assigned categories for @name.'.trParams({'name': buyerName}),
                               style: theme.textTheme.bodySmall),
                         ],
                       ),
@@ -913,8 +913,8 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                 const Divider(),
                 Expanded(
                   child: allCategories.isEmpty
-                      ? const Center(
-                          child: Text('No categories available'))
+                      ? Center(
+                          child: Text('No categories available'.tr))
                       : ListView.builder(
                           itemCount: allCategories.length,
                           itemBuilder: (ctx, i) {
@@ -987,7 +987,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                         ),
                         onPressed: () => Navigator.pop(ctx),
                         child: Text(
-                          'Cancel',
+                          'Cancel'.tr,
                           style: TextStyle(
                             color: isDark ? Colors.white70 : const Color(0xFF475569),
                             fontWeight: FontWeight.w600,
@@ -1031,8 +1031,8 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                                 colorText: Colors.white);
                           }
                         },
-                        child: const Text(
-                          'Save Changes',
+                        child: Text(
+                          'Save Changes'.tr,
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -1148,7 +1148,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title.isEmpty ? config.title : title,
+                  title.isEmpty ? config.title.tr : title,
                   style: GoogleFonts.poppins(
                     fontSize: 17,
                     height: 1.25,
@@ -1180,7 +1180,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                               if (success) controller.load(refresh: true);
                             },
                             icon: Icon(action.icon, size: 16),
-                            label: Text(action.title),
+                            label: Text(action.title.tr), // display only; actionStyle reads the English title
                             style: actionStyle(action.title),
                           ),
                         ),
@@ -1188,13 +1188,13 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       onPressed: () => _view(record),
                       style: neutral,
                       icon: const Icon(Icons.visibility_outlined, size: 16),
-                      label: const Text('View'),
+                      label: Text('View'.tr),
                     ),
                     if (config.canEdit)
                       OutlinedButton.icon(
                         onPressed: () => _openForm(record),
                         icon: const Icon(Icons.edit_outlined, size: 16),
-                        label: const Text('Edit'),
+                        label: Text('Edit'.tr),
                         style: neutral,
                       ),
                     if (config.canDelete && (widget.moduleKey != 'salesman' || _isSuperAdmin))
@@ -1205,7 +1205,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                           const Color(0xFFD32F2F).withValues(alpha: 0.45),
                         ),
                         icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                        label: const Text('Delete'),
+                        label: Text('Delete'.tr),
                       ),
                   ],
                 ),

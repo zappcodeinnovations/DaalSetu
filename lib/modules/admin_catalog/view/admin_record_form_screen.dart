@@ -8,6 +8,7 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_permission_toggle_pane
 import 'package:daalsetu/modules/admin_catalog/view/admin_roles_screen.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:daalsetu/theme/app_theme.dart';
@@ -190,7 +191,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           !editing &&
           !filePaths.containsKey(field.key);
       if (missingList || missingFile) {
-        _showError('${field.label} is required');
+        _showError('@label is required'.trParams({'label': field.label.tr})); // red SnackBar: error by colour
         return;
       }
     }
@@ -330,8 +331,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: '${editing ? 'Edit' : 'Create'} ${widget.config.title}',
-        subtitle: 'Configure catalog and system parameters',
+        title: (editing ? 'Edit @title' : 'Create @title').trParams({'title': widget.config.title.tr}),
+        subtitle: 'Configure catalog and system parameters'.tr,
       ),
       body: Form(
         key: formKey,
@@ -414,7 +415,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
   }
 
   String _label(AdminFieldConfig field) =>
-      '${field.label}${_isRequired(field) ? ' *' : ''}';
+      '${field.label.tr}${_isRequired(field) ? ' *' : ''}';
 
   bool _canCreateRole(AdminFieldConfig field) =>
       widget.config.key == 'salesman' && field.key == 'access_role_ids';
@@ -476,8 +477,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
         readOnly: true,
         canRequestFocus: false,  // a read-only field takes no focus, cursor or Tab
         decoration: InputDecoration(
-          labelText: field.label,
-          hintText: 'Auto-filled from the selected driver',
+          labelText: field.label.tr,
+          hintText: 'Auto-filled from the selected driver'.tr,
           filled: true,
         ),
       );
@@ -510,7 +511,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
                     OutlinedButton.icon(
                       onPressed: () => _reloadOptions(field),
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Retry'),
+                      label: Text('Retry'.tr),
                     ),
                     if (_canCreateRole(field)) _createRoleButton(field),
                   ],
@@ -659,7 +660,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
               nameError ??
               formatError ??
               (_isRequired(field) && (value == null || value.trim().isEmpty)
-                  ? '${field.label} is required'
+                  ? '@label is required'.trParams({'label': field.label.tr})
                   : null);
         },
       );
@@ -681,7 +682,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
         key: ValueKey('create-option-${field.key}'),
         onPressed: () => _createOptionFor(field),
         icon: const Icon(Icons.add, size: 18),
-        label: Text(field.createLabel ?? 'Create'),
+        label: Text((field.createLabel ?? 'Create').tr),
       ),
     );
   }
@@ -693,7 +694,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
     final parentValue = parentKey == null ? '' : (controllers[parentKey]?.text.trim() ?? '');
     if (parentKey != null && parentValue.isEmpty) {
       final parent = widget.config.fields.where((f) => f.key == parentKey);
-      _showError('Select the ${parent.isEmpty ? parentKey : parent.first.label} first.');
+      _showError('Select the @field first.'.trParams({'field': parent.isEmpty ? parentKey : parent.first.label.tr})); // red SnackBar
       return;
     }
     final created = await field.createOption!(context, parentValue);
@@ -754,7 +755,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           .map(
             (option) => DropdownMenuItem(
               value: option.value,
-              child: Text(option.label,),
+              child: Text(option.label.tr,),
             ),
           )
           .toList(),
@@ -786,7 +787,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           return serverErrors[field.key];
         }
         return _isRequired(field) && (value == null || value.isEmpty)
-            ? '${field.label} is required'
+            ? '@label is required'.trParams({'label': field.label.tr})
             : null;
       },
     );
@@ -818,7 +819,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
                   children: options
                       .map(
                         (option) => FilterChip(
-                          label: Text(option.label),
+                          label: Text(option.label.tr),
                           selected: selected.contains(option.value),
                           onSelected: (on) => setState(
                             () => on
@@ -871,8 +872,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
       icon: Icon(isVideo ? Icons.video_file_outlined : Icons.upload_file),
       label: Text(
         name != null
-            ? '${field.label}: $name'
-            : (editing ? '${field.label} (tap to replace)' : _label(field)),
+            ? '${field.label.tr}: $name'
+            : (editing ? '@label (tap to replace)'.trParams({'label': field.label.tr}) : _label(field)),
       ),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
@@ -887,7 +888,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
         Expanded(child: button),
         const SizedBox(width: 6),
         IconButton(
-          tooltip: 'Remove document',
+          tooltip: 'Remove document'.tr,
           icon: const Icon(Icons.close_rounded, color: Colors.redAccent),
           onPressed: () => setState(() => filePaths.remove(field.key)),
         ),
@@ -929,12 +930,12 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           maxLines: 2,
           overflow: TextOverflow.visible,
         ),
-        hintText: 'Select date',
+        hintText: 'Select date'.tr,
         errorText: serverErrors[field.key],
         suffixIcon: controller.text.isEmpty || _isRequired(field)
             ? const Icon(Icons.calendar_month)
             : IconButton(
-                tooltip: 'Clear',
+                tooltip: 'Clear'.tr,
                 icon: const Icon(Icons.clear),
                 onPressed: () {
                   setState(controller.clear);
@@ -949,7 +950,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           return serverErrors[field.key];
         }
         return _isRequired(field) && (value == null || value.trim().isEmpty)
-            ? '${field.label} is required'
+            ? '@label is required'.trParams({'label': field.label.tr})
             : null;
       },
     );

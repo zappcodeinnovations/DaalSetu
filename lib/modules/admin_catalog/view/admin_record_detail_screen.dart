@@ -180,7 +180,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: '${widget.config.title} Details',
+        title: '@title Details'.trParams({'title': widget.config.title.tr}),
       ),
       body: FutureBuilder<AdminRecord>(
         future: detail,
@@ -289,7 +289,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
     }
 
     final label = Text(
-      action.title,
+      action.title.tr,
       style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
     );
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
@@ -382,7 +382,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
           const SizedBox(height: 16),
           Text(
-            "Failed to load details",
+            "Failed to load details".tr,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
@@ -404,7 +404,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
               });
             },
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text('Retry'.tr),
           ),
         ],
       ),
@@ -455,7 +455,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
 
     Widget labelled(AdminDetailField field) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(field.label, style: labelStyle), const SizedBox(height: 4), value(field)],
+          children: [Text(field.label.tr, style: labelStyle), const SizedBox(height: 4), value(field)],
         );
 
     Widget box(String key, Widget child) => Container(
@@ -533,7 +533,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                 for (final (i, (section, fields)) in sections.indexed) ...[
                   if (i > 0) Divider(height: 32, color: line),
                   Text(
-                    section.title,
+                    section.title.tr,
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       height: 1.3,
@@ -581,7 +581,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            section.title,
+            section.title.tr,
             style: GoogleFonts.poppins(
               fontSize: 16,
               height: 1.3,
@@ -617,7 +617,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Submitted Quotations (${quotations.length})',
+                'Submitted Quotations (@count)'.trParams({'count': '${quotations.length}'}),
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -633,7 +633,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                     ),
                   ),
                   icon: const Icon(Icons.forum_outlined, size: 16),
-                  label: const Text('All Chats', style: TextStyle(fontSize: 12)),
+                  label: Text('All Chats'.tr, style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     visualDensity: VisualDensity.compact,
@@ -706,7 +706,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Price',
+                      'Price'.tr,
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -729,7 +729,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Quantity',
+                      'Quantity'.tr,
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -758,8 +758,8 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                   }
                 },
                 icon: const Icon(Icons.chat_bubble_outline, size: 14),
-                label: const Text(
-                  'Chat / Details',
+                label: Text(
+                  'Chat / Details'.tr,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -847,7 +847,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           content = FilledButton.tonalIcon(
             onPressed: () => _download(_absoluteUrl(value.toString())),
             icon: const Icon(Icons.download_rounded, size: 18),
-            label: const Text('Download Document'),
+            label: Text('Download Document'.tr),
           );
           break;
         case AdminDetailFieldType.text:
@@ -859,7 +859,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
     Widget? copyButton;
     if (field.copyable && !isNullOrEmpty) {
       copyButton = IconButton(
-        tooltip: 'Copy ${field.label}',
+        tooltip: 'Copy @label'.trParams({'label': field.label.tr}),
         visualDensity: VisualDensity.compact,
         iconSize: 18,
         color: link,
@@ -891,7 +891,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(field.label, style: labelStyle)),
+                Expanded(child: Text(field.label.tr, style: labelStyle)),
                 if (copyButton != null) copyButton,
               ],
             ),
@@ -911,7 +911,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
             flex: 2,
             child: Padding(
               padding: const EdgeInsets.only(top: 1),
-              child: Text(field.label, style: labelStyle),
+              child: Text(field.label.tr, style: labelStyle),
             ),
           ),
           const SizedBox(width: 12),
@@ -1003,7 +1003,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
         FilledButton.tonalIcon(
           onPressed: () => _download(url),
           icon: const Icon(Icons.download_rounded, size: 18),
-          label: const Text('Download Image'),
+          label: Text('Download Image'.tr),
         ),
       ],
     );
@@ -1086,7 +1086,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
               FilledButton.tonalIcon(
                 onPressed: () => _download(url),
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text('Download Image'),
+                label: Text('Download Image'.tr),
               ),
             ],
           ),
@@ -1233,7 +1233,7 @@ class _FullScreenImage extends StatelessWidget {
       actions: [
         if (onDownload != null)
           IconButton(
-            tooltip: 'Download',
+            tooltip: 'Download'.tr,
             icon: const Icon(Icons.download_rounded),
             onPressed: onDownload,
           ),

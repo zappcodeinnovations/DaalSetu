@@ -33,7 +33,7 @@ class AdminSearchBar extends StatelessWidget {
                 if (value.text.isEmpty) return const SizedBox.shrink();
                 return IconButton(
                   icon: const Icon(Icons.clear_rounded),
-                  tooltip: 'Clear search',
+                  tooltip: 'Clear search'.tr,
                   onPressed: () {
                     controller!.clear();
                     onClear?.call();
@@ -79,7 +79,7 @@ class AdminEmptyWidget extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'No $title found',
+            'No @title found'.trParams({'title': title.tr}),
             textAlign: TextAlign.center,
             style: Theme.of(
               context,
@@ -119,7 +119,7 @@ class AdminErrorWidget extends StatelessWidget {
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try again'),
+            label: Text('Try again'.tr),
           ),
         ],
       ),
@@ -131,8 +131,8 @@ Future<bool> showAdminDeleteDialog(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => _AdminDeleteDialogFrame(
-        content: const Text(
-          'Are you sure you want to delete this?',
+        content: Text(
+          'Are you sure you want to delete this?'.tr,
           textAlign: TextAlign.center,
         ),
         onDelete: () => Navigator.pop(context, true),
@@ -198,7 +198,7 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
     if (_busy) return;
     final password = _password.text;
     if (password.isEmpty) {
-      _showError('Enter your account password to confirm.');
+      _showError('Enter your account password to confirm.'.tr);
       return;
     }
     setState(() {
@@ -240,8 +240,8 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
             if (_error != null) setState(() => _error = null);
           },
           decoration: InputDecoration(
-            labelText: 'Your account password',
-            helperText: 'The password of the account you are signed in with.',
+            labelText: 'Your account password'.tr,
+            helperText: 'The password of the account you are signed in with.'.tr,
             helperMaxLines: 2,
             errorText: _error,
             errorMaxLines: 3,
@@ -258,7 +258,7 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
           child: TextButton(
             key: const Key('delete-forgot-password'),
             onPressed: _busy ? null : () => Get.toNamed(AppRoutes.forgotPassword),
-            child: const Text('Forgot password?'),
+            child: Text('Forgot password?'.tr),
           ),
         ),
       ],
@@ -306,8 +306,8 @@ class _AdminDeleteDialogFrame extends StatelessWidget {
           ),
         ),
       ),
-      title: const Text(
-        'Delete record',
+      title: Text(
+        'Delete record'.tr,
         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         textAlign: TextAlign.center,
       ),
@@ -333,7 +333,7 @@ class _AdminDeleteDialogFrame extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Cancel',
+              'Cancel'.tr,
               style: TextStyle(
                 color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
                 fontWeight: FontWeight.w600,
@@ -362,8 +362,8 @@ class _AdminDeleteDialogFrame extends StatelessWidget {
                       semanticsLabel: 'Deleting',
                     ),
                   )
-                : const Text(
-                    'Delete',
+                : Text(
+                    'Delete'.tr,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
