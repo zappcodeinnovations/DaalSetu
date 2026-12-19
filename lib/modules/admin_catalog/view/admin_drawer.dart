@@ -200,7 +200,7 @@ class AdminDrawer extends StatelessWidget {
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: IconButton(
-                tooltip: 'Settings',
+                tooltip: 'Settings'.tr,
                 iconSize: 20,
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.all(8),
@@ -308,7 +308,7 @@ class AdminDrawer extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Failed to load menu.\n${controller.errorMessage.value}',
+            'Failed to load menu.\n@error'.trParams({'error': controller.errorMessage.value}),
             textAlign: TextAlign.center,
           ),
         ),
@@ -337,7 +337,7 @@ class AdminDrawer extends StatelessWidget {
                 _buyerMenuItem(
                   context: context,
                   key: 'dashboard',
-                  title: 'Dashboard',
+                  title: 'Dashboard', // l10n-ignore: translated inside _buyerMenuItem
                   icon: Icons.dashboard_outlined,
                   iconColor: const Color(0xFFD97706),
                   iconBgColor: const Color(0xFFFEF3C7),
@@ -367,7 +367,7 @@ class AdminDrawer extends StatelessWidget {
       _buyerMenuItem(
         context: context,
         key: 'downloads',
-        title: 'Downloads',
+        title: 'Downloads', // l10n-ignore: translated inside _buyerMenuItem
         icon: Icons.download_rounded,
         iconColor: dark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
         iconBgColor: dark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
@@ -376,7 +376,7 @@ class AdminDrawer extends StatelessWidget {
       _buyerMenuItem(
         context: context,
         key: 'settings',
-        title: 'Settings',
+        title: 'Settings', // l10n-ignore: translated inside _buyerMenuItem
         icon: Icons.settings_outlined,
         iconColor: dark ? const Color(0xFFCBD5E1) : const Color(0xFF6366F1),
         iconBgColor: dark ? const Color(0xFF334155) : const Color(0xFFEEF2FF),
@@ -385,7 +385,7 @@ class AdminDrawer extends StatelessWidget {
       _buyerMenuItem(
         context: context,
         key: 'logout',
-        title: 'Logout',
+        title: 'Logout', // l10n-ignore: translated inside _buyerMenuItem
         icon: Icons.logout_rounded,
         iconColor: const Color(0xFFDC2626),
         iconBgColor: const Color(0xFFFEF2F2),

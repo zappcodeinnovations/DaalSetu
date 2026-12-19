@@ -155,8 +155,8 @@ class SettingsScreen extends StatelessWidget {
                             _buildTile(
                               context,
                               icon: Icons.swap_horiz_rounded,
-                              title: "Switch to ${PanelService.label(other)} panel".tr,
-                              subtitle: "You are in the ${PanelService.label(activePanel)} panel",
+                              title: "Switch to ${PanelService.label(other)} panel".tr, // l10n-ignore: resolves to Buyer keys "Switch to Buyer/Seller panel"
+                              subtitle: "You are in the @panel panel".trParams({"panel": PanelService.label(activePanel).tr}),
                               onTap: () => switchPanelFromMenu(other),
                             ),
                           ],
@@ -546,7 +546,7 @@ class SettingsScreen extends StatelessWidget {
                     child: TextButton(
                       onPressed: () => Get.back(),
                       child: Text(
-                        "Close",
+                        "Close".tr,
                         style: GoogleFonts.inter(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w600,
@@ -616,7 +616,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "Click Open to view the official $title in your browser:",
+                    "Click Open to view the official @title in your browser:".trParams({"title": title}),
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       color: theme.textTheme.bodyMedium?.color,
@@ -663,8 +663,8 @@ class SettingsScreen extends StatelessWidget {
                           _openUrl(url);
                         },
                         icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                        label: const Text(
-                          "Open",
+                        label: Text(
+                          "Open link".tr,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -672,7 +672,7 @@ class SettingsScreen extends StatelessWidget {
                       OutlinedButton(
                         onPressed: () => Get.back(),
                         child: Text(
-                          "Cancel",
+                          "Cancel".tr,
                           style: GoogleFonts.inter(
                             color: theme.textTheme.bodyMedium?.color,
                             fontWeight: FontWeight.w600,
@@ -763,7 +763,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              "Delete account?",
+              "Delete account?".tr,
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
@@ -779,7 +779,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.",
+              "Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.".tr,
               style: GoogleFonts.inter(
                 fontSize: 13,
                 height: 1.45,
@@ -794,7 +794,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               autofocus: true,
               style: TextStyle(color: theme.textTheme.bodyLarge?.color),
               decoration: InputDecoration(
-                labelText: "Current password",
+                labelText: "Current password".tr,
                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                 suffixIcon: IconButton(
                   onPressed: () => setState(
@@ -866,7 +866,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         OutlinedButton(
           onPressed: _isDeleting ? null : () => Navigator.of(context).pop(),
           child: Text(
-            "Cancel",
+            "Cancel".tr,
             style: TextStyle(
               color: theme.textTheme.bodyMedium?.color,
               fontWeight: FontWeight.w600,

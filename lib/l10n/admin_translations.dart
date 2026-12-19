@@ -57,6 +57,47 @@ class AdminTranslations {
         'Configure enterprise cross-branch permissions',
     'Global role-based access control rules':
         'Global role-based access control rules',
+
+    // Admin drawer menu
+    'MASTERS': 'MASTERS',
+    'Salesman': 'Salesman',
+    'User KYCs': 'User KYCs',
+    'Sub-Category Master': 'Sub-Category Master',
+    'Brand Master': 'Brand Master',
+    'Product Tags': 'Product Tags',
+    'User Tags': 'User Tags',
+    'Registered Drivers': 'Registered Drivers',
+    'Registered Vehicles': 'Registered Vehicles',
+    'Create Offer': 'Create Offer',
+    'Buyer Requirements': 'Buyer Requirements',
+    'Offer Images': 'Offer Images',
+    'Offer Video': 'Offer Video',
+    'Branch Requests': 'Branch Requests',
+    'Branch Master': 'Branch Master',
+    'Create Challan': 'Create Challan',
+    'ACCOUNTING': 'ACCOUNTING',
+    'Billing Companies': 'Billing Companies',
+    'REPORTS & ANALYTICS': 'REPORTS & ANALYTICS',
+    'Policy Pages': 'Policy Pages',
+    'Permissions': 'Permissions',
+    'Failed to load menu.\n@error': 'Failed to load menu.\n@error',
+
+    // Settings
+    'You are in the @panel panel': 'You are in the @panel panel',
+    'Click Open to view the official @title in your browser:':
+        'Click Open to view the official @title in your browser:',
+    'Open link': 'Open',
+    'Delete account?': 'Delete account?',
+    'Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.':
+        'Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.',
+    'Current password': 'Current password',
+
+    // Admin notifications
+    'Platform alerts & operational notices': 'Platform alerts & operational notices',
+    'Mark all as read': 'Mark all as read',
+    'Search notifications': 'Search notifications',
+    'Unread': 'Unread',
+    'Trades': 'Trades',
   };
 
   static const Map<String, String> hi = {
@@ -111,6 +152,47 @@ class AdminTranslations {
         'एंटरप्राइज़ क्रॉस-ब्रांच अनुमतियाँ कॉन्फ़िगर करें',
     'Global role-based access control rules':
         'ग्लोबल रोल-आधारित एक्सेस नियंत्रण नियम',
+
+    // Admin drawer menu
+    'MASTERS': 'मास्टर लिस्ट',
+    'Salesman': 'सेल्समैन',
+    'User KYCs': 'यूज़र KYC',
+    'Sub-Category Master': 'सब-कैटेगरी लिस्ट',
+    'Brand Master': 'ब्रांड लिस्ट',
+    'Product Tags': 'प्रोडक्ट टैग',
+    'User Tags': 'यूज़र टैग',
+    'Registered Drivers': 'रजिस्टर्ड ड्राइवर',
+    'Registered Vehicles': 'रजिस्टर्ड गाड़ियाँ',
+    'Create Offer': 'ऑफ़र बनाएं',
+    'Buyer Requirements': 'खरीदार की ज़रूरतें',
+    'Offer Images': 'ऑफ़र फ़ोटो',
+    'Offer Video': 'ऑफ़र वीडियो',
+    'Branch Requests': 'ब्रांच रिक्वेस्ट',
+    'Branch Master': 'ब्रांच लिस्ट',
+    'Create Challan': 'चालान बनाएं',
+    'ACCOUNTING': 'हिसाब-किताब',
+    'Billing Companies': 'बिलिंग कंपनियाँ',
+    'REPORTS & ANALYTICS': 'रिपोर्ट और आंकड़े',
+    'Policy Pages': 'पॉलिसी पेज',
+    'Permissions': 'परमिशन',
+    'Failed to load menu.\n@error': 'मेनू लोड नहीं हो पाया।\n@error',
+
+    // Settings
+    'You are in the @panel panel': 'अभी आप @panel पैनल में हैं',
+    'Click Open to view the official @title in your browser:':
+        '@title देखने के लिए "खोलें" दबाएं, यह ब्राउज़र में खुलेगा:',
+    'Open link': 'खोलें',
+    'Delete account?': 'अकाउंट डिलीट करें?',
+    'Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.':
+        'आपका अकाउंट बंद कर दिया जाएगा और आप लॉगआउट हो जाएंगे। पुराने कारोबार के रिकॉर्ड जांच के लिए सुरक्षित रहेंगे।',
+    'Current password': 'अभी का पासवर्ड',
+
+    // Admin notifications
+    'Platform alerts & operational notices': 'ऐप की ज़रूरी सूचनाएं और अपडेट',
+    'Mark all as read': 'सब पढ़ा हुआ करें',
+    'Search notifications': 'सूचनाएं खोजें',
+    'Unread': 'बिना पढ़े',
+    'Trades': 'सौदे',
   };
 
   static const Map<String, String> mr = {
@@ -165,6 +247,47 @@ class AdminTranslations {
         'एंटरप्राइझ क्रॉस-ब्रँच परवानग्या कॉन्फिगर करा',
     'Global role-based access control rules':
         'ग्लोबल रोल-आधारित प्रवेश नियंत्रण नियम',
+
+    // Admin drawer menu
+    'MASTERS': 'मास्टर यादी',
+    'Salesman': 'सेल्समन',
+    'User KYCs': 'युझर KYC',
+    'Sub-Category Master': 'सब-कॅटेगरी यादी',
+    'Brand Master': 'ब्रँड यादी',
+    'Product Tags': 'प्रॉडक्ट टॅग',
+    'User Tags': 'युझर टॅग',
+    'Registered Drivers': 'नोंदणी झालेले ड्रायव्हर',
+    'Registered Vehicles': 'नोंदणी झालेल्या गाड्या',
+    'Create Offer': 'ऑफर तयार करा',
+    'Buyer Requirements': 'खरेदीदारांच्या गरजा',
+    'Offer Images': 'ऑफर फोटो',
+    'Offer Video': 'ऑफर व्हिडिओ',
+    'Branch Requests': 'ब्रँच विनंत्या',
+    'Branch Master': 'ब्रँच यादी',
+    'Create Challan': 'चलन तयार करा',
+    'ACCOUNTING': 'हिशोब',
+    'Billing Companies': 'बिलिंग कंपन्या',
+    'REPORTS & ANALYTICS': 'रिपोर्ट आणि आकडेवारी',
+    'Policy Pages': 'पॉलिसी पेज',
+    'Permissions': 'परवानग्या',
+    'Failed to load menu.\n@error': 'मेनू लोड झाला नाही.\n@error',
+
+    // Settings
+    'You are in the @panel panel': 'तुम्ही सध्या @panel पॅनेलमध्ये आहात',
+    'Click Open to view the official @title in your browser:':
+        '@title पाहण्यासाठी "उघडा" दाबा, ते ब्राउझरमध्ये उघडेल:',
+    'Open link': 'उघडा',
+    'Delete account?': 'अकाउंट डिलीट करायचे?',
+    'Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.':
+        'तुमचे अकाउंट बंद केले जाईल आणि तुम्ही लॉगआउट व्हाल. जुने व्यवहाराचे रेकॉर्ड तपासणीसाठी जपून ठेवले जातील.',
+    'Current password': 'सध्याचा पासवर्ड',
+
+    // Admin notifications
+    'Platform alerts & operational notices': 'अॅपच्या महत्त्वाच्या सूचना आणि अपडेट्स',
+    'Mark all as read': 'सर्व वाचले म्हणून खूण करा',
+    'Search notifications': 'सूचना शोधा',
+    'Unread': 'न वाचलेले',
+    'Trades': 'सौदे',
   };
 
   static const Map<String, String> gu = {
@@ -219,5 +342,46 @@ class AdminTranslations {
         'એન્ટરપ્રાઇઝ ક્રોસ-બ્રાન્ચ પરવાનગીઓ ગોઠવો',
     'Global role-based access control rules':
         'ગ્લોબલ રોલ-આધારિત એક્સેસ નિયમો',
+
+    // Admin drawer menu
+    'MASTERS': 'માસ્ટર લિસ્ટ',
+    'Salesman': 'સેલ્સમેન',
+    'User KYCs': 'યુઝર KYC',
+    'Sub-Category Master': 'સબ-કેટેગરી લિસ્ટ',
+    'Brand Master': 'બ્રાન્ડ લિસ્ટ',
+    'Product Tags': 'પ્રોડક્ટ ટૅગ',
+    'User Tags': 'યુઝર ટૅગ',
+    'Registered Drivers': 'રજિસ્ટર્ડ ડ્રાઇવર',
+    'Registered Vehicles': 'રજિસ્ટર્ડ ગાડીઓ',
+    'Create Offer': 'ઑફર બનાવો',
+    'Buyer Requirements': 'ખરીદનારની જરૂરિયાતો',
+    'Offer Images': 'ઑફર ફોટા',
+    'Offer Video': 'ઑફર વિડિયો',
+    'Branch Requests': 'બ્રાન્ચ વિનંતીઓ',
+    'Branch Master': 'બ્રાન્ચ લિસ્ટ',
+    'Create Challan': 'ચલણ બનાવો',
+    'ACCOUNTING': 'હિસાબ',
+    'Billing Companies': 'બિલિંગ કંપનીઓ',
+    'REPORTS & ANALYTICS': 'રિપોર્ટ અને આંકડા',
+    'Policy Pages': 'પૉલિસી પેજ',
+    'Permissions': 'પરવાનગીઓ',
+    'Failed to load menu.\n@error': 'મેનુ લોડ ન થયું.\n@error',
+
+    // Settings
+    'You are in the @panel panel': 'તમે હાલ @panel પેનલમાં છો',
+    'Click Open to view the official @title in your browser:':
+        '@title જોવા માટે "ખોલો" દબાવો, તે બ્રાઉઝરમાં ખુલશે:',
+    'Open link': 'ખોલો',
+    'Delete account?': 'એકાઉન્ટ ડિલીટ કરવું છે?',
+    'Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.':
+        'તમારું એકાઉન્ટ બંધ થઈ જશે અને તમે લૉગઆઉટ થઈ જશો. જૂના વેપારના રેકોર્ડ તપાસ માટે સાચવી રાખવામાં આવશે.',
+    'Current password': 'હાલનો પાસવર્ડ',
+
+    // Admin notifications
+    'Platform alerts & operational notices': 'ઍપની જરૂરી સૂચનાઓ અને અપડેટ્સ',
+    'Mark all as read': 'બધા વાંચેલા કરો',
+    'Search notifications': 'સૂચનાઓ શોધો',
+    'Unread': 'વાંચ્યા વગરના',
+    'Trades': 'સોદા',
   };
 }

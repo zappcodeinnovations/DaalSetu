@@ -63,17 +63,17 @@ class AdminNotificationView extends StatelessWidget {
             }),
           ],
         ),
-        subtitle: "Platform alerts & operational notices",
+        subtitle: "Platform alerts & operational notices".tr,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: "Mark all as read",
+              tooltip: "Mark all as read".tr,
               icon: const Icon(Icons.done_all_rounded, color: Colors.white),
               onPressed: controller.markAllAsRead,
             ),
             IconButton(
-              tooltip: "Refresh",
+              tooltip: "Refresh".tr,
               icon: const Icon(Icons.refresh_rounded, color: Colors.white),
               onPressed: () => controller.fetchNotifications(isRefresh: true),
             ),
@@ -157,7 +157,7 @@ class AdminNotificationView extends StatelessWidget {
             controller: controller.searchController,
             onChanged: controller.onSearchChanged,
             decoration: InputDecoration(
-              hintText: "Search notifications",
+              hintText: "Search notifications".tr,
               hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey.shade400),
               prefixIcon: const Icon(IconlyLight.search, color: Color(0xFFFF9800), size: 18),
               suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
@@ -195,7 +195,7 @@ class AdminNotificationView extends StatelessWidget {
               return Row(
                 children: [
                   _filterChip(
-                    label: "All",
+                    label: "All".tr,
                     count: controller.totalCount.value > 0 ? controller.totalCount.value : controller.notifications.length,
                     isSelected: activeFilter == 'All',
                     onTap: () => controller.setFilter('All'),
@@ -203,7 +203,7 @@ class AdminNotificationView extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    label: "Unread",
+                    label: "Unread".tr,
                     count: unreadTotal,
                     isSelected: activeFilter == 'Unread',
                     onTap: () => controller.setFilter('Unread'),
@@ -212,14 +212,14 @@ class AdminNotificationView extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    label: "Trades",
+                    label: "Trades".tr,
                     isSelected: activeFilter == 'Trades',
                     onTap: () => controller.setFilter('Trades'),
                     isDark: isDark,
                   ),
                   const SizedBox(width: 8),
                   _filterChip(
-                    label: "System",
+                    label: "System".tr,
                     isSelected: activeFilter == 'System',
                     onTap: () => controller.setFilter('System'),
                     isDark: isDark,
