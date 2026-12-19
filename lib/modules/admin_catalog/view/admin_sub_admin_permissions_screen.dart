@@ -3,6 +3,7 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_permission_toggle_pane
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 
@@ -118,10 +119,10 @@ class _AdminSubAdminPermissionsScreenState
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: 'Sub Admin Permissions',
-        subtitle: 'Granular access overrides for ${_displayName()}',
+        title: 'Sub Admin Permissions'.tr,
+        subtitle: 'Granular access overrides for @name'.trParams({'name': _displayName()}),
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: _load,
         ),
@@ -140,13 +141,13 @@ class _AdminSubAdminPermissionsScreenState
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
                         children: [
-                          const Text(
-                            'Extra access for this Sub Admin',
+                          Text(
+                            'Extra access for this Sub Admin'.tr,
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.',
+                          Text(
+                            'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.'.tr,
                           ),
                           const SizedBox(height: 12),
                           AdminPermissionTogglePanel(
@@ -206,13 +207,13 @@ class _AdminSubAdminPermissionsScreenState
                               height: 22,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.save_outlined, color: Colors.white, size: 20),
                                 SizedBox(width: 8),
                                 Text(
-                                  'Save Permissions',
+                                  'Save Permissions'.tr,
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -269,7 +270,7 @@ class _AdminSubAdminPermissionsScreenState
             ),
           const SizedBox(height: 6),
           Text(
-            '${_overrideIds.length} extra permission${_overrideIds.length == 1 ? '' : 's'} • ${_roleIds.length} from roles',
+            (_overrideIds.length == 1 ? '@count extra permission • @roles from roles' : '@count extra permissions • @roles from roles').trParams({'count': '${_overrideIds.length}', 'roles': '${_roleIds.length}'}),
             style: const TextStyle(
               color: Color(0xFFE65100),
               fontWeight: FontWeight.w700,
@@ -302,7 +303,7 @@ class _FailureState extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text('Retry'.tr),
           ),
         ],
       ),

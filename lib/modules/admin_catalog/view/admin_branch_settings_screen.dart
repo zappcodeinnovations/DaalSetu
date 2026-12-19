@@ -147,9 +147,9 @@ class _AdminBranchSettingsScreenState extends State<AdminBranchSettingsScreen> {
                             color: Theme.of(context).colorScheme.primary,
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.',
+                              'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.'.tr,
                             ),
                           ),
                         ],
@@ -160,9 +160,9 @@ class _AdminBranchSettingsScreenState extends State<AdminBranchSettingsScreen> {
                   _settingCard(
                     keyName: 'buyer_cross_branch_access',
                     icon: Icons.shopping_cart_checkout_outlined,
-                    title: 'Buyer Cross-Branch Access',
+                    title: 'Buyer Cross-Branch Access'.tr,
                     subtitle:
-                        'Allow buyers to view offers outside their own branch.',
+                        'Allow buyers to view offers outside their own branch.'.tr,
                     value: buyerCrossBranchAccess,
                     cardBorder: cardBorder,
                   ),
@@ -170,9 +170,9 @@ class _AdminBranchSettingsScreenState extends State<AdminBranchSettingsScreen> {
                   _settingCard(
                     keyName: 'transporter_cross_branch_bidding',
                     icon: Icons.local_shipping_outlined,
-                    title: 'Transporter Cross-Branch Bidding',
+                    title: 'Transporter Cross-Branch Bidding'.tr,
                     subtitle:
-                        'Allow transporters to bid on contracts from other branches.',
+                        'Allow transporters to bid on contracts from other branches.'.tr,
                     value: transporterCrossBranchBidding,
                     cardBorder: cardBorder,
                   ),
@@ -195,7 +195,7 @@ class _AdminBranchSettingsScreenState extends State<AdminBranchSettingsScreen> {
           FilledButton.icon(
             onPressed: loadSettings,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try again'),
+            label: Text('Try again'.tr),
           ),
         ],
       ),

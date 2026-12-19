@@ -991,6 +991,72 @@ class AdminTranslations {
         'Please give a reason for rejecting the category.',
     'Are you sure you want to delete "@name"?\nDeleting this category may affect child categories.':
         'Are you sure you want to delete "@name"?\nDeleting this category may affect child categories.',
+
+    // Task 11: Roles, permissions, branch, reports
+    'Add Role': 'Add Role',
+    'Allow buyers to view offers outside their own branch.':
+        'Allow buyers to view offers outside their own branch.',
+    'Allow transporters to bid on contracts from other branches.':
+        'Allow transporters to bid on contracts from other branches.',
+    'Avg OTD': 'Avg OTD',
+    'Buyer Cross-Branch Access': 'Buyer Cross-Branch Access',
+    'Choose format to download or share with your team:':
+        'Choose format to download or share with your team:',
+    'Delete @name?': 'Delete @name?',
+    'Delete role': 'Delete role',
+    'Delete role?': 'Delete role?',
+    'Each change is saved immediately. The server remains the final authority for access checks.':
+        'Each change is saved immediately. The server remains the final authority for access checks.',
+    'Export': 'Export',
+    'Export Branch Performance Report': 'Export Branch Performance Report',
+    'Export as CSV / Excel Spreadsheet': 'Export as CSV / Excel Spreadsheet',
+    'Extra access for this Sub Admin': 'Extra access for this Sub Admin',
+    'Formatted summary message ready for WhatsApp or Email':
+        'Formatted summary message ready for WhatsApp or Email',
+    'Formatted table with GTV, deals, OTD %, and manager details':
+        'Formatted table with GTV, deals, OTD %, and manager details',
+    'Granular access overrides for @name': 'Granular access overrides for @name',
+    'Manage administrative roles & permissions': 'Manage administrative roles & permissions',
+    'Module': 'Module',
+    'No branch reports match your filter': 'No branch reports match your filter',
+    'Permission catalogue is not available.': 'Permission catalogue is not available.',
+    'Permission category': 'Permission category',
+    'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.':
+        'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.',
+    'Refresh Data': 'Refresh Data',
+    'Refresh Reports': 'Refresh Reports',
+    'Role name': 'Role name',
+    'Save Permissions': 'Save Permissions',
+    'Search branches': 'Search branches',
+    'Search roles': 'Search roles',
+    'Set module access by role': 'Set module access by role',
+    'Share Summary Message': 'Share Summary Message',
+    'Sub Admin Permissions': 'Sub Admin Permissions',
+    'System role': 'System role',
+    'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.':
+        'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.',
+    'This is a system role. Its name can be shown here, while the API controls which changes are permitted.':
+        'This is a system role. Its name can be shown here, while the API controls which changes are permitted.',
+    'Total GTV': 'Total GTV',
+    'Transporter Cross-Branch Bidding': 'Transporter Cross-Branch Bidding',
+    'Try changing your search keyword or selected date range.':
+        'Try changing your search keyword or selected date range.',
+    'Users assigned to it will lose this role.': 'Users assigned to it will lose this role.',
+    '@count permission selected': '@count permission selected',
+    '@count permissions selected': '@count permissions selected',
+    '@count explicit rule loaded': '@count explicit rule loaded',
+    '@count explicit rules loaded': '@count explicit rules loaded',
+    '@count permission': '@count permission',
+    '@count permissions': '@count permissions',
+    '@count extra permission • @roles from roles': '@count extra permission • @roles from roles',
+    '@count extra permissions • @roles from roles': '@count extra permissions • @roles from roles',
+    'Could not refresh branch reports. Please try again.':
+        'Could not refresh branch reports. Please try again.',
+    'Deleting @name': 'Deleting @name',
+    'No data available to export.': 'No data available to export.',
+    'Report exported and ready to share!': 'Report exported and ready to share!',
+    'Role "@name" deleted successfully.': 'Role "@name" deleted successfully.',
+    'Failed to generate export file: @error': 'Failed to generate export file: @error',
   };
 
   static const Map<String, String> hi = {
@@ -1961,6 +2027,72 @@ class AdminTranslations {
     'Please give a reason for rejecting the category.': 'कैटेगरी नामंज़ूर करने का कारण लिखें।',
     'Are you sure you want to delete "@name"?\nDeleting this category may affect child categories.':
         'क्या आप सच में "@name" डिलीट करना चाहते हैं?\nइससे इसकी सब-कैटेगरी पर असर पड़ सकता है।',
+
+    // Task 11: Roles, permissions, branch, reports
+    'Add Role': 'रोल जोड़ें',
+    'Allow buyers to view offers outside their own branch.':
+        'खरीदार अपनी ब्रांच के बाहर के ऑफ़र भी देख सकें।',
+    'Allow transporters to bid on contracts from other branches.':
+        'ट्रांसपोर्टर दूसरी ब्रांच के कॉन्ट्रैक्ट पर भी बोली लगा सकें।',
+    'Avg OTD': 'औसत समय पर डिलीवरी',
+    'Buyer Cross-Branch Access': 'खरीदार को दूसरी ब्रांच देखने की छूट',
+    'Choose format to download or share with your team:':
+        'डाउनलोड या टीम को भेजने का तरीका चुनें:',
+    'Delete @name?': '@name डिलीट करें?',
+    'Delete role': 'रोल डिलीट करें',
+    'Delete role?': 'रोल डिलीट करें?',
+    'Each change is saved immediately. The server remains the final authority for access checks.':
+        'हर बदलाव तुरंत सेव होता है। आख़िरी फ़ैसला सर्वर का होता है।',
+    'Export': 'एक्सपोर्ट',
+    'Export Branch Performance Report': 'ब्रांच के काम की रिपोर्ट एक्सपोर्ट करें',
+    'Export as CSV / Excel Spreadsheet': 'CSV / Excel शीट में एक्सपोर्ट करें',
+    'Extra access for this Sub Admin': 'इस सब-एडमिन को अतिरिक्त अनुमति',
+    'Formatted summary message ready for WhatsApp or Email':
+        'WhatsApp या Email के लिए तैयार सार संदेश',
+    'Formatted table with GTV, deals, OTD %, and manager details':
+        'GTV, सौदे, समय पर डिलीवरी % और मैनेजर की जानकारी वाली टेबल',
+    'Granular access overrides for @name': '@name के लिए अलग-अलग अनुमतियाँ',
+    'Manage administrative roles & permissions': 'एडमिन रोल और अनुमतियाँ संभालें',
+    'Module': 'मॉड्यूल',
+    'No branch reports match your filter': 'इस छँटाई में कोई ब्रांच रिपोर्ट नहीं',
+    'Permission catalogue is not available.': 'अनुमतियों की लिस्ट उपलब्ध नहीं है।',
+    'Permission category': 'अनुमति की कैटेगरी',
+    'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.':
+        'सौंपे गए रोल से मिली अनुमतियाँ यहाँ चालू रहती हैं और यहाँ से हटाई नहीं जा सकतीं।',
+    'Refresh Data': 'डेटा रिफ़्रेश करें',
+    'Refresh Reports': 'रिपोर्ट रिफ़्रेश करें',
+    'Role name': 'रोल का नाम',
+    'Save Permissions': 'अनुमतियाँ सेव करें',
+    'Search branches': 'ब्रांच खोजें',
+    'Search roles': 'रोल खोजें',
+    'Set module access by role': 'रोल के हिसाब से मॉड्यूल की अनुमति तय करें',
+    'Share Summary Message': 'सार संदेश भेजें',
+    'Sub Admin Permissions': 'सब-एडमिन की अनुमतियाँ',
+    'System role': 'सिस्टम रोल',
+    'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.':
+        'ये सेटिंग हर ब्रांच के खरीदार और ट्रांसपोर्टर पर लागू होती हैं। सिर्फ़ सुपर एडमिन इन्हें बदल सकते हैं।',
+    'This is a system role. Its name can be shown here, while the API controls which changes are permitted.':
+        'यह सिस्टम रोल है। इसका नाम यहाँ दिखता है, पर कौन से बदलाव हो सकते हैं यह सर्वर तय करता है।',
+    'Total GTV': 'कुल GTV',
+    'Transporter Cross-Branch Bidding': 'ट्रांसपोर्टर को दूसरी ब्रांच में बोली की छूट',
+    'Try changing your search keyword or selected date range.':
+        'खोज का शब्द या तारीख बदलकर देखें।',
+    'Users assigned to it will lose this role.': 'जिन यूज़र को यह रोल मिला है, उनसे यह हट जाएगा।',
+    '@count permission selected': '@count अनुमति चुनी',
+    '@count permissions selected': '@count अनुमतियाँ चुनीं',
+    '@count explicit rule loaded': '@count नियम लोड हुआ',
+    '@count explicit rules loaded': '@count नियम लोड हुए',
+    '@count permission': '@count अनुमति',
+    '@count permissions': '@count अनुमतियाँ',
+    '@count extra permission • @roles from roles': '@count अतिरिक्त अनुमति • @roles रोल से',
+    '@count extra permissions • @roles from roles': '@count अतिरिक्त अनुमतियाँ • @roles रोल से',
+    'Could not refresh branch reports. Please try again.':
+        'ब्रांच रिपोर्ट रिफ़्रेश नहीं हो पाई। फिर से कोशिश करें।',
+    'Deleting @name': '@name डिलीट हो रहा है',
+    'No data available to export.': 'एक्सपोर्ट करने के लिए कोई डेटा नहीं है।',
+    'Report exported and ready to share!': 'रिपोर्ट एक्सपोर्ट हो गई, भेजने के लिए तैयार है!',
+    'Role "@name" deleted successfully.': 'रोल "@name" डिलीट हो गया।',
+    'Failed to generate export file: @error': 'एक्सपोर्ट फ़ाइल नहीं बन पाई: @error',
   };
 
   static const Map<String, String> mr = {
@@ -2932,6 +3064,73 @@ class AdminTranslations {
     'Please give a reason for rejecting the category.': 'कॅटेगरी नामंजूर करण्याचे कारण लिहा.',
     'Are you sure you want to delete "@name"?\nDeleting this category may affect child categories.':
         'तुम्हाला खरंच "@name" डिलीट करायचे आहे का?\nयामुळे त्याच्या सब-कॅटेगरीवर परिणाम होऊ शकतो.',
+
+    // Task 11: Roles, permissions, branch, reports
+    'Add Role': 'रोल जोडा',
+    'Allow buyers to view offers outside their own branch.':
+        'खरेदीदारांना त्यांच्या ब्रँचबाहेरील ऑफर पाहू द्या.',
+    'Allow transporters to bid on contracts from other branches.':
+        'ट्रान्सपोर्टरना इतर ब्रँचच्या कॉन्ट्रॅक्टवर बोली लावू द्या.',
+    'Avg OTD': 'सरासरी वेळेवर डिलिव्हरी',
+    'Buyer Cross-Branch Access': 'खरेदीदाराला इतर ब्रँच पाहण्याची मुभा',
+    'Choose format to download or share with your team:':
+        'डाउनलोड किंवा टीमला पाठवण्याची पद्धत निवडा:',
+    'Delete @name?': '@name डिलीट करायचे?',
+    'Delete role': 'रोल डिलीट करा',
+    'Delete role?': 'रोल डिलीट करायचा?',
+    'Each change is saved immediately. The server remains the final authority for access checks.':
+        'प्रत्येक बदल लगेच सेव्ह होतो. अंतिम निर्णय सर्व्हरचा असतो.',
+    'Export': 'एक्सपोर्ट',
+    'Export Branch Performance Report': 'ब्रँचच्या कामगिरीचा रिपोर्ट एक्सपोर्ट करा',
+    'Export as CSV / Excel Spreadsheet': 'CSV / Excel शीटमध्ये एक्सपोर्ट करा',
+    'Extra access for this Sub Admin': 'या सब-अॅडमिनला जादा परवानगी',
+    'Formatted summary message ready for WhatsApp or Email':
+        'WhatsApp किंवा Email साठी तयार सारांश संदेश',
+    'Formatted table with GTV, deals, OTD %, and manager details':
+        'GTV, सौदे, वेळेवर डिलिव्हरी % आणि मॅनेजरची माहिती असलेला टेबल',
+    'Granular access overrides for @name': '@name साठी स्वतंत्र परवानग्या',
+    'Manage administrative roles & permissions': 'अॅडमिन रोल आणि परवानग्या सांभाळा',
+    'Module': 'मॉड्यूल',
+    'No branch reports match your filter': 'या निवडीत एकही ब्रँच रिपोर्ट नाही',
+    'Permission catalogue is not available.': 'परवानग्यांची यादी उपलब्ध नाही.',
+    'Permission category': 'परवानगीची कॅटेगरी',
+    'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.':
+        'नेमलेल्या रोलमधून मिळालेल्या परवानग्या इथे सुरू राहतात आणि इथून काढता येत नाहीत.',
+    'Refresh Data': 'डेटा रिफ्रेश करा',
+    'Refresh Reports': 'रिपोर्ट रिफ्रेश करा',
+    'Role name': 'रोलचे नाव',
+    'Save Permissions': 'परवानग्या सेव्ह करा',
+    'Search branches': 'ब्रँच शोधा',
+    'Search roles': 'रोल शोधा',
+    'Set module access by role': 'रोलनुसार मॉड्यूलची परवानगी ठरवा',
+    'Share Summary Message': 'सारांश संदेश पाठवा',
+    'Sub Admin Permissions': 'सब-अॅडमिनच्या परवानग्या',
+    'System role': 'सिस्टम रोल',
+    'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.':
+        'ही सेटिंग प्रत्येक ब्रँचच्या खरेदीदार आणि ट्रान्सपोर्टरना लागू होते. फक्त सुपर अॅडमिन ती बदलू शकतात.',
+    'This is a system role. Its name can be shown here, while the API controls which changes are permitted.':
+        'हा सिस्टम रोल आहे. त्याचे नाव इथे दिसते, पण कोणते बदल करता येतील ते सर्व्हर ठरवतो.',
+    'Total GTV': 'एकूण GTV',
+    'Transporter Cross-Branch Bidding': 'ट्रान्सपोर्टरला इतर ब्रँचमध्ये बोलीची मुभा',
+    'Try changing your search keyword or selected date range.':
+        'शोधाचा शब्द किंवा तारीख बदलून पहा.',
+    'Users assigned to it will lose this role.':
+        'ज्या युझरना हा रोल दिला आहे, त्यांच्याकडून तो काढला जाईल.',
+    '@count permission selected': '@count परवानगी निवडली',
+    '@count permissions selected': '@count परवानग्या निवडल्या',
+    '@count explicit rule loaded': '@count नियम लोड झाला',
+    '@count explicit rules loaded': '@count नियम लोड झाले',
+    '@count permission': '@count परवानगी',
+    '@count permissions': '@count परवानग्या',
+    '@count extra permission • @roles from roles': '@count जादा परवानगी • @roles रोलमधून',
+    '@count extra permissions • @roles from roles': '@count जादा परवानग्या • @roles रोलमधून',
+    'Could not refresh branch reports. Please try again.':
+        'ब्रँच रिपोर्ट रिफ्रेश झाले नाहीत. पुन्हा प्रयत्न करा.',
+    'Deleting @name': '@name डिलीट होत आहे',
+    'No data available to export.': 'एक्सपोर्ट करण्यासाठी डेटा नाही.',
+    'Report exported and ready to share!': 'रिपोर्ट एक्सपोर्ट झाला, पाठवण्यासाठी तयार!',
+    'Role "@name" deleted successfully.': 'रोल "@name" डिलीट झाला.',
+    'Failed to generate export file: @error': 'एक्सपोर्ट फाइल तयार झाली नाही: @error',
   };
 
   static const Map<String, String> gu = {
@@ -3895,5 +4094,70 @@ class AdminTranslations {
     'Please give a reason for rejecting the category.': 'કેટેગરી નામંજૂર કરવાનું કારણ લખો.',
     'Are you sure you want to delete "@name"?\nDeleting this category may affect child categories.':
         'શું તમે ખરેખર "@name" ડિલીટ કરવા માંગો છો?\nઆનાથી તેની સબ-કેટેગરી પર અસર થઈ શકે છે.',
+
+    // Task 11: Roles, permissions, branch, reports
+    'Add Role': 'રોલ ઉમેરો',
+    'Allow buyers to view offers outside their own branch.':
+        'ખરીદનાર પોતાની બ્રાન્ચ બહારની ઑફર પણ જોઈ શકે.',
+    'Allow transporters to bid on contracts from other branches.':
+        'ટ્રાન્સપોર્ટર બીજી બ્રાન્ચના કોન્ટ્રાક્ટ પર પણ બોલી લગાવી શકે.',
+    'Avg OTD': 'સરેરાશ સમયસર ડિલિવરી',
+    'Buyer Cross-Branch Access': 'ખરીદનારને બીજી બ્રાન્ચ જોવાની છૂટ',
+    'Choose format to download or share with your team:':
+        'ડાઉનલોડ કે ટીમને મોકલવાની રીત પસંદ કરો:',
+    'Delete @name?': '@name ડિલીટ કરવું છે?',
+    'Delete role': 'રોલ ડિલીટ કરો',
+    'Delete role?': 'રોલ ડિલીટ કરવો છે?',
+    'Each change is saved immediately. The server remains the final authority for access checks.':
+        'દરેક ફેરફાર તરત સેવ થાય છે. છેલ્લો નિર્ણય સર્વરનો હોય છે.',
+    'Export': 'એક્સપોર્ટ',
+    'Export Branch Performance Report': 'બ્રાન્ચની કામગીરીનો રિપોર્ટ એક્સપોર્ટ કરો',
+    'Export as CSV / Excel Spreadsheet': 'CSV / Excel શીટમાં એક્સપોર્ટ કરો',
+    'Extra access for this Sub Admin': 'આ સબ-એડમિનને વધારાની પરવાનગી',
+    'Formatted summary message ready for WhatsApp or Email':
+        'WhatsApp કે Email માટે તૈયાર સાર સંદેશ',
+    'Formatted table with GTV, deals, OTD %, and manager details':
+        'GTV, સોદા, સમયસર ડિલિવરી % અને મેનેજરની માહિતી વાળું ટેબલ',
+    'Granular access overrides for @name': '@name માટે અલગ પરવાનગીઓ',
+    'Manage administrative roles & permissions': 'એડમિન રોલ અને પરવાનગીઓ સંભાળો',
+    'Module': 'મોડ્યુલ',
+    'No branch reports match your filter': 'આ પસંદગીમાં કોઈ બ્રાન્ચ રિપોર્ટ નથી',
+    'Permission catalogue is not available.': 'પરવાનગીઓની યાદી ઉપલબ્ધ નથી.',
+    'Permission category': 'પરવાનગીની કેટેગરી',
+    'Permissions supplied by an assigned role stay on here and cannot be removed from this screen.':
+        'સોંપેલા રોલથી મળેલી પરવાનગીઓ અહીં ચાલુ રહે છે અને અહીંથી હટાવી શકાતી નથી.',
+    'Refresh Data': 'ડેટા રિફ્રેશ કરો',
+    'Refresh Reports': 'રિપોર્ટ રિફ્રેશ કરો',
+    'Role name': 'રોલનું નામ',
+    'Save Permissions': 'પરવાનગીઓ સેવ કરો',
+    'Search branches': 'બ્રાન્ચ શોધો',
+    'Search roles': 'રોલ શોધો',
+    'Set module access by role': 'રોલ પ્રમાણે મોડ્યુલની પરવાનગી નક્કી કરો',
+    'Share Summary Message': 'સાર સંદેશ મોકલો',
+    'Sub Admin Permissions': 'સબ-એડમિનની પરવાનગીઓ',
+    'System role': 'સિસ્ટમ રોલ',
+    'These global controls affect buyers and transporters across every branch. Only a Super Admin can change them.':
+        'આ સેટિંગ દરેક બ્રાન્ચના ખરીદનાર અને ટ્રાન્સપોર્ટર પર લાગુ થાય છે. ફક્ત સુપર એડમિન તેને બદલી શકે.',
+    'This is a system role. Its name can be shown here, while the API controls which changes are permitted.':
+        'આ સિસ્ટમ રોલ છે. તેનું નામ અહીં દેખાય છે, પણ કયા ફેરફાર થઈ શકે તે સર્વર નક્કી કરે છે.',
+    'Total GTV': 'કુલ GTV',
+    'Transporter Cross-Branch Bidding': 'ટ્રાન્સપોર્ટરને બીજી બ્રાન્ચમાં બોલીની છૂટ',
+    'Try changing your search keyword or selected date range.': 'શોધનો શબ્દ કે તારીખ બદલીને જુઓ.',
+    'Users assigned to it will lose this role.': 'જે યુઝરને આ રોલ મળ્યો છે, તેમનો આ રોલ હટી જશે.',
+    '@count permission selected': '@count પરવાનગી પસંદ કરી',
+    '@count permissions selected': '@count પરવાનગીઓ પસંદ કરી',
+    '@count explicit rule loaded': '@count નિયમ લોડ થયો',
+    '@count explicit rules loaded': '@count નિયમ લોડ થયા',
+    '@count permission': '@count પરવાનગી',
+    '@count permissions': '@count પરવાનગીઓ',
+    '@count extra permission • @roles from roles': '@count વધારાની પરવાનગી • @roles રોલથી',
+    '@count extra permissions • @roles from roles': '@count વધારાની પરવાનગીઓ • @roles રોલથી',
+    'Could not refresh branch reports. Please try again.':
+        'બ્રાન્ચ રિપોર્ટ રિફ્રેશ ન થયા. ફરી પ્રયાસ કરો.',
+    'Deleting @name': '@name ડિલીટ થઈ રહ્યું છે',
+    'No data available to export.': 'એક્સપોર્ટ કરવા માટે કોઈ ડેટા નથી.',
+    'Report exported and ready to share!': 'રિપોર્ટ એક્સપોર્ટ થયો, મોકલવા માટે તૈયાર!',
+    'Role "@name" deleted successfully.': 'રોલ "@name" ડિલીટ થયો.',
+    'Failed to generate export file: @error': 'એક્સપોર્ટ ફાઇલ ન બની: @error',
   };
 }

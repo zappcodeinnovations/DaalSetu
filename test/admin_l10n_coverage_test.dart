@@ -53,6 +53,14 @@ const List<String> kCoveredFiles = [
   'lib/modules/admin_catalog/view/admin_category_master_screen.dart',
   'lib/modules/admin_catalog/view/admin_complaints_view.dart',
   'lib/modules/admin_catalog/controller/admin_category_master_controller.dart',
+  // Task 11: Roles, permissions, branch, reports
+  'lib/modules/admin_catalog/view/admin_roles_screen.dart',
+  'lib/modules/admin_catalog/view/admin_sub_admin_permissions_screen.dart',
+  'lib/modules/admin_catalog/view/admin_permission_toggle_panel.dart',
+  'lib/modules/admin_catalog/view/admin_permissions_matrix_screen.dart',
+  'lib/modules/admin_catalog/view/admin_branch_settings_screen.dart',
+  'lib/modules/admin_reports/view/admin_branch_reports_view.dart',
+  'lib/modules/admin_reports/controller/admin_reports_controller.dart',
 ];
 
 /// Values that are written the same way in every language.

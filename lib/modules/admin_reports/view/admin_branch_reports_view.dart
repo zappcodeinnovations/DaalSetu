@@ -57,13 +57,13 @@ class AdminBranchReportsView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.file_download_outlined, size: 16, color: Colors.white),
                         SizedBox(width: 4),
                         Text(
-                          "Export",
+                          "Export".tr,
                           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Colors.white),
                         ),
                       ],
@@ -71,7 +71,7 @@ class AdminBranchReportsView extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: "Refresh Data",
+                  tooltip: "Refresh Data".tr,
                   icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                   onPressed: () => controller.fetchReports(isRefresh: true),
                 ),
@@ -193,28 +193,28 @@ class AdminBranchReportsView extends StatelessWidget {
       return Row(
         children: [
           _kpiCard(
-            "Total GTV",
+            "Total GTV".tr,
             controller.totalGtvFormatted,
             AppTheme.primaryGold,
             isDark,
           ),
           const SizedBox(width: 8),
           _kpiCard(
-            "Contracts",
+            "Contracts".tr,
             "${controller.totalContractsCount} Deals",
             const Color(0xFF2563EB),
             isDark,
           ),
           const SizedBox(width: 8),
           _kpiCard(
-            "Avg OTD",
+            "Avg OTD".tr,
             controller.avgOtdPercent == null ? "—" : "${controller.avgOtdPercent}%",
             const Color(0xFF059669),
             isDark,
           ),
           const SizedBox(width: 8),
           _kpiCard(
-            "Branches",
+            "Branches".tr,
             "${controller.totalBranchesCount}",
             const Color(0xFFD97706),
             isDark,
@@ -349,7 +349,7 @@ class AdminBranchReportsView extends StatelessWidget {
           color: isDark ? Colors.white : Colors.black87,
         ),
         decoration: InputDecoration(
-          hintText: "Search branches",
+          hintText: "Search branches".tr,
           hintStyle: TextStyle(
             fontSize: 12,
             color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
@@ -434,20 +434,20 @@ class AdminBranchReportsView extends StatelessWidget {
             const Icon(Icons.assessment_outlined, size: 48, color: Color(0xFF94A3B8)),
             const SizedBox(height: 14),
             Text(
-              "No branch reports match your filter",
+              "No branch reports match your filter".tr,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              "Try changing your search keyword or selected date range.",
+            Text(
+              "Try changing your search keyword or selected date range.".tr,
               style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
             ),
             const SizedBox(height: 20),
             OutlinedButton.icon(
               icon: const Icon(Icons.refresh, size: 16),
-              label: const Text("Refresh Reports"),
+              label: Text("Refresh Reports".tr),
               onPressed: () => controller.fetchReports(isRefresh: true),
             ),
           ],
@@ -487,13 +487,13 @@ class AdminBranchReportsView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                "Export Branch Performance Report",
+              Text(
+                "Export Branch Performance Report".tr,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
               ),
               const SizedBox(height: 6),
               Text(
-                "Choose format to download or share with your team:",
+                "Choose format to download or share with your team:".tr,
                 style: TextStyle(
                   fontSize: 12,
                   color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -505,8 +505,8 @@ class AdminBranchReportsView extends StatelessWidget {
               _exportOptionTile(
                 icon: Icons.table_chart_rounded,
                 iconColor: const Color(0xFF059669),
-                title: "Export as CSV / Excel Spreadsheet",
-                subtitle: "Formatted table with GTV, deals, OTD %, and manager details",
+                title: "Export as CSV / Excel Spreadsheet".tr,
+                subtitle: "Formatted table with GTV, deals, OTD %, and manager details".tr,
                 isDark: isDark,
                 onTap: () {
                   Navigator.pop(context);
@@ -519,8 +519,8 @@ class AdminBranchReportsView extends StatelessWidget {
               _exportOptionTile(
                 icon: Icons.share_rounded,
                 iconColor: const Color(0xFF2563EB),
-                title: "Share Summary Message",
-                subtitle: "Formatted summary message ready for WhatsApp or Email",
+                title: "Share Summary Message".tr,
+                subtitle: "Formatted summary message ready for WhatsApp or Email".tr,
                 isDark: isDark,
                 onTap: () {
                   Navigator.pop(context);

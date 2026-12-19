@@ -201,7 +201,7 @@ class AdminReportsController extends GetxController {
     } catch (e) {
       AppSnackbar.snackbar(
         "Export Error",
-        "Failed to generate export file: $e",
+        "Failed to generate export file: @error", params: {'error': '$e'},
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFDC2626),
         colorText: Colors.white,

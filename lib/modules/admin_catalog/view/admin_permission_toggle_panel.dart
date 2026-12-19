@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 List<Map<String, dynamic>> permissionCategoryList(Object? value) =>
     (value is List ? value : const [])
@@ -99,10 +100,10 @@ class _AdminPermissionTogglePanelState
   @override
   Widget build(BuildContext context) {
     if (widget.categories.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text('Permission catalogue is not available.'),
+          child: Text('Permission catalogue is not available.'.tr),
         ),
       );
     }
@@ -116,8 +117,8 @@ class _AdminPermissionTogglePanelState
         DropdownButtonFormField<String>(
           key: ValueKey(_categoryKey),
           initialValue: _categoryKey,
-          decoration: const InputDecoration(
-            labelText: 'Permission category',
+          decoration: InputDecoration(
+            labelText: 'Permission category'.tr,
             border: OutlineInputBorder(),
           ),
           items: widget.categories
@@ -137,7 +138,7 @@ class _AdminPermissionTogglePanelState
         Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 4),
           child: Text(
-            '$selectedCount permission${selectedCount == 1 ? '' : 's'} selected',
+            (selectedCount == 1 ? '@count permission selected' : '@count permissions selected').trParams({'count': '$selectedCount'}),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

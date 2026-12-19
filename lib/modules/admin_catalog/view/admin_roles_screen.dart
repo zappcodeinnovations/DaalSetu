@@ -2,6 +2,7 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_permission_toggle_panel.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
@@ -112,7 +113,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
           ? Builder(
               builder: (ctx) => IconButton(
                 icon: const Icon(Icons.menu, color: Colors.white),
-                tooltip: 'Open navigation menu',
+                tooltip: 'Open navigation menu'.tr,
                 onPressed: () => AppShell.openDrawer(activeKey: 'roles'),
               ),
             )
@@ -120,10 +121,10 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
               onPressed: () => goBackOrHome(context),
             ),
-      title: 'Roles',
-      subtitle: 'Manage administrative roles & permissions',
+      title: 'Roles'.tr,
+      subtitle: 'Manage administrative roles & permissions'.tr,
       trailing: IconButton(
-        tooltip: 'Refresh',
+        tooltip: 'Refresh'.tr,
         onPressed: _load,
         icon: const Icon(Icons.refresh_rounded, color: Colors.white),
       ),
@@ -153,7 +154,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(30),
           onTap: _loading ? null : () => _openEditor(),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -161,7 +162,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                 Icon(Icons.add, color: Colors.white, size: 20),
                 SizedBox(width: 8),
                 Text(
-                  'Add Role',
+                  'Add Role'.tr,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -186,8 +187,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                 TextField(
                   controller: _search,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Search roles',
+                  decoration: InputDecoration(
+                    labelText: 'Search roles'.tr,
                     prefixIcon: Icon(Icons.search),
                     border: OutlineInputBorder(),
                   ),
@@ -287,7 +288,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                         ],
                         const SizedBox(height: 4),
                         Text(
-                          '$permissions permission${permissions == 1 ? '' : 's'}${system ? ' • System role' : ''}',
+                          [(permissions == 1 ? '@count permission' : '@count permissions').trParams({'count': '$permissions'}), if (system) 'System role'.tr].join(' • '),
                           style: TextStyle(
                             color: isDark
                                 ? const Color(0xFF94A3B8)
@@ -317,7 +318,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                         ),
                       ),
                       child: Text(
-                        'Edit',
+                        'Edit'.tr,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -340,8 +341,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                             color: Colors.red.withValues(alpha: 0.3),
                           ),
                         ),
-                        child: const Text(
-                          'Delete',
+                        child: Text(
+                          'Delete'.tr,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -370,8 +371,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete $roleName?'),
-        content: const Text('Users assigned to it will lose this role.'),
+        title: Text('Delete @name?'.trParams({'name': roleName})),
+        content: Text('Users assigned to it will lose this role.'.tr),
         actions: [
           DialogActionPair(
             cancel: OutlinedButton(
@@ -384,7 +385,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             primary: FilledButton(
             style: FilledButton.styleFrom(
@@ -392,7 +393,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Delete'),
+              child: Text('Delete'.tr),
             ),
           ),
         ],
@@ -403,7 +404,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
 
     try {
       AppSnackbar.showInfo(
-        message: 'Deleting $roleName',
+        message: 'Deleting @name', params: {'name': roleName},
         duration: const Duration(seconds: 1),
       );
       await ApiClient.delete(
@@ -412,7 +413,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
       );
       AppSnackbar.snackbar(
         'Success',
-        'Role "$roleName" deleted successfully.',
+        'Role "@name" deleted successfully.', params: {'name': roleName},
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
@@ -514,16 +515,16 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete role?'),
-        content: const Text('Users assigned to it will lose this role.'),
+        title: Text('Delete role?'.tr),
+        content: Text('Users assigned to it will lose this role.'.tr),
         actions: [
           FilledButton.tonal(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
           OutlinedButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
         ],
       ),
@@ -558,7 +559,7 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
       actions: [
         if (_editing && !_isSystem)
           IconButton(
-            tooltip: 'Delete role',
+            tooltip: 'Delete role'.tr,
             onPressed: _deleting ? null : _delete,
             icon: _deleting
                 ? const SizedBox(
@@ -577,16 +578,16 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
           children: [
             if (_isSystem)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'This is a system role. Its name can be shown here, while the API controls which changes are permitted.',
+                  'This is a system role. Its name can be shown here, while the API controls which changes are permitted.'.tr,
                 ),
               ),
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'Role name',
+              decoration: InputDecoration(
+                labelText: 'Role name'.tr,
                 border: OutlineInputBorder(),
               ),
               validator: (value) => permissionText(value).isEmpty
@@ -596,15 +597,15 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _description,
-              decoration: const InputDecoration(
-                labelText: 'Description',
+              decoration: InputDecoration(
+                labelText: 'Description'.tr,
                 border: OutlineInputBorder(),
               ),
               minLines: 2,
               maxLines: 4,
             ),
             const SizedBox(height: 20),
-            Text('Permissions', style: Theme.of(context).textTheme.titleMedium),
+            Text('Permissions'.tr, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             AdminPermissionTogglePanel(
               categories: widget.permissionCategories,
@@ -658,7 +659,7 @@ class _RoleFailure extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text('Retry'.tr),
           ),
         ],
       ),

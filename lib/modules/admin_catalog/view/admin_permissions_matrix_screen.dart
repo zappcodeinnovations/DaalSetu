@@ -185,24 +185,24 @@ class _AdminPermissionsMatrixScreenState
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text(
-                    'Set module access by role',
+                  Text(
+                    'Set module access by role'.tr,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Each change is saved immediately. The server remains the final authority for access checks.',
+                  Text(
+                    'Each change is saved immediately. The server remains the final authority for access checks.'.tr,
                   ),
                   const SizedBox(height: 16),
                   _selector(
-                    label: 'Role',
+                    label: 'Role'.tr,
                     value: _role,
                     values: _matrixRoles,
                     onChanged: (value) => setState(() => _role = value),
                   ),
                   const SizedBox(height: 12),
                   _selector(
-                    label: 'Module',
+                    label: 'Module'.tr,
                     value: _module,
                     values: _matrixModules,
                     onChanged: (value) => setState(() => _module = value),
@@ -252,7 +252,7 @@ class _AdminPermissionsMatrixScreenState
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${_rules.length} explicit rule${_rules.length == 1 ? '' : 's'} loaded',
+                  (_rules.length == 1 ? '@count explicit rule loaded' : '@count explicit rules loaded').trParams({'count': '${_rules.length}'}),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -308,7 +308,7 @@ class _MatrixFailure extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text('Retry'.tr),
           ),
         ],
       ),
