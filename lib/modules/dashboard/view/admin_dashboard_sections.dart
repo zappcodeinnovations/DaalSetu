@@ -370,6 +370,17 @@ class ApprovalsPanel extends StatelessWidget {
   /// Called after the admin comes back from a list (the counts are reloaded).
   final VoidCallback onOpened;
 
+  /// The queue's name in the chosen language, found by its fixed key; a queue the app does not know keeps the server's label.
+  static String _label(ApprovalItem item) => switch (item.key) {
+        'kyc' => 'KYC approvals'.tr,
+        'companies' => 'Company approvals'.tr,
+        'category_requests' => 'Buyer category requests'.tr,
+        'categories' => 'Category approvals'.tr,
+        'brands' => 'Brand approvals'.tr,
+        'branch_requests' => 'Branch requests'.tr,
+        _ => item.label,
+      };
+
   static IconData _icon(String key) => switch (key) {
         'kyc' => Icons.verified_user_outlined,
         'companies' => Icons.apartment_rounded,
@@ -435,7 +446,7 @@ class ApprovalsPanel extends StatelessWidget {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Text(
-                          items[i].label,
+                          _label(items[i]),
                           style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: p.ink),
                         ),
                       ),

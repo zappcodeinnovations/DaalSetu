@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 
 import 'app_date.dart';
 
@@ -28,16 +29,28 @@ class DashboardFilterValue {
     return const {};
   }
 
+  /// [label] for the screen: month names and quick ranges in the chosen language.
+  String get displayLabel {
+    if (from != null && to != null) return label;
+    if (month != null) {
+      final parts = month!.split('-');
+      final monthNumber = parts.length == 2 ? int.tryParse(parts[1]) ?? 0 : 0;
+      return monthNumber >= 1 && monthNumber <= 12 ? '${monthNames[monthNumber].tr} ${parts[0]}' : month!;
+    }
+    return (quickRanges[period] ?? 'All time').tr;
+  }
+
+  static const monthNames = [
+    '', 'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
   String get label {
     if (from != null && to != null) return '${AppDate.fromDateTime(from!)} - ${AppDate.fromDateTime(to!)}';
     if (month != null) {
       final parts = month!.split('-');
       final monthNumber = parts.length == 2 ? int.tryParse(parts[1]) ?? 0 : 0;
-      const names = [
-        '', 'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December',
-      ];
-      return monthNumber >= 1 && monthNumber <= 12 ? '${names[monthNumber]} ${parts[0]}' : month!;
+      return monthNumber >= 1 && monthNumber <= 12 ? '${monthNames[monthNumber]} ${parts[0]}' : month!;
     }
     return quickRanges[period] ?? 'All time';
   }

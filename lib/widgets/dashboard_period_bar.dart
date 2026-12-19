@@ -61,7 +61,7 @@ class DashboardPeriodBar extends StatelessWidget {
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeInOut,
                   alignment: Alignment.centerLeft,
-                  child: value.label.length > 14
+                  child: value.displayLabel.length > 14
                       ? Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -77,7 +77,7 @@ class DashboardPeriodBar extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                value.label.tr,
+                                value.displayLabel,
                                 maxLines: 1,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -98,7 +98,7 @@ class DashboardPeriodBar extends StatelessWidget {
                             ),
                             Expanded(
                               child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                                value.label.tr,
+                                value.displayLabel,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13.5,
@@ -111,7 +111,7 @@ class DashboardPeriodBar extends StatelessWidget {
               ),
               if (value.isActive)
                 IconButton(
-                  tooltip: 'Clear the filter',
+                  tooltip: 'Clear the filter'.tr,
                   icon: const Icon(Icons.close, size: 20),
                   onPressed: () {
                     DashboardFilter.clear();
@@ -171,13 +171,13 @@ class ListDateFilterBar extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                value.isActive ? 'Date: ${value.label}' : 'Date: all dates',
+                value.isActive ? 'Date: @date'.trParams({'date': value.displayLabel}) : 'Date: all dates'.tr,
                 style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               )),
             ),
             if (value.isActive)
               IconButton(
-                tooltip: 'Clear the date filter',
+                tooltip: 'Clear the date filter'.tr,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: () => onChanged(DashboardFilterValue.none),
@@ -187,7 +187,7 @@ class ListDateFilterBar extends StatelessWidget {
                 final picked = await showPeriodSheet(context, value);
                 if (picked != null) onChanged(picked);
               },
-              child: const Text('Change'),
+              child: Text('Change'.tr),
             ),
           ],
         ),
@@ -236,7 +236,7 @@ class _PeriodSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Dashboard period', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text('Dashboard period'.tr, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 14),
             Wrap(
               spacing: 8,
@@ -244,7 +244,7 @@ class _PeriodSheet extends StatelessWidget {
               children: [
                 chip('All time'.tr, DashboardFilterValue.none, selected: !current.isActive),
                 for (final entry in DashboardFilterValue.quickRanges.entries)
-                  chip(entry.value, DashboardFilterValue(period: entry.key), selected: current.period == entry.key),
+                  chip(entry.value.tr, DashboardFilterValue(period: entry.key), selected: current.period == entry.key),
               ],
             ),
             const SizedBox(height: 18),
@@ -253,7 +253,7 @@ class _PeriodSheet extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _pickRange(context),
                 icon: const Icon(Icons.date_range_outlined),
-                label: const Text('Custom date range'),
+                label: Text('Custom date range'.tr),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(46),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

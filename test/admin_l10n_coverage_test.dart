@@ -74,6 +74,10 @@ const List<String> kCoveredFiles = [
   'lib/modules/admin_catalog/view/assign_vehicle_dialog.dart',
   'lib/modules/admin_catalog/view/assign_picker_sheet.dart',
   'lib/modules/admin_dc/widgets/admin_challan_card.dart',
+  // Dashboard period filter (shared by every dashboard) and approvals
+  'lib/widgets/dashboard_period_bar.dart',
+  'lib/utils/dashboard_filter.dart',
+  'lib/modules/dashboard/view/admin_dashboard_sections.dart',
 ];
 
 /// Values that are written the same way in every language.
