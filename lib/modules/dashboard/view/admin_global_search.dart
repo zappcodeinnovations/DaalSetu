@@ -116,7 +116,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
           onChanged: (v) => setState(() => _query = v),
           style: GoogleFonts.inter(fontSize: 15, color: p.ink),
           decoration: InputDecoration(
-            hintText: 'Search pages and users',
+            hintText: 'Search pages and users'.tr,
             hintStyle: GoogleFonts.inter(fontSize: 15, color: p.muted),
             border: InputBorder.none,
           ),
@@ -124,7 +124,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
         actions: [
           if (_query.isNotEmpty)
             IconButton(
-              tooltip: 'Clear search',
+              tooltip: 'Clear search'.tr,
               icon: const Icon(Icons.close_rounded),
               onPressed: () => setState(() {
                 _field.clear();

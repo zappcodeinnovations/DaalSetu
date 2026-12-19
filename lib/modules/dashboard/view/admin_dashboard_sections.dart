@@ -406,14 +406,14 @@ class ApprovalsPanel extends StatelessWidget {
     final p = DashPalette.of(context);
     final waiting = items.fold<int>(0, (sum, item) => sum + item.count);
     return DashPanel(
-      title: 'Waiting for approval',
+      title: 'Waiting for approval'.tr,
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       trailing: waiting == 0
           ? null
           : Padding(
               padding: const EdgeInsets.only(right: 10),
               child: Text(
-                '$waiting pending',
+                '@count pending'.trParams({'count': '$waiting'}),
                 style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.accent),
               ),
             ),
@@ -508,7 +508,7 @@ class PlatformOverviewPanel extends StatelessWidget {
       ('revenue', 'Platform revenue', formatInr(o.platformRevenue)),
     ];
     return DashPanel(
-      title: 'Platform overview',
+      title: 'Platform overview'.tr,
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 4),
       child: LayoutBuilder(builder: (context, constraints) {
         final columns = constraints.maxWidth >= 640 ? 4 : 2;
@@ -626,7 +626,7 @@ class _GrowthPanelState extends State<GrowthPanel> {
     };
 
     return DashPanel(
-      title: 'Growth, last 6 months',
+      title: 'Growth, last 6 months'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -646,8 +646,8 @@ class _GrowthPanelState extends State<GrowthPanel> {
           if (_tab == 0 && !empty) ...[
             const SizedBox(height: 8),
             Wrap(spacing: 16, runSpacing: 4, children: [
-              _Legend(color: DashPalette.buyer, label: 'Buyers ${g.newBuyers.fold<int>(0, (s, v) => s + v)}'),
-              _Legend(color: DashPalette.seller, label: 'Sellers ${g.newSellers.fold<int>(0, (s, v) => s + v)}'),
+              _Legend(color: DashPalette.buyer, label: 'Buyers @count'.trParams({'count': '${g.newBuyers.fold<int>(0, (s, v) => s + v)}'})),
+              _Legend(color: DashPalette.seller, label: 'Sellers @count'.trParams({'count': '${g.newSellers.fold<int>(0, (s, v) => s + v)}'})),
             ]),
           ],
           const SizedBox(height: 12),
@@ -850,7 +850,7 @@ class _ActivityPanelState extends State<ActivityPanel> {
               ),
           ];
     return DashPanel(
-      title: 'Activity',
+      title: 'Activity'.tr,
       child: Column(
         children: [
           DashSegments(
@@ -972,7 +972,7 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
     final visible = rows.take(_shown).toList();
 
     return DashPanel(
-      title: 'Branch performance',
+      title: 'Branch performance'.tr,
       trailing: DashLink('View all', onTap: widget.onViewAll),
       child: widget.branches.isEmpty
           ? const DashEmpty('No branch figures yet', icon: Icons.storefront_outlined)
@@ -991,7 +991,7 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                           }),
                           style: GoogleFonts.inter(fontSize: 13.5, color: p.ink),
                           decoration: InputDecoration(
-                            hintText: 'Search branch or admin',
+                            hintText: 'Search branch or admin'.tr,
                             hintStyle: GoogleFonts.inter(fontSize: 13, color: p.muted),
                             prefixIcon: Icon(Icons.search_rounded, size: 20, color: p.muted),
                             filled: true,
@@ -1010,13 +1010,13 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                     ),
                     const SizedBox(width: 8),
                     PopupMenuButton<String>(
-                      tooltip: 'Sort branches',
+                      tooltip: 'Sort branches'.tr,
                       initialValue: _sort,
                       onSelected: (v) => setState(() => _sort = v),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'gtv', child: Text('Highest GTV')),
-                        PopupMenuItem(value: 'contracts', child: Text('Most contracts')),
-                        PopupMenuItem(value: 'name', child: Text('Name A to Z')),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'gtv', child: Text('Highest GTV'.tr)),
+                        PopupMenuItem(value: 'contracts', child: Text('Most contracts'.tr)),
+                        PopupMenuItem(value: 'name', child: Text('Name A to Z'.tr)),
                       ],
                       child: Container(
                         height: 44,
@@ -1029,7 +1029,7 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(Icons.swap_vert_rounded, size: 18, color: p.ink),
                           const SizedBox(width: 4),
-                          Text('Sort', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink)),
+                          Text('Sort'.tr, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink)),
                         ]),
                       ),
                     ),
@@ -1053,8 +1053,12 @@ class _BranchPerformancePanelState extends State<BranchPerformancePanel> {
                                     style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: p.ink)),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Admin ${b.admin.isEmpty ? '-' : b.admin}, ${b.contracts} contracts, '
-                                  '${b.sellers} sellers, ${b.buyers} buyers',
+                                  'Admin @admin, @contracts contracts, @sellers sellers, @buyers buyers'.trParams({
+                                    'admin': b.admin.isEmpty ? '-' : b.admin,
+                                    'contracts': '${b.contracts}',
+                                    'sellers': '${b.sellers}',
+                                    'buyers': '${b.buyers}',
+                                  }),
                                   style: GoogleFonts.inter(fontSize: 12, color: p.muted),
                                 ),
                               ],
@@ -1128,7 +1132,7 @@ class RecentContractsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = DashPalette.of(context);
     return DashPanel(
-      title: 'Recent contracts',
+      title: 'Recent contracts'.tr,
       trailing: DashLink('View all', onTap: onViewAll),
       child: contracts.isEmpty
           ? const DashEmpty('No contracts yet', icon: Icons.description_outlined)
@@ -1144,7 +1148,7 @@ class RecentContractsPanel extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${c.seller} to ${c.buyer}',
+                              Text('@seller to @buyer'.trParams({'seller': c.seller, 'buyer': c.buyer}),
                                   style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: p.ink)),
                               const SizedBox(height: 2),
                               Text(

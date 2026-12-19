@@ -116,7 +116,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
           leading: const AppBarLeading(),
           title: _loading ? 'Deals in Negotiation' : 'Deals in Negotiation (${_rows.length})',
           trailing: IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: _load,
           ),
@@ -139,7 +139,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
             children: [
               Text(_error, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              FilledButton(onPressed: _load, child: const Text('Try Again')),
+              FilledButton(onPressed: _load, child: Text('Try Again'.tr)),
             ],
           ),
         ),
@@ -151,9 +151,9 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
       child: _rows.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
-                SizedBox(height: 160),
-                Center(child: Text('No deals in negotiation')),
+              children: [
+                const SizedBox(height: 160),
+                Center(child: Text('No deals in negotiation'.tr)),
               ],
             )
           : ListView.separated(
@@ -233,7 +233,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
               Row(children: [fact('Offered Price', price), fact('Required Qty', quantity)]),
               if (updated != null) ...[
                 const SizedBox(height: 10),
-                Text('Updated ${DateFormat('dd MMM yyyy, hh:mm a').format(updated)}',
+                Text('Updated @time'.trParams({'time': DateFormat('dd MMM yyyy, hh:mm a').format(updated)}),
                     style: TextStyle(fontSize: 11.5, color: muted)),
               ],
             ],

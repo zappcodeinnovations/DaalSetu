@@ -15,6 +15,13 @@ const List<String> kCoveredFiles = [
   'lib/modules/settings/view/settings_page.dart',
   'lib/modules/admin_catalog/view/admin_drawer.dart',
   'lib/modules/admin_notifications/view/admin_notification_view.dart',
+  // Task 5: dashboard
+  'lib/modules/dashboard/view/dashboard_page.dart',
+  'lib/modules/dashboard/view/admin_dashboard_sections.dart',
+  'lib/modules/dashboard/view/admin_overview_kpis_view.dart',
+  'lib/modules/dashboard/view/admin_global_search.dart',
+  'lib/modules/dashboard/view/my_branches_sheet.dart',
+  'lib/modules/dashboard/view/admin_deals_in_negotiation_view.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -40,7 +47,7 @@ const String _notTr = r'(?!\s*\.tr(?:Params)?\b)';
 
 final RegExp _textLiteral = RegExp(r'\bText\(\s*' + _lit + _notTr);
 final RegExp _namedLiteral = RegExp(
-  r'\b(?:label|title|hintText|labelText|helperText|tooltip|message|subtitle|semanticLabel|confirmText|cancelText):\s*' +
+  r'\b(?:label|title|hintText|labelText|helperText|tooltip|message|subtitle|semanticLabel|confirmText|cancelText|actionLabel):\s*' +
       _lit +
       _notTr,
 );

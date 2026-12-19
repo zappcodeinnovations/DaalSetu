@@ -46,7 +46,7 @@ class _MyBranchesSheetState extends State<MyBranchesSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('My Branches', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
+                Text('My Branches'.tr, style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Flexible(
                   child: FutureBuilder<Map<String, dynamic>>(
@@ -56,11 +56,11 @@ class _MyBranchesSheetState extends State<MyBranchesSheet> {
                         return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
                       }
                       if (snapshot.hasError) {
-                        return const Padding(padding: EdgeInsets.all(24), child: Text('Could not load your branches.', textAlign: TextAlign.center));
+                        return Padding(padding: const EdgeInsets.all(24), child: Text('Could not load your branches.'.tr, textAlign: TextAlign.center));
                       }
                       final rows = MyBranchesSheet.rows(snapshot.data ?? const {});
                       if (rows.isEmpty) {
-                        return const Padding(padding: EdgeInsets.all(24), child: Text('No branches found', textAlign: TextAlign.center));
+                        return Padding(padding: const EdgeInsets.all(24), child: Text('No branches found'.tr, textAlign: TextAlign.center));
                       }
                       return ListView.separated(
                         shrinkWrap: true,
@@ -74,7 +74,7 @@ class _MyBranchesSheetState extends State<MyBranchesSheet> {
                             leading: const Icon(Icons.store_mall_directory_outlined, color: Color(0xFFF57C00)),
                             title: Text(_text(b['location_name']).isEmpty ? _text(b['branch_code']) : _text(b['location_name'])),
                             subtitle: Text([_text(b['branch_code']), place].where((v) => v.isNotEmpty).join('  |  ')),
-                            trailing: b['is_primary'] == true ? const Text('Primary', style: TextStyle(fontWeight: FontWeight.w700)) : null,
+                            trailing: b['is_primary'] == true ? Text('Primary'.tr, style: TextStyle(fontWeight: FontWeight.w700)) : null,
                           );
                         },
                       );
@@ -87,7 +87,7 @@ class _MyBranchesSheetState extends State<MyBranchesSheet> {
                     Get.back();
                     Get.toNamed(AppRoutes.adminModule('branch_requests'));
                   },
-                  child: const Text('Branch Requests'),
+                  child: Text('Branch Requests'.tr),
                 ),
               ],
             ),

@@ -548,37 +548,37 @@ class AdminDashboardScreen extends StatelessWidget {
           })
         >[
           (
-            title: 'Active Contracts',
+            title: 'Active Contracts'.tr,
             value: '${kpis.activeContracts}',
-            subtitle: 'In negotiation: ${kpis.dealsInNegotiation}',
+            subtitle: 'In negotiation: @count'.trParams({'count': '${kpis.dealsInNegotiation}'}),
             icon: IconlyLight.document,
             onTap: _navigateToContracts,
           ),
           (
-            title: 'Gross Trade Value (MTD)',
+            title: 'Gross Trade Value (MTD)'.tr,
             value: formatInr(kpis.gtvMtd),
-            subtitle: 'Finalized deals: ${kpis.finalDealsMtd}',
+            subtitle: 'Finalized deals: @count'.trParams({'count': '${kpis.finalDealsMtd}'}),
             icon: IconlyLight.graph,
             onTap: _navigateToContracts,
           ),
           (
-            title: 'Brokerage Earned (MTD)',
+            title: 'Brokerage Earned (MTD)'.tr,
             value: formatInr(kpis.brokerageEarnedMtd),
-            subtitle: 'Avg brokerage: ${_webNum(kpis.brokerageRate)}%',
+            subtitle: 'Avg brokerage: @value%'.trParams({'value': _webNum(kpis.brokerageRate)}),
             icon: IconlyLight.wallet,
             onTap: () => Get.toNamed(AppRoutes.adminBrokerageBills),
           ),
           (
-            title: 'Pending Dispatches',
+            title: 'Pending Dispatches'.tr,
             value: '${kpis.pendingDispatches}',
-            subtitle: 'On-time delivery: ${_webNum(kpis.otdPercent)}%',
+            subtitle: 'On-time delivery: @value%'.trParams({'value': _webNum(kpis.otdPercent)}),
             icon: IconlyLight.time_circle,
             onTap: () => Get.toNamed(AppRoutes.adminDeliveryChallans, arguments: {'status': 'pending'}),
           ),
           (
-            title: 'Active Sellers',
+            title: 'Active Sellers'.tr,
             value: '${kpis.activeSellers}',
-            subtitle: 'Commodities listed: ${kpis.listedSkus}',
+            subtitle: 'Commodities listed: @count'.trParams({'count': '${kpis.listedSkus}'}),
             icon: IconlyLight.bag,
             onTap: () => Get.to(
               () =>
@@ -586,9 +586,9 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           ),
           (
-            title: 'Active Buyers',
+            title: 'Active Buyers'.tr,
             value: '${kpis.activeBuyers}',
-            subtitle: 'Finalized deals (MTD): ${kpis.finalDealsMtd}',
+            subtitle: 'Finalized deals (MTD): @count'.trParams({'count': '${kpis.finalDealsMtd}'}),
             icon: IconlyLight.user_1,
             onTap: () => Get.to(
               () =>
@@ -604,9 +604,9 @@ class AdminDashboardScreen extends StatelessWidget {
           //   onTap: () => Get.toNamed(AppRoutes.adminComplaints),
           // ),
           (
-            title: 'On-time Delivery %',
+            title: 'On-time Delivery %'.tr,
             value: '${_webNum(kpis.otdPercent)}%',
-            subtitle: 'Avg transit: ${_webNum(kpis.avgTransitDays)} days',
+            subtitle: 'Avg transit: @value days'.trParams({'value': _webNum(kpis.avgTransitDays)}),
             icon: IconlyLight.send,
             onTap: () => Get.to(
               () => AdminOverviewKpisView(
@@ -616,16 +616,16 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           ),
           (
-            title: 'Payments Overdue',
+            title: 'Payments Overdue'.tr,
             value: '${kpis.paymentsOverdue}',
-            subtitle: '₹ at risk: ₹${(kpis.atRiskAmount / 100000).toStringAsFixed(1)}L',
+            subtitle: '₹ at risk: ₹@valueL'.trParams({'valueL': '${(kpis.atRiskAmount / 100000).toStringAsFixed(1)}L'}),
             icon: IconlyLight.paper,
             onTap: () => Get.toNamed(AppRoutes.adminBrokerageBills),
           ),
           (
-            title: 'Active Transporters',
+            title: 'Active Transporters'.tr,
             value: '${kpis.activeTransporters}',
-            subtitle: 'Capacity utilized: ${_webNum(kpis.capacityUtilized)}%',
+            subtitle: 'Capacity utilized: @value%'.trParams({'value': _webNum(kpis.capacityUtilized)}),
             icon: IconlyLight.location,
             onTap: () => Get.to(
               () => AdminOverviewKpisView(
@@ -635,16 +635,16 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
           ),
           (
-            title: 'Branches',
+            title: 'Branches'.tr,
             value: '${kpis.branches}',
-            subtitle: 'Admins active: ${kpis.adminsActive}',
+            subtitle: 'Admins active: @count'.trParams({'count': '${kpis.adminsActive}'}),
             icon: IconlyLight.category,
             onTap: _openBranches,
           ),
           (
-            title: 'Deals in Negotiation',
+            title: 'Deals in Negotiation'.tr,
             value: '${kpis.dealsInNegotiation}',
-            subtitle: 'Avg time-to-close: ${_webNum(kpis.avgTtcDays)} days',
+            subtitle: 'Avg time-to-close: @value days'.trParams({'value': _webNum(kpis.avgTtcDays)}),
             icon: IconlyLight.swap,
             onTap: () => Get.to(() => const AdminDealsInNegotiationView()),
           ),
@@ -998,7 +998,7 @@ class AdminDashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Top Buyers (GTV)',
+            'Top Buyers (GTV)'.tr,
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -1012,8 +1012,8 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.bar_chart_rounded,
-              title: "No buyer trade data available",
-              subtitle: "Top purchasing buyers will appear here once deals close.",
+              title: "No buyer trade data available".tr,
+              subtitle: "Top purchasing buyers will appear here once deals close.".tr,
               height: 150,
             )
           else
@@ -1060,7 +1060,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '₹${values[index].toStringAsFixed(2)}L',
+                            '₹${values[index].toStringAsFixed(2)}L', // l10n-ignore: amount
                             style: GoogleFonts.inter(
                               fontSize: 9,
                               fontWeight: FontWeight.w600,
@@ -1092,7 +1092,7 @@ class AdminDashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Transporter SLA',
+            'Transporter SLA'.tr,
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -1108,8 +1108,8 @@ class AdminDashboardScreen extends StatelessWidget {
                 ? _buildAnalyticsEmptyState(
                     context: context,
                     icon: Icons.local_shipping_outlined,
-                    title: "No transporter SLA data available",
-                    subtitle: "On-time delivery performance will appear here.",
+                    title: "No transporter SLA data available".tr,
+                    subtitle: "On-time delivery performance will appear here.".tr,
                     height: 180,
                   )
                 : BarChart(
@@ -1239,7 +1239,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Top Buyers (GTV)",
+                        "Top Buyers (GTV)".tr,
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -1247,7 +1247,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Highest volume trading partners",
+                        "Highest volume trading partners".tr,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodyMedium?.color,
@@ -1264,7 +1264,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  "${labels.length} Buyers",
+                  "@count Buyers".trParams({"count": "${labels.length}"}),
                   style: GoogleFonts.inter(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -1280,7 +1280,7 @@ class AdminDashboardScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  "No buyer trade data available",
+                  "No buyer trade data available".tr,
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     color: theme.textTheme.bodyMedium?.color,
@@ -1420,7 +1420,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Transporter SLA",
+                        "Transporter SLA".tr,
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -1428,7 +1428,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "On-time delivery performance",
+                        "On-time delivery performance".tr,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodyMedium?.color,
@@ -1445,7 +1445,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  "SLA Target: 90%",
+                  "SLA Target: 90%".tr,
                   style: GoogleFonts.inter(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -1461,7 +1461,7 @@ class AdminDashboardScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  "No transporter SLA data recorded",
+                  "No transporter SLA data recorded".tr,
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     color: theme.textTheme.bodyMedium?.color,
@@ -1518,7 +1518,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            "${slaPercentText(otd)}% On-Time",
+                            "@value% On-Time".trParams({"value": slaPercentText(otd)}),
                             style: GoogleFonts.inter(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -1577,7 +1577,7 @@ class AdminDashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Payments & Receivables',
+            'Payments & Receivables'.tr,
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -1598,8 +1598,8 @@ class AdminDashboardScreen extends StatelessWidget {
                 ? _buildAnalyticsEmptyState(
                     context: context,
                     icon: Icons.account_balance_wallet_outlined,
-                    title: "No payment data available",
-                    subtitle: "Received and outstanding payments will appear here.",
+                    title: "No payment data available".tr,
+                    subtitle: "Received and outstanding payments will appear here.".tr,
                     height: 180,
                   )
                 : BarChart(
@@ -1737,7 +1737,7 @@ class AdminDashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'User Distribution',
+            'User Distribution'.tr,
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -1751,8 +1751,8 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.group_outlined,
-              title: "No user distribution data available",
-              subtitle: "Registered users by role will appear here.",
+              title: "No user distribution data available".tr,
+              subtitle: "Registered users by role will appear here.".tr,
               height: 180,
             )
           else ...[
@@ -1875,7 +1875,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Payments & Receivables",
+                        "Payments & Receivables".tr,
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -1883,7 +1883,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Aging analysis & cashflow health",
+                        "Aging analysis & cashflow health".tr,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodyMedium?.color,
@@ -1900,7 +1900,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  "Cashflow Active",
+                  "Cashflow Active".tr,
                   style: GoogleFonts.inter(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -1931,7 +1931,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Total Settled / Received",
+                        "Total Settled / Received".tr,
                         style: TextStyle(
                           fontSize: 9,
                           color: theme.textTheme.bodyMedium?.color,
@@ -1939,7 +1939,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "₹${(totalReceived / 100000).toStringAsFixed(2)} L",
+                        "₹${(totalReceived / 100000).toStringAsFixed(2)} L", // l10n-ignore: amount
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -1967,7 +1967,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Total Pending / Aging",
+                        "Total Pending / Aging".tr,
                         style: TextStyle(
                           fontSize: 9,
                           color: theme.textTheme.bodyMedium?.color,
@@ -1975,7 +1975,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "₹${(totalOutstanding / 100000).toStringAsFixed(2)} L",
+                        "₹${(totalOutstanding / 100000).toStringAsFixed(2)} L", // l10n-ignore: amount
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -2019,7 +2019,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Rec: ₹${(recVal / 1000).toInt()}k  |  Out: ₹${(outVal / 1000).toInt()}k",
+                        "Rec: ₹@receivedk  |  Out: ₹@outstandingk".trParams({"received": "${(recVal / 1000).toInt()}", "outstanding": "${(outVal / 1000).toInt()}"}),
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodyMedium?.color,
@@ -2096,7 +2096,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Stakeholder Ecosystem",
+                        "Stakeholder Ecosystem".tr,
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -2104,7 +2104,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "User distribution by trading role",
+                        "User distribution by trading role".tr,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: theme.textTheme.bodyMedium?.color,
@@ -2121,7 +2121,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  "$total Total Users",
+                  "@count Total Users".trParams({"count": "$total"}),
                   style: GoogleFonts.inter(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -2211,7 +2211,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "$percent% Share",
+                        "@value% Share".trParams({"value": percent}),
                         style: TextStyle(
                           fontSize: 9,
                           color: theme.textTheme.bodyMedium?.color,
@@ -2334,8 +2334,8 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.pie_chart_outline_rounded,
-              title: "No data available",
-              subtitle: "Breakdown will appear as trading activity is recorded.",
+              title: "No data available".tr,
+              subtitle: "Breakdown will appear as trading activity is recorded.".tr,
             ),
           ],
         ),
@@ -2478,7 +2478,7 @@ class AdminDashboardScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "GTV & Deals Trend",
+              "GTV & Deals Trend".tr,
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -2581,7 +2581,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   child: Text(
-                    "Select Time Period",
+                    "Select Time Period".tr,
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -2667,7 +2667,7 @@ class AdminDashboardScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Gross Trade Value & Deals',
+              'Gross Trade Value & Deals'.tr,
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -2680,8 +2680,8 @@ class AdminDashboardScreen extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.trending_up_rounded,
-              title: "No trade trend data available",
-              subtitle: "Gross trade value and deal volume trends will appear here.",
+              title: "No trade trend data available".tr,
+              subtitle: "Gross trade value and deal volume trends will appear here.".tr,
               height: 180,
             ),
           ],
@@ -2716,7 +2716,7 @@ class AdminDashboardScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Gross Trade Value & Deals',
+                  'Gross Trade Value & Deals'.tr,
                   style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -2802,7 +2802,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           // Mirror BarChart right axis layout for identical plot rectangle
                           rightTitles: AxisTitles(
                             axisNameWidget: Text(
-                              'Deals',
+                              'Deals'.tr,
                               style: GoogleFonts.inter(
                                 fontSize: 9,
                                 color: Colors.transparent,
@@ -2823,7 +2823,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                           leftTitles: AxisTitles(
                             axisNameWidget: Text(
-                              '₹ Lakhs',
+                              '₹ Lakhs'.tr,
                               style: GoogleFonts.inter(fontSize: 9, color: axisColor),
                             ),
                             sideTitles: SideTitles(
@@ -2898,7 +2898,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       // Mirror the LineChart's left axis layout for pixel-perfect plot synchronization
                       leftTitles: AxisTitles(
                         axisNameWidget: Text(
-                          '₹ Lakhs',
+                          '₹ Lakhs'.tr,
                           style: GoogleFonts.inter(
                             fontSize: 9,
                             color: Colors.transparent,
@@ -2912,7 +2912,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       ),
                       rightTitles: AxisTitles(
                         axisNameWidget: Text(
-                          'Deals',
+                          'Deals'.tr,
                           style: GoogleFonts.inter(fontSize: 9, color: axisColor),
                         ),
                         sideTitles: SideTitles(
