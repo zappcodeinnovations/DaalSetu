@@ -25,15 +25,18 @@ class AppSnackbar {
     caseSensitive: false,
   );
 
+  /// [message] is English (a translation key); [params] fill its `@name`
+  /// placeholders after translation, e.g. `'Failed: @error'` + `{'error': e}`.
   static void showError({
     String? title,
     required String message,
     Duration duration = const Duration(seconds: 4),
-  }) => _show(message, isError: true, duration: duration);
+    Map<String, String>? params,
+  }) => _show(message, isError: true, duration: duration, params: params);
 
   /// A form value the user has to correct: the same popup, with a heading that says what to check.
   static void showValidation({required String heading, required String message}) =>
-      _showErrorDialog(_clean(message), heading: heading);
+      _showErrorDialog(_clean(message).tr, heading: heading);
 
   /// A short answer that is not a failure (for example "already exists"): the message and OK, no icon, no heading.
   static void showNotice(String message) {
@@ -45,7 +48,7 @@ class AppSnackbar {
         key: const Key('app-notice-dialog'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         content: Text(
-          message,
+          message.tr,
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(fontSize: 15, height: 1.4),
         ),
@@ -57,7 +60,7 @@ class AppSnackbar {
             child: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEA7C1C)),
               onPressed: () => Get.back(),
-              child: const Text('OK'),
+              child: Text('OK'.tr),
             ),
           ),
         ],
@@ -70,13 +73,15 @@ class AppSnackbar {
     String? title,
     required String message,
     Duration duration = const Duration(seconds: 3),
-  }) => _show(message, isError: false, duration: duration);
+    Map<String, String>? params,
+  }) => _show(message, isError: false, duration: duration, params: params);
 
   static void showWarning({
     String? title,
     required String message,
     Duration duration = const Duration(seconds: 3),
-  }) => _show(message, isError: true, duration: duration);
+    Map<String, String>? params,
+  }) => _show(message, isError: true, duration: duration, params: params);
 
   static void showInfo({
     String? title,
@@ -84,12 +89,14 @@ class AppSnackbar {
     Duration duration = const Duration(seconds: 3),
     String? actionLabel,
     VoidCallback? onAction,
+    Map<String, String>? params,
   }) => _show(
     message,
     isError: false,
     duration: duration,
     actionLabel: actionLabel,
     onAction: onAction,
+    params: params,
   );
 
   /// Dismisses any visible snackbars/toasts (e.g. when logging out).
@@ -136,6 +143,7 @@ class AppSnackbar {
     DismissDirection? dismissDirection,
     SnackStyle? snackStyle,
     void Function(GetSnackBar snack)? onTap,
+    Map<String, String>? params,
   }) {
     final heading = title.trim().isNotEmpty
         ? title.trim()
@@ -147,6 +155,7 @@ class AppSnackbar {
       text,
       isError: _isError(heading, text, backgroundColor),
       duration: duration ?? const Duration(seconds: 3),
+      params: params,
     );
   }
 
@@ -191,10 +200,13 @@ class AppSnackbar {
     required Duration duration,
     String? actionLabel,
     VoidCallback? onAction,
+    Map<String, String>? params,
   }) {
     // No error popups for reloads nobody asked for.
     if (isError && BackgroundRefresh.active) return;
-    final text = _clean(message);
+    // Error vs success was decided on the English text; translate only what is shown.
+    final cleaned = _clean(message);
+    final text = params == null ? cleaned.tr : cleaned.trParams(params);
 
     void show() {
       // Errors and permission alerts are a centred popup (like the web), not a strip at the screen edge.
@@ -244,7 +256,7 @@ class AppSnackbar {
                     onAction?.call();
                   },
                   child: Text(
-                    actionLabel,
+                    actionLabel.tr,
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),
@@ -286,7 +298,7 @@ class AppSnackbar {
             action: actionLabel == null
                 ? null
                 : SnackBarAction(
-                    label: actionLabel,
+                    label: actionLabel.tr,
                     textColor: Colors.white,
                     onPressed: () {
                       messenger.hideCurrentSnackBar();
@@ -351,7 +363,7 @@ class AppSnackbar {
             ? const Icon(Icons.hourglass_top_rounded, color: Color(0xFFEA7C1C), size: 40)
             : const Icon(Icons.error_outline_rounded, color: AppTheme.errorRed, size: 40),
         title: Text(
-          heading,
+          heading.tr,
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16),
         ),
@@ -368,7 +380,7 @@ class AppSnackbar {
             child: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEA7C1C)),
               onPressed: () => Get.back(),
-              child: const Text('OK'),
+              child: Text('OK'.tr),
             ),
           ),
         ],

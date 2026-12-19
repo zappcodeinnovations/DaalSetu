@@ -98,6 +98,14 @@ class AdminTranslations {
     'Search notifications': 'Search notifications',
     'Unread': 'Unread',
     'Trades': 'Trades',
+
+    // Pop-ups (AppSnackbar)
+    'OK': 'OK',
+    'Something went wrong': 'Something went wrong',
+    'Please wait': 'Please wait',
+    'Something went wrong. Please try again.': 'Something went wrong. Please try again.',
+    'Please enter your current password.': 'Please enter your current password.',
+    'Could not open link': 'Could not open link',
   };
 
   static const Map<String, String> hi = {
@@ -193,6 +201,14 @@ class AdminTranslations {
     'Search notifications': 'सूचनाएं खोजें',
     'Unread': 'बिना पढ़े',
     'Trades': 'सौदे',
+
+    // Pop-ups (AppSnackbar)
+    'OK': 'ठीक है',
+    'Something went wrong': 'कुछ गड़बड़ हो गई',
+    'Please wait': 'थोड़ा रुकिए',
+    'Something went wrong. Please try again.': 'कुछ गड़बड़ हो गई। फिर से कोशिश करें।',
+    'Please enter your current password.': 'कृपया अपना अभी का पासवर्ड डालें।',
+    'Could not open link': 'लिंक नहीं खुल पाया',
   };
 
   static const Map<String, String> mr = {
@@ -288,6 +304,14 @@ class AdminTranslations {
     'Search notifications': 'सूचना शोधा',
     'Unread': 'न वाचलेले',
     'Trades': 'सौदे',
+
+    // Pop-ups (AppSnackbar)
+    'OK': 'ठीक आहे',
+    'Something went wrong': 'काहीतरी चुकले',
+    'Please wait': 'थोडा थांबा',
+    'Something went wrong. Please try again.': 'काहीतरी चुकले. पुन्हा प्रयत्न करा.',
+    'Please enter your current password.': 'कृपया तुमचा सध्याचा पासवर्ड टाका.',
+    'Could not open link': 'लिंक उघडता आली नाही',
   };
 
   static const Map<String, String> gu = {
@@ -383,5 +407,13 @@ class AdminTranslations {
     'Search notifications': 'સૂચનાઓ શોધો',
     'Unread': 'વાંચ્યા વગરના',
     'Trades': 'સોદા',
+
+    // Pop-ups (AppSnackbar)
+    'OK': 'ઠીક છે',
+    'Something went wrong': 'કંઈક ગડબડ થઈ',
+    'Please wait': 'થોડી રાહ જુઓ',
+    'Something went wrong. Please try again.': 'કંઈક ગડબડ થઈ. ફરી પ્રયાસ કરો.',
+    'Please enter your current password.': 'કૃપા કરીને તમારો હાલનો પાસવર્ડ નાખો.',
+    'Could not open link': 'લિંક ખૂલી નહીં',
   };
 }

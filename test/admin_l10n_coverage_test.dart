@@ -137,6 +137,44 @@ void main() {
     expect(copied, isEmpty, reason: 'Still English:\n${copied.join('\n')}');
   });
 
+  test('AppSnackbar messages in covered files are translatable keys', () {
+    final bad = <String>[];
+    for (final f in kCoveredFiles) {
+      final content = File(f).readAsStringSync();
+      for (final call in RegExp(r'AppSnackbar\.(\w+)\(').allMatches(content)) {
+        final end = content.indexOf(';', call.end);
+        final args = content.substring(call.end, end < 0 ? content.length : end);
+        final lineNo = '\n'.allMatches(content.substring(0, call.start)).length + 1;
+        if (content.split('\n')[lineNo - 1].contains(kIgnoreMarker)) continue;
+        var first = true;
+        // Own literal pattern: the leading group shifts the quote to group 2.
+        final lit = RegExp(r'''(title:\s*)?(['"])((?:(?!\2)[^\\]|\\.)*)\2''');
+        for (final m in lit.allMatches(args)) {
+          // Only direct arguments: skip map keys (`r['message']`) and helper
+          // arguments (`.replaceFirst('Exception: ', '')`).
+          final before = args.substring(0, m.start);
+          final depth = RegExp(r'[(\[{]').allMatches(before).length -
+              RegExp(r'[)\]}]').allMatches(before).length;
+          if (depth > 0) continue;
+          // snackbar(title, message): the title only picks the colour.
+          final isTitle = m[1] != null || (call[1] == 'snackbar' && first);
+          first = false;
+          final body = _unescape(m[3]!);
+          if (isTitle || !_hasWords(body)) continue;
+          if (body.contains(r'$')) {
+            bad.add('$f:$lineNo: use @placeholders + params: "$body"');
+            continue;
+          }
+          for (final locale in ['hi_IN', 'mr_IN', 'gu_IN']) {
+            final v = keys[locale]![body];
+            if (v == null || v == body) bad.add('$f:$lineNo: $locale "$body"');
+          }
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: bad.join('\n'));
+  });
+
   test('admin drawer menu titles and section headings are translated', () async {
     final menu = await DrawerMenuService().fetchMenu();
     final titles = <String>{
