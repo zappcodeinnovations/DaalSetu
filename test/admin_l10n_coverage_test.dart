@@ -47,6 +47,8 @@ const List<String> kCoveredFiles = [
   'lib/modules/admin_catalog/view/stock_history_dialog.dart',
   'lib/modules/admin_catalog/config/admin_actions.dart',
   'lib/modules/admin_catalog/controller/admin_offers_controller.dart',
+  // Task 9: Brokerage bills
+  'lib/modules/admin_catalog/view/admin_brokerage_bills_screen.dart',
 ];
 
 /// Values that are written the same way in every language.
