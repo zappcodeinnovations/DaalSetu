@@ -281,7 +281,7 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => _showInfoDialog(
                       context,
                       "About App".tr,
-                      "DaalSetu is an enterprise agritech marketplace empowering Buyers, Sellers, and Transporters with seamless commodities trading and logistics.",
+                      "DaalSetu is an enterprise agritech marketplace empowering Buyers, Sellers, and Transporters with seamless commodities trading and logistics.".tr,
                     ),
                   ),
                   _glassDivider(context),
@@ -861,7 +861,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   ),
                 )
               : const Icon(Icons.delete_outline_rounded, size: 18),
-          label: Text(_isDeleting ? "Deleting" : "Delete Account"),
+          label: Text(_isDeleting ? "Deleting".tr : "Delete Account".tr),
         ),
         OutlinedButton(
           onPressed: _isDeleting ? null : () => Navigator.of(context).pop(),

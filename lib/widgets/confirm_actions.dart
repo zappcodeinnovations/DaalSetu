@@ -28,7 +28,7 @@ List<Widget> confirmActions({
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(cancelText, maxLines: 1, softWrap: false),
+          child: Text(cancelText.tr, maxLines: 1, softWrap: false),
         ),
       ),
       primary: FilledButton(

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -120,7 +121,7 @@ class _SearchableSelectionSheetState<T>
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: 'Close'.tr,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -136,12 +137,12 @@ class _SearchableSelectionSheetState<T>
                   textInputAction: TextInputAction.search,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
-                    hintText: widget.searchHint,
+                    hintText: widget.searchHint.tr,
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Clear search',
+                            tooltip: 'Clear search'.tr,
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _query = '');
@@ -157,8 +158,8 @@ class _SearchableSelectionSheetState<T>
                     ? Center(
                         child: Text(
                           widget.customOption != null
-                              ? 'No match. Type the name to add it.'
-                              : 'No matching options found.',
+                              ? 'No match. Type the name to add it.'.tr
+                              : 'No matching options found.'.tr,
                           style: theme.textTheme.bodyMedium,
                         ),
                       )
@@ -179,7 +180,7 @@ class _SearchableSelectionSheetState<T>
                               minTileHeight: 52,
                               leading: Icon(Icons.add_rounded, color: theme.colorScheme.primary),
                               title: Text(
-                                'Use "$typed"',
+                                'Use "@typed"'.trParams({'typed': typed}),
                                 style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
                               ),
                               onTap: () => Navigator.of(context).pop(widget.customOption!(typed)),

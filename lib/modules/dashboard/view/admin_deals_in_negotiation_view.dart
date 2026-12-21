@@ -114,7 +114,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: HeroHeader(
           leading: const AppBarLeading(),
-          title: _loading ? 'Deals in Negotiation' : 'Deals in Negotiation (${_rows.length})',
+          title: _loading ? 'Deals in Negotiation'.tr : 'Deals in Negotiation (@count)'.trParams({'count': '${_rows.length}'}),
           trailing: IconButton(
             tooltip: 'Refresh'.tr,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
@@ -217,7 +217,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
                       color: badge.withValues(alpha: .12),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(sellerConfirmed ? 'Seller Confirmed' : 'Negotiating',
+                    child: Text(sellerConfirmed ? 'Seller Confirmed'.tr : 'Negotiating'.tr,
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: badge)),
                   ),
                 ],

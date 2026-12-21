@@ -326,8 +326,8 @@ class AdminChallanListView extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               controller.filter.value.isActive
-                  ? "No matching challans found"
-                  : "No Delivery Challans Yet",
+                  ? "No matching challans found".tr
+                  : "No Delivery Challans Yet".tr,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -335,8 +335,8 @@ class AdminChallanListView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               controller.filter.value.isActive
-                  ? "Try changing your search terms or filters."
-                  : "Delivery challans generated for contracts will appear here.",
+                  ? "Try changing your search terms or filters.".tr
+                  : "Delivery challans generated for contracts will appear here.".tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,

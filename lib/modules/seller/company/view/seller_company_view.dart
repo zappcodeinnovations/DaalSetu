@@ -84,12 +84,12 @@ class SellerCompanyView extends StatelessWidget {
                     ButtonSegment(
                       value: true,
                       icon: const Icon(Icons.fact_check_outlined, size: 18),
-                      label: Text('Approvals (${controller.approvalCounts['pending'] ?? 0})'),
+                      label: Text('Approvals (@value)'.trParams({'value': '${controller.approvalCounts['pending'] ?? 0}'})),
                     ),
-                    const ButtonSegment(
+                    ButtonSegment(
                       value: false,
                       icon: Icon(Icons.apartment_rounded, size: 18),
-                      label: Text('My Companies'),
+                      label: Text('My Companies'.tr),
                     ),
                   ],
                   selected: {controller.showApprovals.value},
@@ -133,7 +133,7 @@ class SellerCompanyView extends StatelessWidget {
                   children: [
                     Icon(IconlyLight.home, size: 64, color: theme.disabledColor),
                     const SizedBox(height: 16),
-                    Text("No companies found", style: theme.textTheme.titleMedium),
+                    Text("No companies found".tr, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
@@ -144,7 +144,7 @@ class SellerCompanyView extends StatelessWidget {
                         backgroundColor: _solid,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text("Add First Company", style: TextStyle(color: Colors.white)),
+                      child: Text("Add First Company".tr, style: TextStyle(color: Colors.white)),
                     ),
                   ],
                 ),
@@ -224,7 +224,7 @@ class SellerCompanyView extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: 'Delete company',
+                tooltip: 'Delete company'.tr,
                 onPressed: () => controller.deleteCompany(company),
                 icon: const Icon(Icons.delete_outline_rounded),
                 style: IconButton.styleFrom(
@@ -300,8 +300,8 @@ class SellerCompanyView extends StatelessWidget {
     final message = company.approvalMessage.isNotEmpty
         ? company.approvalMessage
         : (company.isRejected
-              ? 'Your company submission has been rejected. Please review the reason and contact Admin or follow the existing correction/resubmission process.'
-              : 'Your company submission is pending approval. Please wait for Admin/Super Admin approval.');
+              ? 'Your company submission has been rejected. Please review the reason and contact Admin or follow the existing correction/resubmission process.'.tr
+              : 'Your company submission is pending approval. Please wait for Admin/Super Admin approval.'.tr);
     return Container(
       key: Key('company-status-message-${company.id}'),
       width: double.infinity,
@@ -320,7 +320,7 @@ class SellerCompanyView extends StatelessWidget {
           ),
           if (company.isRejected && company.rejectionReason.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('Reason: ${company.rejectionReason}', style: TextStyle(color: color, fontSize: 12.5)),
+            Text('Reason: @reason'.trParams({'reason': company.rejectionReason}), style: TextStyle(color: color, fontSize: 12.5)),
           ],
         ],
       ),
@@ -367,7 +367,7 @@ class SellerCompanyView extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: label,
+                                  text: label.tr,
                                   style: GoogleFonts.inter(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
@@ -394,7 +394,7 @@ class SellerCompanyView extends StatelessWidget {
               key: const Key('approval-search'),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search companies',
+                hintText: 'Search companies'.tr,
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -423,7 +423,7 @@ class SellerCompanyView extends StatelessWidget {
                   children: [
                     Text(controller.approvalsError.value, textAlign: TextAlign.center),
                     const SizedBox(height: 8),
-                    TextButton(onPressed: controller.fetchApprovals, child: const Text('Try again')),
+                    TextButton(onPressed: controller.fetchApprovals, child: Text('Try again'.tr)),
                   ],
                 ),
               )
@@ -433,8 +433,8 @@ class SellerCompanyView extends StatelessWidget {
                 child: Center(
                   child: Text(
                     controller.approvalFilter.value == 'pending'
-                        ? 'No company is waiting for approval.'
-                        : 'No companies here.',
+                        ? 'No company is waiting for approval.'.tr
+                        : 'No companies here.'.tr,
                     key: const Key('approvals-empty'),
                     style: theme.textTheme.bodyMedium,
                   ),
@@ -450,14 +450,14 @@ class SellerCompanyView extends StatelessWidget {
                     onPressed: controller.approvalPage.value > 1
                         ? () => controller.fetchApprovals(page: controller.approvalPage.value - 1)
                         : null,
-                    child: const Text('Previous'),
+                    child: Text('Previous'.tr),
                   ),
-                  Text('Page ${controller.approvalPage.value} of ${controller.approvalTotalPages.value}'),
+                  Text('Page @page of @total'.trParams({'page': '${controller.approvalPage.value}', 'total': '${controller.approvalTotalPages.value}'})),
                   TextButton(
                     onPressed: controller.approvalPage.value < controller.approvalTotalPages.value
                         ? () => controller.fetchApprovals(page: controller.approvalPage.value + 1)
                         : null,
-                    child: const Text('Next'),
+                    child: Text('Next'.tr),
                   ),
                 ],
               ),
@@ -504,22 +504,22 @@ class SellerCompanyView extends StatelessWidget {
           const SizedBox(height: 8),
           _detail(
             theme,
-            'Owner',
+            'Owner'.tr,
             [ownerName, '${owner['username'] ?? ''}'].where((v) => v.trim().isNotEmpty).toSet().join(' · '),
           ),
           _detail(
             theme,
-            'Contact',
+            'Contact'.tr,
             ['${owner['mobile'] ?? ''}', '${owner['email'] ?? ''}'].where((v) => v.trim().isNotEmpty).join(' · '),
           ),
           _detail(theme, 'GST'.tr, '${row['gst_number'] ?? ''}'),
           _detail(theme, 'PAN', '${row['pan_number'] ?? ''}'),
-          _detail(theme, 'Branch', branch == null ? '' : '${branch['code'] ?? ''} ${branch['name'] ?? ''}'.trim()),
-          _detail(theme, 'Address', '${row['address'] ?? ''}'),
-          _detail(theme, 'Submitted', _date(row['submitted_at'])),
+          _detail(theme, 'Branch'.tr, branch == null ? '' : '${branch['code'] ?? ''} ${branch['name'] ?? ''}'.trim()),
+          _detail(theme, 'Address'.tr, '${row['address'] ?? ''}'),
+          _detail(theme, 'Submitted'.tr, _date(row['submitted_at'])),
           if ('${row['reviewed_by'] ?? ''}'.trim().isNotEmpty)
-            _detail(theme, 'Reviewed', '${row['reviewed_by']} · ${_date(row['reviewed_at'])}'),
-          if (reason.isNotEmpty) _detail(theme, 'Reason', reason),
+            _detail(theme, 'Reviewed'.tr, '${row['reviewed_by']} · ${_date(row['reviewed_at'])}'),
+          if (reason.isNotEmpty) _detail(theme, 'Reason'.tr, reason),
           if (documents.isNotEmpty) ...[
             const SizedBox(height: 4),
             Wrap(
@@ -528,19 +528,19 @@ class SellerCompanyView extends StatelessWidget {
                 for (final doc in documents)
                   ActionChip(
                     avatar: const Icon(Icons.description_outlined, size: 16),
-                    label: Text('${doc['label'] ?? 'Document'}'),
+                    label: Text('${doc['label'] ?? 'Document'}'.tr),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         fullscreenDialog: true,
                         builder: (_) =>
-                            _CompanyDocumentViewer(title: '${doc['label'] ?? 'Document'}', url: '${doc['url'] ?? ''}'),
+                            _CompanyDocumentViewer(title: '${doc['label'] ?? 'Document'}'.tr, url: '${doc['url'] ?? ''}'),
                       ),
                     ),
                   ),
               ],
             ),
           ] else
-            _detail(theme, 'Documents', 'None uploaded'),
+            _detail(theme, 'Documents'.tr, 'None uploaded'.tr),
           if (history.isNotEmpty)
             Theme(
               data: theme.copyWith(dividerColor: Colors.transparent),
@@ -549,7 +549,7 @@ class SellerCompanyView extends StatelessWidget {
                 type: MaterialType.transparency,
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  title: Text('History', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  title: Text('History'.tr, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                   children: [
                     for (final entry in history)
                       Align(
@@ -559,9 +559,9 @@ class SellerCompanyView extends StatelessWidget {
                           child: Text(
                             [
                               '${entry['action'] ?? ''}',
-                              if ('${entry['by'] ?? ''}'.isNotEmpty) 'by ${entry['by']}',
+                              if ('${entry['by'] ?? ''}'.isNotEmpty) 'by @name'.trParams({'name': '${entry['by']}'}),
                               '${entry['at_display'] ?? ''}',
-                              if ('${entry['reason'] ?? ''}'.isNotEmpty) 'Reason: ${entry['reason']}',
+                              if ('${entry['reason'] ?? ''}'.isNotEmpty) 'Reason: @reason'.trParams({'reason': '${entry['reason']}'}),
                             ].where((v) => v.trim().isNotEmpty).join(' · '),
                             style: theme.textTheme.bodySmall,
                           ),
@@ -582,7 +582,7 @@ class SellerCompanyView extends StatelessWidget {
                       key: Key('reject-company-$id'),
                       onPressed: busy ? null : () => _reject(context, controller, id, '${row['legal_name'] ?? ''}'),
                       icon: const Icon(Icons.close_rounded, size: 18),
-                      label: const Text('Reject'),
+                      label: Text('Reject'.tr),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFFB42318),
                         side: const BorderSide(color: Color(0xFFB42318)),
@@ -601,7 +601,7 @@ class SellerCompanyView extends StatelessWidget {
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
                           : const Icon(Icons.check_rounded, size: 18),
-                      label: const Text('Approve'),
+                      label: Text('Approve'.tr),
                       style: FilledButton.styleFrom(backgroundColor: const Color(0xFF1D6B34)),
                     ),
                   ),
@@ -650,15 +650,15 @@ class SellerCompanyView extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Approve company'),
-        content: Text('Approve "$name"? Once approved, the user can start using this company immediately.'),
+        title: Text('Approve company'.tr),
+        content: Text('Approve "@name"? Once approved, the user can start using this company immediately.'.trParams({'name': name})),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('Cancel'.tr)),
             primary: FilledButton(
             key: const Key('approve-company-confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Approve'),
+            child: Text('Approve'.tr),
             ),
           ),
         ],
@@ -710,7 +710,7 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Reject "${widget.companyName}"'),
+      title: Text('Reject "@companyName"'.trParams({'companyName': widget.companyName})),
       content: TextField(
         key: const Key('reject-company-reason'),
         controller: _reason,
@@ -718,7 +718,7 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
         maxLines: 3,
         maxLength: 1000,
         decoration: InputDecoration(
-          labelText: 'Reason (the user sees this)',
+          labelText: 'Reason (the user sees this)'.tr,
           errorText: _error,
           border: const OutlineInputBorder(),
         ),
@@ -728,19 +728,19 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
       ),
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          cancel: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel'.tr)),
           primary: FilledButton(
           key: const Key('reject-company-confirm'),
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB42318)),
           onPressed: () {
             final text = _reason.text.trim();
             if (text.isEmpty) {
-              setState(() => _error = 'Please enter the reason for rejecting this company.');
+              setState(() => _error = 'Please enter the reason for rejecting this company.'.tr);
               return;
             }
             Navigator.of(context).pop(text);
           },
-            child: const Text('Reject company'),
+            child: Text('Reject company'.tr),
           ),
         ),
       ],
@@ -773,10 +773,10 @@ class _CompanyDocumentViewer extends StatelessWidget {
           child: AuthenticatedNetworkImage(
             url: url,
             fit: BoxFit.contain,
-            fallback: const Padding(
+            fallback: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'This document cannot be shown here. Open it from the Registered Company page on the web.',
+                'This document cannot be shown here. Open it from the Registered Company page on the web.'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white),
               ),

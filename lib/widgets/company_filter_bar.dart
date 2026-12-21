@@ -74,7 +74,7 @@ class _CompanyFilterBarState extends State<CompanyFilterBar> {
             suffixIcon: _text.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Clear search',
+                    tooltip: 'Clear search'.tr,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => widget.search.value = '',
                   ),
@@ -111,7 +111,7 @@ class _CompanyFilterBarState extends State<CompanyFilterBar> {
                     child: Semantics(
                       selected: widget.filter.value == filter,
                       button: true,
-                      label: '${CompanyFilterBar.labels[filter]} (${widget.count(filter)})',
+                      label: '${CompanyFilterBar.labels[filter]!.tr} (${widget.count(filter)})',
                       excludeSemantics: true,
                       child: Material(
                         key: Key('company-filter-$filter'),
@@ -179,7 +179,7 @@ class CompanyFiltersEmpty extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'No company matches these filters',
+            'No company matches these filters'.tr,
             key: const Key('companies-filtered-empty'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
@@ -191,7 +191,7 @@ class CompanyFiltersEmpty extends StatelessWidget {
             style: TextButton.styleFrom(
               foregroundColor: theme.brightness == Brightness.dark ? AppTheme.primaryGold : const Color(0xFFB34700),
             ),
-            child: const Text('Clear filters'),
+            child: Text('Clear filters'.tr),
           ),
         ],
       ),
@@ -218,7 +218,7 @@ class CompanyPrimaryPill extends StatelessWidget {
         children: [
           Icon(Icons.star_rounded, size: 14, color: ink),
           const SizedBox(width: 4),
-          Text('Primary', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: ink)),
+          Text('Primary'.tr, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: ink)),
         ],
       ),
     );
@@ -247,7 +247,7 @@ class ApprovalStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        label.isEmpty ? status : label,
+        (label.isEmpty ? status : label).tr,
         style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
       ),
     );
@@ -270,7 +270,7 @@ class CompanyVerifiedPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        verified ? 'Verified' : 'Unverified',
+        verified ? 'Verified'.tr : 'Unverified'.tr,
         style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
       ),
     );

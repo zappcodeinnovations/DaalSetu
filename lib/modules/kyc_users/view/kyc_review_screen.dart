@@ -8,6 +8,7 @@ import 'package:daalsetu/utils/app_snackbar.dart';
 import 'package:daalsetu/widgets/back_navigation.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:daalsetu/utils/background_refresh.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
@@ -75,7 +76,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
     try {
       final result = await call();
       _changed = true;
-      AppSnackbar.showSuccess(message: '${result['message'] ?? 'Saved.'}');
+      AppSnackbar.showSuccess(message: '${result['message'] ?? 'Saved.'}'); // l10n-ignore: server message, AppSnackbar translates it
       await _load();
     } on ApiRequestException catch (e) {
       AppSnackbar.showError(message: e.message);
@@ -90,12 +91,12 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Approve KYC?'),
-        content: const Text('The user can then register their company.'),
+        title: Text('Approve KYC?'.tr),
+        content: Text('The user can then register their company.'.tr),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Approve')),
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Cancel'.tr)),
+            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text('Approve'.tr)),
           ),
         ],
       ),
@@ -105,9 +106,9 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
 
   Future<void> _reject() async {
     final remarks = await _askRemarks(
-      title: 'Reject KYC',
-      label: 'Rejection reason',
-      action: 'Reject KYC',
+      title: 'Reject KYC'.tr,
+      label: 'Rejection reason'.tr,
+      action: 'Reject KYC'.tr,
     );
     if (remarks != null) await _act(() => MyKycService.reject(widget.userId, remarks));
   }
@@ -145,13 +146,13 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
             DialogActionPair(
               cancel: OutlinedButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text('Cancel'.tr),
               ),
               primary: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
                 if (controller.text.trim().isEmpty) {
-                  setDialogState(() => error = 'Enter the reason; the user sees it.');
+                  setDialogState(() => error = 'Enter the reason; the user sees it.'.tr);
                 } else {
                   Navigator.pop(dialogContext, true);
                 }
@@ -183,14 +184,14 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
       },
       child: Scaffold(
         appBar: HeroHeader(
-          title: 'KYC Details',
-          subtitle: 'Verify documents and decide',
+          title: 'KYC Details'.tr,
+          subtitle: 'Verify documents and decide'.tr,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
             onPressed: () => _changed ? Navigator.of(context).pop(true) : goBackOrHome(context),
           ),
           trailing: IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: _load,
           ),
@@ -198,7 +199,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _kyc == null
-                ? Center(child: Text(_error ?? 'KYC could not be loaded'))
+                ? Center(child: Text(_error ?? 'KYC could not be loaded'.tr))
                 : _content(context, _kyc!),
         bottomNavigationBar: _kyc != null && _kyc!.isPending && widget.canReview
             ? SafeArea(
@@ -211,7 +212,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
                           key: const Key('kyc-approve'),
                           style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
                           onPressed: _acting ? null : _approve,
-                          child: const FittedBox(child: Text('Approve')),
+                          child: FittedBox(child: Text('Approve'.tr)),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -220,7 +221,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
                           key: const Key('kyc-reject'),
                           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
                           onPressed: _acting ? null : _reject,
-                          child: const FittedBox(child: Text('Reject')),
+                          child: FittedBox(child: Text('Reject'.tr)),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -229,7 +230,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
                           key: const Key('kyc-request-resubmission'),
                           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
                           onPressed: _acting ? null : _requestResubmission,
-                          child: const FittedBox(child: Text('Resubmission')),
+                          child: FittedBox(child: Text('Resubmission'.tr)),
                         ),
                       ),
                     ],
@@ -254,75 +255,75 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('${registration['full_name'] ?? _row?['name'] ?? ''}',
+                child: Text('${registration['full_name'] ?? _row?['name'] ?? ''}', // l10n-ignore: user name
                     style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-                child: Text(kyc.statusLabel, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+                child: Text(kyc.statusLabel.tr, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          _card(context, 'Personal Information', [
-            _row2('Full Name', '${registration['full_name'] ?? '-'}'),
-            _row2('Email', '${registration['email'] ?? '-'}'),
-            _row2('Mobile Number', '${registration['mobile'] ?? '-'}'),
-            _row2('Registration Date', _date(registration['registration_date'], time: false)),
-            _row2('User ID', '${registration['username'] ?? '-'}'),
+          _card(context, 'Personal Information'.tr, [
+            _row2('Full Name'.tr, '${registration['full_name'] ?? '-'}'),
+            _row2('Email'.tr, '${registration['email'] ?? '-'}'),
+            _row2('Mobile Number'.tr, '${registration['mobile'] ?? '-'}'),
+            _row2('Registration Date'.tr, _date(registration['registration_date'], time: false)),
+            _row2('User ID'.tr, '${registration['username'] ?? '-'}'),
           ]),
           if (submission == null)
-            _card(context, 'KYC', [Text('This user has not submitted KYC yet (${kyc.statusLabel}).')])
+            _card(context, 'KYC', [Text('This user has not submitted KYC yet (@status).'.trParams({'status': kyc.statusLabel.tr}))])
           else ...[
-            _card(context, 'PAN Details', [
-              _row2('PAN Number', submission.panNumber.isNotEmpty ? submission.panNumber : submission.panNumberMasked),
-              _row2('Submission', 'v${submission.version}'),
+            _card(context, 'PAN Details'.tr, [
+              _row2('PAN Number'.tr, submission.panNumber.isNotEmpty ? submission.panNumber : submission.panNumberMasked),
+              _row2('Submission'.tr, 'v${submission.version}'),
             ]),
-            _card(context, 'Documents', [
+            _card(context, 'Documents'.tr, [
               for (final field in MyKycModel.documentFields)
                 KycDocumentTile(
-                  label: MyKycModel.documentLabels[field]!,
+                  label: MyKycModel.documentLabels[field]!.tr,
                   required: field == 'pan_document',
                   stored: submission.document(field),
                 ),
-              Text('Tap a document to preview it.', style: TextStyle(fontSize: 12, color: theme.disabledColor)),
+              Text('Tap a document to preview it.'.tr, style: TextStyle(fontSize: 12, color: theme.disabledColor)),
             ]),
-            _card(context, 'Submission Information', [
-              _row2('KYC Submission Date', _date(submission.submittedAt)),
-              _row2('Current KYC Status', kyc.statusLabel),
+            _card(context, 'Submission Information'.tr, [
+              _row2('KYC Submission Date'.tr, _date(submission.submittedAt)),
+              _row2('Current KYC Status'.tr, kyc.statusLabel.tr),
               if (submission.reviewedAt != null)
-                _row2('Reviewed', '${_date(submission.reviewedAt)}${submission.reviewedBy.isNotEmpty ? ' by ${submission.reviewedBy}' : ''}'),
-              if (submission.adminRemarks.isNotEmpty) _row2('Admin Remarks', submission.adminRemarks),
-              if (submission.correctionLabels.isNotEmpty) _row2('To Correct', submission.correctionLabels.join(', ')),
+                _row2('Reviewed'.tr, '${_date(submission.reviewedAt)}${submission.reviewedBy.isNotEmpty ? ' ${'by @name'.trParams({'name': submission.reviewedBy})}' : ''}'),
+              if (submission.adminRemarks.isNotEmpty) _row2('Admin Remarks'.tr, submission.adminRemarks),
+              if (submission.correctionLabels.isNotEmpty) _row2('To Correct'.tr, submission.correctionLabels.map((label) => label.tr).join(', ')),
             ]),
           ],
           if (kyc.history.isNotEmpty)
-            _card(context, 'Verification History', [
+            _card(context, 'Verification History'.tr, [
               for (final entry in kyc.history)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${entry.actionLabel}${entry.version != null ? ' · v${entry.version}' : ''} → ${entry.toStatusLabel}',
+                      Text('${entry.actionLabel.tr}${entry.version != null ? ' · v${entry.version}' : ''} → ${entry.toStatusLabel.tr}', // l10n-ignore: server labels translated, version number
                           style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text('${_date(entry.createdAt)}${entry.actor.isNotEmpty ? ' · ${entry.actor}' : ''}',
+                      Text('${_date(entry.createdAt)}${entry.actor.isNotEmpty ? ' · ${entry.actor}' : ''}', // l10n-ignore: date and person name
                           style: TextStyle(fontSize: 12, color: theme.disabledColor)),
                       if (entry.remarks.isNotEmpty) Text(entry.remarks),
                       if (entry.correctionLabels.isNotEmpty)
-                        Text('Correct: ${entry.correctionLabels.join(', ')}', style: const TextStyle(fontSize: 12)),
+                        Text('Correct: @fields'.trParams({'fields': entry.correctionLabels.map((label) => label.tr).join(', ')}), style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),
             ]),
           if (kyc.previousSubmissions.isNotEmpty)
-            _card(context, 'Previous Submissions', [
+            _card(context, 'Previous Submissions'.tr, [
               for (final item in kyc.previousSubmissions)
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  title: Text('v${item.version} · ${item.statusLabel}'),
-                  subtitle: Text('PAN ${item.panNumber.isNotEmpty ? item.panNumber : item.panNumberMasked}'
+                  title: Text('v${item.version} · ${item.statusLabel.tr}'), // l10n-ignore: version number and translated status
+                  subtitle: Text('PAN ${item.panNumber.isNotEmpty ? item.panNumber : item.panNumberMasked}' // l10n-ignore: PAN number
                       '${item.adminRemarks.isNotEmpty ? '\n${item.adminRemarks}' : ''}'),
                   children: [
                     for (final doc in item.documents)

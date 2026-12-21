@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/utils/india_location_data.dart';
 
@@ -20,16 +21,16 @@ class CompanyLocation {
   static String? postalCodeError(String? country, String value) {
     final code = value.trim();
     final india = isIndia(country);
-    if (code.isEmpty) return india ? 'Please enter Pincode.' : 'Please enter Postal Code.';
+    if (code.isEmpty) return india ? 'Please enter Pincode.'.tr : 'Please enter Postal Code.'.tr;
     if (india) {
-      return RegExp(r'^\d{6}$').hasMatch(code) ? null : 'Pincode must be exactly 6 digits.';
+      return RegExp(r'^\d{6}$').hasMatch(code) ? null : 'Pincode must be exactly 6 digits.'.tr;
     }
     return RegExp(r'^[A-Za-z0-9][A-Za-z0-9 \-]{1,10}[A-Za-z0-9]$').hasMatch(code)
         ? null
-        : 'Postal code must be 3-12 letters or digits.';
+        : 'Postal code must be 3-12 letters or digits.'.tr;
   }
 
-  static String postalCodeLabel(String? country) => isIndia(country) ? 'Pincode' : 'Postal Code';
+  static String postalCodeLabel(String? country) => isIndia(country) ? 'Pincode'.tr : 'Postal Code'.tr;
 
   static List<String>? _countries;
   static final Map<String, List<String>> _states = {};

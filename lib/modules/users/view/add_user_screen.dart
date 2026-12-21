@@ -108,18 +108,18 @@ class AddUserScreenState extends State<AddUserScreen> {
     final mobile = mobileController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
-    if (firstName.isEmpty) return 'Please enter first name';
+    if (firstName.isEmpty) return 'Please enter first name'.tr;
     final nameError = InputValidators.personName(firstName, label: 'First name'.tr) ??
         InputValidators.personName(lastNameController.text, label: 'Last name'.tr);
     if (nameError != null) return nameError;
-    if (email.isEmpty) return 'Please enter email';
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return 'Please enter a valid email';
-    if (mobile.isEmpty) return 'Please enter mobile number';
-    if (!RegExp(r'^[0-9]{10}$').hasMatch(mobile)) return 'Please enter a valid 10-digit numeric mobile number';
-    if (password.isEmpty) return 'Please enter password';
-    if (password.length < 4) return 'Password must be at least 4 characters long';
+    if (email.isEmpty) return 'Please enter email'.tr;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return 'Please enter a valid email'.tr;
+    if (mobile.isEmpty) return 'Please enter mobile number'.tr;
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(mobile)) return 'Please enter a valid 10-digit numeric mobile number'.tr;
+    if (password.isEmpty) return 'Please enter password'.tr;
+    if (password.length < 4) return 'Password must be at least 4 characters long'.tr;
     if (selectedRole.value == 'sub_admin' && controller.selectedAccessRoleIds.isEmpty) {
-      return 'Select at least one custom role for Sub Admin.';
+      return 'Select at least one custom role for Sub Admin.'.tr;
     }
     return null;
   }
@@ -327,7 +327,7 @@ class AddUserScreenState extends State<AddUserScreen> {
               valueListenable: mobileController,
               builder: (context, value, _) => ReadOnlyUserField(
                 label: 'Username'.tr,
-                value: value.text.trim().isEmpty ? 'Auto from Mobile Number' : value.text.trim(),
+                value: value.text.trim().isEmpty ? 'Auto from Mobile Number'.tr : value.text.trim(),
               ),
             ),
             DropdownButtonFormField<String>(
@@ -353,7 +353,7 @@ class AddUserScreenState extends State<AddUserScreen> {
                 title: 'Custom Roles *'.tr,
                 options: options.accessRoles,
                 selected: controller.selectedAccessRoleIds,
-                emptyText: 'Create roles from Settings > Roles first.',
+                emptyText: 'Create roles from Settings > Roles first.'.tr,
                 keyPrefix: 'add-user-access-role',
               ),
             if (_isBuyerRole)
@@ -361,7 +361,7 @@ class AddUserScreenState extends State<AddUserScreen> {
                 title: 'Assigned Categories (Buyer)'.tr,
                 options: options.categories,
                 selected: controller.selectedCategoryIds,
-                emptyText: 'No categories yet.',
+                emptyText: 'No categories yet.'.tr,
                 keyPrefix: 'add-user-category',
               ),
             UserChoiceChips(
@@ -369,7 +369,7 @@ class AddUserScreenState extends State<AddUserScreen> {
               options: options.tags,
               selected: controller.selectedTagIds,
               max: options.maxTags,
-              emptyText: 'No User Tags yet.',
+              emptyText: 'No User Tags yet.'.tr,
               keyPrefix: 'add-user-tag',
             ),
 
@@ -479,7 +479,7 @@ class UserDocumentPicker extends StatelessWidget {
                         )
                       : Center(
                           child: Text(
-                            currentUrl.isNotEmpty ? 'On file. Tap to replace' : 'Tap to select image',
+                            currentUrl.isNotEmpty ? 'On file. Tap to replace'.tr : 'Tap to select image'.tr,
                             style: theme.textTheme.bodySmall,
                           ),
                         ),

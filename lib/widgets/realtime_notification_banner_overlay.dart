@@ -367,7 +367,7 @@ class _RealtimeNotificationBannerOverlayState
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    "View",
+                                    "View".tr,
                                     style: GoogleFonts.inter(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,

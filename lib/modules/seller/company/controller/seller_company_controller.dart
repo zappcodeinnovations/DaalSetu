@@ -237,9 +237,9 @@ class SellerCompanyController extends GetxController {
 
     final legalName = legalNameController.text.trim();
     if (legalName.isEmpty) {
-      errors['legal_name'] = "Please enter Legal Name.";
+      errors['legal_name'] = "Please enter Legal Name.".tr;
     } else if (legalName.length < 2) {
-      errors['legal_name'] = "Company name must be at least 2 characters.";
+      errors['legal_name'] = "Company name must be at least 2 characters.".tr;
     }
 
     final yearText = yearController.text.trim();
@@ -247,10 +247,10 @@ class SellerCompanyController extends GetxController {
     final currentYear = DateTime.now().year;
     if (yearText.isEmpty) {
       errors['year_of_establishment'] =
-          "Please enter Year of Establishment.";
+          "Please enter Year of Establishment.".tr;
     } else if (year == null || year < 1800 || year > currentYear) {
       errors['year_of_establishment'] =
-          "Year must be between 1800 and $currentYear.";
+          'Year must be between 1800 and @currentYear.'.trParams({'currentYear': '$currentYear'});
     }
 
     // PAN / GST are Indian tax ids: PAN required in India, GST optional (checked when given).
@@ -276,7 +276,7 @@ class SellerCompanyController extends GetxController {
     }
 
     if (address1Controller.text.trim().isEmpty) {
-      errors['address_line_1'] = "Please enter Address Line 1.";
+      errors['address_line_1'] = "Please enter Address Line 1.".tr;
     }
 
     final pincodeError = CompanyLocation.postalCodeError(countryController.text, pincodeController.text);
@@ -285,15 +285,15 @@ class SellerCompanyController extends GetxController {
     }
 
     if (cityController.text.trim().isEmpty) {
-      errors['city'] = "Please select City.";
+      errors['city'] = "Please select City.".tr;
     }
 
     if (stateController.text.trim().isEmpty) {
-      errors['state'] = "Please select State.";
+      errors['state'] = "Please select State.".tr;
     }
 
     if (countryController.text.trim().isEmpty) {
-      errors['country'] = "Please enter Country.";
+      errors['country'] = "Please enter Country.".tr;
     }
 
     if (errors.isNotEmpty) {
@@ -375,9 +375,9 @@ class SellerCompanyController extends GetxController {
   /// Offers and challans keep working; they just lose their company link (server sets it to null).
   Future<void> deleteCompany(SellerCompanyModel company) async {
     final ok = await SellerUi.confirm(
-      "Delete Company",
-      "Delete \"${company.legalName}\"?${company.isPrimary ? ' Another company will become primary.' : ''}",
-      confirmText: "Delete",
+      "Delete Company".tr,
+      'Delete "@legalName"?@value'.trParams({'legalName': company.legalName, 'value': company.isPrimary ? ' Another company will become primary.'.tr : ''}),
+      confirmText: "Delete".tr,
       color: Colors.red,
     );
     if (!ok) return;

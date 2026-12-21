@@ -111,7 +111,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
           .whereType<Map>()
           .map((row) => _Option(
                 int.tryParse('${row['id']}') ?? 0,
-                '${row['title'] ?? ''} (Available: ${row['remaining_quantity'] ?? 0} ${row['quantity_unit'] ?? 'kg'})',
+                '@title (Available: @quantity @unit)'.trParams({'title': '${row['title'] ?? ''}', 'quantity': '${row['remaining_quantity'] ?? 0}', 'unit': '${row['quantity_unit'] ?? 'kg'}'}),
               ))
           .where((option) => option.id > 0)
           .toList();
@@ -439,21 +439,21 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                             if (picked != null) setState(() => _transporter = picked);
                           }, onClear: _transporter == null ? null : () => setState(() => _transporter = null)),
                           const SizedBox(height: 12),
-                          _pair(_field(_truck, 'Truck No', isDark, capitalize: true),
-                              _field(_driverName, 'Driver Name', isDark)),
+                          _pair(_field(_truck, 'Truck No'.tr, isDark, capitalize: true),
+                              _field(_driverName, 'Driver Name'.tr, isDark)),
                           const SizedBox(height: 12),
-                          _pair(_field(_driverMobile, 'Driver Mobile', isDark, keyboard: TextInputType.phone, maxLength: 10),
-                              _field(_driverLicense, 'Driver License', isDark, capitalize: true)),
+                          _pair(_field(_driverMobile, 'Driver Mobile'.tr, isDark, keyboard: TextInputType.phone, maxLength: 10),
+                              _field(_driverLicense, 'Driver License'.tr, isDark, capitalize: true)),
                           const SizedBox(height: 12),
-                          _pair(_field(_freight, 'Lorry Freight (per Bag) ₹', isDark, keyboard: _decimal),
-                              _field(_loadingCharges, 'Loading Charges ₹', isDark, keyboard: _decimal)),
+                          _pair(_field(_freight, 'Lorry Freight (per Bag) ₹'.tr, isDark, keyboard: _decimal),
+                              _field(_loadingCharges, 'Loading Charges ₹'.tr, isDark, keyboard: _decimal)),
                           const SizedBox(height: 12),
-                          _pair(_field(_otherExp, 'Other Expenses ₹', isDark, keyboard: _decimal),
-                              _field(_lessAdvance, 'Less Advance ₹', isDark, keyboard: _decimal)),
+                          _pair(_field(_otherExp, 'Other Expenses ₹'.tr, isDark, keyboard: _decimal),
+                              _field(_lessAdvance, 'Less Advance ₹'.tr, isDark, keyboard: _decimal)),
                         ]),
                         const SizedBox(height: 16),
                         _section('Narration'.tr, isDark, [
-                          _field(_narration, 'Narration', isDark, maxLines: 4),
+                          _field(_narration, 'Narration'.tr, isDark, maxLines: 4),
                         ]),
                       ],
                     ),
@@ -492,24 +492,24 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
         ),
         const SizedBox(height: 12),
         _pair(
-          _field(item.bags, 'Bags', isDark, keyboard: TextInputType.number, onChanged: (_) => _fillQuantityFromBags(item)),
-          _field(item.packing, 'Packing (KG)', isDark, keyboard: _decimal, onChanged: (_) => _fillQuantityFromBags(item)),
+          _field(item.bags, 'Bags'.tr, isDark, keyboard: TextInputType.number, onChanged: (_) => _fillQuantityFromBags(item)),
+          _field(item.packing, 'Packing (KG)'.tr, isDark, keyboard: _decimal, onChanged: (_) => _fillQuantityFromBags(item)),
         ),
         const SizedBox(height: 12),
         _pair(
-          _field(item.quantity, 'Quantity', isDark, keyboard: _decimal, onChanged: (_) => setState(() {})),
+          _field(item.quantity, 'Quantity'.tr, isDark, keyboard: _decimal, onChanged: (_) => setState(() {})),
           _dropdown('Unit'.tr, item.unit, _units, isDark, (value) => setState(() => item.unit = value)),
         ),
         const SizedBox(height: 12),
         _pair(
-          _field(item.rate, 'Rate', isDark, keyboard: _decimal, onChanged: (_) => setState(() {})),
+          _field(item.rate, 'Rate'.tr, isDark, keyboard: _decimal, onChanged: (_) => setState(() {})),
           _readOnly('Amount'.tr, item.amount > 0 ? item.amount.toStringAsFixed(2) : '', isDark),
         ),
         const SizedBox(height: 12),
         _pair(
           _dropdown('Comm Type'.tr, item.commissionType, _commissionTypes, isDark,
               (value) => setState(() => item.commissionType = value)),
-          _field(item.brokerage, 'Brok Rate', isDark, keyboard: _decimal),
+          _field(item.brokerage, 'Brok Rate'.tr, isDark, keyboard: _decimal),
         ),
       ],
     );
@@ -666,7 +666,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
               children: [
                 Expanded(
                   child: Text(
-                    value?.label ?? 'Select',
+                    value?.label ?? 'Select'.tr,
                     style: TextStyle(
                       fontSize: 14,
                       color: value == null ? (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8)) : null,
@@ -703,7 +703,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
               value: value,
               isExpanded: true,
               items: [
-                for (final entry in options.entries) DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                for (final entry in options.entries) DropdownMenuItem(value: entry.key, child: Text(entry.value.tr)),
               ],
               onChanged: (selected) {
                 if (selected != null) onChanged(selected);
@@ -800,9 +800,8 @@ class _AcceptedBidsSheet extends StatelessWidget {
                               style: TextStyle(color: muted)),
                           Text(
                             vehicleMissing
-                                ? 'Truck: not assigned'
-                                : 'Truck: ${_t(bid['truck_number'])}, driver ${_t(bid['driver_name'])} '
-                                    '(${_t(bid['driver_mobile'])})',
+                                ? 'Truck: not assigned'.tr
+                                : 'Truck: @truck, driver @driver (@mobile)'.trParams({'truck': _t(bid['truck_number']), 'driver': _t(bid['driver_name']), 'mobile': _t(bid['driver_mobile'])}),
                             style: TextStyle(color: vehicleMissing ? AppTheme.errorRed : muted),
                           ),
                           Text('Route: @from to @to'.trParams({'from': _t(bid['loading_from']), 'to': _t(bid['loading_to'])}),
@@ -817,7 +816,7 @@ class _AcceptedBidsSheet extends StatelessWidget {
                                       builder: (dialogContext) => AlertDialog(
                                         title: Text('Vehicle not assigned yet'.tr),
                                         content: Text(_t(bid['vehicle_missing_message']) == '-'
-                                            ? 'The transporter has not assigned a vehicle yet.'
+                                            ? 'The transporter has not assigned a vehicle yet.'.tr
                                             : _t(bid['vehicle_missing_message'])),
                                         actions: [
                                           FilledButton(

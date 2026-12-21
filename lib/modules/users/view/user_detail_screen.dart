@@ -40,7 +40,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
     } else {
       user = UserModel(
         id: 0,
-        username: "Unknown",
+        username: "Unknown".tr,
         mobile: "",
         tags: [],
         role: "",
@@ -93,7 +93,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
         ),
         title: user.fullName.isNotEmpty
             ? user.fullName
-            : (user.username.isNotEmpty ? user.username : "User Details"),
+            : (user.username.isNotEmpty ? user.username : "User Details".tr),
         subtitle: "Profile, permissions & KYC verification".tr,
         trailing: _isLoadingDetails
             ? const SizedBox(
@@ -204,9 +204,9 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
               children: [
                 _infoRow("PAN Number".tr, user.panNumber ?? "-"),
                 _infoRow("GST Number".tr, user.gstNumber ?? "-"),
-                _infoRow("KYC Status".tr, user.kycStatus.isNotEmpty ? user.kycStatus : "-"),
-                _infoRow("Account Status".tr, user.accountStatus.isNotEmpty ? user.accountStatus : "-"),
-                _infoRow("Active".tr, user.isActive ? "Yes" : "No"),
+                _infoRow("KYC Status".tr, user.kycStatus.isNotEmpty ? trStatus(user.kycStatus) : "-"),
+                _infoRow("Account Status".tr, user.accountStatus.isNotEmpty ? trStatus(user.accountStatus) : "-"),
+                _infoRow("Active".tr, user.isActive ? "Yes".tr : "No".tr),
                 if ((user.kycRejectionReason ?? "").isNotEmpty)
                   _infoRow("Rejection Reason".tr, user.kycRejectionReason!),
               ],
@@ -677,13 +677,13 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
           const Divider(height: 1),
           const SizedBox(height: 14),
 
-          _documentRow(context, "PAN Card", user.panImage, isDark: isDark),
-          _documentRow(context, "GST Certificate", user.gstImage, isDark: isDark),
+          _documentRow(context, "PAN Card".tr, user.panImage, isDark: isDark),
+          _documentRow(context, "GST Certificate".tr, user.gstImage, isDark: isDark),
           // The account keeps one Aadhaar image (the web shows "Aadhaar Card Image"); a back side is listed
           // only when one exists, instead of a permanent "Back: Not Uploaded".
-          _documentRow(context, "Aadhaar Card", user.aadharFrontImage, isDark: isDark),
+          _documentRow(context, "Aadhaar Card".tr, user.aadharFrontImage, isDark: isDark),
           if ((user.aadharBackImage ?? '').trim().isNotEmpty)
-            _documentRow(context, "Aadhaar Card (Back)", user.aadharBackImage, isDark: isDark),
+            _documentRow(context, "Aadhaar Card (Back)".tr, user.aadharBackImage, isDark: isDark),
         ],
       ),
     );
@@ -726,7 +726,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  hasDoc ? "Uploaded" : "Not Uploaded",
+                  hasDoc ? "Uploaded".tr : "Not Uploaded".tr,
                   style: TextStyle(
                     color: hasDoc ? const Color(0xFF2E7D32) : Colors.grey,
                     fontSize: 11,

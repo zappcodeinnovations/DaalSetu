@@ -217,7 +217,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
-                    label: Text(category),
+                    label: Text(category.tr),
                     selected: isSelected,
                     onSelected: (selected) {
                       setState(() => selectedFilter = category);

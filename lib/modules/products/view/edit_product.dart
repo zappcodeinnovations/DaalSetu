@@ -160,7 +160,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       time.minute,
     );
     if (!selectedExpiry.isAfter(DateTime.now())) {
-      _error('Deal expiry time must be in the future.');
+      _error('Deal expiry time must be in the future.'.tr);
       return;
     }
     setState(() => _dealExpiry = selectedExpiry);
@@ -169,15 +169,15 @@ class _EditProductScreenState extends State<EditProductScreen> {
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_loadingFrom == null) {
-      _error('Loading from date is required.');
+      _error('Loading from date is required.'.tr);
       return;
     }
     if (_loadingTo != null && _loadingTo!.isBefore(_loadingFrom!)) {
-      _error('Loading to cannot be before loading from.');
+      _error('Loading to cannot be before loading from.'.tr);
       return;
     }
     if (_dealExpiry == null || !_dealExpiry!.isAfter(DateTime.now())) {
-      _error('Deal expiry time must be in the future.');
+      _error('Deal expiry time must be in the future.'.tr);
       return;
     }
     setState(() => _saving = true);
@@ -218,7 +218,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), title: const Text('Edit Offer')),
+      appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), title: Text('Edit Offer'.tr)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -236,7 +236,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           });
                           _load();
                         },
-                        child: const Text('Retry'),
+                        child: Text('Retry'.tr),
                       ),
                     ]),
                   ),
@@ -255,7 +255,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                         ),
                         child: Column(
                           children: [
-                            _field(_description, 'Description', IconlyLight.document, maxLines: 3),
+                            _field(_description, 'Description'.tr, IconlyLight.document, maxLines: 3),
                             _categoryDropdown(),
                             _brandDropdown(),
                             Row(
@@ -265,13 +265,13 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                   flex: 7,
                                   child: _field(
                                     _amount,
-                                    'Price *',
+                                    'Price *'.tr,
                                     IconlyLight.wallet,
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
                                     validator: (value) {
                                       final amount = double.tryParse(value?.trim() ?? '');
-                                      return amount == null || amount <= 0 ? 'Enter a valid price' : null;
+                                      return amount == null || amount <= 0 ? 'Enter a valid price'.tr : null;
                                     },
                                   ),
                                 ),
@@ -284,15 +284,15 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                       key: ValueKey('per-${_allowedUnits.join()}-$_amountUnit'),
                                       initialValue: _amountUnit,
                                       isExpanded: true,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Per',
+                                      decoration: InputDecoration(
+                                        labelText: 'Per'.tr,
                                         contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
                                       ),
                                       items: _units.entries
                                           .where((e) => _allowedUnits.contains(e.key))
                                           .map((e) => DropdownMenuItem(
                                                 value: e.key,
-                                                child: Text(e.value,),
+                                                child: Text(e.value.tr,),
                                               ))
                                           .toList(),
                                       onChanged: (value) => setState(() {
@@ -317,18 +317,18 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                   ),
                                 ),
                               ),
-                            _dateTile('Loading from *', _show(_loadingFrom), () async {
+                            _dateTile('Loading from *'.tr, _show(_loadingFrom), () async {
                               final picked = await _pickDate(_loadingFrom);
                               if (picked != null) setState(() => _loadingFrom = picked);
                             }),
-                            _dateTile('Loading to', _show(_loadingTo), () async {
+                            _dateTile('Loading to'.tr, _show(_loadingTo), () async {
                               final picked = await _pickDate(_loadingTo ?? _loadingFrom);
                               if (picked != null) setState(() => _loadingTo = picked);
                             }),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: DeliveryPeriodPicker(
-                                label: 'Delivery Period',
+                                label: 'Delivery Period'.tr,
                                 from: _deliveryFrom,
                                 to: _deliveryTo,
                                 onChanged: (from, to) => setState(() {
@@ -337,13 +337,13 @@ class _EditProductScreenState extends State<EditProductScreen> {
                                 }),
                               ),
                             ),
-                            _field(_location, 'Enter Loading Location', IconlyLight.location),
-                            _dateTile('Deal expiry', _show(_dealExpiry, time: true), _pickExpiry),
-                            _field(_remark, 'Add Remark', IconlyLight.paper, maxLines: 2),
+                            _field(_location, 'Enter Loading Location'.tr, IconlyLight.location),
+                            _dateTile('Deal expiry'.tr, _show(_dealExpiry, time: true), _pickExpiry),
+                            _field(_remark, 'Add Remark'.tr, IconlyLight.paper, maxLines: 2),
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: const Text('Offer active'),
-                              subtitle: const Text('Buyers can see active offers'),
+                              title: Text('Offer active'.tr),
+                              subtitle: Text('Buyers can see active offers'.tr),
                               value: _isActive,
                               onChanged: (value) => setState(() => _isActive = value),
                             ),
@@ -358,7 +358,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           icon: _saving
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.save_outlined),
-                          label: Text(_saving ? 'Saving changes' : 'Save changes'),
+                          label: Text(_saving ? 'Saving changes'.tr : 'Save changes'.tr),
                         ),
                       ),
                     ],
@@ -377,9 +377,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
               initialValue: options.any((o) => o.value == _categoryId) ? _categoryId : null,
               isExpanded: true,
               decoration: InputDecoration(
-                labelText: 'Category *',
+                labelText: 'Category *'.tr,
                 prefixIcon: const Icon(IconlyLight.category),
-                helperText: snapshot.connectionState == ConnectionState.done ? null : 'Loading categories',
+                helperText: snapshot.connectionState == ConnectionState.done ? null : 'Loading categories'.tr,
               ),
               items: options
                   .map((o) => DropdownMenuItem(value: o.value, child: Text(o.label,)))
@@ -389,7 +389,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                 _brandId = null;
                 _brandsFuture = value == null ? null : ProductService.getCategoryBrands(int.parse(value));
               }),
-              validator: (value) => value == null ? 'Category is required' : null,
+              validator: (value) => value == null ? 'Category is required'.tr : null,
             );
           },
         ),
@@ -407,12 +407,12 @@ class _EditProductScreenState extends State<EditProductScreen> {
               initialValue: brands.any((b) => '${b.id}' == _brandId) ? _brandId : '',
               isExpanded: true,
               decoration: InputDecoration(
-                labelText: 'Brand',
+                labelText: 'Brand'.tr,
                 prefixIcon: const Icon(Icons.sell_outlined),
-                helperText: _categoryId != null && snapshot.connectionState != ConnectionState.done ? 'Loading brands' : null,
+                helperText: _categoryId != null && snapshot.connectionState != ConnectionState.done ? 'Loading brands'.tr : null,
               ),
               items: [
-                const DropdownMenuItem(value: '', child: Text('No brand')),
+                DropdownMenuItem(value: '', child: Text('No brand'.tr)),
                 ...brands.map((b) => DropdownMenuItem(value: '${b.id}', child: Text(b.name,))),
               ],
               onChanged: (value) => _brandId = (value ?? '').isEmpty ? null : value,
@@ -432,7 +432,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
               prefixIcon: const Icon(IconlyLight.calendar),
               suffixIcon: const Icon(Icons.edit_calendar_outlined),
             ),
-            child: Text(value.isEmpty ? 'Select' : value),
+            child: Text(value.isEmpty ? 'Select'.tr : value),
           ),
         ),
       );

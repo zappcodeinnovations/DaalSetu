@@ -23,6 +23,6 @@ void main() {
     expect(playerSource, contains("Key('video-playback-surface')"));
     expect(playerSource, contains("Key('video-fullscreen-button')"));
     expect(playerSource, contains('VideoProgressIndicator'));
-    expect(playerSource, contains("label: const Text('Retry')"));
+    expect(playerSource, contains("label: Text('Retry'.tr)"));
   });
 }

@@ -200,8 +200,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                     child: Center(
                       child: Text(
                         _roles.isEmpty
-                            ? 'No roles created yet.'
-                            : 'No roles match this search.',
+                            ? 'No roles created yet.'.tr
+                            : 'No roles match this search.'.tr,
                       ),
                     ),
                   )
@@ -555,7 +555,7 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), 
-      title: Text(_editing ? 'Edit Role' : 'Create Role'),
+      title: Text(_editing ? 'Edit Role'.tr : 'Create Role'.tr),
       actions: [
         if (_editing && !_isSystem)
           IconButton(
@@ -591,7 +591,7 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
                 border: OutlineInputBorder(),
               ),
               validator: (value) => permissionText(value).isEmpty
-                  ? 'Role name is required.'
+                  ? 'Role name is required.'.tr
                   : null,
             ),
             const SizedBox(height: 12),
@@ -629,10 +629,10 @@ class _AdminRoleEditorScreenState extends State<AdminRoleEditorScreen> {
             : const Icon(Icons.save_outlined),
         label: Text(
           _saving
-              ? 'Saving'
+              ? 'Saving'.tr
               : _editing
-              ? 'Save Changes'
-              : 'Create Role',
+              ? 'Save Changes'.tr
+              : 'Create Role'.tr,
         ),
       ),
     ),

@@ -62,7 +62,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         titleWidget: Obx(
           () => Text(
-            "${_roleLabel(controller.profile.value?.role ?? '')} Profile",
+            '@value Profile'.trParams({'value': _roleLabel(controller.profile.value?.role ?? '')}),
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -70,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ),
-        subtitle: "Account credentials & KYC verification",
+        subtitle: "Account credentials & KYC verification".tr,
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -81,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
 
         if (user == null) {
           return Center(
-            child: Text("No Data", style: TextStyle(color: textLight)),
+            child: Text("No Data".tr, style: TextStyle(color: textLight)),
           );
         }
 
@@ -100,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionTitle(
                   context,
                   Icons.person_outline,
-                  "GENERAL INFORMATION",
+                  "GENERAL INFORMATION".tr,
                   showEdit: true,
                 ),
                 const SizedBox(height: 16),
@@ -109,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildFullWidthCard(
                   context,
                   icon: Icons.person,
-                  title: "Account Status",
+                  title: "Account Status".tr,
                   value: user.accountStatus.toLowerCase() == 'active'
                       ? 'active'
                       : user.accountStatus,
@@ -127,7 +127,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionTitle(
                   context,
                   Icons.work_outline,
-                  "COMPLIANCE & BUSINESS",
+                  "COMPLIANCE & BUSINESS".tr,
                 ),
                 const SizedBox(height: 16),
                 _buildKycComplianceCard(context, user),
@@ -135,13 +135,13 @@ class ProfileScreen extends StatelessWidget {
                 _buildFullWidthCard(
                   context,
                   icon: Icons.description_outlined,
-                  title: "GST Number",
+                  title: "GST Number".tr,
                   value: user.gstNumber.isEmpty
-                      ? "Not Available"
+                      ? "Not Available".tr
                       : user.gstNumber,
                   trailing: user.gstNumber.isNotEmpty
                       ? _buildBadge(
-                          "Verified",
+                          "Verified".tr,
                           accentGreen,
                           Icons.check_circle_outline,
                         )
@@ -156,13 +156,13 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionTitle(
                   context,
                   Icons.insert_drive_file_outlined,
-                  "DOCUMENTS",
+                  "DOCUMENTS".tr,
                 ),
                 const SizedBox(height: 16),
 
                 _buildDocumentRow(
                   context,
-                  title: "PAN Card",
+                  title: "PAN Card".tr,
                   iconColor: accentGreen,
                   iconText: "PAN",
                   documentUrl: user.panImage,
@@ -171,7 +171,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _buildDocumentRow(
                   context,
-                  title: "GST Certificate",
+                  title: "GST Certificate".tr,
                   iconColor: accentBlue,
                   iconText: "GST",
                   documentUrl: user.gstImage,
@@ -180,7 +180,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _buildDocumentRow(
                   context,
-                  title: "Aadhaar Card",
+                  title: "Aadhaar Card".tr,
                   iconColor: const Color(0xFF8B5CF6),
                   iconText: "ID",
                   documentUrl: user.aadhaarImage,
@@ -188,19 +188,19 @@ class ProfileScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 28),
-                _buildSectionTitle(context, Icons.gavel_rounded, "LEGAL"),
+                _buildSectionTitle(context, Icons.gavel_rounded, "LEGAL".tr),
                 const SizedBox(height: 16),
                 _legalRow(
                   context,
                   icon: IconlyLight.document,
-                  title: "Terms & Conditions",
+                  title: "Terms & Conditions".tr,
                   url: 'https://www.daall-setu.com/terms-and-conditions/',
                 ),
                 const SizedBox(height: 12),
                 _legalRow(
                   context,
                   icon: IconlyLight.shield_done,
-                  title: "Privacy Policy",
+                  title: "Privacy Policy".tr,
                   url: 'https://www.daall-setu.com/privacy-policy/',
                 ),
 
@@ -274,7 +274,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 Text(
                   "${user.firstName} ${user.lastName}".trim().isEmpty
-                      ? "$roleLabel User"
+                      ? '@roleLabel User'.trParams({'roleLabel': roleLabel})
                       : "${user.firstName} ${user.lastName}".trim(),
                   style: TextStyle(
                     color: textDark,
@@ -298,7 +298,7 @@ class ProfileScreen extends StatelessWidget {
                       _roleIcon(user.role),
                     ),
                     _buildPillBadge(
-                      status,
+                      status.tr,
                       status == 'ACTIVE' ? accentGreen : Colors.orange,
                       Icons.circle,
                       iconSize: 8,
@@ -334,7 +334,7 @@ class ProfileScreen extends StatelessWidget {
         AppSnackbar.showSuccess(message: 'Profile photo updated');
       }
     } catch (e) {
-      AppSnackbar.showError(message: 'Failed to update profile photo: $e');
+      AppSnackbar.showError(message: 'Failed to update profile photo: @error'.trParams({'error': '$e'}));
     }
   }
 
@@ -351,7 +351,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from Gallery'),
+              title: Text('Choose from Gallery'.tr),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadAvatar(ImageSource.gallery);
@@ -359,7 +359,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined),
-              title: const Text('Take a Photo'),
+              title: Text('Take a Photo'.tr),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadAvatar(ImageSource.camera);
@@ -379,7 +379,7 @@ class ProfileScreen extends StatelessWidget {
             ? user.firstName[0].toUpperCase()
             : user.username.isNotEmpty
             ? user.username[0].toUpperCase()
-            : "U",
+            : "U", // l10n-ignore: avatar letter
         style: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.bold,
@@ -435,7 +435,7 @@ class ProfileScreen extends StatelessWidget {
           Icon(icon, color: color, size: 12),
           const SizedBox(width: 4),
           Text(
-            text,
+            text.tr,
             style: TextStyle(
               color: color,
               fontSize: 11,
@@ -470,7 +470,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                "Open official $title in your browser:",
+                'Open official @title in your browser:'.trParams({'title': title}),
                 style: TextStyle(
                   fontSize: 13,
                   color: textLight,
@@ -500,7 +500,7 @@ class ProfileScreen extends StatelessWidget {
                   TextButton.icon(
                     onPressed: () => Get.back(),
                     icon: const Icon(Icons.arrow_back, size: 16),
-                    label: const Text("Back"),
+                    label: Text("Back".tr),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -513,7 +513,7 @@ class ProfileScreen extends StatelessWidget {
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: const Text("Open"),
+                    child: Text("Open".tr),
                   ),
                 ],
               ),
@@ -601,7 +601,7 @@ class ProfileScreen extends StatelessWidget {
                   Icon(Icons.edit, color: accentGold, size: 12),
                   const SizedBox(width: 4),
                   Text(
-                    "Edit",
+                    "Edit".tr,
                     style: TextStyle(
                       color: textDark,
                       fontSize: 12,
@@ -617,7 +617,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildGeneralInfoGrid(BuildContext context, ProfileModel user) {
-    String displayGender = "Not Specified";
+    String displayGender = "Not Specified".tr;
     if (user.gender.isNotEmpty) {
       displayGender = user.gender[0].toUpperCase() + user.gender.substring(1);
     }
@@ -631,8 +631,8 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.call,
-                  "Mobile Number",
-                  user.mobile.isEmpty ? "Not Provided" : user.mobile,
+                  "Mobile Number".tr,
+                  user.mobile.isEmpty ? "Not Provided".tr : user.mobile,
                   const Color(0xFF6366F1),
                 ),
               ),
@@ -640,8 +640,8 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.male,
-                  "Gender",
-                  displayGender,
+                  "Gender".tr,
+                  displayGender.tr,
                   const Color(0xFF3B82F6),
                 ),
               ),
@@ -656,7 +656,7 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.calendar_today,
-                  "Date of Birth",
+                  "Date of Birth".tr,
                   _formatDob(user.dob),
                   accentGreen,
                 ),
@@ -665,8 +665,8 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.badge_outlined,
-                  "PAN Number",
-                  user.panNumber.isEmpty ? "Not Provided" : user.panNumber,
+                  "PAN Number".tr,
+                  user.panNumber.isEmpty ? "Not Provided".tr : user.panNumber,
                   const Color(0xFFF97316),
                 ),
               ),
@@ -679,7 +679,7 @@ class ProfileScreen extends StatelessWidget {
 
   String _formatDob(String raw) {
     final trimmed = raw.trim();
-    if (trimmed.isEmpty || trimmed == 'null') return "Not Provided";
+    if (trimmed.isEmpty || trimmed == 'null') return "Not Provided".tr;
     if (trimmed.contains('-')) {
       final parts = trimmed.split('-');
       if (parts.length == 3) {
@@ -844,7 +844,7 @@ class ProfileScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Manage Company",
+                    "Manage Company".tr,
                     style: TextStyle(
                       color: textDark,
                       fontWeight: FontWeight.bold,
@@ -853,7 +853,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    "Register a company or edit\nyour company details",
+                    "Register a company or edit\nyour company details".tr,
                     style: TextStyle(color: textLight, fontSize: 11),
                   ),
                 ],
@@ -871,15 +871,15 @@ class ProfileScreen extends StatelessWidget {
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          'Delete $title',
+          'Delete @title'.trParams({'title': title}),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        content: Text('Are you sure you want to remove your uploaded $title?'),
+        content: Text('Are you sure you want to remove your uploaded @title?'.trParams({'title': title})),
         actions: [
           DialogActionPair(
             cancel: OutlinedButton(
               onPressed: () => Get.back(result: false),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             primary: ElevatedButton(
               onPressed: () => Get.back(result: true),
@@ -888,7 +888,7 @@ class ProfileScreen extends StatelessWidget {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: const Text('Delete'),
+              child: Text('Delete'.tr),
             ),
           ),
         ],
@@ -899,14 +899,14 @@ class ProfileScreen extends StatelessWidget {
 
     try {
       AppSnackbar.showInfo(
-        message: 'Removing $title',
+        message: 'Removing @title'.trParams({'title': title}),
         duration: const Duration(seconds: 1),
       );
       final success = await controller.updateProfile({fieldKey: ''});
       if (success) {
         AppSnackbar.snackbar(
           'Success',
-          '$title removed successfully.',
+          '@title removed successfully.'.trParams({'title': title}),
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
@@ -914,7 +914,7 @@ class ProfileScreen extends StatelessWidget {
       } else {
         AppSnackbar.snackbar(
           'Error',
-          'Failed to remove $title.',
+          'Failed to remove @title.'.trParams({'title': title}),
           backgroundColor: Colors.red,
           colorText: Colors.white,
         );
@@ -986,7 +986,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  hasDocument ? 'Uploaded' : 'Not uploaded',
+                  hasDocument ? 'Uploaded'.tr : 'Not uploaded'.tr,
                   style: TextStyle(
                     color: hasDocument ? accentGreen : textLight,
                     fontSize: 11,
@@ -1016,7 +1016,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    "View",
+                    "View".tr,
                     style: TextStyle(
                       color: accentGreen,
                       fontSize: 12,
@@ -1099,7 +1099,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      "Upload",
+                      "Upload".tr,
                       style: TextStyle(
                         color: accentGold,
                         fontSize: 12,
@@ -1116,7 +1116,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _openDocument(String url, {required bool inApp, String title = 'Document'}) async {
+  Future<void> _openDocument(String url, {required bool inApp, String? title}) async {
     if (url.trim().isEmpty) {
       AppSnackbar.snackbar(
         "Notice",
@@ -1197,7 +1197,7 @@ class ProfileScreen extends StatelessWidget {
                 onPressed: () => Get.back(),
               ),
               title: Text(
-                title,
+                title ?? 'Document'.tr,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -1207,7 +1207,7 @@ class ProfileScreen extends StatelessWidget {
               actions: [
                 IconButton(
                   icon: const Icon(Icons.open_in_new, color: Colors.white),
-                  tooltip: 'Open in external app',
+                  tooltip: 'Open in external app'.tr,
                   onPressed: () => OpenFilex.open(file.path),
                 ),
               ],
@@ -1241,7 +1241,7 @@ class ProfileScreen extends StatelessWidget {
                         ElevatedButton.icon(
                           onPressed: () => OpenFilex.open(file.path),
                           icon: const Icon(Icons.open_in_new),
-                          label: const Text('Open with External App'),
+                          label: Text('Open with External App'.tr),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.secondaryOrange,
                             foregroundColor: Colors.white,
@@ -1261,7 +1261,7 @@ class ProfileScreen extends StatelessWidget {
         if (!launched) {
           AppSnackbar.snackbar(
             'Document Downloaded',
-            'Saved to ${file.path}',
+            'Saved to @path'.trParams({'path': file.path}),
             snackPosition: SnackPosition.BOTTOM,
           );
         }
@@ -1318,7 +1318,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  "KYC Verification",
+                  "KYC Verification".tr,
                   style: TextStyle(
                     color: textDark,
                     fontWeight: FontWeight.bold,
@@ -1332,19 +1332,19 @@ class ProfileScreen extends StatelessWidget {
           if (user.isKycAwaitingApproval) ...[
             const SizedBox(height: 12),
             Text(
-              'KYC submitted for approval',
+              'KYC submitted for approval'.tr,
               key: const Key('kyc-submitted-for-approval'),
               style: TextStyle(color: textDark, fontWeight: FontWeight.w600, fontSize: 14),
             ),
             const SizedBox(height: 6),
             Text(
-              'Your KYC is under review. We will notify you once it is approved.',
+              'Your KYC is under review. We will notify you once it is approved.'.tr,
               style: TextStyle(color: textLight, fontSize: 12),
             ),
           ] else if (user.canRequestKycApproval) ...[
             const SizedBox(height: 12),
             Text(
-              "Your KYC is currently ${kycStatus.toUpperCase()}. You can request a re-approval from our verification team.",
+              'Your KYC is currently @value. You can request a re-approval from our verification team.'.trParams({'value': kycStatus.toUpperCase()}),
               style: TextStyle(color: textLight, fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -1380,8 +1380,8 @@ class ProfileScreen extends StatelessWidget {
                   }
                 },
                 icon: const Icon(Icons.send_rounded, size: 16, color: Colors.white),
-                label: const Text(
-                  "Request KYC Re-approval",
+                label: Text(
+                  "Request KYC Re-approval".tr,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -1411,21 +1411,21 @@ class ProfileScreen extends StatelessWidget {
   String _roleLabel(String role) {
     switch (_normalizedRole(role)) {
       case 'transporter':
-        return 'Transporter';
+        return 'Transporter'.tr;
       case 'seller':
-        return 'Seller';
+        return 'Seller'.tr;
       case 'buyer':
-        return 'Buyer';
+        return 'Buyer'.tr;
       case 'both_sellerandbuyer':
       case 'buyer_seller':
       case 'both':
-        return 'Seller & Buyer';
+        return 'Seller & Buyer'.tr;
       case 'sub_admin':
-        return 'Sub Admin';
+        return 'Sub Admin'.tr;
       case 'admin':
-        return 'Admin';
+        return 'Admin'.tr;
       default:
-        return role.trim().isEmpty ? 'User' : role.trim();
+        return role.trim().isEmpty ? 'User'.tr : role.trim();
     }
   }
 

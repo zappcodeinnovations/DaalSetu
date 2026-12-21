@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 
 /// Keeps PAN/GST values in the exact structure accepted by the web and API.
@@ -68,14 +69,14 @@ class TaxIdValidator {
 
   static String? pan(String? value, {bool required = false}) {
     final cleaned = (value ?? '').trim().toUpperCase();
-    if (cleaned.isEmpty) return required ? 'PAN number is required' : null;
-    return _pan.hasMatch(cleaned) ? null : 'Use PAN format ABCDE1234F';
+    if (cleaned.isEmpty) return required ? 'PAN number is required'.tr : null;
+    return _pan.hasMatch(cleaned) ? null : 'Use PAN format ABCDE1234F'.tr;
   }
 
   static String? gst(String? value, {bool required = false}) {
     final cleaned = (value ?? '').trim().toUpperCase();
-    if (cleaned.isEmpty) return required ? 'GST number is required' : null;
-    return _gst.hasMatch(cleaned) ? null : 'Use GST format 27ABCDE1234F1Z5';
+    if (cleaned.isEmpty) return required ? 'GST number is required'.tr : null;
+    return _gst.hasMatch(cleaned) ? null : 'Use GST format 27ABCDE1234F1Z5'.tr;
   }
 
   /// The GST's middle 10 characters are the registered PAN.
@@ -85,6 +86,6 @@ class TaxIdValidator {
     if (pan.isEmpty || gst.isEmpty || gst.length != 15) return null;
     return gst.substring(2, 12) == pan
         ? null
-        : 'GST PAN segment must match the PAN number';
+        : 'GST PAN segment must match the PAN number'.tr;
   }
 }

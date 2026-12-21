@@ -275,7 +275,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       ),
       title: "My Analytics".tr,
       trailing: IconButton(
-        tooltip: 'Refresh',
+        tooltip: 'Refresh'.tr,
         onPressed: loading ? null : () => load(reset: true),
         icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
       ),
@@ -335,7 +335,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       hintText: 'Search contracts'.tr,
       prefixIcon: const Icon(Icons.search_rounded),
       suffixIcon: IconButton(
-        tooltip: 'Search',
+        tooltip: 'Search'.tr,
         onPressed: () => load(reset: true),
         icon: const Icon(Icons.arrow_forward_rounded),
       ),
@@ -387,7 +387,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       deleteIconColor: const Color(0xFF7A2E00),
       side: const BorderSide(color: Color(0xFFF5C08A)),
       shape: const StadiumBorder(),
-      deleteButtonTooltipMessage: 'Remove',
+      deleteButtonTooltipMessage: 'Remove'.tr,
       onDeleted: () {
         setState(clear);
         load(reset: true);
@@ -402,11 +402,11 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
       if (_applied['branch'] case final value?) chip('branch', _nameOf(branches, 'id', value, name), () => branch = ''),
       if (_applied['sub_admin'] case final value?)
         chip('sub_admin', _nameOf(subAdmins, 'id', value, _userLabel), () => subAdmin = ''),
-      if (_applied['contract_id'] case final value?) chip('contract_id', 'Contract $value', contractController.clear),
-      if (_applied['buyer'] case final value?) chip('buyer', 'Buyer: $value', buyerController.clear),
-      if (_applied['seller'] case final value?) chip('seller', 'Seller: $value', sellerController.clear),
+      if (_applied['contract_id'] case final value?) chip('contract_id', 'Contract @value'.trParams({'value': value}), contractController.clear),
+      if (_applied['buyer'] case final value?) chip('buyer', 'Buyer: @value'.trParams({'value': value}), buyerController.clear),
+      if (_applied['seller'] case final value?) chip('seller', 'Seller: @value'.trParams({'value': value}), sellerController.clear),
       if (from != null || to != null)
-        chip('dates', '${AppDate.date(from, empty: 'Start')} to ${AppDate.date(to, empty: 'today')}', () {
+        chip('dates', '@from to @to'.trParams({'from': AppDate.date(from, empty: 'Start'.tr), 'to': AppDate.date(to, empty: 'today'.tr)}), () {
           dateFrom = null;
           dateTo = null;
         }),
@@ -492,7 +492,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
               children: [
                 Expanded(child: Text('Filters'.tr, style: theme.textTheme.titleLarge)),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: 'Close'.tr,
                   onPressed: () => Navigator.pop(sheetContext),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -550,7 +550,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   if (isAdminView) ...[
                     gap,
                     _dropdown(
-                      label: 'Sub admin',
+                      label: 'Sub admin'.tr,
                       value: subAdmin,
                       options: subAdmins,
                       valueOf: (item) => '${item['id'] ?? ''}',
@@ -562,9 +562,9 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                   TextField(controller: contractController, decoration: InputDecoration(labelText: 'Contract ID'.tr)),
                   if (isAdminView) ...[
                     gap,
-                    TextField(controller: buyerController, decoration: const InputDecoration(labelText: 'Buyer')),
+                    TextField(controller: buyerController, decoration: InputDecoration(labelText: 'Buyer'.tr)),
                     gap,
-                    TextField(controller: sellerController, decoration: const InputDecoration(labelText: 'Seller')),
+                    TextField(controller: sellerController, decoration: InputDecoration(labelText: 'Seller'.tr)),
                   ],
                   group('Contract date'.tr),
                   Row(
@@ -709,7 +709,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
         ),
       ),
       Text(
-        '${kpi['label'] ?? ''}'.replaceAll(RegExp(r'\s*Contracts$'), ''),
+        '${kpi['label'] ?? ''}'.replaceAll(RegExp(r'\s*Contracts$'), '').tr,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -779,7 +779,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
 
   String _shareText(double share, Object? contracts) {
     final count = int.tryParse('${contracts ?? 0}') ?? 0;
-    return '${(share * 100).round()}% of value, $count ${count == 1 ? 'contract' : 'contracts'}';
+    return (count == 1 ? '@percent% of value, @count contract' : '@percent% of value, @count contracts').trParams({'percent': '${(share * 100).round()}', 'count': '$count'});
   }
 
   Widget _errorCard() => Card(
@@ -794,14 +794,14 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
           FilledButton.icon(
             onPressed: () => load(reset: true),
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try again'),
+            label: Text('Try again'.tr),
           ),
         ],
       ),
     ),
   );
 
-  Widget _emptyCard() => const Card(
+  Widget _emptyCard() => Card(
     child: Padding(
       padding: EdgeInsets.all(24),
       child: Column(
@@ -809,7 +809,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
           Icon(Icons.insights_outlined, size: 44),
           SizedBox(height: 10),
           Text(
-            'No contracts found for these filters.',
+            'No contracts found for these filters.'.tr,
             textAlign: TextAlign.center,
           ),
         ],
@@ -839,7 +839,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                         '${record['product_title'] ?? '-'}',
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      Text('${record['contract_id'] ?? 'Contract'}', style: theme.textTheme.bodySmall),
+                      Text('${record['contract_id'] ?? 'Contract'.tr}', style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),
@@ -860,16 +860,16 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
             _line('Category'.tr, _categoryText(record)),
             // Company names instead of people/IDs for sellers, buyers and transporters (MoM 24).
             if (isAdminView) ...[
-              _line('Buyer', record['buyer_id_display']),
-              _line('Seller', record['seller_id_display']),
+              _line('Buyer'.tr, record['buyer_id_display']),
+              _line('Seller'.tr, record['seller_id_display']),
             ] else ...[
-              _line('Buyer', record['buyer_company']),
-              _line('Seller', record['seller_company']),
+              _line('Buyer'.tr, record['buyer_company']),
+              _line('Seller'.tr, record['seller_company']),
             ],
-            _line('Branch', record['branch']),
+            _line('Branch'.tr, record['branch']),
             if (isAdminView) ...[
-              _line('Sub admin', record['sub_admin']),
-              _line('Confirmed', record['confirmed_at']),
+              _line('Sub admin'.tr, record['sub_admin']),
+              _line('Confirmed'.tr, record['confirmed_at']),
             ],
           ],
         ),
@@ -898,7 +898,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.expand_more_rounded),
-      label: Text(loadingMore ? 'Loading' : 'Load more'),
+      label: Text(loadingMore ? 'Loading'.tr : 'Load more'.tr),
     ),
   );
 }

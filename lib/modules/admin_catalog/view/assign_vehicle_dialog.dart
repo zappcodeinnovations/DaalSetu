@@ -73,11 +73,11 @@ class _AssignVehicleDialogState extends State<AssignVehicleDialog> {
     final unassign = vehicleId == null;
     final confirmed = await confirmAssignment(
       context,
-      title: unassign ? 'Confirm Unassign' : 'Confirm Assignment',
+      title: unassign ? 'Confirm Unassign'.tr : 'Confirm Assignment'.tr,
       message: unassign
           ? 'Unassign @vehicle from @driver?'.trParams({'vehicle': widget.assignedVehicleNumber ?? 'the vehicle'.tr, 'driver': widget.driverName})
           : 'Assign @vehicle to @driver?'.trParams({'vehicle': number ?? 'this vehicle'.tr, 'driver': widget.driverName}),
-      confirmText: unassign ? 'Unassign' : 'Assign',
+      confirmText: unassign ? 'Unassign'.tr : 'Assign'.tr,
       confirmColor: unassign ? Colors.red : const Color(0xFFF05A28),
     );
     if (!confirmed || !mounted) return;
@@ -116,7 +116,7 @@ class _AssignVehicleDialogState extends State<AssignVehicleDialog> {
         if (v['id'] != null)
           AssignPickerItem(
             id: v['id'] as Object,
-            title: v['vehicle_number']?.toString() ?? 'Unknown',
+            title: v['vehicle_number']?.toString() ?? 'Unknown'.tr,
             subtitle: "${v['vehicle_brand_display'] ?? ''} ${v['vehicle_type'] ?? ''}".trim(),
           ),
     ];
@@ -131,7 +131,7 @@ class _AssignVehicleDialogState extends State<AssignVehicleDialog> {
       error: _error,
       onRetry: _fetchVehicles,
       currentLabel: widget.assignedVehicleNumber,
-      emptyText: 'No available vehicles found.',
+      emptyText: 'No available vehicles found.'.tr,
       onClose: () => Navigator.pop(context, false),
       onAssign: (item) => _setVehicle(item.id, number: item.title),
       onUnassign: () => _setVehicle(null),

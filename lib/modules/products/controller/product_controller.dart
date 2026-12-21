@@ -202,7 +202,7 @@ class ProductController extends GetxController with RealtimeRefresh {
       if (index >= 0) products[index] = updated;
       AppSnackbar.snackbar(
         "Product updated",
-        "$title was updated successfully.",
+        '@title was updated successfully.'.trParams({'title': title}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.green.shade700,
         colorText: Colors.white,
@@ -229,7 +229,7 @@ class ProductController extends GetxController with RealtimeRefresh {
       products.removeWhere((item) => item.id == product.id);
       AppSnackbar.snackbar(
         "Product deleted",
-        "${product.title} was removed.",
+        '@title was removed.'.trParams({'title': product.title}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.green.shade700,
         colorText: Colors.white,

@@ -1,5 +1,6 @@
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
 
 /// What an Admin can ask a user to correct (the server's list).
@@ -19,7 +20,7 @@ Future<KycResubmission?> askKycResubmission(BuildContext context, Map<String, St
       builder: (context, setDialogState) => AlertDialog(
         key: const Key('kyc-resubmission-dialog'),
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        title: const Text('Request Resubmission'),
+        title: Text('Request Resubmission'.tr),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -27,13 +28,13 @@ Future<KycResubmission?> askKycResubmission(BuildContext context, Map<String, St
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('What needs correction?', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text('What needs correction?'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
                 for (final entry in choices.entries)
                   CheckboxListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     value: selected.contains(entry.key),
-                    title: Text(entry.value),
+                    title: Text(entry.value.tr),
                     onChanged: (on) =>
                         setDialogState(() => on == true ? selected.add(entry.key) : selected.remove(entry.key)),
                   ),
@@ -42,7 +43,7 @@ Future<KycResubmission?> askKycResubmission(BuildContext context, Map<String, St
                   maxLines: 3,
                   onChanged: (value) => remarks = value,
                   decoration: InputDecoration(
-                    labelText: 'Remarks for the user *',
+                    labelText: 'Remarks for the user *'.tr,
                     alignLabelWithHint: true,
                     errorText: error,
                     errorMaxLines: 2,
@@ -61,7 +62,7 @@ Future<KycResubmission?> askKycResubmission(BuildContext context, Map<String, St
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
               onPressed: () => Navigator.pop(dialogContext),
-              child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Cancel', maxLines: 1)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text('Cancel'.tr, maxLines: 1)),
             ),
             primary: FilledButton(
               style: FilledButton.styleFrom(
@@ -70,14 +71,14 @@ Future<KycResubmission?> askKycResubmission(BuildContext context, Map<String, St
               ),
               onPressed: () {
                 if (selected.isEmpty) {
-                  setDialogState(() => error = 'Choose what needs correction.');
+                  setDialogState(() => error = 'Choose what needs correction.'.tr);
                 } else if (remarks.trim().isEmpty) {
-                  setDialogState(() => error = 'Enter the remarks for the user.');
+                  setDialogState(() => error = 'Enter the remarks for the user.'.tr);
                 } else {
                   Navigator.pop(dialogContext, (remarks: remarks.trim(), fields: selected.toList()));
                 }
               },
-              child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Request Resubmission', maxLines: 1)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text('Request Resubmission'.tr, maxLines: 1)),
             ),
           ),
         ],

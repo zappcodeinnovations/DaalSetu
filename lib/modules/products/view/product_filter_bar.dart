@@ -65,12 +65,12 @@ class _ProductFilterBarState extends State<ProductFilterBar> {
                     onChanged: _onSearch,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search offer, category, seller',
+                      hintText: 'Search offer, category, seller'.tr,
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _search.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: 'Clear search'.tr,
                               icon: const Icon(Icons.close_rounded),
                               onPressed: () {
                                 _search.clear();
@@ -99,7 +99,7 @@ class _ProductFilterBarState extends State<ProductFilterBar> {
                   key: const Key('product-filters'),
                   onPressed: () => showProductFilterSheet(context, c),
                   icon: const Icon(Icons.tune_rounded, size: 19),
-                  label: const Text('Filters'),
+                  label: Text('Filters'.tr),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 46),
                     foregroundColor: theme.textTheme.bodyLarge?.color,
@@ -115,7 +115,7 @@ class _ProductFilterBarState extends State<ProductFilterBar> {
             children: [
               Expanded(
                 child: Text(
-                  active == 0 ? '${c.products.length} offers' : '${c.products.length} offers, $active filters on',
+                  (active == 0 ? '@count offers' : '@count offers, @active filters on').trParams({'count': '${c.products.length}', 'active': '$active'}),
                   style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -123,15 +123,15 @@ class _ProductFilterBarState extends State<ProductFilterBar> {
                 TextButton(
                   onPressed: () => c.applyFilters(ProductFilters(search: f.search, sort: f.sort)),
                   style: TextButton.styleFrom(minimumSize: const Size(44, 36)),
-                  child: const Text('Clear filters'),
+                  child: Text('Clear filters'.tr),
                 ),
               PopupMenuButton<String>(
-                tooltip: 'Sort offers',
+                tooltip: 'Sort offers'.tr,
                 initialValue: f.sort,
                 onSelected: (value) => c.applyFilters(f.copyWith(sort: value)),
                 itemBuilder: (_) => [
                   for (final option in sorts.isEmpty ? _defaultSorts : sorts)
-                    PopupMenuItem(value: option.value, child: Text(option.label)),
+                    PopupMenuItem(value: option.value, child: Text(option.label.tr)),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -141,7 +141,7 @@ class _ProductFilterBarState extends State<ProductFilterBar> {
                       const Icon(Icons.swap_vert_rounded, size: 18, color: AppTheme.secondaryOrange),
                       const SizedBox(width: 4),
                       Text(
-                        _label(sorts.isEmpty ? _defaultSorts : sorts, f.sort, 'Newest first'),
+                        _label(sorts.isEmpty ? _defaultSorts : sorts, f.sort, 'Newest first'.tr),
                         style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.secondaryOrange),
                       ),
                     ],
@@ -178,7 +178,7 @@ const _defaultStatuses = [
 ];
 
 String _label(List<FilterChoice> options, String value, String fallback) =>
-    options.firstWhere((o) => o.value == value, orElse: () => FilterChoice(value, fallback)).label;
+    options.firstWhere((o) => o.value == value, orElse: () => FilterChoice(value, fallback)).label.tr;
 
 /// Every filter of the Offers page in one sheet: Apply loads the list with them.
 Future<void> showProductFilterSheet(BuildContext context, ProductController controller) {
@@ -223,7 +223,7 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
       context: context,
       title: title,
       options: [any, ...options],
-      labelBuilder: (o) => o.label,
+      labelBuilder: (o) => o.label.tr,
       selectedValue: current == null ? any : options.firstWhereOrNull((o) => o.id == current),
     );
     if (picked != null) setState(() => onPicked(picked.id));
@@ -265,7 +265,7 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
       final options = widget.controller.filterOptions.value;
       final statuses = options.statuses.isEmpty ? _defaultStatuses : options.statuses;
       String nameOf(List<FilterChoice> list, int? id) =>
-          id == null ? 'All' : (list.firstWhereOrNull((o) => o.id == id)?.label ?? 'Selected');
+          id == null ? 'All'.tr : (list.firstWhereOrNull((o) => o.id == id)?.label ?? 'Selected'.tr);
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: ConstrainedBox(
@@ -277,16 +277,16 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Row(
                   children: [
-                    const Expanded(
-                      child: Text('Filter offers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    Expanded(
+                      child: Text('Filter offers'.tr, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                     ),
-                    Text('${_f.copyWith(
+                    Text('@value on'.trParams({'value': '${_f.copyWith(
                       location: _location.text,
                       priceMin: _priceMin.text,
                       priceMax: _priceMax.text,
                       qtyMin: _qtyMin.text,
                       qtyMax: _qtyMax.text,
-                    ).activeCount} on', style: theme.textTheme.bodySmall),
+                    ).activeCount}'}), style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -295,41 +295,41 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
                   shrinkWrap: true,
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                   children: [
-                    _heading('Status'),
+                    _heading('Status'.tr),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         for (final s in statuses)
                           ChoiceChip(
-                            label: Text(s.label),
+                            label: Text(s.label.tr),
                             selected: _f.status == s.value,
                             selectedColor: AppTheme.secondaryOrange.withValues(alpha: 0.16),
                             onSelected: (_) => setState(() => _f = _f.copyWith(status: s.value)),
                           ),
                       ],
                     ),
-                    _heading('Category'),
+                    _heading('Category'.tr),
                     _pickerTile(nameOf(options.categories, _f.categoryId), () => _pick(
-                        'Category', options.categories, _f.categoryId,
+                        'Category'.tr, options.categories, _f.categoryId,
                         (id) => _f = _f.copyWith(categoryId: () => id))),
                     if (options.sellers.isNotEmpty) ...[
-                      _heading('Seller'),
+                      _heading('Seller'.tr),
                       _pickerTile(nameOf(options.sellers, _f.sellerId), () => _pick(
-                          'Seller', options.sellers, _f.sellerId, (id) => _f = _f.copyWith(sellerId: () => id))),
+                          'Seller'.tr, options.sellers, _f.sellerId, (id) => _f = _f.copyWith(sellerId: () => id))),
                     ],
-                    _heading('Brand'),
+                    _heading('Brand'.tr),
                     _pickerTile(nameOf(options.brands, _f.brandId), () => _pick(
-                        'Brand', options.brands, _f.brandId, (id) => _f = _f.copyWith(brandId: () => id))),
-                    _heading('Loading location'),
-                    _textField(_location, 'City', TextInputType.text),
-                    _heading('Price (Rs per Quintal)'),
+                        'Brand'.tr, options.brands, _f.brandId, (id) => _f = _f.copyWith(brandId: () => id))),
+                    _heading('Loading location'.tr),
+                    _textField(_location, 'City'.tr, TextInputType.text),
+                    _heading('Price (Rs per Quintal)'.tr),
                     _range(_priceMin, _priceMax),
-                    _heading('Available quantity (Quintal)'),
+                    _heading('Available quantity (Quintal)'.tr),
                     _range(_qtyMin, _qtyMax),
-                    _heading('Created between'),
+                    _heading('Created between'.tr),
                     _pickerTile(
-                      _f.dateFrom == null ? 'Any date' : '${_date(_f.dateFrom!)} to ${_date(_f.dateTo ?? _f.dateFrom!)}',
+                      _f.dateFrom == null ? 'Any date'.tr : '@from to @to'.trParams({'from': _date(_f.dateFrom!), 'to': _date(_f.dateTo ?? _f.dateFrom!)}),
                       _pickDates,
                       onClear: _f.dateFrom == null
                           ? null
@@ -353,7 +353,7 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
                             minimumSize: const Size(0, 48),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
-                          child: const Text('Apply filters'),
+                          child: Text('Apply filters'.tr),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -363,7 +363,7 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
                           minimumSize: const Size(110, 48),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Reset'),
+                        child: Text('Reset'.tr),
                       ),
                     ],
                   ),
@@ -397,7 +397,7 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
           children: [
             Expanded(child: Text(value,)),
             if (onClear != null)
-              IconButton(tooltip: 'Clear', icon: const Icon(Icons.close_rounded, size: 18), onPressed: onClear)
+              IconButton(tooltip: 'Clear'.tr, icon: const Icon(Icons.close_rounded, size: 18), onPressed: onClear)
             else
               Padding(
                 padding: const EdgeInsets.only(right: 10),
@@ -425,9 +425,9 @@ class _ProductFilterSheetState extends State<_ProductFilterSheet> {
     const decimal = TextInputType.numberWithOptions(decimal: true);
     return Row(
       children: [
-        Expanded(child: _textField(min, 'Min', decimal)),
+        Expanded(child: _textField(min, 'Min'.tr, decimal)),
         const SizedBox(width: 12),
-        Expanded(child: _textField(max, 'Max', decimal)),
+        Expanded(child: _textField(max, 'Max'.tr, decimal)),
       ],
     );
   }

@@ -100,7 +100,7 @@ class _AdminSubAdminPermissionsScreenState
     final first = permissionText(_user['first_name']);
     final last = permissionText(_user['last_name']);
     final fullName = '$first $last'.trim();
-    return fullName.isEmpty ? (widget.subAdminName ?? 'Sub Admin') : fullName;
+    return fullName.isEmpty ? (widget.subAdminName ?? 'Sub Admin'.tr) : fullName;
   }
 
   String _message(Object error) =>
@@ -154,8 +154,8 @@ class _AdminSubAdminPermissionsScreenState
                             categories: _categories,
                             selectedIds: _overrideIds,
                             inheritedIds: _roleIds,
-                            selectionLabel: 'Extra permission',
-                            disabledLabel: 'Not granted',
+                            selectionLabel: 'Extra permission'.tr,
+                            disabledLabel: 'Not granted'.tr,
                             onChanged: (ids) =>
                                 setState(() => _overrideIds = ids),
                           ),

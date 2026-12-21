@@ -49,8 +49,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
   String _kycLabel(String status) {
     final s = status.trim().toLowerCase();
-    if (s.isEmpty) return 'KYC pending';
-    return 'KYC ${s.replaceAll('_', ' ')}';
+    if (s.isEmpty) return 'KYC pending'.tr;
+    return 'KYC ${s.replaceAll('_', ' ')}'.tr;
   }
 
   int _roleCount(String role) => role == 'all'
@@ -111,7 +111,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: AdminSearchBar(
               controller: _searchCtrl,
-              hint: 'Search by name, mobile or email',
+              hint: 'Search by name, mobile or email'.tr,
               onChanged: controller.setSearch,
               onClear: controller.clearSearch,
             ),
@@ -135,7 +135,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
                       sliver: SliverToBoxAdapter(
                         child: Text(
-                          users.length == 1 ? '1 user' : '${users.length} users',
+                          users.length == 1 ? '1 user'.tr : '@count users'.trParams({'count': '${users.length}'}),
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -179,10 +179,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   Widget _summaryStrip(BuildContext context) {
     final theme = Theme.of(context);
     final figures = [
-      ('Total', controller.totalCount),
-      ('KYC approved', controller.kycApprovedCount),
-      ('KYC pending', controller.kycPendingCount),
-      ('Active', controller.activeCount),
+      ('Total'.tr, controller.totalCount),
+      ('KYC approved'.tr, controller.kycApprovedCount),
+      ('KYC pending'.tr, controller.kycPendingCount),
+      ('Active'.tr, controller.activeCount),
     ];
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -365,7 +365,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                         children: [
                           StatusPill(_kycLabel(user.kycStatus), tone: statusTone(user.kycStatus)),
                           StatusPill(
-                            user.isActive ? 'Active' : 'Inactive',
+                            user.isActive ? 'Active'.tr : 'Inactive'.tr,
                             tone: user.isActive ? StatusTone.good : StatusTone.quiet,
                           ),
                         ],
@@ -400,12 +400,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (val) => _handleAction(val, user),
       itemBuilder: (_) => [
-        item('view', Icons.visibility_outlined, 'View Details'),
-        item('edit', Icons.edit_outlined, 'Edit User', key: const Key('user-menu-edit')),
-        item('activate', Icons.check_circle_outline, 'Activate', color: AppTheme.successGreen),
-        item('deactivate', Icons.block_rounded, 'Deactivate', color: AppTheme.secondaryOrange),
+        item('view', Icons.visibility_outlined, 'View Details'.tr),
+        item('edit', Icons.edit_outlined, 'Edit User'.tr, key: const Key('user-menu-edit')),
+        item('activate', Icons.check_circle_outline, 'Activate'.tr, color: AppTheme.successGreen),
+        item('deactivate', Icons.block_rounded, 'Deactivate'.tr, color: AppTheme.secondaryOrange),
         const PopupMenuDivider(),
-        item('delete', Icons.delete_outline_rounded, 'Delete User', color: danger),
+        item('delete', Icons.delete_outline_rounded, 'Delete User'.tr, color: danger),
       ],
     );
   }
@@ -437,8 +437,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20)),
         title: Text(newStatus == 'active'
-            ? 'Activate User'
-            : 'Deactivate User'),
+            ? 'Activate User'.tr
+            : 'Deactivate User'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,7 +465,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 Get.back();
                 controller.updateUserStatus(user.id, newStatus, reasonCtrl.text.trim());
               },
-              child: Text(newStatus == 'active' ? 'Activate' : 'Deactivate'),
+              child: Text(newStatus == 'active' ? 'Activate'.tr : 'Deactivate'.tr),
             ),
           ),
         ],

@@ -103,7 +103,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       categories = result[0];
       sellers = result[1];
     } catch (_) {
-      _message('Unable to load offer options', error: true);
+      _message('Unable to load offer options'.tr, error: true);
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -200,7 +200,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       selectedTime.minute,
     );
     if (!selectedExpiry.isAfter(DateTime.now())) {
-      _message('Deal expiry time must be in the future.', error: true);
+      _message('Deal expiry time must be in the future.'.tr, error: true);
       return;
     }
     setState(() => expiry = selectedExpiry);
@@ -210,34 +210,34 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (category == null || seller == null || company == null) {
       if (seller != null && companies.isEmpty) {
-        _message('No registered company found for the selected seller.', error: true);
+        _message('No registered company found for the selected seller.'.tr, error: true);
         return;
       }
-      _message('Category, seller and company are required.', error: true);
+      _message('Category, seller and company are required.'.tr, error: true);
       return;
     }
     if (loadingFrom == null || loadingTo == null || expiry == null) {
-      _message('Select all loading and expiry dates.', error: true);
+      _message('Select all loading and expiry dates.'.tr, error: true);
       return;
     }
     if (loadingTo!.isBefore(loadingFrom!)) {
-      _message('Loading To date cannot be before Loading From.', error: true);
+      _message('Loading To date cannot be before Loading From.'.tr, error: true);
       return;
     }
     if (deliveryFrom == null || deliveryTo == null) {
-      _message('Select the delivery period.', error: true);
+      _message('Select the delivery period.'.tr, error: true);
       return;
     }
     if (!expiry!.isAfter(DateTime.now())) {
-      _message('Deal expiry time must be in the future.', error: true);
+      _message('Deal expiry time must be in the future.'.tr, error: true);
       return;
     }
     if (branches.isEmpty) {
-      _message('The selected seller is not in any branch yet. Add the seller to a branch first.', error: true);
+      _message('The selected seller is not in any branch yet. Add the seller to a branch first.'.tr, error: true);
       return;
     }
     if (selectedBranchIds.isEmpty) {
-      _message('Select at least one visible branch.', error: true);
+      _message('Select at least one visible branch.'.tr, error: true);
       return;
     }
 
@@ -287,7 +287,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       }
       await _productController.fetchProducts();
       if (mounted) Navigator.pop(context);
-      _message('Offer created successfully.');
+      _message('Offer created successfully.'.tr);
       if (Get.isRegistered<RealtimeNotificationService>()) {
         RealtimeNotificationService.to.refreshNow();
       }
@@ -304,46 +304,46 @@ class _AddProductScreenState extends State<AddProductScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
-      appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), title: const Text('Create offer')),
+      appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), title: Text('Create offer'.tr)),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _section('Offer information', [
+            _section('Offer information'.tr, [
               _dropdown(
-                'Parent category',
+                'Parent category'.tr,
                 category,
                 categories,
                 _selectCategory,
               ),
               _dropdown(
-                'Brand',
+                'Brand'.tr,
                 brand,
                 brands,
                 (value) => setState(() => brand = value),
                 enabled: category != null,
               ),
-              _dropdown('Seller', seller, sellers, _selectSeller),
+              _dropdown('Seller'.tr, seller, sellers, _selectSeller),
               _dropdown(
-                'Company name',
+                'Company name'.tr,
                 company,
                 companies,
                 (value) => setState(() => company = value),
                 enabled: seller != null && companies.isNotEmpty,
                 helperText: seller != null && companies.isEmpty
-                    ? 'No registered company found for the selected seller.'
+                    ? 'No registered company found for the selected seller.'.tr
                     : null,
               ),
               _branches(),
             ]),
-            _section('Quantity & pricing', [
+            _section('Quantity & pricing'.tr, [
               Row(
                 children: [
                   Expanded(
                     child: _text(
                       _quantity,
-                      'Offer quantity',
+                      'Offer quantity'.tr,
                       number: true,
                       required: true,
                       onChanged: _syncFromQuantity,
@@ -351,7 +351,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _unit('Quantity unit', quantityUnit, (v) {
+                    child: _unit('Quantity unit'.tr, quantityUnit, (v) {
                       setState(() {
                         quantityUnit = v!;
                         _keepRateUnitAllowed();
@@ -366,7 +366,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   Expanded(
                     child: _text(
                       _rate,
-                      'Price',
+                      'Price'.tr,
                       number: true,
                       required: true,
                       onChanged: (_) => setState(() {}),
@@ -376,7 +376,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   Expanded(
                     // The price unit can never be bigger than the quantity unit.
                     child: _unit(
-                      'Price unit',
+                      'Price unit'.tr,
                       rateUnit,
                       (v) => setState(() => _changeRateUnit(v!)),
                       units: PriceUnitRules.allowed(quantityUnit),
@@ -393,13 +393,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   ),
                 ),
             ]),
-            _section('Loading & delivery', [
+            _section('Loading & delivery'.tr, [
               _dateTile(
-                'Loading from date',
+                'Loading from date'.tr,
                 loadingFrom,
                 () => _pickDate('from'),
               ),
-              _dateTile('Loading to date', loadingTo, () => _pickDate('to')),
+              _dateTile('Loading to date'.tr, loadingTo, () => _pickDate('to')),
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: DeliveryPeriodPicker(
@@ -412,7 +412,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
               ),
               _dateTile(
-                'Deal expiry date & time',
+                'Deal expiry date & time'.tr,
                 expiry,
                 _pickExpiry,
                 showTime: true,
@@ -420,13 +420,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _text(_bags, 'Bags', number: true, required: true),
+                    child: _text(_bags, 'Bags'.tr, number: true, required: true),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _text(
                       _packingWeight,
-                      'Packing weight (kg)',
+                      'Packing weight (kg)'.tr,
                       number: true,
                       required: true,
                       onChanged: (_) => _syncFromQuantity(_quantity.text),
@@ -434,12 +434,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   ),
                 ],
               ),
-              _text(_location, 'Enter Loading Location', required: true),
+              _text(_location, 'Enter Loading Location'.tr, required: true),
             ]),
-            _section('Offer media (optional)', [
+            _section('Offer media (optional)'.tr, [
               _mediaTile(
-                images.isEmpty ? 'Offer images (up to $maxOfferImages)' : 'Offer images',
-                images.isEmpty ? null : '${images.length} of $maxOfferImages images selected',
+                images.isEmpty ? 'Offer images (up to @maxOfferImages)'.trParams({'maxOfferImages': '$maxOfferImages'}) : 'Offer images'.tr,
+                images.isEmpty ? null : '@count of @maxOfferImages images selected'.trParams({'count': '${images.length}', 'maxOfferImages': '$maxOfferImages'}),
                 Icons.image_outlined,
                 () async {
                   final paths = await pickOfferImages(room: maxOfferImages - images.length);
@@ -452,7 +452,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 },
               ),
               _mediaTile(
-                'Offer video',
+                'Offer video'.tr,
                 video?.path,
                 Icons.video_library_outlined,
                 () async {
@@ -463,9 +463,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 },
               ),
             ]),
-            _section('Notes', [
-              _text(_description, 'Description', maxLines: 3),
-              _text(_remark, 'Add Remark', maxLines: 3),
+            _section('Notes'.tr, [
+              _text(_description, 'Description'.tr, maxLines: 3),
+              _text(_remark, 'Add Remark'.tr, maxLines: 3),
             ]),
             const SizedBox(height: 8),
             SizedBox(
@@ -479,7 +479,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.add_business_rounded),
-                label: Text(saving ? 'Creating offer' : 'Create offer'),
+                label: Text(saving ? 'Creating offer'.tr : 'Create offer'.tr),
               ),
             ),
             const SizedBox(height: 24),
@@ -536,7 +536,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     onChanged: onChanged,
     validator: required
         ? (value) =>
-              (value?.trim().isEmpty ?? true) ? '$label is required' : null
+              (value?.trim().isEmpty ?? true) ? '@label is required'.trParams({'label': label}) : null
         : null,
     decoration: InputDecoration(
       labelText: '$label${required ? ' *' : ''}',
@@ -575,7 +575,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         )
         .toList(),
     onChanged: enabled ? onChanged : null,
-    validator: (selected) => selected == null ? 'Select $label' : null,
+    validator: (selected) => selected == null ? 'Select @label'.trParams({'label': label}) : null,
   );
 
   Widget _unit(
@@ -616,18 +616,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _rate.text = converted;
     }
     rateUnit = fallback;
-    AppSnackbar.snackbar('Price unit changed', 'Price unit set to ${PriceUnitRules.labels[fallback]}, the largest unit allowed for this quantity unit.');
+    AppSnackbar.snackbar('Price unit changed', 'Price unit set to @value, the largest unit allowed for this quantity unit.'.trParams({'value': '${PriceUnitRules.labels[fallback]}'}));
   }
 
   Widget _branches() {
     if (seller == null) {
-      return const Text('Select seller to load visible branches.');
+      return Text('Select seller to load visible branches.'.tr);
     }
     if (branches.isEmpty) {
-      return const Text('No branch available for this seller: add the seller to a branch before creating an offer.');
+      return Text('No branch available for this seller: add the seller to a branch before creating an offer.'.tr);
     }
     return InputDecorator(
-      decoration: const InputDecoration(labelText: 'Visible branches *'),
+      decoration: InputDecoration(labelText: 'Visible branches *'.tr),
       child: Wrap(
         spacing: 8,
         children: branches
@@ -658,7 +658,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         title: Text(label),
         subtitle: Text(
           date == null
-              ? 'Select date${showTime ? ' and time' : ''}'
+              ? (showTime ? 'Select date and time' : 'Select date').tr
               : showTime
                   ? AppDate.dateTime(_apiDateTime(date))
                   : AppDate.fromDateTime(date),
@@ -678,7 +678,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     title: Text(label),
     subtitle: Text(
       path == null
-          ? 'No file selected'
+          ? 'No file selected'.tr
           : path.split(Platform.pathSeparator).last,
     ),
     trailing: const Icon(Icons.upload_file_rounded),

@@ -139,7 +139,7 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
                       'By @name'.trParams({'name': '${row['converted_by'] ?? '-'}'}),
                       AppDate.dateTime(row['converted_at']?.toString()),
                       if ('${row['reason'] ?? ''}'.isNotEmpty) 'Reason: @reason'.trParams({'reason': '${row['reason']}'}),
-                      'Status: ${row['status'] == 'successful' ? 'Successful' : row['status']}',
+                      'Status: @status'.trParams({'status': '${row['status'] == 'successful' ? 'Successful'.tr : row['status']}'}),
                     ].join('\n')),
                   ),
             ],

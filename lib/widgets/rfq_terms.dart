@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -63,7 +64,7 @@ class RfqTerms {
   static String bagsText(Object? quantity, Object? quantityUnit, Object? packingKg, Object? packingUnit) {
     final result = bags(quantity, quantityUnit, packingKg);
     if (result == null) return '';
-    return '${result.exact ? '' : 'About '}${result.count} bags of ${packing(packingKg, packingUnit)}';
+    return (result.exact ? '@count bags of @packing' : 'About @count bags of @packing').trParams({'count': '${result.count}', 'packing': packing(packingKg, packingUnit)});
   }
 
   /// The quantities around [quantity] that are a whole number of bags.
@@ -81,7 +82,7 @@ class RfqTerms {
     final result = bags(quantity, quantityUnit, packingKg);
     if (result == null || result.exact) return null;
     final unit = unitOf(quantityUnit).toUpperCase();
-    return '${trim(quantity)} $unit is not a whole number of ${trim(packingKg)} KG bags.';
+    return '@quantity @unit is not a whole number of @packing KG bags.'.trParams({'quantity': trim(quantity), 'unit': unit, 'packing': trim(packingKg)});
   }
 
   static String period(Object? from, Object? to) {
@@ -176,7 +177,7 @@ class RfqPackingFields extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: RfqNumberField(controller: packing.text, label: 'Packing per Bag')),
+            Expanded(child: RfqNumberField(controller: packing.text, label: 'Packing per Bag'.tr)),
             const SizedBox(width: 10),
             SizedBox(
               width: 108,
@@ -185,7 +186,7 @@ class RfqPackingFields extends StatelessWidget {
                 builder: (context, unit, _) => DropdownButtonFormField<String>(
                   initialValue: unit,
                   isExpanded: true,
-                  decoration: rfqInput('Unit'),
+                  decoration: rfqInput('Unit'.tr),
                   items: [
                     for (final key in RfqTerms.unitKg.keys)
                       DropdownMenuItem(value: key, child: Text(key.toUpperCase())),
@@ -208,7 +209,7 @@ class RfqPackingFields extends StatelessWidget {
             if (!blocked) {
               return Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: RfqBagsPill('${result.exact ? '' : 'About '}${result.count} bags'),
+                child: RfqBagsPill((result.exact ? '@count bags' : 'About @count bags').trParams({'count': '${result.count}'})),
               );
             }
             final error = Theme.of(context).colorScheme.error;
@@ -229,7 +230,7 @@ class RfqPackingFields extends StatelessWidget {
                       for (final option in RfqTerms.nearest(amount!, quantityUnit, weight!))
                         ActionChip(
                           label: Text(
-                            'Use ${option.quantity} ${RfqTerms.unitOf(quantityUnit).toUpperCase()} (${option.bags} bags)',
+                            'Use @quantity @unit (@bags bags)'.trParams({'quantity': option.quantity, 'unit': RfqTerms.unitOf(quantityUnit).toUpperCase(), 'bags': '${option.bags}'}),
                           ),
                           side: const BorderSide(color: AppTheme.secondaryOrange),
                           onPressed: () => quantity!.text = option.quantity,
@@ -306,11 +307,11 @@ class RfqTermTiles extends StatelessWidget {
         );
     return Column(
       children: [
-        tile(Icons.currency_rupee_rounded, 'Price', price),
+        tile(Icons.currency_rupee_rounded, 'Price'.tr, price),
         const SizedBox(height: 8),
-        tile(Icons.scale_outlined, 'Quantity', quantity),
+        tile(Icons.scale_outlined, 'Quantity'.tr, quantity),
         const SizedBox(height: 8),
-        tile(Icons.local_shipping_outlined, 'Delivery Period', period),
+        tile(Icons.local_shipping_outlined, 'Delivery Period'.tr, period),
       ],
     );
   }
@@ -362,7 +363,7 @@ Future<bool?> showRfqSheet(
                     minimumSize: const Size(96, 44),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'.tr),
                 ),
                 primary: ElevatedButton(
                   onPressed: busy

@@ -37,8 +37,8 @@ class ProductScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Products",
-        subtitle: "Live trading offers & catalog management",
+        title: "Products".tr,
+        subtitle: "Live trading offers & catalog management".tr,
         leading: Builder(
           builder: (ctx) {
             final canPop = Navigator.of(ctx).canPop();
@@ -55,7 +55,7 @@ class ProductScreen extends StatelessWidget {
           },
         ),
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: () => controller.fetchProducts(),
         ),
@@ -75,7 +75,7 @@ class ProductScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: const Icon(Icons.add_business_rounded, size: 21),
-                label: const Text('Create Offer', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                label: Text('Create Offer'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               ),
             ),
           ),
@@ -106,8 +106,8 @@ class ProductScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         controller.filters.value.activeCount > 0 || controller.filters.value.search.isNotEmpty
-                            ? "No offers match these filters"
-                            : "No offers available",
+                            ? "No offers match these filters".tr
+                            : "No offers available".tr,
                         style: GoogleFonts.inter(
                           color: theme.textTheme.bodyMedium?.color,
                         ),
@@ -118,7 +118,7 @@ class ProductScreen extends StatelessWidget {
                             search: controller.filters.value.search,
                             sort: controller.filters.value.sort,
                           )),
-                          child: const Text('Clear filters'),
+                          child: Text('Clear filters'.tr),
                         ),
                     ],
                   ),
@@ -309,9 +309,9 @@ class ProductScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('Available', style: GoogleFonts.inter(fontSize: 11, color: muted)),
+                            Text('Available'.tr, style: GoogleFonts.inter(fontSize: 11, color: muted)),
                             Text(
-                              '${RfqTerms.trim(quantity)} QTL',
+                              '${RfqTerms.trim(quantity)} QTL', // l10n-ignore: unit code
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -341,7 +341,7 @@ class ProductScreen extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: const Text('Edit'),
+                          label: Text('Edit'.tr),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -357,7 +357,7 @@ class ProductScreen extends StatelessWidget {
                           icon: processing
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.delete_outline_rounded, size: 18),
-                          label: Text(processing ? 'Deleting' : 'Delete'),
+                          label: Text(processing ? 'Deleting'.tr : 'Delete'.tr),
                         ),
                       ),
                     ],
@@ -416,7 +416,7 @@ class ProductScreen extends StatelessWidget {
               onPressed: () => openDialog(ctx, history: true),
               icon: const Icon(Icons.history, size: 18),
               label: Text(
-                'View Deal History (${product.interestCount})',
+                'View Deal History (@count)'.trParams({'count': '${product.interestCount}'}),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
@@ -448,8 +448,8 @@ class ProductScreen extends StatelessWidget {
             icon: const Icon(Icons.handshake, size: 18, color: Colors.white),
             label: Text(
               hasInterests
-                  ? 'Manage Deal (${product.interestCount})'
-                  : 'Manage Deal (Accept / Reject)',
+                  ? 'Manage Deal (@count)'.trParams({'count': '${product.interestCount}'})
+                  : 'Manage Deal (Accept / Reject)'.tr,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
@@ -473,9 +473,9 @@ class ProductScreen extends StatelessWidget {
 
   String _formatStatus(String status) {
     final clean = status.trim().toLowerCase();
-    if (clean == 'available') return 'Available';
-    if (clean == 'out_of_stock' || clean == 'out of stock') return 'Out of Stock';
-    if (clean == 'expired') return 'Expired';
+    if (clean == 'available') return 'Available'.tr;
+    if (clean == 'out_of_stock' || clean == 'out of stock') return 'Out of Stock'.tr;
+    if (clean == 'expired') return 'Expired'.tr;
     return clean
         .split('_')
         .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
@@ -485,20 +485,20 @@ class ProductScreen extends StatelessWidget {
   Future<void> _confirmDelete(ProductModel product) async {
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Delete product?'),
+        title: Text('Delete product?'.tr),
         content: Text(
-          '“${product.title}” will be permanently removed. This action cannot be undone.',
+          '“@title” will be permanently removed. This action cannot be undone.'.trParams({'title': product.title}),
         ),
         actions: [
           FilledButton.icon(
             onPressed: () => Get.back(result: true),
             style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete'),
+            label: Text('Delete'.tr),
           ),
           OutlinedButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
         ],
       ),

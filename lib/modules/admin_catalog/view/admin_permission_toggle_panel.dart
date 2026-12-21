@@ -172,11 +172,11 @@ class _AdminPermissionTogglePanelState
                     : permissionText(permission['name']),
               ),
               subtitle: Text(
-                directlyAllowed
+                (directlyAllowed
                     ? widget.selectionLabel
                     : inherited
                     ? widget.inheritedLabel
-                    : widget.disabledLabel,
+                    : widget.disabledLabel).tr,
               ),
             );
           }),

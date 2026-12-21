@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -140,14 +141,14 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
   bool _validate() {
     final errors = <String, String>{};
     final phone = _phoneCtrl.text.trim();
-    if (_nameCtrl.text.trim().isEmpty) errors['driver_name'] = 'Please enter driver name.';
+    if (_nameCtrl.text.trim().isEmpty) errors['driver_name'] = 'Please enter driver name.'.tr;
     if (phone.isEmpty) {
-      errors['phone_number'] = 'Please enter phone number.';
+      errors['phone_number'] = 'Please enter phone number.'.tr;
     } else if (!RegExp(r'^\d{10,15}$').hasMatch(phone)) {
-      errors['phone_number'] = 'Phone number must be 10 to 15 digits.';
+      errors['phone_number'] = 'Phone number must be 10 to 15 digits.'.tr;
     }
     if (_licenseCtrl.text.replaceAll(RegExp(r'\s+'), '').isEmpty) {
-      errors['license_number'] = 'Please enter license number.';
+      errors['license_number'] = 'Please enter license number.'.tr;
     }
     setState(() {
       _errors
@@ -188,7 +189,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _formError = 'Unable to create driver.';
+        _formError = 'Unable to create driver.'.tr;
       });
     }
   }
@@ -202,7 +203,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Create Driver',
+            'Create Driver'.tr,
             style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16, color: _accent),
           ),
           const SizedBox(height: 16),
@@ -212,7 +213,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
             maxLength: 120,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: _decoration('Driver Name *', errorText: _errors['driver_name']).copyWith(counterText: ''),
+            decoration: _decoration('Driver Name *'.tr, errorText: _errors['driver_name']).copyWith(counterText: ''),
             onChanged: (_) => _clearError('driver_name'),
           ),
           const SizedBox(height: 14),
@@ -223,7 +224,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: _decoration('Phone Number *', errorText: _errors['phone_number']).copyWith(counterText: ''),
+            decoration: _decoration('Phone Number *'.tr, errorText: _errors['phone_number']).copyWith(counterText: ''),
             onChanged: (_) => _clearError('phone_number'),
           ),
           const SizedBox(height: 14),
@@ -233,7 +234,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
             maxLength: 80,
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.done,
-            decoration: _decoration('License Number *', errorText: _errors['license_number']).copyWith(counterText: ''),
+            decoration: _decoration('License Number *'.tr, errorText: _errors['license_number']).copyWith(counterText: ''),
             onChanged: (_) => _clearError('license_number'),
             onSubmitted: (_) => _save(),
           ),
@@ -244,18 +245,18 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
             borderRadius: BorderRadius.circular(12),
             child: InputDecorator(
               decoration: _decoration(
-                'License Expiry Date',
+                'License Expiry Date'.tr,
                 errorText: _errors['license_expiry'],
                 suffixIcon: _expiry == null
                     ? const Icon(Icons.calendar_month, color: _accent)
                     : IconButton(
-                        tooltip: 'Clear date',
+                        tooltip: 'Clear date'.tr,
                         icon: const Icon(Icons.close),
                         onPressed: () => setState(() => _expiry = null),
                       ),
               ),
               child: Text(
-                AppDate.date(_expiry, empty: 'Select date'),
+                AppDate.date(_expiry, empty: 'Select date'.tr),
                 style: GoogleFonts.inter(fontSize: 13),
               ),
             ),
@@ -275,7 +276,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'.tr),
                 ),
               ),
               const SizedBox(width: 12),
@@ -289,7 +290,7 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text(_saving ? 'Saving' : 'Save Driver'),
+                  child: Text(_saving ? 'Saving'.tr : 'Save Driver'.tr),
                 ),
               ),
             ],

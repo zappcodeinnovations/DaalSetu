@@ -50,7 +50,7 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.freeform ? 'Crop document' : 'Crop photo'),
+        title: Text(widget.freeform ? 'Crop document'.tr : 'Crop photo'.tr),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Get.back(),
@@ -61,9 +61,9 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
           children: [
             Expanded(
               child: widget.imageBytes.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'No image data found to crop.',
+                        'No image data found to crop.'.tr,
                         style: TextStyle(color: Colors.grey),
                       ),
                     )
@@ -86,7 +86,7 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
                             Get.back(result: croppedImage);
                           case CropFailure():
                             if (mounted) setState(() => _cropping = false);
-                            Get.snackbar('Crop failed', 'Could not crop this photo. Try another one.');
+                            Get.snackbar('Crop failed'.tr, 'Could not crop this photo. Try another one.'.tr);
                         }
                       },
                     ),
@@ -112,7 +112,7 @@ class _ProfilePhotoCropperState extends State<_ProfilePhotoCropper> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
-                          widget.freeform ? 'Use cropped document' : 'Use cropped photo',
+                          widget.freeform ? 'Use cropped document'.tr : 'Use cropped photo'.tr,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

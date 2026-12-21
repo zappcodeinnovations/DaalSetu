@@ -105,12 +105,12 @@ PreferredSizeWidget _mediaHeader(String title, {bool light = false}) {
     leading: Builder(
       builder: (context) => IconButton(
         key: const Key('media-back-button'),
-        tooltip: 'Back',
+        tooltip: 'Back'.tr,
         icon: Icon(Icons.arrow_back_rounded, color: ink),
         onPressed: () => goBackOrHome(context),
       ),
     ),
-    title: Text(title,),
+    title: Text(title.tr,),
   );
 }
 
@@ -169,7 +169,7 @@ class TapToZoomImage extends StatelessWidget {
     if (url.trim().isEmpty) return child;
     return Semantics(
       button: true,
-      label: 'Open photo',
+      label: 'Open photo'.tr,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -247,7 +247,7 @@ class _OfferImagePageState extends State<_OfferImagePage> {
     final light = _isLight(context, widget.followTheme);
     return Scaffold(
       backgroundColor: light ? AppTheme.bgLight : Colors.black,
-      appBar: _mediaHeader(total > 1 ? '${widget.title}  ${_index + 1} / $total' : widget.title, light: light),
+      appBar: _mediaHeader(total > 1 ? '${widget.title.tr}  ${_index + 1} / $total' : widget.title, light: light),
       body: SafeArea(
         child: PageView.builder(
           key: const Key('offer-image-pages'),
@@ -427,14 +427,14 @@ class _PhotoPanelState extends State<_PhotoPanel> {
               child: IgnorePointer(
                 child: _PanelLabel(
                   Icons.photo_library_outlined,
-                  widget.urls.length > 1 ? 'Photos ${_index + 1} / ${widget.urls.length}' : 'Photo',
+                  widget.urls.length > 1 ? 'Photos @value / @count'.trParams({'value': '${_index + 1}', 'count': '${widget.urls.length}'}) : 'Photo'.tr,
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               right: 8,
               bottom: 8,
-              child: IgnorePointer(child: _PanelLabel(Icons.open_in_full_rounded, 'Tap to open')),
+              child: IgnorePointer(child: _PanelLabel(Icons.open_in_full_rounded, 'Tap to open'.tr)),
             ),
           ],
         ),
@@ -509,14 +509,14 @@ class _VideoPanelState extends State<_VideoPanel> {
               child: IgnorePointer(
                 child: _PanelLabel(
                   Icons.videocam_outlined,
-                  widget.urls.length > 1 ? 'Video ${_index + 1} / ${widget.urls.length}' : 'Video',
+                  widget.urls.length > 1 ? 'Video @value / @count'.trParams({'value': '${_index + 1}', 'count': '${widget.urls.length}'}) : 'Video'.tr,
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               right: 8,
               bottom: 8,
-              child: IgnorePointer(child: _PanelLabel(Icons.play_circle_outline_rounded, 'Tap to play')),
+              child: IgnorePointer(child: _PanelLabel(Icons.play_circle_outline_rounded, 'Tap to play'.tr)),
             ),
           ],
         ),

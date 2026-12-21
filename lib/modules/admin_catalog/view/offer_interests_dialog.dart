@@ -85,7 +85,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
         !widget.offerTitle.toLowerCase().contains('confirmed')) {
       return widget.offerTitle;
     }
-    return _loadedTitle ?? 'Offer';
+    return _loadedTitle ?? 'Offer'.tr;
   }
 
   String get displayStock {
@@ -483,7 +483,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    rateOnly ? "Reject Rate" : "Reject Deal",
+                    rateOnly ? "Reject Rate".tr : "Reject Deal".tr,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -506,7 +506,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                       ),
                     ),
                     items: reasons
-                        .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                        .map((r) => DropdownMenuItem(value: r, child: Text(r.tr)))
                         .toList(),
                     onChanged: (v) {
                       if (v != null) {
@@ -762,8 +762,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 color: isDark ? Colors.white70 : const Color(0xFF334155),
               ),
               children: [
-                const TextSpan(
-                  text: "Available: ",
+                TextSpan(
+                  text: "Available: ".tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
@@ -784,8 +784,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 color: isDark ? Colors.white70 : const Color(0xFF334155),
               ),
               children: [
-                const TextSpan(
-                  text: "Seller Offer Amount: ",
+                TextSpan(
+                  text: "Seller Offer Amount: ".tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
@@ -806,8 +806,8 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                 color: isDark ? Colors.white70 : const Color(0xFF334155),
               ),
               children: [
-                const TextSpan(
-                  text: "Deal Expiry: ",
+                TextSpan(
+                  text: "Deal Expiry: ".tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
@@ -1110,7 +1110,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
             ),
             const SizedBox(width: 5),
             Text(
-              interest.isReadOnly ? "History" : "Negotiation",
+              interest.isReadOnly ? "History".tr : "Negotiation".tr,
               style: const TextStyle(
                 color: Color(0xFFEA580C),
                 fontSize: 12,
@@ -1140,7 +1140,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
             const Icon(Icons.check_rounded, size: 14, color: Color(0xFF059669)),
             const SizedBox(width: 4),
             Text(
-              interest.canAdminFinalAction ? "Approve" : "Accept",
+              interest.canAdminFinalAction ? "Approve".tr : "Accept".tr,
               style: const TextStyle(
                 color: Color(0xFF059669),
                 fontSize: 12,

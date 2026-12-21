@@ -145,7 +145,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
               return ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
-                  _heading(context, 'Pages'),
+                  _heading(context, 'Pages'.tr),
                   if (pages.isEmpty)
                     DashEmpty('No page matches'.tr, icon: Icons.web_asset_off_outlined)
                   else
@@ -157,7 +157,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
                         trailing: Icon(Icons.chevron_right_rounded, color: p.muted),
                         onTap: () => Get.offNamed(_routeFor(item)),
                       ),
-                  _heading(context, 'Users'),
+                  _heading(context, 'Users'.tr),
                   if (_usersLoading)
                     const Padding(
                       padding: EdgeInsets.all(20),

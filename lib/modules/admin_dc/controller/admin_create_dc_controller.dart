@@ -90,7 +90,7 @@ class AdminCreateDCController extends GetxController {
     final message = '${accepted['vehicle_missing_message'] ?? ''}'.trim();
     return message.isNotEmpty
         ? message
-        : 'The transporter has not assigned a vehicle to this contract yet. Please contact the transporter.';
+        : 'The transporter has not assigned a vehicle to this contract yet. Please contact the transporter.'.tr;
   }
 
   Future<void> fetchContracts({bool isRefresh = false}) async {
@@ -513,12 +513,12 @@ class AdminCreateDCController extends GetxController {
         // 3. Construct user-friendly success notification from server data
         final challanNo = (result['challan_number'] ?? '').toString();
         final displayTitle = challanNo.isNotEmpty 
-            ? "Challan #$challanNo Created!" 
-            : "Delivery Challan Created!";
+            ? 'Challan #@challanNo Created!'.trParams({'challanNo': challanNo}) 
+            : "Delivery Challan Created!".tr;
             
         final displayMsg = challanNo.isNotEmpty
-            ? "Delivery Challan #$challanNo has been created successfully as Draft."
-            : (result['message'] ?? "Delivery Challan generated successfully!");
+            ? 'Delivery Challan #@challanNo has been created successfully as Draft.'.trParams({'challanNo': challanNo})
+            : (result['message'] ?? "Delivery Challan generated successfully!".tr);
 
         AppSnackbar.snackbar(
           displayTitle,

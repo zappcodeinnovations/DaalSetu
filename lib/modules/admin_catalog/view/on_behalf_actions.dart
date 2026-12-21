@@ -117,7 +117,7 @@ Future<String?> askOnBehalfReason(
               backgroundColor: accept ? AppTheme.successGreen : AppTheme.errorRed,
             ),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(accept ? 'Accept' : 'Reject'),
+            child: Text(accept ? 'Accept'.tr : 'Reject'.tr),
           ),
         ),
       ],

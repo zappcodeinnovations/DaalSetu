@@ -261,7 +261,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    rateOnly ? "Reject Rate" : "Reject Deal",
+                    rateOnly ? "Reject Rate".tr : "Reject Deal".tr,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -271,8 +271,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
                   const SizedBox(height: 8),
                   Text(
                     rateOnly
-                        ? "Rejecting the current rate"
-                        : "Rejecting deal with ${widget.interest.buyerName ?? 'Buyer'}",
+                        ? "Rejecting the current rate".tr
+                        : 'Rejecting deal with @value'.trParams({'value': widget.interest.buyerName ?? 'Buyer'.tr}),
                     style: TextStyle(color: textDark),
                   ),
                   const SizedBox(height: 16),
@@ -293,7 +293,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                       ),
                     ),
                     items: reasons
-                        .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                        .map((r) => DropdownMenuItem(value: r, child: Text(r.tr)))
                         .toList(),
                     onChanged: (v) {
                       if (v != null) {
@@ -555,7 +555,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
         child: Text(
           reason.isNotEmpty
               ? reason
-              : 'Waiting for the Seller and the Buyer to respond to the Admin proposal.',
+              : 'Waiting for the Seller and the Buyer to respond to the Admin proposal.'.tr,
           textAlign: TextAlign.center,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
@@ -749,8 +749,8 @@ class _NegotiationPageState extends State<NegotiationPage> {
                   Text(
                     _liveInterest.canAdminFinalAction ||
                             (_liveInterest.canAdminFinalReject && !_liveInterest.canSellerReject)
-                        ? "Final Approval"
-                        : "Seller Action (on behalf)",
+                        ? "Final Approval".tr
+                        : "Seller Action (on behalf)".tr,
                     style: TextStyle(
                       color: textDark.withValues(alpha: 0.85),
                       fontWeight: FontWeight.bold,
@@ -862,7 +862,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
       if (RegExp(r'^buyer\s+(\d+)$', caseSensitive: false).hasMatch(name)) {
         return name.replaceAllMapped(
           RegExp(r'^buyer\s+(\d+)$', caseSensitive: false),
-          (m) => 'Buyer #${m[1]}',
+          (m) => 'Buyer #@value'.trParams({'value': '${m[1]}'}),
         );
       }
       return name;
@@ -873,12 +873,12 @@ class _NegotiationPageState extends State<NegotiationPage> {
       if (RegExp(r'^buyer\s+(\d+)$', caseSensitive: false).hasMatch(name)) {
         return name.replaceAllMapped(
           RegExp(r'^buyer\s+(\d+)$', caseSensitive: false),
-          (m) => 'Buyer #${m[1]}',
+          (m) => 'Buyer #@value'.trParams({'value': '${m[1]}'}),
         );
       }
       return name;
     }
-    return 'Buyer';
+    return 'Buyer'.tr;
   }
 
   String _formatTimestamp(String? raw) {
@@ -1178,11 +1178,11 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final packing = double.tryParse('${_thread?['packing_weight_kg'] ?? ''}');
     if (bags == null || bags <= 0) return '';
     final bagsText = NumberFormat('#,##0', 'en_IN').format(bags);
-    if (packing == null || packing <= 0) return 'Bags: $bagsText';
+    if (packing == null || packing <= 0) return 'Bags: @count'.trParams({'count': bagsText});
     final kg = packing == packing.roundToDouble()
         ? packing.toStringAsFixed(0)
         : packing.toString();
-    return 'Bags: $bagsText × $kg kg';
+    return 'Bags: @count × @kg kg'.trParams({'count': bagsText, 'kg': kg});
   }
 
   /// "Seller accepted the Admin proposal": a small note between the proposals.
@@ -1291,12 +1291,12 @@ class _NegotiationPageState extends State<NegotiationPage> {
     final who = forParty.isNotEmpty
         ? forParty
         : role == 'seller'
-        ? 'Seller'
+        ? 'Seller'.tr
         : role == 'admin'
-        ? 'Admin'
+        ? 'Admin'.tr
         : _displayBuyerCode;
-    final roleTitle = mine ? 'You \u00b7 $who' : who;
-    final kindTitle = isAdminProposal ? 'Admin Proposal' : '';
+    final roleTitle = mine ? 'You · @who'.trParams({'who': who}) : who;
+    final kindTitle = isAdminProposal ? 'Admin Proposal'.tr : '';
     final titleColor = mine ? const Color(0xFFEA580C) : textDark;
 
     return Align(
@@ -1463,7 +1463,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
 
   String _responseLabel(dynamic raw) {
     final value = (raw ?? '').toString().trim();
-    return value.isEmpty ? 'Pending' : value[0].toUpperCase() + value.substring(1).toLowerCase();
+    return value.isEmpty ? 'Pending'.tr : value[0].toUpperCase() + value.substring(1).toLowerCase();
   }
 
   Widget _buildStatusBanner(
@@ -1487,11 +1487,11 @@ class _NegotiationPageState extends State<NegotiationPage> {
       bannerColor = const Color(0xFF10B981);
       bannerIcon = Icons.check_circle_outline_rounded;
       if (lower.contains('buyer') || role == 'buyer') {
-        displayTitle = 'Buyer Confirmed the Deal';
+        displayTitle = 'Buyer Confirmed the Deal'.tr;
       } else if (lower.contains('seller') || role == 'seller') {
-        displayTitle = 'Seller Confirmed the Deal';
+        displayTitle = 'Seller Confirmed the Deal'.tr;
       } else {
-        displayTitle = 'Deal Confirmed';
+        displayTitle = 'Deal Confirmed'.tr;
       }
     } else if (lower.contains('reject') ||
         lower.contains('cancel') ||
@@ -1499,18 +1499,18 @@ class _NegotiationPageState extends State<NegotiationPage> {
       bannerColor = const Color(0xFFEF4444);
       bannerIcon = Icons.cancel_outlined;
       if (lower.contains('buyer') || role == 'buyer') {
-        displayTitle = 'Buyer Rejected Negotiation';
+        displayTitle = 'Buyer Rejected Negotiation'.tr;
       } else if (lower.contains('seller') || role == 'seller') {
-        displayTitle = 'Seller Rejected Negotiation';
+        displayTitle = 'Seller Rejected Negotiation'.tr;
       } else {
-        displayTitle = 'Negotiation Closed';
+        displayTitle = 'Negotiation Closed'.tr;
       }
     } else {
       bannerColor = const Color(0xFFF59E0B);
       bannerIcon = Icons.sync_rounded;
       displayTitle = cleanStatus.isNotEmpty
-          ? (cleanStatus[0].toUpperCase() + cleanStatus.substring(1))
-          : 'Status Updated';
+          ? (cleanStatus[0].toUpperCase() + cleanStatus.substring(1)).tr
+          : 'Status Updated'.tr;
     }
 
     final onBehalf = adminOnBehalfTitle(msg);
@@ -1619,7 +1619,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _selectedSendAs.isEmpty ? 'Send Admin Proposal' : 'Send Counter Offer',
+            _selectedSendAs.isEmpty ? 'Send Admin Proposal'.tr : 'Send Counter Offer'.tr,
             style: TextStyle(
               color: textDark,
               fontSize: 14,
@@ -1635,9 +1635,9 @@ class _NegotiationPageState extends State<NegotiationPage> {
                 for (final option in sendAsOptions(_thread ?? const {}))
                   ChoiceChip(
                     label: Text(switch (option) {
-                      'seller' => 'For Seller',
-                      'buyer' => 'For Buyer',
-                      _ => 'As Admin',
+                      'seller' => 'For Seller'.tr,
+                      'buyer' => 'For Buyer'.tr,
+                      _ => 'As Admin'.tr,
                     }),
                     selected: _selectedSendAs == option,
                     onSelected: (_) => setState(() => _sendAs = option),
@@ -1651,7 +1651,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               Expanded(
                 child: _buildInput(
                   label: "Price (₹)".tr,
-                  hint: "Price",
+                  hint: "Price".tr,
                   controller: _negPriceCtrl,
                   suffix: "/$priceUnit",
                 ),
@@ -1660,7 +1660,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
               Expanded(
                 child: _buildInput(
                   label: "Quantity".tr,
-                  hint: "Quantity",
+                  hint: "Quantity".tr,
                   controller: _negQtyCtrl,
                   suffix: _currentQuantityUnit,
                 ),

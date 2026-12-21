@@ -169,7 +169,7 @@ class DashSegments extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              labels[i],
+                              labels[i].tr,
                               maxLines: 1,
                               softWrap: false,
                               style: GoogleFonts.inter(
@@ -272,7 +272,7 @@ class AdminGreeting extends StatelessWidget {
             children: [
               Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: 'Hello, ', style: TextStyle(color: p.ink)),
+                  TextSpan(text: 'Hello, '.tr, style: TextStyle(color: p.ink)),
                   TextSpan(text: name, style: const TextStyle(color: Color(0xFFE65100))),
                 ]),
                 style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700, height: 1.25),
@@ -509,14 +509,14 @@ class PlatformOverviewPanel extends StatelessWidget {
     final p = DashPalette.of(context);
     final o = overview;
     final cells = <(String, String, String)>[
-      ('users', 'Registered users', '${o.registeredUsers}'),
-      ('companies', 'Active companies', '${o.activeCompanies}'),
-      ('kyc', 'Pending KYC', '${o.pendingKyc}'),
-      ('transactions', 'Transactions', '${o.totalTransactions}'),
-      ('buyers', 'Buyers', '${o.totalBuyers}'),
-      ('sellers', 'Sellers', '${o.totalSellers}'),
-      ('transporters', 'Transporters', '${o.totalTransporters}'),
-      ('revenue', 'Platform revenue', formatInr(o.platformRevenue)),
+      ('users', 'Registered users'.tr, '${o.registeredUsers}'),
+      ('companies', 'Active companies'.tr, '${o.activeCompanies}'),
+      ('kyc', 'Pending KYC'.tr, '${o.pendingKyc}'),
+      ('transactions', 'Transactions'.tr, '${o.totalTransactions}'),
+      ('buyers', 'Buyers'.tr, '${o.totalBuyers}'),
+      ('sellers', 'Sellers'.tr, '${o.totalSellers}'),
+      ('transporters', 'Transporters'.tr, '${o.totalTransporters}'),
+      ('revenue', 'Platform revenue'.tr, formatInr(o.platformRevenue)),
     ];
     return DashPanel(
       title: 'Platform overview'.tr,
@@ -630,10 +630,10 @@ class _GrowthPanelState extends State<GrowthPanel> {
     final empty = g.labels.isEmpty || total == 0;
     final totalText = _tab == 3 ? formatInr(total) : '$total';
     final caption = switch (_tab) {
-      0 => 'new users',
-      1 => 'new companies',
+      0 => 'new users'.tr,
+      1 => 'new companies'.tr,
       2 => 'contracts',
-      _ => 'brokerage billed',
+      _ => 'brokerage billed'.tr,
     };
 
     return DashPanel(
@@ -786,7 +786,7 @@ class _GrowthPanelState extends State<GrowthPanel> {
             getTooltipItems: (spots) => [
               for (final s in spots)
                 LineTooltipItem(
-                  '${s.barIndex == 0 ? 'Buyers' : 'Sellers'} ${s.y.toInt()}',
+                  '${s.barIndex == 0 ? 'Buyers'.tr : 'Sellers'.tr} ${s.y.toInt()}',
                   const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                 ),
             ],
@@ -856,7 +856,7 @@ class _ActivityPanelState extends State<ActivityPanel> {
             for (final a in widget.adminActions)
               (
                 title: a.action,
-                detail: [a.object, if (a.actor.isNotEmpty) 'by ${a.actor}'].where((s) => s.isNotEmpty).join(', '),
+                detail: [a.object, if (a.actor.isNotEmpty) 'by @name'.trParams({'name': a.actor})].where((s) => s.isNotEmpty).join(', '),
                 time: _when(a.at),
               ),
           ];
@@ -871,7 +871,7 @@ class _ActivityPanelState extends State<ActivityPanel> {
           ),
           const SizedBox(height: 6),
           if (rows.isEmpty)
-            DashEmpty(_tab == 0 ? 'No platform activity yet' : 'No admin actions recorded yet',
+            DashEmpty(_tab == 0 ? 'No platform activity yet'.tr : 'No admin actions recorded yet'.tr,
                 icon: Icons.history_rounded)
           else
             for (var i = 0; i < rows.length; i++) _ActivityRow(

@@ -181,7 +181,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: _MarqueeHintText(
-                            text: 'Search categories or brands...',
+                            text: 'Search categories or brands...'.tr,
                             style: TextStyle(color: colorTextLight, fontSize: 13.5),
                           ),
                         ),
@@ -398,9 +398,9 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                   if (node.brands.isNotEmpty)
                     GestureDetector(
                       onTap: () => _showCategoryBrandsSheet(context, node),
-                      child: _badge('${node.brands.length} Brands', AppTheme.primaryGold),
+                      child: _badge('@count Brands'.trParams({'count': '${node.brands.length}'}), AppTheme.primaryGold),
                     ),
-                  if (hasChildren) _badge('${node.children.length} Sub', colorPrimary),
+                  if (hasChildren) _badge('@count Sub'.trParams({'count': '${node.children.length}'}), colorPrimary),
                 ],
               ),
             ),
@@ -619,11 +619,11 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
         // A seller's category stays private to that seller once approved; only a shared one reaches every seller.
         content: Text(node.seller.isNotEmpty
             ? (withSubs
-                ? 'Approving "${node.displayName}" will also approve its subcategories so ${node.seller} can start creating offers.'
-                : 'Approving "${node.displayName}" will let ${node.seller} start creating offers.')
+                ? 'Approving "@displayName" will also approve its subcategories so @seller can start creating offers.'.trParams({'displayName': node.displayName, 'seller': node.seller})
+                : 'Approving "@displayName" will let @seller start creating offers.'.trParams({'displayName': node.displayName, 'seller': node.seller}))
             : (withSubs
-                ? 'Approving "${node.displayName}" will also approve its subcategories for all sellers.'
-                : 'Approving "${node.displayName}" will make it available to all sellers.')),
+                ? 'Approving "@displayName" will also approve its subcategories for all sellers.'.trParams({'displayName': node.displayName})
+                : 'Approving "@displayName" will make it available to all sellers.'.trParams({'displayName': node.displayName}))),
         actions: [
           DialogActionPair(
             cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: Text('Cancel'.tr)),
@@ -799,7 +799,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(category != null ? 'Update Category' : 'Add Category', 
+                  Text(category != null ? 'Update Category'.tr : 'Add Category'.tr, 
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: colorTextDark)),
                   IconButton(
                     icon: Icon(Icons.close, color: colorTextLight),
@@ -1014,7 +1014,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                       ),
                       child: controller.isSubmitting.value 
                         ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : Text(category != null ? 'Update Category' : 'Save Category', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        : Text(category != null ? 'Update Category'.tr : 'Save Category'.tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     )),
                   ),
                   const SizedBox(width: 16),
@@ -1059,7 +1059,7 @@ class _AdminCategoryMasterScreenState extends State<AdminCategoryMasterScreen> {
                               )).toList(),
                             )
                           else
-                            Text(loading ? 'Loading brands…' : 'No brands selected.', style: TextStyle(color: colorTextLight, fontSize: 13)),
+                            Text(loading ? 'Loading brands…'.tr : 'No brands selected.'.tr, style: TextStyle(color: colorTextLight, fontSize: 13)),
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
                             onPressed: () => _showBrandPicker(context),
@@ -1285,7 +1285,7 @@ class _RejectReasonDialogState extends State<_RejectReasonDialog> {
   void _submit() {
     final reason = _reasonCtrl.text.trim();
     if (reason.isEmpty) {
-      setState(() => _error = 'Please give a reason for rejecting the category.');
+      setState(() => _error = 'Please give a reason for rejecting the category.'.tr);
       return;
     }
     Navigator.pop(context, reason);

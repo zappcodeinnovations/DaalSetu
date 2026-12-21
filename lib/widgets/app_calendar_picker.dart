@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
@@ -58,7 +59,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
   }
 
   Future<void> _pickStart() async {
-    final day = await _calendar('Start date', _start, widget.firstDate, widget.lastDate);
+    final day = await _calendar('Start date'.tr, _start, widget.firstDate, widget.lastDate);
     if (day == null || !mounted) return;
     setState(() {
       _start = day;
@@ -67,7 +68,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
   }
 
   Future<void> _pickEnd() async {
-    final day = await _calendar('End date', _end, _start ?? widget.firstDate, widget.lastDate);
+    final day = await _calendar('End date'.tr, _end, _start ?? widget.firstDate, widget.lastDate);
     if (day != null && mounted) setState(() => _end = day);
   }
 
@@ -81,7 +82,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
             suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          child: Text(value == null ? 'Select date' : DateFormat('dd MMM yyyy').format(value)),
+          child: Text(value == null ? 'Select date'.tr : DateFormat('dd MMM yyyy').format(value)),
         ),
       );
 
@@ -89,21 +90,21 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
   Widget build(BuildContext context) {
     final ready = _start != null && _end != null;
     return AlertDialog(
-      title: const Text('Date range'),
+      title: Text('Date range'.tr),
       content: SizedBox(
         width: 320,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _field(const Key('range-start'), 'Start date', _start, _pickStart),
+            _field(const Key('range-start'), 'Start date'.tr, _start, _pickStart),
             const SizedBox(height: 14),
-            _field(const Key('range-end'), 'End date', _end, _pickEnd),
+            _field(const Key('range-end'), 'End date'.tr, _end, _pickEnd),
           ],
         ),
       ),
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          cancel: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('Cancel'.tr)),
           primary: FilledButton(
             onPressed: ready
                 ? () => Navigator.pop(
@@ -111,7 +112,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
                       DateTimeRange(start: _start!, end: DateTime(_end!.year, _end!.month, _end!.day, 23, 59, 59)),
                     )
                 : null,
-            child: const Text('Done'),
+            child: Text('Done'.tr),
           ),
         ),
       ],

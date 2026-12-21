@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 /// The KYC payload of /api/kyc/me/ (and the `kyc` part of the admin details): status, registration
 /// details, the current submission with its documents, the admin's remarks, the popup and the history.
 class KycDocument {
@@ -203,8 +205,8 @@ class MyKycModel {
 
   static String? panError(String value) {
     final pan = value.replaceAll(RegExp(r'\s+'), '').toUpperCase();
-    if (pan.isEmpty) return 'PAN number is required.';
-    if (!panPattern.hasMatch(pan)) return 'Enter a valid PAN number (e.g. ABCDE1234F).';
+    if (pan.isEmpty) return 'PAN number is required.'.tr;
+    if (!panPattern.hasMatch(pan)) return 'Enter a valid PAN number (e.g. ABCDE1234F).'.tr;
     return null;
   }
 

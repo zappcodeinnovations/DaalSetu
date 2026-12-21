@@ -115,51 +115,51 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 info: contract.billCompany,
                 onSaved: () => controller.fetchContractDetail(contractId),
               ),
-              _section('Product & deal', [
+              _section('Product & deal'.tr, [
                 _item(
-                  'Offer',
+                  'Offer'.tr,
                   () {
                     final title = contract.productTitle.trim();
                     return title.isNotEmpty ? title : '-';
                   }(),
                 ),
                 if (contract.productBrand.isNotEmpty)
-                  _item('Brand', contract.productBrand),
-                _item('Category', contract.productCategory),
+                  _item('Brand'.tr, contract.productBrand),
+                _item('Category'.tr, contract.productCategory),
                 // No deal price is sent to a transporter.
                 if (contract.dealAmount.isNotEmpty)
                   _item(
-                    'Deal amount',
+                    'Deal amount'.tr,
                     contract.amountUnit.isEmpty
                         ? '₹${contract.dealAmount}'
                         : '₹${contract.dealAmount}/${contract.amountUnit}',
                   ),
-                if ((contract.tradeValue ?? '').isNotEmpty) _item('Trade value', '₹${contract.tradeValue}'),
+                if ((contract.tradeValue ?? '').isNotEmpty) _item('Trade value'.tr, '₹${contract.tradeValue}'),
                 if ((contract.sellerQuantity ?? '').isNotEmpty)
-                  _item('Seller offered quantity', '${contract.sellerQuantity} ${contract.quantityUnit}'.trim()),
+                  _item('Seller offered quantity'.tr, '${contract.sellerQuantity} ${contract.quantityUnit}'.trim()),
                 if ((contract.buyerOfferAmount ?? '').isNotEmpty)
-                  _item('Buyer offered rate', '₹${contract.buyerOfferAmount}'),
+                  _item('Buyer offered rate'.tr, '₹${contract.buyerOfferAmount}'),
                 if ((contract.buyerRequiredQuantity ?? '').isNotEmpty)
-                  _item('Buyer required quantity', '${contract.buyerRequiredQuantity} ${contract.quantityUnit}'.trim()),
-                if ((contract.dealDate ?? '').isNotEmpty) _item('Deal date', contract.dealDate),
+                  _item('Buyer required quantity'.tr, '${contract.buyerRequiredQuantity} ${contract.quantityUnit}'.trim()),
+                if ((contract.dealDate ?? '').isNotEmpty) _item('Deal date'.tr, contract.dealDate),
                 _item(
-                  'Deal quantity',
+                  'Deal quantity'.tr,
                   '${contract.dealQuantity} ${contract.quantityUnit}'.trim(),
                 ),
                 if (_calculateTotalPrice(contract).isNotEmpty)
-                  _item('Total deal price', _calculateTotalPrice(contract)),
+                  _item('Total deal price'.tr, _calculateTotalPrice(contract)),
                 if (contract.quantityQtl.isNotEmpty && contract.quantityQtl != contract.dealQuantity)
-                  _item('Quantity (Qtl)', contract.quantityQtl),
+                  _item('Quantity (Qtl)'.tr, contract.quantityQtl),
                 if (contract.bagCount != null && contract.bagCount != 0)
-                  _item('Bag count', contract.bagCount),
+                  _item('Bag count'.tr, contract.bagCount),
                 if (contract.bags.isNotEmpty && contract.bags != contract.bagCount?.toString())
-                  _item('Bags', contract.bags),
+                  _item('Bags'.tr, contract.bags),
                 if (contract.packingWeightKg.isNotEmpty)
-                  _item('Packing weight', '${contract.packingWeightKg} kg'),
+                  _item('Packing weight'.tr, '${contract.packingWeightKg} kg'),
               ]),
               if (_isSuperAdmin) _transporterSection(contract),
               _partySection(
-                title: 'Buyer',
+                title: 'Buyer'.tr,
                 displayPartyId: contract.displayBuyerId,
                 name: contractPersonName(contract.buyerPersonName, contract.buyerName),
                 partyId: contract.buyerId,
@@ -171,7 +171,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 uniqueId: contract.buyerUniqueId,
               ),
               _partySection(
-                title: 'Seller',
+                title: 'Seller'.tr,
                 displayPartyId: contract.displaySellerId,
                 name: contractPersonName(contract.sellerPersonName, contract.sellerName),
                 partyId: contract.sellerId,
@@ -183,18 +183,18 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 mappedId: contract.sellerMappedId,
               ),
               if (contract.loadingFrom.isNotEmpty || contract.loadingTo.isNotEmpty)
-                _section('Logistics Route', [
+                _section('Logistics Route'.tr, [
                   if (contract.loadingFrom.isNotEmpty)
-                    _item('Pickup Location', contract.loadingFrom),
+                    _item('Pickup Location'.tr, contract.loadingFrom),
                   if (contract.loadingTo.isNotEmpty)
-                    _item('Delivery Location', contract.loadingTo),
+                    _item('Delivery Location'.tr, contract.loadingTo),
                   if (contract.deliveryPeriod.isNotEmpty)
-                    _item('Delivery Period', contract.deliveryPeriod)
+                    _item('Delivery Period'.tr, contract.deliveryPeriod)
                   else if ((contract.deliveryDate ?? '').isNotEmpty)
-                    _item('Delivery Date', contract.deliveryDate),
+                    _item('Delivery Date'.tr, contract.deliveryDate),
                   if ((contract.loadingFromDate ?? '').isNotEmpty || (contract.loadingToDate ?? '').isNotEmpty)
                     _item(
-                      'Loading Dates',
+                      'Loading Dates'.tr,
                       [contract.loadingFromDate, contract.loadingToDate]
                           .where((value) => (value ?? '').isNotEmpty)
                           .map((value) => _date(value!))
@@ -202,17 +202,17 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                     ),
                   if (contract.readyForLoadingAt.isNotEmpty)
                     _item(
-                      'Ready for loading at',
+                      'Ready for loading at'.tr,
                       _date(contract.readyForLoadingAt),
                     ),
                   if (contract.transporterVisibleAt.isNotEmpty)
                     _item(
-                      'Transporter visible at',
+                      'Transporter visible at'.tr,
                       _date(contract.transporterVisibleAt),
                     ),
                 ]),
               if (contract.editHistory.isNotEmpty)
-                _section('Contract Changes', [
+                _section('Contract Changes'.tr, [
                   for (final change in contract.editHistory)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -224,51 +224,51 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                       ),
                     ),
                 ]),
-              _section('Transaction Notes', [
-                _item('Buyer Note', contract.buyerRemark),
-                _item('Seller Note', contract.sellerRemark),
-                _item('Admin Note', contract.adminRemark),
+              _section('Transaction Notes'.tr, [
+                _item('Buyer Note'.tr, contract.buyerRemark),
+                _item('Seller Note'.tr, contract.sellerRemark),
+                _item('Admin Note'.tr, contract.adminRemark),
               ]),
               // Sent to admins only, same card as the web Contract Details.
               if (contract.confirmedByAdminId != null ||
                   contract.createdByUserId != null ||
                   contract.assignedSubAdminId != null ||
                   contract.confirmedBranchId != null)
-                _section('Administration', [
-                  _item('Admin Remark', contract.adminRemark),
-                  _item('Confirmed By Admin', _withId(contract.confirmedByAdminName, contract.confirmedByAdminId)),
-                  _item('Branch', _withId(contract.confirmedBranchName, contract.confirmedBranchId)),
-                  _item('Created By', _withId(contract.createdByUserName, contract.createdByUserId)),
-                  _item('Assigned Sub Admin', _withId(contract.assignedSubAdminName, contract.assignedSubAdminId)),
+                _section('Administration'.tr, [
+                  _item('Admin Remark'.tr, contract.adminRemark),
+                  _item('Confirmed By Admin'.tr, _withId(contract.confirmedByAdminName, contract.confirmedByAdminId)),
+                  _item('Branch'.tr, _withId(contract.confirmedBranchName, contract.confirmedBranchId)),
+                  _item('Created By'.tr, _withId(contract.createdByUserName, contract.createdByUserId)),
+                  _item('Assigned Sub Admin'.tr, _withId(contract.assignedSubAdminName, contract.assignedSubAdminId)),
                 ]),
               if (contract.qualityTags.isNotEmpty ||
                   contract.sellerBranch.isNotEmpty ||
                   contract.buyerBranch.isNotEmpty)
-                _section('Product Details', [
-                  if (contract.qualityTags.isNotEmpty) _item('Quality Tags', contract.qualityTags.join(', ')),
-                  if (contract.sellerBranch.isNotEmpty) _item('Seller Branch', contract.sellerBranch),
-                  if (contract.buyerBranch.isNotEmpty) _item('Buyer Branch', contract.buyerBranch),
+                _section('Product Details'.tr, [
+                  if (contract.qualityTags.isNotEmpty) _item('Quality Tags'.tr, contract.qualityTags.join(', ')),
+                  if (contract.sellerBranch.isNotEmpty) _item('Seller Branch'.tr, contract.sellerBranch),
+                  if (contract.buyerBranch.isNotEmpty) _item('Buyer Branch'.tr, contract.buyerBranch),
                 ]),
-              _section('Timeline', [
-                _item('Created', _date(contract.createdAt)),
-                _item('Confirmed', _date(contract.confirmedAt)),
+              _section('Timeline'.tr, [
+                _item('Created'.tr, _date(contract.createdAt)),
+                _item('Confirmed'.tr, _date(contract.confirmedAt)),
                 if (contract.readyForLoadingAt.isNotEmpty)
-                  _item('Ready For Loading', _date(contract.readyForLoadingAt)),
-                _item('Updated', _date(contract.updatedAt)),
+                  _item('Ready For Loading'.tr, _date(contract.readyForLoadingAt)),
+                _item('Updated'.tr, _date(contract.updatedAt)),
                 // Start, expected and actual completion are kept apart (expected is only the plan).
-                _item('Start Date', AppDate.date(contract.timeline['start_date'])),
+                _item('Start Date'.tr, AppDate.date(contract.timeline['start_date'])),
                 _item(
-                  'Expected Completion',
+                  'Expected Completion'.tr,
                   '${AppDate.date(contract.timeline['expected_completion_date'])}'
                       '${contract.timeline['is_overdue'] == true ? ' (overdue)'.tr : ''}',
                 ),
-                _item('Completed At', AppDate.dateTime(contract.timeline['completed_at'])),
+                _item('Completed At'.tr, AppDate.dateTime(contract.timeline['completed_at'])),
                 if ('${contract.timeline['duration_label'] ?? ''}'.isNotEmpty)
-                  _item('Duration', '${contract.timeline['duration_label']}'),
+                  _item('Duration'.tr, '${contract.timeline['duration_label']}'),
               ]),
-              _section('Activity History', [
+              _section('Activity History'.tr, [
                 if (contract.activity.isEmpty)
-                  _item('Activity', 'No activity recorded yet.'.tr)
+                  _item('Activity'.tr, 'No activity recorded yet.'.tr)
                 else
                   for (final row in contract.activity)
                     _item(
@@ -324,7 +324,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                           if (contract != null) Get.to(() => ContractEditView(contract: contract));
                         },
                         icon: const Icon(Icons.edit_note_rounded),
-                        label: const Text('Edit contract'),
+                        label: Text('Edit contract'.tr),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -344,7 +344,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                       await controller.fetchContractDetail(contractId);
                     },
                     icon: const Icon(Icons.local_shipping_outlined),
-                    label: const Text('Create Delivery Challan'),
+                    label: Text('Create Delivery Challan'.tr),
                   ),
                 ),
               ],
@@ -652,7 +652,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Transporter Bids',
+                    'Transporter Bids'.tr,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -663,11 +663,11 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
             const Divider(height: 20),
             if (hasTransporter) ...[
               if (contract.transporterName != null && contract.transporterName!.trim().isNotEmpty)
-                _item('Assigned Transporter', contract.transporterName!),
+                _item('Assigned Transporter'.tr, contract.transporterName!),
               if (contract.transporterMobile != null && contract.transporterMobile!.trim().isNotEmpty)
-                _item('Transporter Mobile', contract.transporterMobile!),
+                _item('Transporter Mobile'.tr, contract.transporterMobile!),
               if (contract.bidAmount != null && contract.bidAmount!.trim().isNotEmpty)
-                _item('Accepted Bid Amount', '₹${contract.bidAmount}'),
+                _item('Accepted Bid Amount'.tr, '₹${contract.bidAmount}'),
               const SizedBox(height: 10),
             ],
             SizedBox(
@@ -675,8 +675,8 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
               child: FilledButton.tonalIcon(
                 onPressed: () => _openTransportBids(contract),
                 icon: const Icon(Icons.gavel_outlined, size: 18),
-                label: const Text(
-                  'Manage Bids (Accept / Reject)',
+                label: Text(
+                  'Manage Bids (Accept / Reject)'.tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 style: FilledButton.styleFrom(
@@ -690,8 +690,8 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
             const SizedBox(height: 6),
             Text(
               hasTransporter
-                  ? 'Tap above to view other bids or update transporter bid status.'
-                  : 'Tap above to view pending bids from transporters and Accept or Reject them.',
+                  ? 'Tap above to view other bids or update transporter bid status.'.tr
+                  : 'Tap above to view pending bids from transporters and Accept or Reject them.'.tr,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.grey.shade600,
                     fontSize: 11,
@@ -720,7 +720,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
 
   String _withId(String name, int? id) {
     if (name.trim().isNotEmpty) return name.trim();
-    if (id != null) return 'Ref';
+    if (id != null) return 'Ref'.tr;
     return '-';
   }
 
@@ -876,7 +876,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
     } catch (e) {
       if (context.mounted) {
         AppSnackbar.showSnackBar(context, 
-          SnackBar(content: Text('Could not download PDF: $e')),
+          SnackBar(content: Text('Could not download PDF: @error'.trParams({'error': '$e'}))),
         );
       }
     }
@@ -936,12 +936,12 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Confirm bill company'),
-        content: Text('Print "${selected['legal_name']}" on the bill for this deal? This cannot be changed later.'),
+        title: Text('Confirm bill company'.tr),
+        content: Text('Print "@value" on the bill for this deal? This cannot be changed later.'.trParams({'value': '${selected['legal_name']}'})),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Confirm')),
+            cancel: OutlinedButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Cancel'.tr)),
+            primary: FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text('Confirm'.tr)),
           ),
         ],
       ),
@@ -950,7 +950,7 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
     setState(() => _saving = true);
     try {
       final response = await ContractService.selectBillCompany(widget.contractId, _companyId!);
-      AppSnackbar.showSuccess(message: '${response['message'] ?? 'Bill company saved.'}');
+      AppSnackbar.showSuccess(message: response['message']?.toString() ?? 'Bill company saved.');
       widget.onSaved();
     } catch (error) {
       AppSnackbar.showError(message: error.toString().replaceFirst('Exception: ', ''));
@@ -973,7 +973,7 @@ class _BillCompanyCardState extends State<BillCompanyCard> {
         margin: const EdgeInsets.only(bottom: 14),
         child: ListTile(
           leading: const Icon(Icons.business_rounded),
-          title: const Text('Company on the bill'),
+          title: Text('Company on the bill'.tr),
           subtitle: Text(myCompany),
           trailing: const Icon(Icons.lock_outline, size: 18),
         ),

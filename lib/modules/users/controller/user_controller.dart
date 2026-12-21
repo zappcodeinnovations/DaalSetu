@@ -46,17 +46,17 @@ class UserController extends GetxController {
   static String roleLabel(String role) {
     switch (role.toLowerCase()) {
       case 'all':
-        return 'All';
+        return 'All'.tr;
       case 'buyer':
-        return 'Buyer';
+        return 'Buyer'.tr;
       case 'seller':
-        return 'Seller';
+        return 'Seller'.tr;
       case 'transporter':
-        return 'Transporter';
+        return 'Transporter'.tr;
       case 'both_sellerandbuyer':
-        return 'Buyer & Seller';
+        return 'Buyer & Seller'.tr;
       case 'sub_admin':
-        return 'Sub Admin';
+        return 'Sub Admin'.tr;
       default:
         return role.isEmpty ? role : '${role[0].toUpperCase()}${role.substring(1)}';
     }

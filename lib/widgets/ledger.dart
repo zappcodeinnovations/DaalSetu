@@ -93,7 +93,7 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(color: base.withValues(alpha: .14), borderRadius: BorderRadius.circular(999)),
       child: Text(
-        label,
+        label.tr,
         style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: dark ? onDark : onLight),
       ),
     );

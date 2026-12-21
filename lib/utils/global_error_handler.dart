@@ -28,9 +28,9 @@ class GlobalErrorHandler {
       _buildErrorDialog(
         icon: IconlyLight.danger,
         iconColor: Colors.red,
-        title: "Server Not Responding",
+        title: "Server Not Responding".tr,
         message:
-            "We sincerely apologize from the Daal Setu team.\n\nOur server is currently not responding. Please try again in a few moments.",
+            "We sincerely apologize from the Daal Setu team.\n\nOur server is currently not responding. Please try again in a few moments.".tr,
       ),
       barrierDismissible: true,
     ).then((_) {
@@ -73,9 +73,9 @@ class GlobalErrorHandler {
       _buildErrorDialog(
         icon: IconlyLight.danger,
         iconColor: Colors.orange,
-        title: "No Internet Connection",
+        title: "No Internet Connection".tr,
         message:
-            "Please check your internet connection and try again.\n\nIf the problem continues, try reconnecting to your network.",
+            "Please check your internet connection and try again.\n\nIf the problem continues, try reconnecting to your network.".tr,
       ),
       barrierDismissible: true,
     ).then((_) {
@@ -155,9 +155,9 @@ class GlobalErrorHandler {
                 onPressed: () {
                   Get.back();
                 },
-                child: const Text(
-                  "OK",
-                  style: TextStyle(
+                child: Text(
+                  "OK".tr,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),

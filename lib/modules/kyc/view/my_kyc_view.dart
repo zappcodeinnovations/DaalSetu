@@ -365,7 +365,7 @@ class _MyKycViewState extends State<MyKycView> {
                 color: statusColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(kyc.statusLabel, style: TextStyle(color: statusColor, fontWeight: FontWeight.w700)),
+              child: Text(kyc.statusLabel.tr, style: TextStyle(color: statusColor, fontWeight: FontWeight.w700)),
             ),
           ],
         ),

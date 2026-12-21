@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
@@ -50,14 +51,14 @@ class DeliveryPeriodPicker extends StatelessWidget {
     final end = DateTime.tryParse(toIso ?? '') ?? start;
     if (start == null) return '';
     if (end == null || end == start) return displayDate(start);
-    return '${displayDate(start)} to ${displayDate(end)}';
+    return '@from to @to'.trParams({'from': displayDate(start), 'to': displayDate(end)});
   }
 
   /// Both ends, "From to To", even for a one-day period; '' when not set.
   static String rangeText(String? fromIso, String? toIso) {
     final start = DateTime.tryParse(fromIso ?? '') ?? DateTime.tryParse(toIso ?? '');
     if (start == null) return '';
-    return '${displayDate(start)} to ${displayDate(DateTime.tryParse(toIso ?? '') ?? start)}';
+    return '@from to @to'.trParams({'from': displayDate(start), 'to': displayDate(DateTime.tryParse(toIso ?? '') ?? start)});
   }
 
   Future<void> _pick(BuildContext context, {required bool isFrom}) async {
@@ -104,7 +105,7 @@ class DeliveryPeriodPicker extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      value == null ? 'dd-mm-yyyy' : displayDate(value),
+                      value == null ? 'dd-mm-yyyy' : displayDate(value), // l10n-ignore: date format
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -124,15 +125,15 @@ class DeliveryPeriodPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr,
           style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         Row(
           children: [
-            tile('From', from, true),
+            tile('From'.tr, from, true),
             const SizedBox(width: 10),
-            tile('To', to, false),
+            tile('To'.tr, to, false),
           ],
         ),
         if (hint != null && hint!.isNotEmpty) ...[

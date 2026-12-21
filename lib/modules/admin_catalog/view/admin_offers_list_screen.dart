@@ -70,7 +70,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    controller.errorMessage.value.isEmpty ? 'Seller products could not be loaded.' : controller.errorMessage.value,
+                    controller.errorMessage.value.isEmpty ? 'Seller products could not be loaded.'.tr : controller.errorMessage.value,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppTheme.errorRed, fontSize: 14),
                   ),
@@ -198,13 +198,13 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
                 child: Column(
                   children: [
-                    _buildAttributeRow(Icons.storefront_outlined, 'Seller', offer.seller?.displayName ?? '-'),
+                    _buildAttributeRow(Icons.storefront_outlined, 'Seller'.tr, offer.seller?.displayName ?? '-'),
                     // Without a real location the backend stores the date range here; the
                     // Date row already shows it, so skip this row instead of repeating it.
                     if (!_isDateRangeText(offer.loadingLocation))
                       _buildAttributeRow(
                         Icons.location_on_outlined,
-                        'Loading',
+                        'Loading'.tr,
                         offer.loadingLocation.isNotEmpty ? offer.loadingLocation : '-',
                       ),
                     _buildDateRow(offer),
@@ -460,7 +460,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
       dateStr = offer.createdAt.toString().split(' ').first;
     }
 
-    return _buildAttributeRow(Icons.calendar_today_outlined, 'Date', dateStr);
+    return _buildAttributeRow(Icons.calendar_today_outlined, 'Date'.tr, dateStr);
   }
 
   Widget _buildStatusBadge(String status) {

@@ -115,7 +115,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
 
             // ── Category 1: Trading & Finance ────────────────────────────────
             if (_selectedCategory == 'All' || _selectedCategory == 'Trading & Finance') ...[
-              _buildSectionTitle(context, "Trading & Finance"),
+              _buildSectionTitle(context, "Trading & Finance".tr),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(
                 context,
@@ -144,7 +144,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
               _buildDetailedKpiCard(
                 context,
                 title: "Average Brokerage Rate".tr,
-                value: "₹${k.brokerageRate} / Qtl",
+                value: '₹@brokerageRate / Qtl'.trParams({'brokerageRate': '${k.brokerageRate}'}),
                 subtitle: "Weighted commission yield per quintal traded".tr,
                 icon: IconlyLight.discount,
                 accentColor: const Color(0xFFD97706),
@@ -154,7 +154,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
               _buildDetailedKpiCard(
                 context,
                 title: "Payments Overdue".tr,
-                value: "${k.paymentsOverdue} Accounts",
+                value: '@count Accounts'.trParams({'count': '${k.paymentsOverdue}'}),
                 subtitle: "Parties with settlement delays beyond SLA terms".tr,
                 icon: IconlyLight.danger,
                 accentColor: const Color(0xFFDC2626),
@@ -175,7 +175,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
 
             // ── Category 2: Contracts & Deals ────────────────────────────────
             if (_selectedCategory == 'All' || _selectedCategory == 'Contracts') ...[
-              _buildSectionTitle(context, "Contracts & Deals"),
+              _buildSectionTitle(context, "Contracts & Deals".tr),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(
                 context,
@@ -228,7 +228,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
               _buildDetailedKpiCard(
                 context,
                 title: "Avg Time to Contract (TTC)".tr,
-                value: "${k.avgTtcDays} Days",
+                value: '@count Days'.trParams({'count': '${k.avgTtcDays}'}),
                 subtitle: "Average turnaround from offer placement to contract signature".tr,
                 icon: IconlyLight.calendar,
                 accentColor: const Color(0xFF0284C7),
@@ -239,7 +239,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
 
             // ── Category 3: Logistics & Operations ───────────────────────────
             if (_selectedCategory == 'All' || _selectedCategory == 'Logistics') ...[
-              _buildSectionTitle(context, "Logistics & Operations"),
+              _buildSectionTitle(context, "Logistics & Operations".tr),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(
                 context,
@@ -254,7 +254,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
               _buildDetailedKpiCard(
                 context,
                 title: "Average Transit Time".tr,
-                value: "${k.avgTransitDays} Days",
+                value: '@count Days'.trParams({'count': '${k.avgTransitDays}'}),
                 subtitle: "Mean transit duration between dispatch and warehouse receipt".tr,
                 icon: IconlyLight.location,
                 accentColor: const Color(0xFF6366F1),
@@ -288,7 +288,7 @@ class _AdminOverviewKpisViewState extends State<AdminOverviewKpisView> {
 
             // ── Category 4: Network & Ecosystem ──────────────────────────────
             if (_selectedCategory == 'All' || _selectedCategory == 'Network') ...[
-              _buildSectionTitle(context, "Network & Ecosystem"),
+              _buildSectionTitle(context, "Network & Ecosystem".tr),
               const SizedBox(height: 10),
               _buildDetailedKpiCard(
                 context,

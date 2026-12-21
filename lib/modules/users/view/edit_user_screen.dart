@@ -226,11 +226,11 @@ class _EditUserScreenState extends State<EditUserScreen> {
   }
 
   String _kycLabel(String status) => {
-        'incomplete': 'Incomplete',
-        'pending': 'Pending',
-        'approved': 'Approved',
-        'rejected': 'Rejected',
-        'resubmission_required': 'Resubmission Required',
+        'incomplete': 'Incomplete'.tr,
+        'pending': 'Pending'.tr,
+        'approved': 'Approved'.tr,
+        'rejected': 'Rejected'.tr,
+        'resubmission_required': 'Resubmission Required'.tr,
       }[status] ??
       (status.isEmpty ? '-' : status);
 
@@ -249,7 +249,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: 'Edit User'.tr,
-        subtitle: _loading ? 'Loading' : _text('full_name').isNotEmpty ? _text('full_name') : _text('username'),
+        subtitle: _loading ? 'Loading'.tr : _text('full_name').isNotEmpty ? _text('full_name') : _text('username'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -262,13 +262,13 @@ class _EditUserScreenState extends State<EditUserScreen> {
                     children: [
                       UserFormSection('Account'.tr),
                       ReadOnlyUserField(label: 'Username'.tr, value: _text('username')),
-                      _field(_email, 'Email', keyboard: TextInputType.emailAddress),
-                      _field(_mobile, 'Mobile number *',
+                      _field(_email, 'Email'.tr, keyboard: TextInputType.emailAddress),
+                      _field(_mobile, 'Mobile number *'.tr,
                           keyboard: TextInputType.phone,
                           formatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
                           validator: (v) => RegExp(r'^\d{10}$').hasMatch((v ?? '').trim())
                               ? null
-                              : 'Enter a valid 10-digit mobile number'),
+                              : 'Enter a valid 10-digit mobile number'.tr),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
@@ -278,21 +278,21 @@ class _EditUserScreenState extends State<EditUserScreen> {
                           onChanged: (value) => setState(() => _role = value ?? _role),
                         ),
                       ),
-                      _field(_branch, 'Branch Code(s)',
+                      _field(_branch, 'Branch Code(s)'.tr,
                           readOnly: _options.activeBranchCode.isNotEmpty, formatters: [UpperCaseTextFormatter()]),
                       if (_role == 'sub_admin')
                         UserChoiceChips(
                           title: 'Custom Roles *'.tr,
                           options: _options.accessRoles,
                           selected: _accessRoleIds,
-                          emptyText: 'Create roles from Settings > Roles first.',
+                          emptyText: 'Create roles from Settings > Roles first.'.tr,
                           keyPrefix: 'edit-user-access-role',
                         ),
 
                       UserFormSection('Personal Information'.tr),
-                      _field(_firstName, 'First name *',
-                          validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the first name' : null),
-                      _field(_lastName, 'Last name'),
+                      _field(_firstName, 'First name *'.tr,
+                          validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the first name'.tr : null),
+                      _field(_lastName, 'Last name'.tr),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
@@ -322,7 +322,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                       ),
                       _field(
                         _password,
-                        'Password',
+                        'Password'.tr,
                         obscure: !_showPassword,
                         suffix: IconButton(
                           icon: Icon(_showPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
@@ -331,9 +331,9 @@ class _EditUserScreenState extends State<EditUserScreen> {
                       ),
 
                       UserFormSection('Business Information'.tr),
-                      _field(_pan, 'PAN number', formatters: [UpperCaseTextFormatter()]),
-                      _field(_gst, 'GST number', formatters: [UpperCaseTextFormatter()]),
-                      _field(_company, 'Company name'),
+                      _field(_pan, 'PAN number'.tr, formatters: [UpperCaseTextFormatter()]),
+                      _field(_gst, 'GST number'.tr, formatters: [UpperCaseTextFormatter()]),
+                      _field(_company, 'Company name'.tr),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Autocomplete<String>(
@@ -359,7 +359,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                           title: 'Assigned Categories (Buyer)'.tr,
                           options: _options.categories,
                           selected: _categoryIds,
-                          emptyText: 'No categories yet.',
+                          emptyText: 'No categories yet.'.tr,
                           keyPrefix: 'edit-user-category',
                         ),
                       UserChoiceChips(
@@ -367,7 +367,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         options: _options.tags,
                         selected: _tagIds,
                         max: _options.maxTags,
-                        emptyText: 'No User Tags yet. Create them under User Tags.',
+                        emptyText: 'No User Tags yet. Create them under User Tags.'.tr,
                         keyPrefix: 'edit-user-tag',
                       ),
 

@@ -162,7 +162,7 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _loading ? "Loading" : "${_history.length} record(s)",
+                                _loading ? "Loading".tr : '@count record(s)'.trParams({'count': '${_history.length}'}),
                                 style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
                               ),
                             ],

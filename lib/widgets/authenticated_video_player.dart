@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:daalsetu/utils/media_cache.dart';
 import 'package:daalsetu/widgets/media_url.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
@@ -236,7 +237,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                         fontWeight: FontWeight.w600,
                       ),
                       systemOverlayStyle: SystemUiOverlayStyle.light,
-                      title: const Text('Offer Video'),
+                      title: Text('Offer Video'.tr),
                     ),
               body: SafeArea(
                 top: false,
@@ -269,15 +270,15 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   size: 34,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Video could not be loaded',
+                Text(
+                  'Video could not be loaded'.tr,
                   style: TextStyle(color: Colors.white),
                 ),
                 const SizedBox(height: 8),
                 TextButton.icon(
                   onPressed: _initialize,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Retry'),
+                  label: Text('Retry'.tr),
                 ),
               ],
             ),
@@ -352,7 +353,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
               right: 4,
               child: IconButton.filledTonal(
                 key: const Key('video-fullscreen-button'),
-                tooltip: 'Open full screen',
+                tooltip: 'Open full screen'.tr,
                 onPressed: _openFullscreen,
                 icon: const Icon(Icons.fullscreen_rounded),
               ),
@@ -409,7 +410,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   const Spacer(),
                   IconButton(
                     key: const Key('video-mute-button'),
-                    tooltip: _muted ? 'Unmute' : 'Mute',
+                    tooltip: _muted ? 'Unmute'.tr : 'Mute'.tr,
                     visualDensity: VisualDensity.compact,
                     onPressed: _toggleMute,
                     icon: Icon(
@@ -439,9 +440,9 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
   /// then size, zoom and rotate.
   Widget _buildFullControls(VideoPlayerController controller) {
     final fitLabel = switch (_fit) {
-      BoxFit.cover => 'Fill',
-      BoxFit.fill => 'Stretch',
-      _ => 'Fit',
+      BoxFit.cover => 'Fill'.tr,
+      BoxFit.fill => 'Stretch'.tr,
+      _ => 'Fit'.tr,
     };
     // Always light-on-black, whatever theme the page around the video uses.
     return Theme(
@@ -483,7 +484,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-play-button'),
                     padding: EdgeInsets.zero,
-                    tooltip: _wasPlaying ? 'Pause' : 'Play',
+                    tooltip: _wasPlaying ? 'Pause'.tr : 'Play'.tr,
                     onPressed: _togglePlayback,
                     icon: Icon(_wasPlaying ? Icons.pause : Icons.play_arrow),
                   ),
@@ -492,7 +493,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-skip-back'),
                     padding: EdgeInsets.zero,
-                    tooltip: 'Back 10 seconds',
+                    tooltip: 'Back 10 seconds'.tr,
                     onPressed: () => _skip(-10),
                     icon: const Icon(Icons.replay_10_rounded),
                   ),
@@ -501,7 +502,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-skip-forward'),
                     padding: EdgeInsets.zero,
-                    tooltip: 'Forward 10 seconds',
+                    tooltip: 'Forward 10 seconds'.tr,
                     onPressed: () => _skip(10),
                     icon: const Icon(Icons.forward_10_rounded),
                   ),
@@ -510,7 +511,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-mute-button'),
                     padding: EdgeInsets.zero,
-                    tooltip: _muted ? 'Unmute' : 'Mute',
+                    tooltip: _muted ? 'Unmute'.tr : 'Mute'.tr,
                     onPressed: _toggleMute,
                     icon: Icon(
                       _muted
@@ -537,17 +538,17 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                 ),
                 PopupMenuButton<double>(
                   key: const Key('video-speed-menu'),
-                  tooltip: 'Playback speed',
+                  tooltip: 'Playback speed'.tr,
                   initialValue: _speed,
                   onSelected: _setSpeed,
                   itemBuilder: (_) => [
                     for (final speed in _speeds)
-                      PopupMenuItem(value: speed, child: Text('${speed}x')),
+                      PopupMenuItem(value: speed, child: Text('${speed}x')), // l10n-ignore: playback speed
                   ],
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                     child: Text(
-                      '${_speed}x',
+                      '${_speed}x', // l10n-ignore: playback speed
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -559,20 +560,20 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                 Expanded(
                   child: PopupMenuButton<BoxFit>(
                     key: const Key('video-size-mode'),
-                    tooltip: 'Video size mode',
+                    tooltip: 'Video size mode'.tr,
                     initialValue: _fit,
                     onSelected: (fit) => setState(() {
                       _fit = fit;
                       _zoom = 1;
                       _resetPinch();
                     }),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: BoxFit.contain, child: Text('Fit')),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: BoxFit.contain, child: Text('Fit'.tr)),
                       PopupMenuItem(
                         value: BoxFit.cover,
-                        child: Text('Fill (crop)'),
+                        child: Text('Fill (crop)'.tr),
                       ),
-                      PopupMenuItem(value: BoxFit.fill, child: Text('Stretch')),
+                      PopupMenuItem(value: BoxFit.fill, child: Text('Stretch'.tr)),
                     ],
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -592,7 +593,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-zoom-out'),
                     padding: EdgeInsets.zero,
-                    tooltip: 'Zoom out',
+                    tooltip: 'Zoom out'.tr,
                     onPressed: _zoom <= 0.5
                         ? null
                         : () => setState(() => _zoom -= 0.25),
@@ -616,7 +617,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-zoom-in'),
                     padding: EdgeInsets.zero,
-                    tooltip: 'Zoom in',
+                    tooltip: 'Zoom in'.tr,
                     onPressed: _zoom >= 3
                         ? null
                         : () => setState(() => _zoom += 0.25),
@@ -627,7 +628,7 @@ class _AuthenticatedVideoPlayerState extends State<AuthenticatedVideoPlayer> {
                   IconButton(
                     key: const Key('video-rotate-button'),
                     padding: EdgeInsets.zero,
-                    tooltip: _landscape ? 'Rotate to portrait' : 'Rotate to landscape',
+                    tooltip: _landscape ? 'Rotate to portrait'.tr : 'Rotate to landscape'.tr,
                     onPressed: _toggleRotate,
                     icon: Icon(
                       _landscape

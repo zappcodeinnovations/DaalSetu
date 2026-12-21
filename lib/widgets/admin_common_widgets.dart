@@ -24,7 +24,7 @@ class AdminSearchBar extends StatelessWidget {
     onChanged: onChanged,
     textInputAction: TextInputAction.search,
     decoration: InputDecoration(
-      hintText: hint,
+      hintText: hint.tr,
       prefixIcon: const Icon(Icons.search_rounded),
       suffixIcon: controller != null
           ? ValueListenableBuilder<TextEditingValue>(
@@ -223,7 +223,7 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.message, textAlign: TextAlign.center),
+        Text(widget.message.tr, textAlign: TextAlign.center),
         const SizedBox(height: 16),
         TextField(
           key: const Key('delete-password-field'),
@@ -247,7 +247,7 @@ class _AdminPasswordDeleteDialogState extends State<AdminPasswordDeleteDialog> {
             errorMaxLines: 3,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             suffixIcon: IconButton(
-              tooltip: _hidden ? 'Show password' : 'Hide password',
+              tooltip: _hidden ? 'Show password'.tr : 'Hide password'.tr,
               icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               onPressed: () => setState(() => _hidden = !_hidden),
             ),
@@ -359,7 +359,7 @@ class _AdminDeleteDialogFrame extends StatelessWidget {
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: theme.colorScheme.onError,
-                      semanticsLabel: 'Deleting',
+                      semanticsLabel: 'Deleting'.tr,
                     ),
                   )
                 : Text(

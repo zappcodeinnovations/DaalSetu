@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconly/iconly.dart';
@@ -71,7 +72,7 @@ class AppSearchBar extends StatelessWidget {
                   color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
                 decoration: InputDecoration(
-                  hintText: hintText,
+                  hintText: hintText.tr,
                   hintStyle: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,

@@ -280,7 +280,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                     child: TextField(
                       key: const Key('category-sheet-search'),
                       decoration: InputDecoration(
-                        hintText: 'Search ${title.toLowerCase()}'.tr,
+                        hintText: 'Search @label'.trParams({'label': title.tr.toLowerCase()}),
                         prefixIcon: const Icon(Icons.search),
                         isDense: true,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
@@ -306,7 +306,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                     child: visible.isEmpty
                         ? Padding(
                             padding: const EdgeInsets.all(20),
-                            child: Text(all.isEmpty ? widget.emptyText : 'No matching options.'),
+                            child: Text(all.isEmpty ? widget.emptyText.tr : 'No matching options.'.tr),
                           )
                         : ListView(
                             shrinkWrap: true,
@@ -336,7 +336,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
                     child: FilledButton(
                       key: const Key('category-sheet-done'),
                       onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Done'),
+                      child: Text('Done'.tr),
                     ),
                   ),
                 ],
@@ -370,7 +370,7 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
     required VoidCallback? onTap,
   }) {
     final theme = Theme.of(context);
-    final text = picked.isEmpty ? placeholder : '${picked.length} selected · ${picked.join(', ')}';
+    final text = picked.isEmpty ? placeholder : '@count selected · @value'.trParams({'count': '${picked.length}', 'value': picked.join(', ')});
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -433,24 +433,24 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
     if (_rows.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text(widget.emptyText, key: const Key('category-picker-empty')),
+        child: Text(widget.emptyText.tr, key: const Key('category-picker-empty')),
       );
     }
     final cities = _cityGroups;
     final steps = _steps();
-    final summary = [for (final id in _selected) _rows[id]?.path ?? 'Saved category #$id (unavailable)'];
+    final summary = [for (final id in _selected) _rows[id]?.path ?? 'Saved category #@id (unavailable)'.trParams({'id': '$id'})];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (cities.isNotEmpty)
           _field(
             keyName: 'city',
-            label: 'City',
+            label: 'City'.tr,
             icon: Icons.location_city_outlined,
             picked: [for (final group in cities) if (_cities.contains(group.key)) group.name],
             placeholder: 'Select cities'.tr,
             onTap: () => _openSheet(
-              title: 'City',
+              title: 'City'.tr,
               options: () => [
                 for (final group in cities)
                   _Option(key: group.key, name: group.name, checked: _cities.contains(group.key)),
@@ -461,16 +461,16 @@ class _CategoryTreePickerState extends State<CategoryTreePicker> {
           ),
         for (var depth = 0; depth < steps.length; depth++)
           Builder(builder: (context) {
-            final label = depth < 3 ? CategoryTreePicker.stepLabel(depth) : 'Product Quality · Level ${depth + 1}';
+            final label = depth < 3 ? CategoryTreePicker.stepLabel(depth) : 'Product Quality · Level @value'.trParams({'value': '${depth + 1}'});
             final rowIds = {for (final row in steps[depth]) row.id};
             return _field(
               keyName: '$depth',
-              label: label,
+              label: label.tr,
               icon: Icons.category_outlined,
               picked: [for (final row in steps[depth]) if (_chosen(row.id)) row.node.name],
               placeholder: steps[depth].isEmpty
-                  ? (depth == 0 ? 'No categories to show'.tr : 'Select a ${CategoryTreePicker.stepLabel(depth - 1).toLowerCase()} first'.tr)
-                  : 'Select ${label.toLowerCase()}',
+                  ? (depth == 0 ? 'No categories to show'.tr : 'Select a @label first'.trParams({'label': CategoryTreePicker.stepLabel(depth - 1).tr.toLowerCase()}))
+                  : 'Select @label'.trParams({'label': label.tr.toLowerCase()}),
               onTap: steps[depth].isEmpty
                   ? null
                   : () => _openSheet(

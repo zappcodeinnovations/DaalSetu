@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 
 class InputValidators {
@@ -15,9 +16,9 @@ class InputValidators {
 
   static String? vehicleNumber(String? value, {String label = 'Vehicle number', bool required = false}) {
     final number = compactVehicleNumber(value);
-    if (number.isEmpty) return required ? '$label is required' : null;
+    if (number.isEmpty) return required ? '@label is required'.trParams({'label': label.tr}) : null;
     if (!_vehicleNumberPattern.hasMatch(number)) {
-      return 'Enter a valid ${label.toLowerCase()}, like MH12AB1234';
+      return 'Enter a valid @label, like MH12AB1234'.trParams({'label': label.tr.toLowerCase()});
     }
     return null;
   }
@@ -30,9 +31,9 @@ class InputValidators {
 
   static String? licenseNumber(String? value, {bool required = false}) {
     final number = compactLicenseNumber(value);
-    if (number.isEmpty) return required ? 'License number is required' : null;
+    if (number.isEmpty) return required ? 'License number is required'.tr : null;
     if (!_licenseNumberPattern.hasMatch(number)) {
-      return 'License number must be 2 letters followed by 13 digits (15 characters)';
+      return 'License number must be 2 letters followed by 13 digits (15 characters)'.tr;
     }
     return null;
   }
@@ -45,10 +46,10 @@ class InputValidators {
   static String? email(String? value, {bool required = false}) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) {
-      return required ? 'Email is required' : null;
+      return required ? 'Email is required'.tr : null;
     }
     if (!_emailPattern.hasMatch(email)) {
-      return 'Enter a valid email address';
+      return 'Enter a valid email address'.tr;
     }
 
     final domain = email.substring(email.lastIndexOf('@') + 1);
@@ -58,7 +59,7 @@ class InputValidators {
           (label) =>
               label.isEmpty || label.startsWith('-') || label.endsWith('-'),
         )) {
-      return 'Enter a valid email address';
+      return 'Enter a valid email address'.tr;
     }
     return null;
   }
@@ -72,10 +73,10 @@ class InputValidators {
     final name = value?.trim() ?? '';
     if (name.isEmpty) return null;
     if (!_namePattern.hasMatch(name)) {
-      return "$label can contain only letters, numbers, spaces, dots, apostrophes and hyphens";
+      return '@label can contain only letters, numbers, spaces, dots, apostrophes and hyphens'.trParams({'label': label.tr});
     }
     if (!_letterPattern.hasMatch(name)) {
-      return '$label must contain letters; it cannot be only numbers';
+      return '@label must contain letters; it cannot be only numbers'.trParams({'label': label.tr});
     }
     return null;
   }

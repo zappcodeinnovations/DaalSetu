@@ -485,8 +485,8 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 icon: const Icon(Icons.handshake_outlined),
-                label: const Text(
-                  "Manage Offer (Negotiation, Accept, Reject)",
+                label: Text(
+                  "Manage Offer (Negotiation, Accept, Reject)".tr,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 onPressed: () {
@@ -510,7 +510,7 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: () => Get.back(),
-              child: const Text("Close"),
+              child: Text("Close".tr),
             ),
           ),
         ],

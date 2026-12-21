@@ -201,7 +201,7 @@ class AdminBranchReportsView extends StatelessWidget {
           const SizedBox(width: 8),
           _kpiCard(
             "Contracts".tr,
-            "${controller.totalContractsCount} Deals",
+            '@count Deals'.trParams({'count': '${controller.totalContractsCount}'}),
             const Color(0xFF2563EB),
             isDark,
           ),
@@ -289,7 +289,7 @@ class AdminBranchReportsView extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
                 label: Text(
-                  r,
+                  r.tr,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

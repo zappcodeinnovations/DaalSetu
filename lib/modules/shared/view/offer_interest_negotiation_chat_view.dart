@@ -76,21 +76,21 @@ class OfferInterestNegotiationChatView extends StatefulWidget {
         lower.contains('approv') ||
         lower.contains('accept') ||
         lower.contains('won')) {
-      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Confirmed the Deal';
-      if (lower.contains('seller') || role == 'seller') return 'Seller Confirmed the Deal';
-      return 'Deal Confirmed';
+      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Confirmed the Deal'.tr;
+      if (lower.contains('seller') || role == 'seller') return 'Seller Confirmed the Deal'.tr;
+      return 'Deal Confirmed'.tr;
     }
     if (lower.contains('reject') || lower.contains('cancel') || lower.contains('lost')) {
-      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Rejected Negotiation';
-      if (lower.contains('seller') || role == 'seller') return 'Seller Rejected Negotiation';
-      return 'Negotiation Closed';
+      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Rejected Negotiation'.tr;
+      if (lower.contains('seller') || role == 'seller') return 'Seller Rejected Negotiation'.tr;
+      return 'Negotiation Closed'.tr;
     }
     if (lower.contains('negotiat') || lower.contains('counter') || lower.contains('pend')) {
-      return 'Negotiation In Progress';
+      return 'Negotiation In Progress'.tr;
     }
     return cleanStatus.isNotEmpty
         ? cleanStatus[0].toUpperCase() + cleanStatus.substring(1)
-        : 'System Notification';
+        : 'System Notification'.tr;
   }
 }
 
@@ -346,7 +346,7 @@ class _OfferInterestNegotiationChatViewState
     final askedQty = double.tryParse(quantity);
     if (widget.isBuyer && maxQty != null && maxQty > 0 && askedQty != null && askedQty > maxQty) {
       _setComposerError(
-        'You can ask for up to ${_thread?['max_quantity']} (twice the available quantity). Please enter a smaller quantity.',
+        'You can ask for up to @value (twice the available quantity). Please enter a smaller quantity.'.trParams({'value': '${_thread?['max_quantity']}'}),
       );
       return;
     }
@@ -401,17 +401,17 @@ class _OfferInterestNegotiationChatViewState
         actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 22),
         title: Text(
           proposal
-              ? '${accept ? 'Accept' : 'Reject'} this proposal?'
-              : '${accept ? 'Accept' : 'Reject'} ${widget.isBuyer ? 'offer' : 'buyer interest'}?',
+              ? (accept ? 'Accept this proposal?' : 'Reject this proposal?').tr
+              : (widget.isBuyer ? (accept ? 'Accept offer?' : 'Reject offer?') : (accept ? 'Accept buyer interest?' : 'Reject buyer interest?')).tr,
         ),
         content: Text(
           proposal
               ? (accept
-                    ? 'Both Seller and Buyer must accept to finalize this deal.'
-                    : 'Closing this negotiation cannot be undone.')
+                    ? 'Both Seller and Buyer must accept to finalize this deal.'.tr
+                    : 'Closing this negotiation cannot be undone.'.tr)
               : accept
-              ? 'This will move the negotiation to the next confirmation step.'
-              : 'This action cannot be undone.',
+              ? 'This will move the negotiation to the next confirmation step.'.tr
+              : 'This action cannot be undone.'.tr,
         ),
         actions: [
           SizedBox(
@@ -427,7 +427,7 @@ class _OfferInterestNegotiationChatViewState
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: Text('Cancel'.tr),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -443,7 +443,7 @@ class _OfferInterestNegotiationChatViewState
                       ),
                     ),
                     onPressed: () => Get.back(result: true),
-                    child: Text(accept ? 'Accept' : 'Reject'),
+                    child: Text(accept ? 'Accept'.tr : 'Reject'.tr),
                   ),
                 ),
               ],
@@ -566,7 +566,7 @@ class _OfferInterestNegotiationChatViewState
       );
       AppSnackbar.showSuccess(
         title: accept ? 'Accepted' : 'Rejected',
-        message: result['message'] ?? 'Negotiation $verb successfully.',
+        message: result['message'] ?? (accept ? 'Negotiation accepted successfully.' : 'Negotiation rejected successfully.'),
       );
       await _load(silent: true);
     } catch (error) {
@@ -583,7 +583,7 @@ class _OfferInterestNegotiationChatViewState
   Widget build(BuildContext context) {
     final thread = _thread;
     final title =
-        widget.title ?? thread?['product_title']?.toString() ?? 'Negotiation';
+        widget.title ?? thread?['product_title']?.toString() ?? 'Negotiation'.tr;
     final status = thread?['status']?.toString().toLowerCase() ?? '';
     final isFinal = OfferInterestModel.isFinalStatus(status);
     final adminActions = OfferInterestModel.fromJson(thread ?? {});
@@ -632,7 +632,7 @@ class _OfferInterestNegotiationChatViewState
       appBar: HeroHeader(
         title: title,
         // Whose chat this is: one offer has a separate negotiation with every Buyer.
-        subtitle: _otherParty.isEmpty ? null : '${widget.isBuyer ? 'Seller' : 'Buyer'} $_otherParty',
+        subtitle: _otherParty.isEmpty ? null : '${widget.isBuyer ? 'Seller'.tr : 'Buyer'.tr} $_otherParty',
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -640,13 +640,13 @@ class _OfferInterestNegotiationChatViewState
         trailing: IconButton(
           onPressed: _sending ? null : _load,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          tooltip: 'Refresh negotiation',
+          tooltip: 'Refresh negotiation'.tr,
         ),
       ),
       body: _loading && !_threadLoaded
           ? const Center(child: CircularProgressIndicator())
           : thread == null
-          ? const Center(child: Text('Negotiation is not available.'))
+          ? Center(child: Text('Negotiation is not available.'.tr))
           : Column(
               children: [
                 // Compact deal summary (tap to see every detail); the chat keeps all the room.
@@ -887,7 +887,7 @@ class _OfferInterestNegotiationChatViewState
                         border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
                       ),
                       child: Text(
-                        status.isEmpty ? 'Pending' : '${status[0].toUpperCase()}${status.substring(1)}',
+                        status.isEmpty ? 'Pending'.tr : '${status[0].toUpperCase()}${status.substring(1)}',
                         style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.green),
                       ),
                     ),
@@ -934,7 +934,7 @@ class _OfferInterestNegotiationChatViewState
                     icon: Icons.event_outlined,
                     label: 'Delivery'.tr,
                     value: deliveryValue,
-                    reference: sellerDelivery.isNotEmpty && sellerDelivery != deliveryValue ? 'Seller $sellerDelivery' : '',
+                    reference: sellerDelivery.isNotEmpty && sellerDelivery != deliveryValue ? 'Seller @value'.trParams({'value': sellerDelivery}) : '',
                     changed: currentDelivery.isNotEmpty && sellerDelivery.isNotEmpty && currentDelivery != sellerDelivery,
                   ),
                 ],
@@ -968,7 +968,7 @@ class _OfferInterestNegotiationChatViewState
               padding: EdgeInsets.zero,
               shape: shape,
             ),
-            child: Text(widget.isAdmin ? 'Approve' : 'Accept', style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(widget.isAdmin ? 'Approve'.tr : 'Accept'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
       if (canReject)
@@ -982,7 +982,7 @@ class _OfferInterestNegotiationChatViewState
               padding: EdgeInsets.zero,
               shape: shape,
             ),
-            child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text('Reject'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
       if (canReply)
@@ -996,7 +996,7 @@ class _OfferInterestNegotiationChatViewState
               padding: EdgeInsets.zero,
               shape: shape,
             ),
-            child: const Text('Counter', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text('Counter'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
     ];
@@ -1038,7 +1038,7 @@ class _OfferInterestNegotiationChatViewState
             key: const Key('open-counter-sheet'),
             onPressed: _sending ? null : _openCounterSheet,
             icon: const Icon(Icons.swap_horiz_rounded, size: 20),
-            label: const Text('Make a counter offer', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            label: Text('Make a counter offer'.tr, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFF58220),
               foregroundColor: Colors.white,
@@ -1072,7 +1072,7 @@ class _OfferInterestNegotiationChatViewState
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
                   child: Text(
-                    'Counter offer',
+                    'Counter offer'.tr,
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: theme.textTheme.bodyLarge?.color),
                   ),
                 ),
@@ -1242,7 +1242,7 @@ class _OfferInterestNegotiationChatViewState
             children: [
               Flexible(
                 child: Text(
-                  "Negotiation Summary",
+                  "Negotiation Summary".tr,
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -1275,35 +1275,35 @@ class _OfferInterestNegotiationChatViewState
           ),
           const Divider(height: 16),
           row(
-            "Seller Price:",
+            "Seller Price:".tr,
             pSeller == '-' ? '₹-' : "₹$pSeller / $priceUnit",
           ),
           row(
             thread['status'] == 'deal_confirmed'
-                ? "Deal Qty:"
-                : (hasSellerOfferedQty ? "Seller Offered Qty:" : "Available Qty:"),
+                ? "Deal Qty:".tr
+                : (hasSellerOfferedQty ? "Seller Offered Qty:".tr : "Available Qty:".tr),
             qAvail == '-' ? '-' : "$qAvail $qtyUnit",
           ),
           if (DeliveryPeriodPicker.periodText(thread['offer_delivery_from']?.toString(), thread['offer_delivery_to']?.toString()).isNotEmpty)
             row(
-              "Seller Delivery:",
+              "Seller Delivery:".tr,
               DeliveryPeriodPicker.periodText(thread['offer_delivery_from']?.toString(), thread['offer_delivery_to']?.toString()),
             ),
-          row(agreed ? "Agreed Price:" : "Current Offer:", pOffer == '-' ? '₹-' : "₹$pOffer / $priceUnit"),
-          row(agreed ? "Agreed Qty:" : "Current Qty:", qOffer == '-' ? '-' : "$qOffer $qtyUnit"),
+          row(agreed ? "Agreed Price:".tr : "Current Offer:".tr, pOffer == '-' ? '₹-' : "₹$pOffer / $priceUnit"),
+          row(agreed ? "Agreed Qty:".tr : "Current Qty:".tr, qOffer == '-' ? '-' : "$qOffer $qtyUnit"),
           if (DeliveryPeriodPicker.periodText(
             (agreed ? thread['agreed_delivery_date'] : thread['delivery_date'])?.toString(),
             (agreed ? thread['agreed_delivery_date_to'] : thread['delivery_date_to'])?.toString(),
           ).isNotEmpty)
             row(
-              agreed ? "Agreed Delivery:" : "Current Delivery:",
+              agreed ? "Agreed Delivery:".tr : "Current Delivery:".tr,
               DeliveryPeriodPicker.periodText(
                 (agreed ? thread['agreed_delivery_date'] : thread['delivery_date'])?.toString(),
                 (agreed ? thread['agreed_delivery_date_to'] : thread['delivery_date_to'])?.toString(),
               ),
             ),
           if (agreed && (thread['agreed_by']?.toString() ?? '').isNotEmpty)
-            row("Accepted by:", titleCase(thread['agreed_by'].toString()), bold: false),
+            row("Accepted by:".tr, titleCase(thread['agreed_by'].toString()).tr, bold: false),
           if (buyerRemark != null &&
               buyerRemark.toString().trim().isNotEmpty) ...[
             const SizedBox(height: 6),
@@ -1321,7 +1321,7 @@ class _OfferInterestNegotiationChatViewState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Buyer Remark",
+                    "Buyer Remark".tr,
                     style: GoogleFonts.inter(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -1350,7 +1350,7 @@ class _OfferInterestNegotiationChatViewState
         (thread['buyer'] is Map
             ? (thread['buyer']['unique_id'] ?? thread['buyer']['name'])
             : null) ??
-        'Buyer';
+        'Buyer'.tr;
     final rawPrice =
         thread['initial_offered_amount'] ??
         thread['buyer_offered_amount'] ??
@@ -1421,7 +1421,7 @@ class _OfferInterestNegotiationChatViewState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "$buyerId submitted initial offer:",
+              '@buyerId submitted initial offer:'.trParams({'buyerId': '$buyerId'}),
               style: GoogleFonts.inter(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -1431,8 +1431,8 @@ class _OfferInterestNegotiationChatViewState
             const SizedBox(height: 6),
             Text(
               displayPrice == '-'
-                  ? "Price: ₹-"
-                  : "Price: ₹$displayPrice/$priceUnit",
+                  ? "Price: ₹-".tr
+                  : 'Price: ₹@displayPrice/@priceUnit'.trParams({'displayPrice': '$displayPrice', 'priceUnit': priceUnit}),
               style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -1681,21 +1681,21 @@ class _OfferInterestNegotiationChatViewState
         lower.contains('approv') ||
         lower.contains('accept') ||
         lower.contains('won')) {
-      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Confirmed the Deal';
-      if (lower.contains('seller') || role == 'seller') return 'Seller Confirmed the Deal';
-      return 'Deal Confirmed';
+      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Confirmed the Deal'.tr;
+      if (lower.contains('seller') || role == 'seller') return 'Seller Confirmed the Deal'.tr;
+      return 'Deal Confirmed'.tr;
     }
     if (lower.contains('reject') || lower.contains('cancel') || lower.contains('lost')) {
-      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Rejected Negotiation';
-      if (lower.contains('seller') || role == 'seller') return 'Seller Rejected Negotiation';
-      return 'Negotiation Closed';
+      if (lower.contains('buyer') || role == 'buyer') return 'Buyer Rejected Negotiation'.tr;
+      if (lower.contains('seller') || role == 'seller') return 'Seller Rejected Negotiation'.tr;
+      return 'Negotiation Closed'.tr;
     }
     if (lower.contains('negotiat') || lower.contains('counter') || lower.contains('pend')) {
-      return 'Negotiation In Progress';
+      return 'Negotiation In Progress'.tr;
     }
     return cleanStatus.isNotEmpty
         ? cleanStatus[0].toUpperCase() + cleanStatus.substring(1)
-        : 'System Notification';
+        : 'System Notification'.tr;
   }
 
   Widget _statusEventBanner(
@@ -1737,24 +1737,24 @@ class _OfferInterestNegotiationChatViewState
       bannerColor = const Color(0xFFEF4444); // Red
       bannerIcon = Icons.cancel_outlined;
       if (lower.contains('buyer') || role == 'buyer') {
-        displayTitle = 'Buyer Rejected Negotiation';
+        displayTitle = 'Buyer Rejected Negotiation'.tr;
       } else if (lower.contains('seller') || role == 'seller') {
-        displayTitle = 'Seller Rejected Negotiation';
+        displayTitle = 'Seller Rejected Negotiation'.tr;
       } else {
-        displayTitle = 'Negotiation Closed';
+        displayTitle = 'Negotiation Closed'.tr;
       }
     } else if (lower.contains('negotiat') ||
         lower.contains('counter') ||
         lower.contains('pend')) {
       bannerColor = const Color(0xFFF59E0B); // Amber
       bannerIcon = Icons.sync_rounded;
-      displayTitle = 'Negotiation In Progress';
+      displayTitle = 'Negotiation In Progress'.tr;
     } else {
       bannerColor = const Color(0xFF3B82F6); // Blue
       bannerIcon = Icons.notifications_none_rounded;
       displayTitle = cleanStatus.isNotEmpty
-          ? (cleanStatus[0].toUpperCase() + cleanStatus.substring(1))
-          : 'System Notification';
+          ? (cleanStatus[0].toUpperCase() + cleanStatus.substring(1)).tr
+          : 'System Notification'.tr;
     }
 
     if (onBehalfTitle.isNotEmpty) displayTitle = onBehalfTitle;
@@ -1836,12 +1836,12 @@ class _OfferInterestNegotiationChatViewState
     final role = (msg['responder_role'] ?? msg['actor_role'] ?? '').toString();
     final who = role.isEmpty ? 'Someone' : role[0].toUpperCase() + role.substring(1);
     final accepted = (msg['decision'] ?? '').toString().toLowerCase().startsWith('accept');
-    final subject = msg['is_admin_proposal'] == true ? 'the Admin proposal' : 'the proposal';
+    final subject = msg['is_admin_proposal'] == true ? (accepted ? '@who accepted the Admin proposal' : '@who rejected the Admin proposal') : (accepted ? '@who accepted the proposal' : '@who rejected the proposal');
     final time = _formatNegotiationDateTime(msg['timestamp'] ?? msg['created_at']);
     final onBehalf = adminOnBehalfTitle(msg);
     final line = onBehalf.isNotEmpty
         ? onBehalf
-        : '$who ${accepted ? 'accepted' : 'rejected'} $subject';
+        : subject.trParams({'who': who.tr});
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = accepted
         ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
@@ -1918,7 +1918,7 @@ class _OfferInterestNegotiationChatViewState
     final body = <String>[
       if (remark.isNotEmpty) remark,
       if (status.isNotEmpty && (price.isNotEmpty || quantity.isNotEmpty))
-        'Status: $status',
+        'Status: @status'.trParams({'status': status}),
     ].join('\n');
 
     if (changes.isEmpty &&
@@ -1945,17 +1945,17 @@ class _OfferInterestNegotiationChatViewState
     final roleLabel = forParty.isNotEmpty
         ? forParty
         : role.isEmpty
-        ? 'System'
-        : role[0].toUpperCase() + role.substring(1);
+        ? 'System'.tr
+        : (role[0].toUpperCase() + role.substring(1)).tr;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: _messageCard(
         context,
         mine: mine,
         title: mine
-            ? 'You \u00b7 $roleLabel'
+            ? 'You · @who'.trParams({'who': roleLabel})
             : (forParty.isEmpty ? _senderName(role, roleLabel) : roleLabel),
-        kindLabel: proposalId.isNotEmpty && isAdminProposal ? 'Admin Proposal' : '',
+        kindLabel: proposalId.isNotEmpty && isAdminProposal ? 'Admin Proposal'.tr : '',
         body: body.isEmpty && changes.isEmpty ? action : body,
         changes: changes,
         time:
@@ -1966,8 +1966,8 @@ class _OfferInterestNegotiationChatViewState
         // An Admin proposal tracks the Seller's and the Buyer's answers separately.
         responses: isAdminProposal
             ? [
-                MapEntry('Seller response', _plain(message['seller_response'])),
-                MapEntry('Buyer response', _plain(message['buyer_response'])),
+                MapEntry('Seller response'.tr, _plain(message['seller_response'])),
+                MapEntry('Buyer response'.tr, _plain(message['buyer_response'])),
               ]
             : const [],
         onAccept: canAcceptProposal
@@ -2000,7 +2000,7 @@ class _OfferInterestNegotiationChatViewState
         border: Border.all(color: tone.withValues(alpha: .5)),
       ),
       child: Text(
-        _titleCase(status),
+        _titleCase(status).tr,
         style: GoogleFonts.inter(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
@@ -2126,7 +2126,7 @@ class _OfferInterestNegotiationChatViewState
                 _proposalStatusChip(proposalStatus),
                 if (proposalStatus == 'pending' && waitingFor.isNotEmpty)
                   Text(
-                    'Waiting for $waitingFor',
+                    'Waiting for @who'.trParams({'who': waitingFor.tr}),
                     style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w500),
                   ),
               ],
@@ -2136,7 +2136,7 @@ class _OfferInterestNegotiationChatViewState
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '${response.key}: ${_titleCase(response.value.isEmpty ? 'pending' : response.value)}',
+                '${response.key}: ${_titleCase(response.value.isEmpty ? 'pending' : response.value).tr}',
                 key: Key('negotiation-${response.key.toLowerCase().replaceAll(' ', '-')}'),
                 style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
               ),
@@ -2151,7 +2151,7 @@ class _OfferInterestNegotiationChatViewState
                     key: const Key('negotiation-proposal-accept'),
                     onPressed: _sending ? null : onAccept,
                     icon: const Icon(Icons.check, size: 16),
-                    label: const Text('Accept'),
+                    label: Text('Accept'.tr),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       foregroundColor: Colors.white,
@@ -2168,7 +2168,7 @@ class _OfferInterestNegotiationChatViewState
                     key: const Key('negotiation-proposal-reject'),
                     onPressed: _sending ? null : onReject,
                     icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Reject'),
+                    label: Text('Reject'.tr),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFC62828),
                       side: const BorderSide(color: Color(0xFFC62828), width: 1.4),
@@ -2232,10 +2232,10 @@ class _OfferInterestNegotiationChatViewState
                       Flexible(
                         child: Text(
                           widget.isAdmin
-                              ? 'Approve Deal'
+                              ? 'Approve Deal'.tr
                               : widget.isBuyer
-                              ? 'Accept'
-                              : 'Accept Interest',
+                              ? 'Accept'.tr
+                              : 'Accept Interest'.tr,
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.inter(
@@ -2262,7 +2262,7 @@ class _OfferInterestNegotiationChatViewState
                     color: Color(0xFFD32F2F),
                   ),
                   label: Text(
-                    'Reject',
+                    'Reject'.tr,
                     style: GoogleFonts.inter(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -2302,7 +2302,7 @@ class _OfferInterestNegotiationChatViewState
         child: Text(
           (message ?? '').isNotEmpty
               ? message!
-              : 'Waiting for the other party to respond.',
+              : 'Waiting for the other party to respond.'.tr,
           textAlign: TextAlign.center,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
@@ -2323,7 +2323,7 @@ class _OfferInterestNegotiationChatViewState
       String? suffixText,
     }) => InputDecoration(
       labelText: label,
-      hintText: hint ?? 'Optional',
+      hintText: hint ?? 'Optional'.tr,
       suffixText: suffixText,
       counterText: '',
       isDense: true,
@@ -2385,9 +2385,9 @@ class _OfferInterestNegotiationChatViewState
                         keyboardType: TextInputType.number,
                         maxLength: 10,
                         decoration: inputDecoration(
-                          label: 'Counter Bags',
-                          hint: 'Optional',
-                          suffixText: 'bags',
+                          label: 'Counter Bags'.tr,
+                          hint: 'Optional'.tr,
+                          suffixText: 'bags'.tr,
                         ),
                       ),
                     ),
@@ -2400,7 +2400,7 @@ class _OfferInterestNegotiationChatViewState
                         ),
                         maxLength: 10,
                         decoration: inputDecoration(
-                          label: 'Packing Weight',
+                          label: 'Packing Weight'.tr,
                           hint: 'KG',
                           suffixText: 'KG',
                         ),
@@ -2421,7 +2421,7 @@ class _OfferInterestNegotiationChatViewState
                           : Icons.inventory_2_outlined,
                       color: const Color(0xFFF58220),
                     ),
-                    tooltip: 'Bags & packing',
+                    tooltip: 'Bags & packing'.tr,
                   ),
                 Expanded(
                   child: TextField(
@@ -2431,8 +2431,8 @@ class _OfferInterestNegotiationChatViewState
                     ),
                     maxLength: 10,
                     decoration: inputDecoration(
-                      label: 'Counter Price (₹)',
-                      hint: 'Optional',
+                      label: 'Counter Price (₹)'.tr,
+                      hint: 'Optional'.tr,
                       suffixText: '/$priceUnit',
                     ),
                   ),
@@ -2449,8 +2449,8 @@ class _OfferInterestNegotiationChatViewState
                       if (_composerError != null) _setComposerError(null);
                     },
                     decoration: inputDecoration(
-                      label: 'Counter Qty',
-                      hint: 'Optional',
+                      label: 'Counter Qty'.tr,
+                      hint: 'Optional'.tr,
                       suffixText: quantityUnit,
                     ),
                   ),
@@ -2459,7 +2459,7 @@ class _OfferInterestNegotiationChatViewState
             ),
             const SizedBox(height: 8),
             DeliveryPeriodPicker(
-              label: 'Counter Delivery Period (optional)',
+              label: 'Counter Delivery Period (optional)'.tr,
               from: _counterDeliveryFrom,
               to: _counterDeliveryTo,
               onChanged: (from, to) => setState(() {
@@ -2481,8 +2481,8 @@ class _OfferInterestNegotiationChatViewState
                   Expanded(
                     child: Text(
                       widget.isBuyer
-                          ? "Bags are calculated automatically from the seller's packing configuration. You can ask for up to twice the available quantity${(_thread?['max_quantity'] ?? '').toString().isNotEmpty ? ' (${_thread!['max_quantity']} $quantityUnit)' : ''}. Free text messages are disabled."
-                          : "Seller packing changes require both Bags and Packing Weight; quantity is calculated automatically.",
+                          ? 'Bags are calculated automatically from the seller\'s packing configuration. You can ask for up to twice the available quantity@value. Free text messages are disabled.'.trParams({'value': (_thread?['max_quantity'] ?? '').toString().isNotEmpty ? ' (${_thread!['max_quantity']} $quantityUnit)' : ''})
+                          : "Seller packing changes require both Bags and Packing Weight; quantity is calculated automatically.".tr,
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         color: Colors.grey.shade600,
@@ -2536,7 +2536,7 @@ class _OfferInterestNegotiationChatViewState
                       )
                     : const Icon(Icons.send_rounded, size: 18),
                 label: Text(
-                  _sending ? 'Submitting' : 'Submit Negotiation',
+                  _sending ? 'Submitting'.tr : 'Submit Negotiation'.tr,
                   style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -2621,8 +2621,7 @@ class _ReviseCountdownBarState extends State<ReviseCountdownBar> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Waiting for the other party to respond (${widget.windowSeconds} s). '
-                'You can revise your offer in $left s.',
+                'Waiting for the other party to respond (@windowSeconds s). You can revise your offer in @left s.'.trParams({'windowSeconds': '${widget.windowSeconds}', 'left': '$left'}),
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF075985)),
               ),
             ),

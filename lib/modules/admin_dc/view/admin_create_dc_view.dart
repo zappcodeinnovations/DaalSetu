@@ -43,35 +43,35 @@ class AdminCreateChallanView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // ── Section 1: Contract Selection ────────────────────
-                      _buildSectionTitle(context, "1. Select Confirmed Deal", IconlyLight.document),
+                      _buildSectionTitle(context, "1. Select Confirmed Deal".tr, IconlyLight.document),
                       const SizedBox(height: 10),
                       _buildContractSelector(context, controller, isDark),
 
                       const SizedBox(height: 24),
 
                       // ── Section 2: Commodity & Items Table ───────────────
-                      _buildSectionTitle(context, "2. Items & Quantity (Auto-filled)", Icons.inventory_2_outlined),
+                      _buildSectionTitle(context, "2. Items & Quantity (Auto-filled)".tr, Icons.inventory_2_outlined),
                       const SizedBox(height: 10),
                       _buildGoodsSection(context, controller, isDark, isTablet),
 
                       const SizedBox(height: 24),
 
                       // ── Section 3: Logistics & Transport Details ─────────
-                      _buildSectionTitle(context, "3. Transport & Driver Details (Auto-filled)", Icons.local_shipping_outlined),
+                      _buildSectionTitle(context, "3. Transport & Driver Details (Auto-filled)".tr, Icons.local_shipping_outlined),
                       const SizedBox(height: 10),
                       _buildLogisticsSection(context, controller, isDark, isTablet),
 
                       const SizedBox(height: 24),
 
                       // ── Section 4: Schedule & Route ──────────────────────
-                      _buildSectionTitle(context, "4. Schedule & Route", IconlyLight.calendar),
+                      _buildSectionTitle(context, "4. Schedule & Route".tr, IconlyLight.calendar),
                       const SizedBox(height: 10),
                       _buildRouteSection(context, controller, isDark, isTablet),
 
                       const SizedBox(height: 24),
 
                       // ── Section 5: Remarks / Instructions ────────────────
-                      _buildSectionTitle(context, "5. Remarks & Narration", IconlyLight.chat),
+                      _buildSectionTitle(context, "5. Remarks & Narration".tr, IconlyLight.chat),
                       const SizedBox(height: 10),
                       _buildRemarksSection(context, controller, isDark),
                     ],
@@ -149,8 +149,8 @@ class AdminCreateChallanView extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         controller.isLoadingContracts.value
-                            ? "Loading confirmed contracts"
-                            : "Auto-fills bags, packing, driver, vehicle & route",
+                            ? "Loading confirmed contracts".tr
+                            : "Auto-fills bags, packing, driver, vehicle & route".tr,
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -212,7 +212,7 @@ class AdminCreateChallanView extends StatelessWidget {
             _infoRow("Deal Quantity".tr, "${contract.dealQuantity} ${contract.quantityUnit}", isDark),
             _infoRow("Deal Rate".tr, "₹${contract.dealAmount} / ${contract.amountUnit}", isDark),
             if (controller.bagCountController.text.isNotEmpty)
-              _infoRow("Total Bags".tr, "${controller.bagCountController.text} Bags", isDark),
+              _infoRow("Total Bags".tr, '@count Bags'.trParams({'count': controller.bagCountController.text}), isDark),
             if (controller.transporterNameController.text.isNotEmpty)
               _infoRow("Transporter".tr, controller.transporterNameController.text, isDark),
             if (controller.truckNumberController.text.isNotEmpty)
@@ -377,7 +377,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.transporterNameController,
                     label: "Transporter Name".tr,
-                    hint: "e.g. Transporter First",
+                    hint: 'e.g. @example'.trParams({'example': 'Transporter First'}),
                     icon: Icons.business_outlined,
                     isDark: isDark,
                   ),
@@ -387,7 +387,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.truckNumberController,
                     label: "Truck / Vehicle Number *".tr,
-                    hint: "e.g. MH31AB1236",
+                    hint: 'e.g. @example'.trParams({'example': 'MH31AB1236'}),
                     icon: Icons.local_shipping_outlined,
                     isDark: isDark,
                   ),
@@ -398,7 +398,7 @@ class AdminCreateChallanView extends StatelessWidget {
             _textField(
               controller: controller.transporterNameController,
               label: "Transporter Name".tr,
-              hint: "e.g. Transporter First",
+              hint: 'e.g. @example'.trParams({'example': 'Transporter First'}),
               icon: Icons.business_outlined,
               isDark: isDark,
             ),
@@ -406,7 +406,7 @@ class AdminCreateChallanView extends StatelessWidget {
             _textField(
               controller: controller.truckNumberController,
               label: "Truck / Vehicle Number *".tr,
-              hint: "e.g. MH31AB1236",
+              hint: 'e.g. @example'.trParams({'example': 'MH31AB1236'}),
               icon: Icons.local_shipping_outlined,
               isDark: isDark,
             ),
@@ -419,7 +419,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.driverNameController,
                     label: "Driver Name *".tr,
-                    hint: "e.g. Jay Deep",
+                    hint: 'e.g. @example'.trParams({'example': 'Jay Deep'}),
                     icon: IconlyLight.user,
                     isDark: isDark,
                   ),
@@ -440,7 +440,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.driverLicenseController,
                     label: "Driver License Number".tr,
-                    hint: "e.g. Q833874HD92",
+                    hint: 'e.g. @example'.trParams({'example': 'Q833874HD92'}),
                     icon: Icons.badge_outlined,
                     isDark: isDark,
                   ),
@@ -451,7 +451,7 @@ class AdminCreateChallanView extends StatelessWidget {
             _textField(
               controller: controller.driverNameController,
               label: "Driver Name *".tr,
-              hint: "e.g. Jay Deep",
+              hint: 'e.g. @example'.trParams({'example': 'Jay Deep'}),
               icon: IconlyLight.user,
               isDark: isDark,
             ),
@@ -473,7 +473,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.driverLicenseController,
                     label: "Driver License".tr,
-                    hint: "e.g. Q833874HD92",
+                    hint: 'e.g. @example'.trParams({'example': 'Q833874HD92'}),
                     icon: Icons.badge_outlined,
                     isDark: isDark,
                   ),
@@ -518,7 +518,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.loadingFromController,
                     label: "Loading From (Origin)".tr,
-                    hint: "e.g. Bhopal Mandi",
+                    hint: 'e.g. @example'.trParams({'example': 'Bhopal Mandi'}),
                     icon: Icons.location_on_outlined,
                     isDark: isDark,
                   ),
@@ -528,7 +528,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   child: _textField(
                     controller: controller.loadingToController,
                     label: "Loading To (Destination)".tr,
-                    hint: "e.g. Nagpur Warehouse",
+                    hint: 'e.g. @example'.trParams({'example': 'Nagpur Warehouse'}),
                     icon: Icons.flag_outlined,
                     isDark: isDark,
                   ),
@@ -539,7 +539,7 @@ class AdminCreateChallanView extends StatelessWidget {
             _textField(
               controller: controller.loadingFromController,
               label: "Loading From (Origin)".tr,
-              hint: "e.g. Bhopal Mandi",
+              hint: 'e.g. @example'.trParams({'example': 'Bhopal Mandi'}),
               icon: Icons.location_on_outlined,
               isDark: isDark,
             ),
@@ -547,7 +547,7 @@ class AdminCreateChallanView extends StatelessWidget {
             _textField(
               controller: controller.loadingToController,
               label: "Loading To (Destination)".tr,
-              hint: "e.g. Nagpur Warehouse",
+              hint: 'e.g. @example'.trParams({'example': 'Nagpur Warehouse'}),
               icon: Icons.flag_outlined,
               isDark: isDark,
             ),
@@ -568,7 +568,7 @@ class AdminCreateChallanView extends StatelessWidget {
       child: _textField(
         controller: controller.remarksController,
         label: "Selected Contract Details & Narration".tr,
-        hint: "Contract, seller and buyer details",
+        hint: "Contract, seller and buyer details".tr,
         icon: IconlyLight.chat,
         maxLines: 5,
         isDark: isDark,

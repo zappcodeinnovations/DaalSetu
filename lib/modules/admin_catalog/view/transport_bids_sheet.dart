@@ -277,15 +277,15 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
           Expanded(
             child: Text(
               maxBid == null
-                  ? 'No admin price: transporters bid freely.'
-                  : 'Admin price: ₹$maxBid (accept or negotiate)',
+                  ? 'No admin price: transporters bid freely.'.tr
+                  : 'Admin price: ₹@maxBid (accept or negotiate)'.trParams({'maxBid': '$maxBid'}),
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
           ),
           if (canSet) ...[
             TextButton(
               onPressed: processingBidId != null ? null : setMaxBid,
-              child: Text(maxBid == null ? 'Set Price' : 'Change',
+              child: Text(maxBid == null ? 'Set Price'.tr : 'Change'.tr,
                   style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFE65100))),
             ),
             if (maxBid != null)
@@ -307,12 +307,12 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          isAccept ? 'Accept transport bid?' : 'Reject transport bid?',
+          isAccept ? 'Accept transport bid?'.tr : 'Reject transport bid?'.tr,
         ),
         content: Text(
           isAccept
-              ? 'All other pending bids for this contract will be rejected.'
-              : 'The transporter will be notified that this bid was rejected.',
+              ? 'All other pending bids for this contract will be rejected.'.tr
+              : 'The transporter will be notified that this bid was rejected.'.tr,
         ),
         actions: [
           DialogActionPair(
@@ -327,7 +327,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                       backgroundColor: Theme.of(dialogContext).colorScheme.error,
                     ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(isAccept ? 'Accept' : 'Reject'),
+              child: Text(isAccept ? 'Accept'.tr : 'Reject'.tr),
             ),
           ),
         ],
@@ -369,7 +369,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
         ? contract['contract_id'].toString()
         : widget.contractNumber.isNotEmpty
         ? widget.contractNumber
-        : 'Contract';
+        : 'Contract'.tr;
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * .82,
@@ -538,7 +538,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        company.isNotEmpty ? company : '${bid['transporter_unique_id'] ?? 'Transporter'}',
+                        company.isNotEmpty ? company : '${bid['transporter_unique_id'] ?? 'Transporter'.tr}',
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                       ),
                       if (person.isNotEmpty || mobile.isNotEmpty)

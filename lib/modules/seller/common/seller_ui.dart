@@ -157,7 +157,7 @@ class SellerUi {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          confirmText,
+          confirmText.tr,
           textAlign: TextAlign.center,
           maxLines: 1,
           softWrap: false,
@@ -185,7 +185,7 @@ class SellerUi {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          cancelText,
+          cancelText.tr,
           maxLines: 1,
           softWrap: false,
           style: const TextStyle(fontWeight: FontWeight.w600),

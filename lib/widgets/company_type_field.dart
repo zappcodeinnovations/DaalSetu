@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import 'searchable_selection_sheet.dart';
@@ -134,8 +135,8 @@ class _CompanyTypeFieldState extends State<CompanyTypeField> {
   Future<void> _openPicker() async {
     final picked = await showSearchableSelectionSheet<String>(
       context: context,
-      title: 'Select Company Type',
-      searchHint: 'Search company type',
+      title: 'Select Company Type'.tr,
+      searchHint: 'Search company type'.tr,
       options: const [...kCompanyTypePresets, kCompanyTypeOther],
       selectedValue: _shownValue,
       labelBuilder: (value) => value,

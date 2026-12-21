@@ -285,7 +285,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       ? ''
                       : config.filterOptions[index - 1];
                   return Obx(() => ChoiceChip(
-                    label: Text(value.isEmpty ? 'All' : _label(value)),
+                    label: Text(value.isEmpty ? 'All'.tr : _label(value)),
                     selected: controller.selectedFilter.value == value,
                     showCheckmark: false,
                     selectedColor: _solid,
@@ -421,8 +421,8 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         ),
         child: Row(
           children: [
-            tab('buyer_requirements', 'All Broadcasts', Icons.list_alt_rounded),
-            tab('buyer_offers', 'Deal Approvals', Icons.handshake_outlined),
+            tab('buyer_requirements', 'All Broadcasts'.tr, Icons.list_alt_rounded),
+            tab('buyer_offers', 'Deal Approvals'.tr, Icons.handshake_outlined),
           ],
         ),
       ),
@@ -561,7 +561,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
           child: AdminSearchBar(
-            hint: 'Search buyer or category',
+            hint: 'Search buyer or category'.tr,
             onChanged: (v) =>
                 setState(() => _buyerSearch = v.trim().toLowerCase()),
           ),
@@ -607,7 +607,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
         ? rawName
         : (firstLast.isNotEmpty
             ? firstLast
-            : (username.isNotEmpty ? username : 'Buyer'));
+            : (username.isNotEmpty ? username : 'Buyer'.tr));
     final email = (buyer['email'] ?? '').toString();
     final mobile = (buyer['mobile'] ?? '').toString();
 
@@ -751,7 +751,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          assignedStr,
+                          assignedStr.tr,
                           style: TextStyle(
                             fontSize: 12,
                             color: assignedStr == 'No categories assigned'
@@ -776,7 +776,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
 
   Future<void> _openManageBuyerCategories(Map<String, dynamic> buyer) async {
     final buyerId = buyer['id'];
-    final buyerName = buyer['name'] ?? buyer['username'] ?? 'Buyer';
+    final buyerName = buyer['name'] ?? buyer['username'] ?? 'Buyer'.tr;
 
     List<dynamic> allCategories = [];
     try {
@@ -927,7 +927,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                                 cat['name'] ??
                                 cat['label'] ??
                                 cat['title'] ??
-                                'Category $id';
+                                'Category @id'.trParams({'id': '$id'});
                             final isChecked = selectedCategoryIds.contains(id);
                             return CheckboxListTile(
                               controlAffinity: ListTileControlAffinity.leading,
@@ -1082,14 +1082,14 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
           String displayVal = '';
           if (key == 'experience' && rawVal != null && rawVal.toString().trim().isNotEmpty) {
             final exp = int.tryParse(rawVal.toString()) ?? 0;
-            displayVal = '$exp ${exp == 1 ? 'year' : 'years'}';
+            displayVal = (exp == 1 ? '@count year' : '@count years').trParams({'count': '$exp'});
           } else if (key == 'assigned_vehicle.vehicle_number') {
             displayVal = (rawVal == null || rawVal.toString().trim().isEmpty || rawVal.toString().toLowerCase() == 'null')
                 ? '-'
                 : rawVal.toString();
           } else if (key == 'categories' && config.key == 'category_requests' && rawVal is List && rawVal.isEmpty) {
             // The requested categories were deleted from Category Master (same text as the web).
-            displayVal = 'Category removed from Category Master';
+            displayVal = 'Category removed from Category Master'.tr;
           } else {
             displayVal = _display(rawVal, key: key);
           }
@@ -1312,7 +1312,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
     'expiry_datetime': 'Expiry',
   };
 
-  String _label(String key) => _shortLabels[key] ?? key
+  String _label(String key) => (_shortLabels[key] ?? key
       .replaceAll(RegExp(r'_display$'), '')
       .split('_')
       .map(
@@ -1320,7 +1320,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             ? word
             : '${word[0].toUpperCase()}${word.substring(1)}',
       )
-      .join(' ');
+      .join(' ')).tr;
 
   /// Status-like rows (status, kyc_status, is_active, ...) render as one chip style.
   static bool _isStatusKey(String key) =>

@@ -204,15 +204,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     final ok = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Remove profile photo?'),
-        content: const Text('Your photo will be deleted from your profile.'),
+        title: Text('Remove profile photo?'.tr),
+        content: Text('Your photo will be deleted from your profile.'.tr),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: Text('Cancel'.tr)),
             primary: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppTheme.errorRed),
               onPressed: () => Get.back(result: true),
-              child: const Text('Remove'),
+              child: Text('Remove'.tr),
             ),
           ),
         ],
@@ -339,20 +339,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (success) {
       await Get.dialog<void>(
         AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
               Icon(Icons.check_circle, color: Colors.green),
               SizedBox(width: 10),
-              Expanded(child: Text("Profile Updated")),
+              Expanded(child: Text("Profile Updated".tr)),
             ],
           ),
-          content: const Text(
-            "Your profile changes have been saved successfully.",
+          content: Text(
+            "Your profile changes have been saved successfully.".tr,
           ),
           actions: [
             FilledButton(
               onPressed: () => Get.back(),
-              child: const Text("Done"),
+              child: Text("Done".tr),
             ),
           ],
         ),
@@ -368,8 +368,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     return GradientScaffold(
       appBar: HeroHeader(
-        title: "Edit Profile",
-        subtitle: "Update personal & tax credentials",
+        title: "Edit Profile".tr,
+        subtitle: "Update personal & tax credentials".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -423,7 +423,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            "Some field cannot be modified after profile verification.",
+                            "Some field cannot be modified after profile verification.".tr,
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -522,13 +522,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         key: const Key('profile-photo-change'),
                         onPressed: () => _pickImage('profile'),
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Change'),
+                        label: Text('Change'.tr),
                       ),
                       TextButton.icon(
                         key: const Key('profile-photo-crop-btn'),
                         onPressed: _cropProfilePhoto,
                         icon: const Icon(Icons.crop_rounded, size: 18),
-                        label: const Text('Crop'),
+                        label: Text('Crop'.tr),
                       ),
                       Obx(() {
                         final stored = (controller.profile.value?.profileImage ?? '').isNotEmpty;
@@ -537,37 +537,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           key: const Key('profile-photo-remove'),
                           onPressed: _removeProfilePhoto,
                           icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.redAccent),
-                          label: const Text('Remove', style: TextStyle(color: Colors.redAccent)),
+                          label: Text('Remove'.tr, style: TextStyle(color: Colors.redAccent)),
                         );
                       }),
                     ],
                   ),
                   const SizedBox(height: 22),
 
-                  _buildLabel("First Name"),
+                  _buildLabel("First Name".tr),
                   GlassTextField(
                     controller: _firstNameController,
-                    hintText: "Enter first name",
+                    hintText: "Enter first name".tr,
                     prefixIcon: IconlyLight.profile,
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? "Required"
-                        : InputValidators.personName(v, label: 'First name'),
+                        ? "Required".tr
+                        : InputValidators.personName(v, label: 'First name'.tr),
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("Last Name"),
+                  _buildLabel("Last Name".tr),
                   GlassTextField(
                     controller: _lastNameController,
-                    hintText: "Enter last name",
+                    hintText: "Enter last name".tr,
                     prefixIcon: IconlyLight.profile,
-                    validator: (v) => InputValidators.personName(v, label: 'Last name'),
+                    validator: (v) => InputValidators.personName(v, label: 'Last name'.tr),
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("Email"),
+                  _buildLabel("Email".tr),
                   GlassTextField(
                     controller: _emailController,
-                    hintText: "e.g. buyer@gmail.com",
+                    hintText: 'e.g. @example'.trParams({'example': 'buyer@gmail.com'}),
                     prefixIcon: IconlyLight.message,
                     keyboardType: TextInputType.emailAddress,
                     textCapitalization: TextCapitalization.none,
@@ -586,10 +586,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("Mobile"),
+                  _buildLabel("Mobile".tr),
                   GlassTextField(
                     controller: _mobileController,
-                    hintText: "e.g. 1234567891",
+                    hintText: 'e.g. @example'.trParams({'example': '1234567891'}),
                     prefixIcon: IconlyLight.call,
                     keyboardType: TextInputType.phone,
                     readOnly: (controller.profile.value?.mobile ?? '').isNotEmpty,
@@ -599,20 +599,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("Date of Birth"),
+                  _buildLabel("Date of Birth".tr),
                   GestureDetector(
                     onTap: _selectDate,
                     child: AbsorbPointer(
                       child: GlassTextField(
                         controller: _dobController,
-                        hintText: "dd/mm/yyyy",
+                        hintText: "dd/mm/yyyy", // l10n-ignore: date format
                         prefixIcon: IconlyLight.calendar,
                       ),
                     ),
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("Gender"),
+                  _buildLabel("Gender".tr),
                   DropdownButtonFormField<String>(
                     initialValue: _genderController.text.isEmpty
                         ? null
@@ -637,7 +637,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         return Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            item,
+                            item.tr,
                             style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
@@ -694,7 +694,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           (g) => DropdownMenuItem(
                             value: g,
                             child: Text(
-                              g,
+                              g.tr,
                               style: GoogleFonts.inter(
                                 color: theme.brightness == Brightness.dark
                                     ? Colors.white
@@ -716,13 +716,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("PAN Number"),
+                  _buildLabel("PAN Number".tr),
                   GlassTextField(
                     controller: _panController,
                     // The PAN is final once KYC is approved.
                     readOnly: (controller.profile.value?.isKycApproved ?? false) &&
                         _originalPan.isNotEmpty,
-                    hintText: "e.g. ABCDE1234F",
+                    hintText: 'e.g. @example'.trParams({'example': 'ABCDE1234F'}),
                     prefixIcon: IconlyLight.document,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: const [TaxIdInputFormatter.pan()],
@@ -730,10 +730,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  _buildLabel("GST Number"),
+                  _buildLabel("GST Number".tr),
                   GlassTextField(
                     controller: _gstController,
-                    hintText: "e.g. 29ABCDE1234F1Z5",
+                    hintText: 'e.g. @example'.trParams({'example': '29ABCDE1234F1Z5'}),
                     prefixIcon: IconlyLight.document,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: const [TaxIdInputFormatter.gst()],
@@ -742,7 +742,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                   const SizedBox(height: 28),
                   Text(
-                    "Documents",
+                    "Documents".tr,
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -755,7 +755,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     key: const Key('profile-open-my-kyc'),
                     onPressed: () => Get.to(() => const MyKycView()),
                     icon: const Icon(Icons.badge_outlined),
-                    label: const Text('Upload / update on My KYC'),
+                    label: Text('Upload / update on My KYC'.tr),
                   ),
                   /*
                   _documentPicker(
@@ -788,7 +788,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       onPressed: _saveProfile,
                       isLoading: controller.isUpdating.value,
                       child: Text(
-                        "Save Changes",
+                        "Save Changes".tr,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -858,8 +858,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   selected != null
                       ? selected.name
                       : hasExisting
-                      ? 'Already uploaded'
-                      : 'Tap to select JPG or PNG',
+                      ? 'Already uploaded'.tr
+                      : 'Tap to select JPG or PNG'.tr,
                   style: GoogleFonts.inter(
                     fontSize: 11,
                     color: theme.textTheme.bodyMedium?.color,
@@ -887,7 +887,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Text(
         user?.firstName.isNotEmpty == true
             ? user!.firstName[0].toUpperCase()
-            : "A",
+            : "A", // l10n-ignore: avatar letter
         style: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.bold,

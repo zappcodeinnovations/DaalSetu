@@ -92,13 +92,13 @@ class CategoryTreeModel {
   String get statusLabel {
     switch (status.toLowerCase()) {
       case 'active':
-        return 'Approved';
+        return 'Approved'.tr;
       case 'pending':
-        return 'Pending';
+        return 'Pending'.tr;
       case 'rejected':
-        return 'Rejected';
+        return 'Rejected'.tr;
       case 'inactive':
-        return 'Inactive';
+        return 'Inactive'.tr;
       default:
         return status;
     }

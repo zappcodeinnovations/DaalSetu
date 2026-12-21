@@ -296,7 +296,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
             var msg = entry.value;
             if (msg.toLowerCase().contains('a valid integer is required') ||
                 msg.toLowerCase().contains('valid integer is required')) {
-              msg = 'Please enter a valid number';
+              msg = 'Please enter a valid number'.tr;
             }
             serverErrors[entry.key] = msg;
           }
@@ -394,7 +394,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
                               const Icon(Icons.save_outlined, color: Colors.white, size: 20),
                               const SizedBox(width: 8),
                               Text(
-                                editing ? 'Save changes' : 'Create',
+                                editing ? 'Save changes'.tr : 'Create'.tr,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -499,7 +499,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
                 InputDecorator(
                   decoration: InputDecoration(
                     labelText: _label(field),
-                    errorText: 'Could not load choices',
+                    errorText: 'Could not load choices'.tr,
                   ),
                   child: const SizedBox.shrink(),
                 ),
@@ -599,8 +599,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
                   : const Color(0xFFF1F5F9))
               : null,
           hintText: isVehicleNumberField
-              ? 'e.g., MH31 AB 1234'
-              : (field.key == 'license_number' ? 'e.g., MH12 20110012345' : (field.key == 'branch_ref_code' ? 'Read-only branch code' : null)),
+              ? 'e.g., @example'.trParams({'example': 'MH31 AB 1234'})
+              : (field.key == 'license_number' ? 'e.g., @example'.trParams({'example': 'MH12 20110012345'}) : (field.key == 'branch_ref_code' ? 'Read-only branch code'.tr : null)),
           alignLabelWithHint: field.multiline,
           counterText: '',
           errorText: serverErrors[field.key],
@@ -619,18 +619,18 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           }
           if (isPhoneField && value != null && value.trim().isNotEmpty) {
             if (value.trim().length != 10) {
-              return 'Phone number must be 10 digits';
+              return 'Phone number must be 10 digits'.tr;
             }
           }
           if (isVehicleNumberField && value != null && value.trim().isNotEmpty) {
             final cleaned = value.trim().replaceAll(RegExp(r'[\s-]'), '');
             if (cleaned.length != 10) {
-              return 'RC number must be 10 characters (e.g., MH31AB1234)';
+              return 'RC number must be 10 characters (e.g., MH31AB1234)'.tr;
             }
           }
           if (field.numeric && value != null && value.trim().isNotEmpty) {
             if (int.tryParse(value.trim()) == null) {
-              return 'Please enter a valid number';
+              return 'Please enter a valid number'.tr;
             }
           }
           final emailError = isEmailField
@@ -719,7 +719,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
     final number = (controllers['vehicle_number']?.text ?? '').replaceAll(RegExp(r'\s+'), '').toUpperCase();
     final looksLikeNumber = RegExp(r'^[A-Z]{2}[0-9]{1,2}[A-Z]{1,2}[0-9]{4}$').hasMatch(type);
     if (type == number || looksLikeNumber) {
-      return 'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.';
+      return 'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.'.tr;
     }
     return null;
   }
@@ -730,8 +730,8 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
     if (parentKey == null) return null;
     final parent = widget.config.fields.where((f) => f.key == parentKey);
     final parentLabel = parent.isEmpty ? parentKey : parent.first.label;
-    if ((controllers[parentKey]?.text.trim() ?? '').isEmpty) return 'Select the $parentLabel first.';
-    return 'No free active choice for this $parentLabel.';
+    if ((controllers[parentKey]?.text.trim() ?? '').isEmpty) return 'Select the @field first.'.trParams({'field': parentLabel});
+    return 'No free active choice for this @field.'.trParams({'field': parentLabel});
   }
 
   Widget _dropdown(AdminFieldConfig field, List<AdminOption> options) {
@@ -803,15 +803,15 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           decoration: InputDecoration(
             labelText: _label(field),
             helperText: roleField
-                ? 'Select at least one role for this Sub Admin.'
+                ? 'Select at least one role for this Sub Admin.'.tr
                 : null,
             border: const OutlineInputBorder(),
           ),
           child: options.isEmpty
               ? Text(
                   roleField
-                      ? 'No roles available. Create a role first.'
-                      : 'No choices available',
+                      ? 'No roles available. Create a role first.'.tr
+                      : 'No choices available'.tr,
                 )
               : Wrap(
                   spacing: 8,
@@ -851,7 +851,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.add_moderator_outlined),
-    label: Text(creatingRole ? 'Opening' : 'Create New Role'),
+    label: Text(creatingRole ? 'Opening'.tr : 'Create New Role'.tr),
   );
 
   Widget _fileField(AdminFieldConfig field) {

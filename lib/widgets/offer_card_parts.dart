@@ -48,7 +48,7 @@ class OfferNoMedia extends StatelessWidget {
             const Icon(Icons.grain_rounded, size: 24, color: Color(0xFFEA580C)),
             const SizedBox(height: 2),
             Text(
-              'DAAL',
+              'DAAL', // l10n-ignore: logo text
               style: TextStyle(
                 fontSize: 8,
                 fontWeight: FontWeight.w800,

@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 /// The price unit can never be bigger than the quantity (stock) unit:
 /// TON stock -> TON / QUINTAL / KG, QUINTAL stock -> QUINTAL / KG, KG stock -> KG.
 /// The server checks the same rule; this only keeps the dropdown to what is allowed and shows previews.
@@ -42,7 +44,7 @@ class PriceUnitRules {
     final price = double.tryParse(priceText.trim());
     final from = normalize(priceUnit);
     if (price == null || price <= 0 || from.isEmpty) return '';
-    final parts = <String>['Original: ₹${_money(price)} / ${labels[from]}'];
+    final parts = <String>['Original: ₹@price / @unit'.trParams({'price': _money(price), 'unit': '${labels[from]}'})];
     for (final unit in allowed(stockUnit)) {
       if (unit == from) continue;
       parts.add('₹${_money(convert(price, from, unit))} / ${labels[unit]}');

@@ -63,8 +63,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
     if (!mounted) return;
     final selected = await showSearchableSelectionSheet<String>(
       context: context,
-      title: 'Select Country',
-      searchHint: 'Search country',
+      title: 'Select Country'.tr,
+      searchHint: 'Search country'.tr,
       options: countries,
       selectedValue: _country,
       labelBuilder: (value) => value,
@@ -172,8 +172,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
     final page = Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: controller.isEditing.value ? "Edit Company" : "Register Company",
-        subtitle: "Enterprise identity, GST & branch details",
+        title: controller.isEditing.value ? "Edit Company".tr : "Register Company".tr,
+        subtitle: "Enterprise identity, GST & branch details".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () {
@@ -194,10 +194,10 @@ class _AddCompanyViewState extends State<AddCompanyView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionHeader("Company Details", theme),
+              _buildSectionHeader("Company Details".tr, theme),
               _buildTextField(
                 controller.legalNameController,
-                "Legal Name",
+                "Legal Name".tr,
                 IconlyLight.home,
                 required: true,
               ),
@@ -206,8 +206,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
                 controller: controller.companyTypeController,
                 selectionBuilder: (value, onTap) => _selectionField(
                   theme: theme,
-                  label: 'Company Type',
-                  hint: 'Select Company Type',
+                  label: 'Company Type'.tr,
+                  hint: 'Select Company Type'.tr,
                   value: value,
                   icon: IconlyLight.category,
                   required: false,
@@ -215,14 +215,14 @@ class _AddCompanyViewState extends State<AddCompanyView> {
                 ),
                 otherFieldBuilder: (otherController) => _buildTextField(
                   otherController,
-                  'Other Company Type',
+                  'Other Company Type'.tr,
                   Icons.edit_outlined,
-                  placeholder: 'Type the company type',
+                  placeholder: 'Type the company type'.tr,
                 ),
               ),
               _buildTextField(
                 controller.yearController,
-                "Year of Establishment",
+                "Year of Establishment".tr,
                 IconlyLight.calendar,
                 keyboardType: TextInputType.number,
                 errorKey: 'year_of_establishment',
@@ -230,17 +230,17 @@ class _AddCompanyViewState extends State<AddCompanyView> {
               ),
               _buildTextField(
                 controller.employeesController,
-                "Number of Employees",
+                "Number of Employees".tr,
                 IconlyLight.user_1,
                 keyboardType: TextInputType.number,
                 errorKey: 'number_of_employees',
               ),
               // PAN / GST are Indian tax ids; GST is optional.
               if (_isIndia) ...[
-                _buildSectionHeader("STATUTORY DETAILS", theme),
+                _buildSectionHeader("STATUTORY DETAILS".tr, theme),
                 _buildTextField(
                   controller.panController,
-                  "PAN Number",
+                  "PAN Number".tr,
                   IconlyLight.document,
                   textCapitalization: TextCapitalization.characters,
                   errorKey: 'pan_number',
@@ -248,28 +248,28 @@ class _AddCompanyViewState extends State<AddCompanyView> {
                 ),
                 _buildTextField(
                   controller.gstController,
-                  "GST Number (optional)",
+                  "GST Number (optional)".tr,
                   IconlyLight.document,
                   textCapitalization: TextCapitalization.characters,
                   errorKey: 'gst_number',
                 ),
               ],
-              _buildSectionHeader("Registered Address", theme),
+              _buildSectionHeader("Registered Address".tr, theme),
               _buildTextField(
                 controller.address1Controller,
-                "Address Line 1",
+                "Address Line 1".tr,
                 IconlyLight.location,
                 errorKey: 'address_line_1',
                 required: true,
               ),
               _buildTextField(
                 controller.address2Controller,
-                "Address Line 2",
+                "Address Line 2".tr,
                 IconlyLight.location,
               ),
               _buildTextField(
                 controller.landmarkController,
-                "Landmark",
+                "Landmark".tr,
                 IconlyLight.location,
                 errorKey: 'landmark',
               ),
@@ -290,7 +290,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
                 height: 55,
                 child: Obx(() {
                   final sending = controller.isSubmitting.value;
-                  final label = controller.isEditing.value ? "UPDATE" : "SUBMIT";
+                  final label = controller.isEditing.value ? "UPDATE".tr : "SUBMIT".tr;
                   return ElevatedButton(
                     onPressed: sending ? null : controller.saveCompany,
                     style: ElevatedButton.styleFrom(
@@ -340,8 +340,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
       final errorText = controller.errors['city'];
       return _selectionField(
         theme: theme,
-        label: 'City',
-        hint: 'Select City',
+        label: 'City'.tr,
+        hint: 'Select City'.tr,
         value: selectedCity,
         icon: Icons.location_city_outlined,
         errorText: errorText,
@@ -349,8 +349,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
           // Search the list or type a city that is not in it (same as the web).
           final selected = await showSearchableSelectionSheet<String>(
             context: context,
-            title: 'Select City',
-            searchHint: 'Search or type the city',
+            title: 'Select City'.tr,
+            searchHint: 'Search or type the city'.tr,
             options: availableCities,
             selectedValue: selectedCity,
             labelBuilder: (value) => value,
@@ -380,8 +380,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
       final errorText = controller.errors['country'];
       return _selectionField(
         theme: theme,
-        label: 'Country',
-        hint: 'Select Country',
+        label: 'Country'.tr,
+        hint: 'Select Country'.tr,
         value: _country,
         icon: Icons.public,
         errorText: errorText,
@@ -404,8 +404,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
       final errorText = controller.errors['state'];
       return _selectionField(
         theme: theme,
-        label: _isIndia ? 'State' : 'State / Province',
-        hint: _isIndia ? 'Select State' : 'Select or type the state',
+        label: _isIndia ? 'State'.tr : 'State / Province'.tr,
+        hint: _isIndia ? 'Select State'.tr : 'Select or type the state'.tr,
         value: matchedState,
         icon: Icons.map_outlined,
         errorText: errorText,
@@ -413,8 +413,8 @@ class _AddCompanyViewState extends State<AddCompanyView> {
           // Search the list or type a state that is not in it (same as the web).
           final state = await showSearchableSelectionSheet<String>(
             context: context,
-            title: 'Select State',
-            searchHint: 'Search or type the state',
+            title: 'Select State'.tr,
+            searchHint: 'Search or type the state'.tr,
             options: states,
             selectedValue: matched.isNotEmpty ? matched : null,
             labelBuilder: (value) => value,
@@ -455,7 +455,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
       padding: const EdgeInsets.only(bottom: 20),
       child: Semantics(
         button: true,
-        label: '$label selection',
+        label: '@label selection'.trParams({'label': label}),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
@@ -617,11 +617,11 @@ class _AddCompanyViewState extends State<AddCompanyView> {
     final effectiveHint =
         placeholder ??
         (isGst
-            ? "e.g. 22AAAAA0000A1Z5"
+            ? 'e.g. @example'.trParams({'example': '22AAAAA0000A1Z5'})
             : isPan
-            ? "e.g. ABCDE1234F"
+            ? 'e.g. @example'.trParams({'example': 'ABCDE1234F'})
             : isCompanyType
-            ? "e.g. Private Limited"
+            ? 'e.g. @example'.trParams({'example': 'Private Limited'})
             : isYear
             ? "e.g. 2019"
             : isPincode
@@ -637,7 +637,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
             final trimmed = val.trim();
             if (isPincode) {
               if (trimmed.isNotEmpty && !RegExp(r'^\d{6}$').hasMatch(trimmed)) {
-                controller.errors['pincode'] = 'Enter a valid 6-digit pincode';
+                controller.errors['pincode'] = 'Enter a valid 6-digit pincode'.tr;
               } else {
                 controller.clearError('pincode');
               }
@@ -647,7 +647,7 @@ class _AddCompanyViewState extends State<AddCompanyView> {
               if (trimmed.isNotEmpty &&
                   (trimmed.length < 4 || year == null || year < 1800 || year > currentYear)) {
                 controller.errors['year_of_establishment'] =
-                    'Enter a valid 4-digit year (up to $currentYear)';
+                    'Enter a valid 4-digit year (up to @currentYear)'.trParams({'currentYear': '$currentYear'});
               } else {
                 controller.clearError('year_of_establishment');
               }

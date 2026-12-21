@@ -108,7 +108,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
 
   String _errorMessage(Object error) {
     final message = error.toString().replaceFirst('Exception: ', '').trim();
-    return message.isEmpty ? 'Could not load sub-admins' : message;
+    return message.isEmpty ? 'Could not load sub-admins'.tr : message;
   }
 
   @override
@@ -192,8 +192,8 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                 style: TextStyle(color: textDark, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: _isLoadingSubAdmins
-                      ? "Loading sub-admins"
-                      : (_subAdmins.isEmpty ? "No active sub-admins found" : "Select Sub Admin"),
+                      ? "Loading sub-admins".tr
+                      : (_subAdmins.isEmpty ? "No active sub-admins found".tr : "Select Sub Admin".tr),
                   hintStyle: TextStyle(color: textLight, fontSize: 13),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   enabledBorder: OutlineInputBorder(
@@ -205,7 +205,7 @@ class _ApproveDealDialogState extends State<ApproveDealDialog> {
                     borderSide: const BorderSide(color: Color(0xFFF57C00), width: 1.5),
                   ),
                 ),
-                validator: (value) => value == null || value.isEmpty ? 'Please select a Sub Admin before approval' : null,
+                validator: (value) => value == null || value.isEmpty ? 'Please select a Sub Admin before approval'.tr : null,
                 items: _subAdmins.map((option) {
                   return DropdownMenuItem<String>(
                     value: option.value,

@@ -57,7 +57,7 @@ class PairedDialogActions extends StatelessWidget {
               minimumSize: const Size(0, 46),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(shapeRadius)),
             ),
-            child: Text(cancelText),
+            child: Text(cancelText.tr),
           ),
         ),
       ],
@@ -285,7 +285,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
                     Text('Currently assigned @item'.trParams({'item': widget.noun.tr}), style: TextStyle(color: mutedText, fontSize: 12)),
                     const SizedBox(height: 2),
                     Text(
-                      hasCurrent ? widget.currentLabel! : 'No ${widget.noun} assigned',
+                      hasCurrent ? widget.currentLabel! : 'No @item assigned'.trParams({'item': widget.noun.tr}),
                       style: TextStyle(
                         color: primaryText,
                         fontWeight: FontWeight.w700,
@@ -303,7 +303,7 @@ class _AssignPickerSheetState extends State<AssignPickerSheet> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
-              widget.emptyText ?? 'No ${widget.noun} is available to assign.',
+              widget.emptyText ?? 'No @item is available to assign.'.trParams({'item': widget.noun.tr}),
               textAlign: TextAlign.center,
               style: TextStyle(color: mutedText),
             ),

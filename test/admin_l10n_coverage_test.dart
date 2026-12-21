@@ -78,6 +78,66 @@ const List<String> kCoveredFiles = [
   'lib/widgets/dashboard_period_bar.dart',
   'lib/utils/dashboard_filter.dart',
   'lib/modules/dashboard/view/admin_dashboard_sections.dart',
+  // KYC tab (admin bottom navigation)
+  'lib/modules/kyc_users/view/kyc_user_view.dart',
+  'lib/modules/kyc_users/view/kyc_review_screen.dart',
+  'lib/modules/kyc_users/view/kyc_resubmission_dialog.dart',
+  'lib/modules/kyc_users/controller/kyc_user_controller.dart',
+  // Shared screens and widgets an admin also opens
+  'lib/modules/contracts/controller/contract_controller.dart',
+  'lib/modules/contracts/view/contract_details_view.dart',
+  'lib/modules/contracts/view/contract_edit_view.dart',
+  'lib/modules/contracts/view/contract_view.dart',
+  'lib/modules/products/controller/product_controller.dart',
+  'lib/modules/products/model/product_filters.dart',
+  'lib/modules/products/view/add_product.dart',
+  'lib/modules/products/view/edit_product.dart',
+  'lib/modules/products/view/product_detail.dart',
+  'lib/modules/products/view/product_filter_bar.dart',
+  'lib/modules/products/view/product_view.dart',
+  'lib/modules/profile/controller/profile_controller.dart',
+  'lib/modules/profile/view/profile_page.dart',
+  'lib/modules/profile/view/edit_profile_page.dart',
+  'lib/modules/analytics/view/my_analytics_screen.dart',
+  'lib/modules/Auth/change_password/view/change_password_page.dart',
+  'lib/modules/Auth/change_password/controller/change_password_controller.dart',
+  'lib/modules/downloads/view/downloads_view.dart',
+  'lib/modules/admin_reports/widgets/branch_report_card.dart',
+  'lib/modules/admin_notifications/controller/admin_notification_controller.dart',
+  'lib/modules/seller/company/controller/seller_company_controller.dart',
+  'lib/modules/seller/company/view/add_company_view.dart',
+  'lib/modules/seller/company/view/seller_company_view.dart',
+  'lib/modules/shared/view/offer_interest_negotiation_chat_view.dart',
+  'lib/modules/kyc/view/kyc_document_tile.dart',
+  'lib/modules/kyc/model/my_kyc_model.dart',
+  'lib/modules/transporter/vehicles/view/create_driver_sheet.dart',
+  'lib/modules/dashboard/controller/dashboard_controller.dart',
+  'lib/widgets/app_calendar_picker.dart',
+  'lib/widgets/app_search_bar.dart',
+  'lib/widgets/authenticated_video_player.dart',
+  'lib/widgets/category_tree_picker.dart',
+  'lib/widgets/challan_filter_bar.dart',
+  'lib/widgets/company_filter_bar.dart',
+  'lib/widgets/company_type_field.dart',
+  'lib/widgets/confirm_actions.dart',
+  'lib/widgets/delivery_period_picker.dart',
+  'lib/widgets/dispatch_bills_section.dart',
+  'lib/widgets/load_more.dart',
+  'lib/widgets/offer_card_parts.dart',
+  'lib/widgets/offer_media_viewer.dart',
+  'lib/widgets/profile_photo_cropper.dart',
+  'lib/widgets/realtime_notification_banner_overlay.dart',
+  'lib/widgets/rfq_terms.dart',
+  'lib/widgets/searchable_selection_sheet.dart',
+  'lib/widgets/status_filter_dropdown.dart',
+  'lib/widgets/unit_equivalent_chips.dart',
+  'lib/utils/challan_filter.dart',
+  'lib/utils/company_location.dart',
+  'lib/utils/input_validators.dart',
+  'lib/utils/tax_id_formatters.dart',
+  'lib/utils/price_unit_rules.dart',
+  'lib/utils/admin_on_behalf.dart',
+  'lib/utils/global_error_handler.dart',
 ];
 
 /// Values that are written the same way in every language.
@@ -87,6 +147,7 @@ const Set<String> kSameAsEnglishAllowed = {
   'GST',
   'PAN',
   'OK',
+  'GST:',
   'DaalSetu',
   'L1', // category level codes, same as the L1/L2 badge
   'L2',
@@ -125,7 +186,7 @@ const Set<String> kNonDisplayCalls = {
   'Text', // checked by _textLiteral
   'replaceFirst', 'replaceAll', 'contains', 'startsWith', 'endsWith', 'split',
   'indexOf', 'writeln', 'write', 'print', 'debugPrint', 'log', 'Exception',
-  'FormatException', 'StateError', 'ArgumentError', 'DateFormat', 'NumberFormat',
+  'FormatException', 'ApiRequestException', 'StateError', 'ArgumentError', 'DateFormat', 'NumberFormat',
   'RegExp', 'Uri', 'parse', 'tryParse', 'Key', 'ValueKey', 'ObjectKey',
   'PageStorageKey', 'GlobalObjectKey', 'setFilter', 'containsKey', 'remove',
   'add', 'toNamed', 'offNamed', 'offAllNamed', 'byKey', 'adminModule',
@@ -155,12 +216,20 @@ String _unescape(String s) => s.replaceAllMapped(
 bool _hasWords(String body) {
   final stripped = body
       .replaceAll(RegExp(r'\$\{[^}]*\}'), '')
+      // `'${row['x']}'`: the body pattern stops at the inner quote, all code so far.
+      .replaceAll(RegExp(r'\$\{[^}]*$'), '')
       .replaceAll(RegExp(r'\$\w+'), '');
   return RegExp(r'[A-Za-z]').hasMatch(stripped);
 }
 
 /// AppSnackbar messages stay English at the call site: AppSnackbar picks
 /// error vs success from the English words, then translates (see its tests).
+/// File text with `/* ... */` blocks blanked (line numbers stay the same).
+String _source(String path) => File(path).readAsStringSync().replaceAllMapped(
+      RegExp(r'^[ \t]*/\*[\s\S]*?\*/', multiLine: true),
+      (m) => '\n' * '\n'.allMatches(m[0]!).length,
+    );
+
 bool _insideSnackbarCall(String content, int pos) {
   final statementStart = content.lastIndexOf(RegExp(r'[;{}]'), pos);
   return content.substring(statementStart + 1, pos).contains('AppSnackbar.');
@@ -172,7 +241,7 @@ Iterable<_Hit> _scan(
   bool wordsOnly = false,
   bool skipSnackbar = false,
 }) sync* {
-  final content = File(path).readAsStringSync();
+  final content = _source(path);
   final lines = content.split('\n');
   for (final m in pattern.allMatches(content)) {
     final body = m[2]!;
@@ -189,7 +258,7 @@ Iterable<_Hit> _scan(
 }
 
 Iterable<_Hit> _scanPositional(String path, Map<String, Map<String, String>> keys) sync* {
-  final content = File(path).readAsStringSync();
+  final content = _source(path);
   final lines = content.split('\n');
   for (final m in _positionalLiteral.allMatches(content)) {
     if (kNonDisplayCalls.contains(m[1])) continue;
@@ -208,9 +277,57 @@ Iterable<_Hit> _scanPositional(String path, Map<String, Map<String, String>> key
   }
 }
 
+/// Literals picked by a condition: `Text(busy ? 'Saving' : 'Save')`,
+/// `label: ok ? 'Yes' : 'No'`. Looks only at the argument itself (bracket
+/// depth 0), so `(busy ? 'Saving' : 'Save').tr` and nested calls are fine.
+Iterable<_Hit> _scanConditional(String path) sync* {
+  final content = _source(path);
+  final lines = content.split('\n');
+  final starts = RegExp(
+    r'\bText\(|\b(?:label|title|hintText|labelText|helperText|tooltip|subtitle|confirmText|emptyText):',
+  );
+  final literal = RegExp(_lit);
+  for (final start in starts.allMatches(content)) {
+    var depth = 0;
+    var conditional = false;
+    for (var i = start.end; i < content.length; i++) {
+      final c = content[i];
+      if (c == "'" || c == '"') {
+        final m = literal.matchAsPrefix(content, i);
+        if (m == null) break;
+        final translated = RegExp(r'\s*\.tr(?:Params)?\b').matchAsPrefix(content, m.end) != null;
+        final compared = RegExp(r'[=!]=\s*$').hasMatch(content.substring(start.end, i));
+        final lineNo = '\n'.allMatches(content.substring(0, i)).length + 1;
+        final line = lines[lineNo - 1];
+        if (depth == 0 &&
+            conditional &&
+            !translated &&
+            !compared &&
+            !m[2]!.startsWith('.tr') && // code between two inner literals
+            _hasWords(m[2]!) &&
+            !kSameAsEnglishAllowed.contains(m[2]) &&
+            !line.contains(kIgnoreMarker) &&
+            !line.trimLeft().startsWith('//') &&
+            !_insideSnackbarCall(content, i)) {
+          yield _Hit(path, lineNo, _unescape(m[2]!));
+        }
+        i = m.end - 1;
+      } else if ('([{'.contains(c)) {
+        depth++;
+      } else if (')]}'.contains(c)) {
+        if (depth-- == 0) break;
+      } else if (c == '?' && depth == 0) {
+        conditional = true;
+      } else if ((c == ',' || c == ';') && depth == 0) {
+        break;
+      }
+    }
+  }
+}
+
 Set<String> _trKeysInCoveredFiles() => {
       for (final f in kCoveredFiles)
-        for (final hit in _scan(f, _trLiteral)) hit.text,
+        for (final hit in _scan(f, _trLiteral, wordsOnly: true)) hit.text,
     };
 
 void main() {
@@ -222,6 +339,7 @@ void main() {
         ..._scan(f, _textLiteral, wordsOnly: true, skipSnackbar: true),
         ..._scan(f, _namedLiteral, wordsOnly: true, skipSnackbar: true),
         ..._scanPositional(f, keys),
+        ..._scanConditional(f),
       ],
     ];
     expect(hits, isEmpty, reason: 'Wrap with .tr / .trParams:\n${hits.join('\n')}');

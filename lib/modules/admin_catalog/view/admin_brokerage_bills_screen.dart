@@ -549,7 +549,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
 
     if (_status.isNotEmpty) {
       chips.add(_filterChip(
-        label: 'Status: @value'.trParams({'value': _status.toUpperCase()}),
+        label: 'Status: @status'.trParams({'status': _status.toUpperCase()}),
         onDeleted: () {
           setState(() => _status = '');
           _loadBills(reset: true);
@@ -866,7 +866,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_error ?? 'Could not load brokerage bills.'),
+          Text(_error ?? 'Could not load brokerage bills.'.tr),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => _loadBills(reset: true),
@@ -954,7 +954,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.expand_more_rounded),
-          label: Text(_loadingMore ? 'Loading' : 'Load more'),
+          label: Text(_loadingMore ? 'Loading'.tr : 'Load more'.tr),
         ),
       );
 
@@ -989,7 +989,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
                   Expanded(
                     child: Text(
                       _billingText(bill['bill_number']).isEmpty
-                          ? 'Draft bill'
+                          ? 'Draft bill'.tr
                           : _billingText(bill['bill_number']),
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
@@ -998,7 +998,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
                     ),
                   ),
                   Chip(
-                    label: Text(status.isEmpty ? 'DRAFT' : status),
+                    label: Text((status.isEmpty ? 'DRAFT' : status).tr),
                     labelStyle: TextStyle(
                       color: statusColor,
                       fontWeight: FontWeight.w700,
@@ -1019,7 +1019,7 @@ class _AdminBrokerageBillsScreenState extends State<AdminBrokerageBillsScreen> {
               ),
               _billLine(
                 Icons.calendar_today_outlined,
-                'Bill date: ${_formatDate(bill['bill_date'])}',
+                'Bill date: @value'.trParams({'value': _formatDate(bill['bill_date'])}),
               ),
               const Divider(height: 20),
               Row(
@@ -1354,7 +1354,7 @@ class _AdminCreateBrokerageBillScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Creating' : 'Create Draft Bill'),
+                    label: Text(_saving ? 'Creating'.tr : 'Create Draft Bill'.tr),
                   ),
                 ),
               ),
@@ -1367,7 +1367,7 @@ class _AdminCreateBrokerageBillScreenState
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _error ?? 'Could not load billing options.',
+            _error ?? 'Could not load billing options.'.tr,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
@@ -1410,7 +1410,7 @@ class _AdminCreateBrokerageBillScreenState
         ),
         const SizedBox(height: 14),
         _optionDropdown(
-          label: _basis == 'seller' ? 'Seller *' : 'Buyer *',
+          label: _basis == 'seller' ? 'Seller *'.tr : 'Buyer *'.tr,
           value: _party,
           options: _parties,
           valueOf: (item) => _billingText(item['id']),
@@ -1465,12 +1465,12 @@ class _AdminCreateBrokerageBillScreenState
         const SizedBox(height: 12),
         _input(
           _rate,
-          'Default brokerage rate *',
+          'Default brokerage rate *'.tr,
           numeric: true,
           validator: (value) {
             if ((value ?? '').trim().isEmpty ||
                 num.tryParse(value!.trim()) == null) {
-              return 'Enter a valid brokerage rate';
+              return 'Enter a valid brokerage rate'.tr;
             }
             return null;
           },
@@ -1535,7 +1535,7 @@ class _AdminCreateBrokerageBillScreenState
           },
         ),
         const SizedBox(height: 12),
-        _input(_remarks, 'Remarks (optional)', lines: 3),
+        _input(_remarks, 'Remarks (optional)'.tr, lines: 3),
       ],
     ),
   );
@@ -1601,7 +1601,7 @@ class _AdminCreateBrokerageBillScreenState
               value: selected,
               title: Text(
                 _billingText(challan['challan_number']).isEmpty
-                    ? 'Delivery challan'
+                    ? 'Delivery challan'.tr
                     : _billingText(challan['challan_number']),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -1749,7 +1749,7 @@ class _AdminCreateBrokerageBillScreenState
       ],
       onChanged: (value) => onChanged(value ?? ''),
       validator: label.contains('*')
-          ? (value) => (value ?? '').isEmpty ? 'Required' : null
+          ? (value) => (value ?? '').isEmpty ? 'Required'.tr : null
           : null,
     );
   }
@@ -1970,14 +1970,14 @@ class _AdminBrokerageBillDetailScreenState
     if (!confirmed) {
       final labels = {
         'issue': (
-          'Issue Final Bill?',
-          'Please confirm you want to issue this bill. Once issued, it cannot be edited.',
-          'Issue Bill',
+          'Issue Final Bill?'.tr,
+          'Please confirm you want to issue this bill. Once issued, it cannot be edited.'.tr,
+          'Issue Bill'.tr,
         ),
         'generate_pdf': (
-          'Generate PDF',
-          'Generate a PDF for this issued bill?',
-          'Generate',
+          'Generate PDF'.tr,
+          'Generate a PDF for this issued bill?'.tr,
+          'Generate'.tr,
         ),
       };
       final prompt = labels[action];
@@ -2016,7 +2016,7 @@ class _AdminBrokerageBillDetailScreenState
     final okay = await _confirm(
       title: 'Delete draft bill'.tr,
       message: 'This will permanently remove this draft bill and its lines.'.tr,
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete'.tr,
     );
     if (!okay) return;
     try {
@@ -2153,11 +2153,11 @@ class _AdminBrokerageBillDetailScreenState
                   ),
                   const SizedBox(height: 10),
                 ],
-                _dateInput(billDate, 'Bill date (DD-MM-YYYY)'),
+                _dateInput(billDate, 'Bill date (DD-MM-YYYY)'.tr),
                 const SizedBox(height: 10),
-                _dateInput(periodFrom, 'Period from (DD-MM-YYYY)'),
+                _dateInput(periodFrom, 'Period from (DD-MM-YYYY)'.tr),
                 const SizedBox(height: 10),
-                _dateInput(periodTo, 'Period to (DD-MM-YYYY)'),
+                _dateInput(periodTo, 'Period to (DD-MM-YYYY)'.tr),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   key: ValueKey('header-commission-$commission'),
@@ -2191,9 +2191,9 @@ class _AdminBrokerageBillDetailScreenState
                       setDialogState(() => commission = value ?? commission),
                 ),
                 const SizedBox(height: 10),
-                _dialogInput(rate, 'Default brokerage rate', numeric: true),
+                _dialogInput(rate, 'Default brokerage rate'.tr, numeric: true),
                 const SizedBox(height: 10),
-                _dialogInput(remarks, 'Remarks', lines: 3),
+                _dialogInput(remarks, 'Remarks'.tr, lines: 3),
               ],
             ),
           ),
@@ -2338,22 +2338,22 @@ class _AdminBrokerageBillDetailScreenState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  _dateInput(deliveryDate, 'Delivery date (DD-MM-YYYY)'),
+                  _dateInput(deliveryDate, 'Delivery date (DD-MM-YYYY)'.tr),
                   const SizedBox(height: 10),
-                  _dialogInput(buyer, 'Buyer name'),
+                  _dialogInput(buyer, 'Buyer name'.tr),
                   const SizedBox(height: 10),
-                  _dialogInput(product, 'Product name'),
+                  _dialogInput(product, 'Product name'.tr),
                   const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
-                        child: _dialogInput(bags, 'Bags', numeric: true),
+                        child: _dialogInput(bags, 'Bags'.tr, numeric: true),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: _dialogInput(
                           packing,
-                          'Packing KG',
+                          'Packing KG'.tr,
                           numeric: true,
                         ),
                       ),
@@ -2365,7 +2365,7 @@ class _AdminBrokerageBillDetailScreenState
                       Expanded(
                         child: _dialogInput(
                           quantity,
-                          'Quantity',
+                          'Quantity'.tr,
                           numeric: true,
                         ),
                       ),
@@ -2383,7 +2383,7 @@ class _AdminBrokerageBillDetailScreenState
                   Row(
                     children: [
                       Expanded(
-                        child: _dialogInput(rate, 'Rate', numeric: true),
+                        child: _dialogInput(rate, 'Rate'.tr, numeric: true),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -2428,7 +2428,7 @@ class _AdminBrokerageBillDetailScreenState
                         setSheetState(() => commission = value ?? commission),
                   ),
                   const SizedBox(height: 10),
-                  _dialogInput(brokerageRate, 'Brokerage rate', numeric: true),
+                  _dialogInput(brokerageRate, 'Brokerage rate'.tr, numeric: true),
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
@@ -2502,7 +2502,7 @@ class _AdminBrokerageBillDetailScreenState
       title: 'Remove challan'.tr,
       message:
           'Remove @number from this draft bill?'.trParams({'number': _billingText(line['challan_number'])}),
-      confirmLabel: 'Remove',
+      confirmLabel: 'Remove'.tr,
     );
     if (okay) {
       await _runAction(
@@ -2571,7 +2571,7 @@ class _AdminBrokerageBillDetailScreenState
                               value: selected.contains(id),
                               title: Text(
                                 _billingText(source['challan_number']).isEmpty
-                                    ? 'Challan'
+                                    ? 'Challan'.tr
                                     : _billingText(source['challan_number']),
                               ),
                               subtitle: Text(
@@ -2682,7 +2682,7 @@ class _AdminBrokerageBillDetailScreenState
         appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), 
           title: Text(
             _billingText(bill?['bill_number']).isEmpty
-                ? 'Brokerage Bill'
+                ? 'Brokerage Bill'.tr
                 : _billingText(bill?['bill_number']),
           ),
           actions: [
@@ -2763,7 +2763,7 @@ class _AdminBrokerageBillDetailScreenState
                 Expanded(
                   child: Text(
                     _billingText(bill['bill_number']).isEmpty
-                        ? 'Draft Bill'
+                        ? 'Draft Bill'.tr
                         : _billingText(bill['bill_number']),
                     style: const TextStyle(
                       fontSize: 18,
@@ -2771,14 +2771,14 @@ class _AdminBrokerageBillDetailScreenState
                     ),
                   ),
                 ),
-                Chip(label: Text(status.isEmpty ? 'DRAFT' : status)),
+                Chip(label: Text((status.isEmpty ? 'DRAFT' : status).tr)),
               ],
             ),
             const Divider(height: 24),
             _summaryRow('Seller'.tr, _billingUser(bill['seller'])),
             _summaryRow(
               'Billing company'.tr,
-              company.isEmpty && _findingCompany ? 'Loading…' : company,
+              company.isEmpty && _findingCompany ? 'Loading…'.tr : company,
             ),
             _summaryRow(
               'Assigned sub admin'.tr,
@@ -2900,7 +2900,7 @@ class _AdminBrokerageBillDetailScreenState
           onPressed: () => _confirm(
             title: 'Cancel issued bill'.tr,
             message: 'The bill will be cancelled. Please record why.'.tr,
-            confirmLabel: 'Cancel Bill',
+            confirmLabel: 'Cancel Bill'.tr,
             needsReason: true,
           ),
         ),
@@ -2970,7 +2970,7 @@ class _AdminBrokerageBillDetailScreenState
                 if (entry is Map)
                   _auditEntry(
                     title: _billingText(
-                        entry['action'] ?? entry['title'] ?? 'Action'),
+                        entry['action'] ?? entry['title'] ?? 'Action'.tr),
                     timestamp: _formatAuditTimestamp(
                         entry['timestamp'] ?? entry['created_at']),
                     author:
@@ -3045,7 +3045,7 @@ class _AdminBrokerageBillDetailScreenState
               Expanded(
                 child: Text(
                   _billingText(line['challan_number']).isEmpty
-                      ? 'Challan'
+                      ? 'Challan'.tr
                       : _billingText(line['challan_number']),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),

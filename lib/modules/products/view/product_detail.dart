@@ -112,7 +112,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           onPressed: _openEditOffer,
           icon: const Icon(Icons.edit_outlined),
-          label: const Text('Edit Offer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          label: Text('Edit Offer'.tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         ),
       ),
     );
@@ -161,7 +161,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         trailing: IconButton(
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: _refresh,
         ),
       ),
@@ -184,15 +184,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     Icon(unavailable ? Icons.inventory_2_outlined : Icons.error_outline, size: 48),
                     const SizedBox(height: 16),
                     Text(
-                      unavailable ? 'Product unavailable' : 'Could not load product',
+                      unavailable ? 'Product unavailable'.tr : 'Could not load product'.tr,
                       style: Theme.of(context).textTheme.titleLarge,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       unavailable
-                          ? 'This product may have been removed or is not available to your current account or panel.'
-                          : 'Please check your connection and try again.',
+                          ? 'This product may have been removed or is not available to your current account or panel.'.tr
+                          : 'Please check your connection and try again.'.tr,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
@@ -200,13 +200,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       FilledButton.icon(
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.arrow_back),
-                        label: const Text('Go back'),
+                        label: Text('Go back'.tr),
                       )
                     else
                       FilledButton.icon(
                         onPressed: _refresh,
                         icon: const Icon(Icons.refresh),
-                        label: Text(unavailable ? 'Check again' : 'Retry'),
+                        label: Text(unavailable ? 'Check again'.tr : 'Retry'.tr),
                       ),
                   ],
                 ),
@@ -232,13 +232,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFF8B4B4)),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(Icons.info_outline, color: Color(0xFF9B1C1C), size: 18),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            "Deal has expired. You cannot show interest.",
+                            "Deal has expired. You cannot show interest.".tr,
                             style: TextStyle(
                               color: Color(0xFF9B1C1C),
                               fontSize: 13,
@@ -255,51 +255,51 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 else if (_canManageInterests)
                   _buildDealActionButton(product, context),
                 _section('Offer information'.tr, [
-                  _item('Title', product.title),
-                  _item('Description', product.description),
-                  _item('Category', product.category?.name),
-                  _item('Root category', product.rootCategory?.name),
-                  _item('Brand', product.brand?.name),
-                  _item('Brand ID', product.brand?.uniqueId),
-                  _item('Seller', product.seller?.fullName),
+                  _item('Title'.tr, product.title),
+                  _item('Description'.tr, product.description),
+                  _item('Category'.tr, product.category?.name),
+                  _item('Root category'.tr, product.rootCategory?.name),
+                  _item('Brand'.tr, product.brand?.name),
+                  _item('Brand ID'.tr, product.brand?.uniqueId),
+                  _item('Seller'.tr, product.seller?.fullName),
                   // The web has no seller login field (switched off, kept commented out).
                   // _item('Seller login', product.seller?.loginUsername),
                 ]),
                 _section('Pricing & inventory'.tr, [
-                  _item('Rate', formatPricePerUnit(product.amount, product.amountUnit)),
+                  _item('Rate'.tr, formatPricePerUnit(product.amount, product.amountUnit)),
                   _item(
-                    'Original quantity',
+                    'Original quantity'.tr,
                     '${product.originalQuantity} ${product.quantityUnit}',
                   ),
                   _item(
-                    'Remaining quantity',
+                    'Remaining quantity'.tr,
                     '${product.remainingQuantity} ${product.quantityUnit}',
                   ),
-                  _item('Available quantity', product.availableQuantity),
-                  _item('Quantity (Qtl)', product.quantityQtl),
-                  _item('Packing weight', '${product.packingWeightKg} kg'),
-                  _item('Original bags', product.originalBagCount),
+                  _item('Available quantity'.tr, product.availableQuantity),
+                  _item('Quantity (Qtl)'.tr, product.quantityQtl),
+                  _item('Packing weight'.tr, '${product.packingWeightKg} kg'),
+                  _item('Original bags'.tr, product.originalBagCount),
                   // The web only shows the remaining quantity (what is left after sales), not remaining bags.
                   // _item('Remaining bags', product.remainingBagCount),
-                  _item('Stock status', _label(product.stockStatus)),
+                  _item('Stock status'.tr, _label(product.stockStatus)),
                 ]),
                 _section('Loading & expiry'.tr, [
-                  _item('Loading from', _date(product.loadingFrom)),
-                  _item('Loading to', _date(product.loadingTo)),
-                  _item('Loading location', product.loadingLocation),
-                  _item('Deal expiry', _date(product.dealExpiryDatetime)),
-                  _item('Expired', product.isExpired ? 'Yes' : 'No'),
+                  _item('Loading from'.tr, _date(product.loadingFrom)),
+                  _item('Loading to'.tr, _date(product.loadingTo)),
+                  _item('Loading location'.tr, product.loadingLocation),
+                  _item('Deal expiry'.tr, _date(product.dealExpiryDatetime)),
+                  _item('Expired'.tr, product.isExpired ? 'Yes'.tr : 'No'.tr),
                 ]),
                 _section('Status & activity'.tr, [
-                  _item('Status', _label(product.status)),
-                  _item('Deal status', _label(product.dealStatus)),
-                  _item('Active', product.isActive ? 'Yes' : 'No'),
+                  _item('Status'.tr, _label(product.status)),
+                  _item('Deal status'.tr, _label(product.dealStatus)),
+                  _item('Active'.tr, product.isActive ? 'Yes'.tr : 'No'.tr),
                   // How many others want an offer is not the Buyer's business.
                   if (_canManageInterests && widget.onSubmitOffer == null)
-                    _item('Interest count', product.interestCount),
-                  _item('Remark', product.remark),
-                  _item('Created', _date(product.createdAt)),
-                  _item('Updated', _date(product.updatedAt)),
+                    _item('Interest count'.tr, product.interestCount),
+                  _item('Remark'.tr, product.remark),
+                  _item('Created'.tr, _date(product.createdAt)),
+                  _item('Updated'.tr, _date(product.updatedAt)),
                 ]),
               ],
             ),
@@ -360,7 +360,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   void _openVideo(ProductVideo video) {
     // Full-screen player with every control and a white title / back arrow on black.
-    openOfferVideoPage(video.videoUrl, title: video.title.trim().isEmpty ? 'Offer video' : video.title);
+    openOfferVideoPage(video.videoUrl, title: video.title.trim().isEmpty ? 'Offer video'.tr : video.title);
   }
 
   Widget _images(ProductModel product) {
@@ -396,7 +396,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 // Every photo of the offer, full screen: swipe, pinch or double-tap to zoom.
                 onTap: () => gallery.isEmpty
                     ? openImageViewer(imageUrl)
-                    : openOfferImagePage(gallery, initialIndex: gallery.indexOf(imageUrl), title: 'Offer photos'),
+                    : openOfferImagePage(gallery, initialIndex: gallery.indexOf(imageUrl), title: 'Offer photos'.tr),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -467,7 +467,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(categoryName.isNotEmpty ? categoryName : 'No category'),
+                  Text(categoryName.isNotEmpty ? categoryName : 'No category'.tr),
                 ],
               ),
             ),
@@ -485,7 +485,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 if (priceUnitLabel(product.amountUnit).isNotEmpty)
                   Text(
-                    'per ${priceUnitLabel(product.amountUnit)}',
+                    'per @value'.trParams({'value': priceUnitLabel(product.amountUnit)}),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                   ),
               ],
@@ -525,12 +525,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   final isSubmitted =
                       (widget.isOfferSubmitted?.call() ?? false) || widget.isResubmit;
                   return Text(
-                    isSubmitted ? 'Resubmit' : 'Submit Offer',
+                    isSubmitted ? 'Resubmit'.tr : 'Submit Offer'.tr,
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
                   );
                 })
               : Text(
-                  widget.isResubmit ? 'Resubmit' : 'Submit Offer',
+                  widget.isResubmit ? 'Resubmit'.tr : 'Submit Offer'.tr,
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
                 ),
         ),
@@ -582,7 +582,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             onPressed: () => openDialog(history: true),
             icon: const Icon(Icons.history),
             label: Text(
-              'View Deal History (${product.interestCount})',
+              'View Deal History (@count)'.trParams({'count': '${product.interestCount}'}),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
@@ -607,8 +607,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           icon: const Icon(Icons.handshake, color: Colors.white),
           label: Text(
             hasInterests
-                ? 'Manage Deal (${product.interestCount})'
-                : 'Manage Deal (Accept / Reject)',
+                ? 'Manage Deal (@count)'.trParams({'count': '${product.interestCount}'})
+                : 'Manage Deal (Accept / Reject)'.tr,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -902,11 +902,11 @@ class _OfferVideoSlideState extends State<OfferVideoSlide> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          video.title.trim().isEmpty ? 'Offer video' : video.title,
+                          video.title.trim().isEmpty ? 'Offer video'.tr : video.title,
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
-                      const Text('Tap to play', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text('Tap to play'.tr, style: TextStyle(color: Colors.white70, fontSize: 12)),
                     ],
                   ),
                 ),

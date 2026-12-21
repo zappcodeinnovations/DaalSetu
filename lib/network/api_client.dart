@@ -11,7 +11,6 @@ import '../comman/api_url.dart';
 import '../utils/app_preferences.dart';
 import '../utils/global_error_handler.dart';
 import '../routes/app_routes.dart';
-import 'package:get/get.dart';
 
 /// An error safe to show directly in the UI.
 ///

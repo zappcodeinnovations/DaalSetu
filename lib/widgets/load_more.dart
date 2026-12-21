@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -36,7 +37,7 @@ class LoadMoreFooter extends StatelessWidget {
                   height: 24,
                   child: CircularProgressIndicator(strokeWidth: 2.5, color: AppTheme.primaryGold),
                 )
-              : OutlinedButton(onPressed: onLoadMore, child: const Text('Load more')),
+              : OutlinedButton(onPressed: onLoadMore, child: Text('Load more'.tr)),
         ),
       );
 }

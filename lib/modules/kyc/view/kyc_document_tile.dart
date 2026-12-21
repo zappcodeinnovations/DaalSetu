@@ -46,7 +46,7 @@ Future<void> openKycDocument(BuildContext context, KycDocument document) async {
               top: 12,
               right: 12,
               child: IconButton.filled(
-                tooltip: 'Close',
+                tooltip: 'Close'.tr,
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
                 icon: const Icon(Icons.close_rounded),
@@ -187,7 +187,7 @@ class KycDocumentTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
+              Expanded(child: Text(label.tr, style: const TextStyle(fontWeight: FontWeight.w700))),
               _chip(required ? 'Mandatory'.tr : 'Optional'.tr, required ? Colors.red : Colors.blueGrey),
             ],
           ),
@@ -208,13 +208,13 @@ class KycDocumentTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Document uploaded',
+                        'Document uploaded'.tr,
                         style: TextStyle(fontSize: 12.5, color: theme.hintColor),
                       ),
                       if (flagged) ...[
                         const SizedBox(height: 4),
-                        const Text(
-                          'The admin asked for a new document here.',
+                        Text(
+                          'The admin asked for a new document here.'.tr,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -232,25 +232,25 @@ class KycDocumentTile extends StatelessWidget {
                               key: pickKey,
                               onPressed: busy ? null : onPick,
                               icon: Icons.upload_rounded,
-                              text: 'Replace',
+                              text: 'Replace'.tr,
                             ),
                             if (picked != null && !picked.toLowerCase().endsWith('.pdf') && onCrop != null)
                               actionLink(
                                 onPressed: busy ? null : onCrop,
                                 icon: Icons.crop_rounded,
-                                text: 'Crop',
+                                text: 'Crop'.tr,
                               ),
                             if (picked != null)
                               actionLink(
                                 onPressed: onClearPicked,
                                 icon: null,
-                                text: 'Undo',
+                                text: 'Undo'.tr,
                               ),
                             if (!required && stored?.uploaded == true && picked == null)
                               actionLink(
                                 onPressed: onToggleRemove,
                                 icon: null,
-                                text: removed ? 'Keep' : 'Remove',
+                                text: removed ? 'Keep'.tr : 'Remove'.tr,
                                 color: theme.colorScheme.error,
                               ),
                           ],
@@ -276,7 +276,7 @@ class KycDocumentTile extends StatelessWidget {
                         key: pickKey,
                         onPressed: busy ? null : onPick,
                         icon: Icons.add_rounded,
-                        text: 'Upload Document',
+                        text: 'Upload Document'.tr,
                       ),
                     ],
                   ],
@@ -284,10 +284,10 @@ class KycDocumentTile extends StatelessWidget {
               ),
             ),
             if (flagged)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 6),
                 child: Text(
-                  'The admin asked for a new document here.',
+                  'The admin asked for a new document here.'.tr,
                   style: TextStyle(fontSize: 12, color: Color(0xFFB45309)),
                 ),
               ),
@@ -299,7 +299,7 @@ class KycDocumentTile extends StatelessWidget {
             ),
           if (editable) ...[
             const SizedBox(height: 8),
-            Text('JPG, PNG or PDF, up to 2 MB.', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
+            Text('JPG, PNG or PDF, up to 2 MB.'.tr, style: TextStyle(fontSize: 11, color: theme.disabledColor)),
           ],
         ],
       ),
@@ -329,7 +329,7 @@ class KycDocumentTile extends StatelessWidget {
                   top: 12,
                   right: 12,
                   child: IconButton.filled(
-                    tooltip: 'Close',
+                    tooltip: 'Close'.tr,
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
                     icon: const Icon(Icons.close_rounded),

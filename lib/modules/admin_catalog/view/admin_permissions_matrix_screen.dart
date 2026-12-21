@@ -126,7 +126,7 @@ class _AdminPermissionsMatrixScreenState
       AppSnackbar.showSnackBar(context, 
         SnackBar(
           content: Text(
-            '${_pretty(action)} ${isAllowed ? 'allowed' : 'denied'} for ${_pretty(_role)}.',
+            (isAllowed ? '@action allowed for @role.' : '@action denied for @role.').trParams({'action': _pretty(action).tr, 'role': _pretty(_role).tr}),
           ),
         ),
       );
@@ -229,9 +229,9 @@ class _AdminPermissionsMatrixScreenState
                         subtitle: Text(
                           _rules.containsKey(key)
                               ? (allowed
-                                    ? 'Explicitly allowed'
-                                    : 'Explicitly denied')
-                              : 'No explicit rule saved',
+                                    ? 'Explicitly allowed'.tr
+                                    : 'Explicitly denied'.tr)
+                              : 'No explicit rule saved'.tr,
                         ),
                         secondary: updating
                             ? const SizedBox(

@@ -200,15 +200,15 @@ class AdminChallanDetailsView extends StatelessWidget {
     switch (s) {
       case 'dispatched':
       case 'in_transit':
-        return "Goods are dispatched and currently in transit to destination.";
+        return "Goods are dispatched and currently in transit to destination.".tr;
       case 'delivered':
       case 'received':
-        return "Goods have reached destination and delivery is completed.";
+        return "Goods have reached destination and delivery is completed.".tr;
       case 'cancelled':
-        return "This delivery challan has been cancelled.";
+        return "This delivery challan has been cancelled.".tr;
       case 'pending':
       default:
-        return "Challan generated. Awaiting vehicle loading and dispatch.";
+        return "Challan generated. Awaiting vehicle loading and dispatch.".tr;
     }
   }
 
@@ -463,7 +463,7 @@ class AdminChallanDetailsView extends StatelessWidget {
             _metaRow("Commodity".tr, challan.displayCommodity, isDark),
             _metaRow("Total Weight".tr, challan.displayQuantity, isDark),
             if (challan.displayBagCount > 0)
-              _metaRow("Total Bags".tr, "${challan.displayBagCount} Bags", isDark),
+              _metaRow("Total Bags".tr, '@count Bags'.trParams({'count': '${challan.displayBagCount}'}), isDark),
           ],
         ],
       ),
@@ -658,7 +658,7 @@ class AdminChallanDetailsView extends StatelessWidget {
               Icon(cancelled ? Icons.block : Icons.check_circle, color: challan.statusColor, size: 20),
               const SizedBox(width: 8),
               Text(
-                cancelled ? 'This challan was cancelled' : 'Shipment Completed & Delivered',
+                cancelled ? 'This challan was cancelled'.tr : 'Shipment Completed & Delivered'.tr,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: challan.statusColor),
               ),
             ],
@@ -678,7 +678,7 @@ class AdminChallanDetailsView extends StatelessWidget {
   List<Widget> _partyCompanyLines(String? company, String? gst, String? pan, bool isDark) {
     final style = TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B));
     return [
-      for (final entry in {'Company': company, 'GST': gst, 'PAN': pan}.entries)
+      for (final entry in {'Company'.tr: company, 'GST': gst, 'PAN': pan}.entries)
         if ((entry.value ?? '').trim().isNotEmpty) ...[
           const SizedBox(height: 2),
           Text('${entry.key}: ${entry.value!.trim()}', style: style),
@@ -703,7 +703,7 @@ class AdminChallanDetailsView extends StatelessWidget {
         actionsAlignment: MainAxisAlignment.center,
         actions: confirmActions(
           confirmText: confirmText,
-          cancelText: cancelText,
+          cancelText: cancelText.tr,
           onConfirm: () {
             Navigator.pop(dialogContext);
             onConfirm();
@@ -770,7 +770,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                         ? const TextInputType.numberWithOptions(decimal: true)
                         : TextInputType.text,
                     maxLength: numeric.contains(entry.key) ? 10 : null,
-                    decoration: InputDecoration(labelText: labels[entry.key], border: const OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: labels[entry.key]?.tr, border: const OutlineInputBorder()),
                   ),
                 ),
               Obx(() => FilledButton(

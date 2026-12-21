@@ -94,7 +94,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
       context,
       title: 'Confirm driver assignment'.tr,
       message: message,
-      confirmText: unassign ? 'Unassign' : 'Assign',
+      confirmText: unassign ? 'Unassign'.tr : 'Assign'.tr,
       confirmColor: unassign ? Colors.red : const Color(0xFFF05A28),
     );
     if (!confirmed || !mounted) return;
@@ -114,7 +114,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
       Navigator.pop(context, true);
     } catch (error) {
       if (!mounted) return;
-      AppSnackbar.showSnackBar(context, SnackBar(content: Text('Could not update driver: $error')));
+      AppSnackbar.showSnackBar(context, SnackBar(content: Text('Could not update driver: @error'.trParams({'error': '$error'}))));
       setState(() => _saving = false);
     }
   }
@@ -146,7 +146,7 @@ class _AssignDriverDialogState extends State<AssignDriverDialog> {
       error: _error,
       onRetry: _loadDrivers,
       currentLabel: widget.assignedDriverName,
-      emptyText: 'No free active drivers are available for this transporter.',
+      emptyText: 'No free active drivers are available for this transporter.'.tr,
       onClose: () => Navigator.pop(context),
       onAssign: (item) => _setDriver(item.id, driverName: item.title),
       onUnassign: () => _setDriver(null),

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../theme/app_theme.dart';
 import '../model/branch_report_model.dart';
@@ -71,7 +72,7 @@ class BranchReportCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "Manager: ${report.adminName}",
+                              'Manager: @adminName'.trParams({'adminName': report.adminName}),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: textMuted,
@@ -114,7 +115,7 @@ class BranchReportCard extends StatelessWidget {
                 // GTV Metric
                 Expanded(
                   child: _metricBox(
-                    label: "Gross Trade Value",
+                    label: "Gross Trade Value".tr,
                     value: report.formattedGtv,
                     color: AppTheme.primaryGold,
                     icon: Icons.currency_rupee_rounded,
@@ -125,8 +126,8 @@ class BranchReportCard extends StatelessWidget {
                 // Closed Contracts
                 Expanded(
                   child: _metricBox(
-                    label: "Closed Deals",
-                    value: "${report.contractsCount} Deals",
+                    label: "Closed Deals".tr,
+                    value: '@count Deals'.trParams({'count': '${report.contractsCount}'}),
                     color: const Color(0xFF2563EB),
                     icon: Icons.handshake_outlined,
                     isDark: isDark,
@@ -148,28 +149,28 @@ class BranchReportCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _subMetric(
-                    label: "Sellers",
+                    label: "Sellers".tr,
                     value: report.sellersCount.toString(),
                     color: const Color(0xFF059669),
                     textMuted: textMuted,
                   ),
                   _divider(borderColor),
                   _subMetric(
-                    label: "Buyers",
+                    label: "Buyers".tr,
                     value: report.buyersCount.toString(),
                     color: const Color(0xFF2563EB),
                     textMuted: textMuted,
                   ),
                   _divider(borderColor),
                   _subMetric(
-                    label: "OTD %",
+                    label: "OTD %".tr,
                     value: report.otdLabel,
                     color: report.otdColor,
                     textMuted: textMuted,
                   ),
                   _divider(borderColor),
                   _subMetric(
-                    label: "Open Issues",
+                    label: "Open Issues".tr,
                     value: report.openIssues.toString(),
                     color: report.openIssues > 5 ? const Color(0xFFDC2626) : const Color(0xFF64748B),
                     textMuted: textMuted,
@@ -195,7 +196,7 @@ class BranchReportCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  report.otdPercent == null ? "On-Time: no deliveries yet" : "On-Time: ${report.otdPercent}%",
+                  report.otdPercent == null ? "On-Time: no deliveries yet".tr : 'On-Time: @otdPercent%'.trParams({'otdPercent': '${report.otdPercent}'}),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,

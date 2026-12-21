@@ -62,7 +62,7 @@ class _DownloadsViewState extends State<DownloadsView> {
     } catch (error) {
       debugPrint('📂 Downloads list failed: $error');
       if (!mounted || BackgroundRefresh.active) return;
-      setState(() => _error = 'Downloads could not be loaded.');
+      setState(() => _error = 'Downloads could not be loaded.'.tr);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -72,10 +72,10 @@ class _DownloadsViewState extends State<DownloadsView> {
     try {
       final opened = await DownloadsService.open(file);
       if (!opened && mounted) {
-        _showMessage('No app is available to open this file.', error: true);
+        _showMessage('No app is available to open this file.'.tr, error: true);
       }
     } catch (_) {
-      if (mounted) _showMessage('This file could not be opened.', error: true);
+      if (mounted) _showMessage('This file could not be opened.'.tr, error: true);
     }
   }
 
@@ -88,22 +88,22 @@ class _DownloadsViewState extends State<DownloadsView> {
               Icons.delete_outline_rounded,
               color: Theme.of(context).colorScheme.error,
             ),
-            title: const Text('Delete download?'),
+            title: Text('Delete download?'.tr),
             content: Text(
-              '“${file.name}” will be permanently removed from Downloads.',
+              '“@name” will be permanently removed from Downloads.'.trParams({'name': file.name}),
             ),
             actions: [
               DialogActionPair(
                 cancel: OutlinedButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'.tr),
                 ),
                 primary: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.error,
                   ),
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Delete'),
+                  child: Text('Delete'.tr),
                 ),
               ),
             ],
@@ -116,7 +116,7 @@ class _DownloadsViewState extends State<DownloadsView> {
       final deleted = await DownloadsService.delete(file);
       if (!mounted) return;
       if (!deleted) {
-        _showMessage('File could not be deleted.', error: true);
+        _showMessage('File could not be deleted.'.tr, error: true);
         return;
       }
       setState(
@@ -124,9 +124,9 @@ class _DownloadsViewState extends State<DownloadsView> {
             .where((item) => item.target != file.target)
             .toList(),
       );
-      _showMessage('Download deleted.');
+      _showMessage('Download deleted.'.tr);
     } catch (_) {
-      if (mounted) _showMessage('File could not be deleted.', error: true);
+      if (mounted) _showMessage('File could not be deleted.'.tr, error: true);
     }
   }
 
@@ -162,7 +162,7 @@ class _DownloadsViewState extends State<DownloadsView> {
         title: "Downloads".tr,
         subtitle: "Invoices, reports & exported files".tr,
         trailing: IconButton(
-          tooltip: 'Refresh downloads',
+          tooltip: 'Refresh downloads'.tr,
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
         ),
@@ -221,7 +221,7 @@ class _DownloadsViewState extends State<DownloadsView> {
           const SizedBox(height: 6),
           Text(
             searching
-                ? 'Try a different name.'
+                ? 'Try a different name.'.tr
                 : 'PDFs and Excel files you download in the app will appear here.'.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,

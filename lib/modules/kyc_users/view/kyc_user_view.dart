@@ -52,8 +52,8 @@ class KycUsersScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: HeroHeader(
-        title: "KYC Users",
-        subtitle: "Manage KYC verification and approvals",
+        title: "KYC Users".tr,
+        subtitle: "Manage KYC verification and approvals".tr,
         leading: Builder(
           builder: (ctx) {
             final canPop = Navigator.of(ctx).canPop();
@@ -92,7 +92,7 @@ class KycUsersScreen extends StatelessWidget {
               final loadingMore = controller.isLoadingMore.value;
 
               if (filteredUsers.isEmpty && !hasMore) {
-                return Center(child: Text("No users found.", style: TextStyle(color: textLight)));
+                return Center(child: Text("No users found.".tr, style: TextStyle(color: textLight)));
               }
 
               return LoadMoreOnScroll(
@@ -129,7 +129,7 @@ class KycUsersScreen extends StatelessWidget {
                 onChanged: controller.onSearchChanged,
                 style: TextStyle(color: textDark),
                 decoration: InputDecoration(
-                  hintText: 'Search users',
+                  hintText: 'Search users'.tr,
                   hintStyle: TextStyle(color: textLight, fontSize: 13),
                   prefixIcon: Icon(IconlyLight.search, color: textLight),
                   suffixIcon: hasSearch
@@ -184,7 +184,7 @@ class KycUsersScreen extends StatelessWidget {
                     Icon(IconlyLight.filter, color: hasActiveFilter ? colorTotal : textDark, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      'Filter',
+                      'Filter'.tr,
                       style: TextStyle(
                         color: hasActiveFilter ? colorTotal : textDark,
                         fontWeight: FontWeight.w600,
@@ -242,7 +242,7 @@ class KycUsersScreen extends StatelessWidget {
                       Icon(IconlyLight.filter, color: colorTotal, size: 22),
                       const SizedBox(width: 8),
                       Text(
-                        'Filter KYC Users',
+                        'Filter KYC Users'.tr,
                         style: TextStyle(color: textDark, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -255,7 +255,7 @@ class KycUsersScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'User role',
+                'User role'.tr,
                 style: TextStyle(color: textLight, fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
@@ -263,15 +263,15 @@ class KycUsersScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _buildFilterChoiceChip('All Roles', 'all', tempRole.value, (val) => tempRole.value = val),
-                  _buildFilterChoiceChip('Buyer', 'buyer', tempRole.value, (val) => tempRole.value = val),
-                  _buildFilterChoiceChip('Seller', 'seller', tempRole.value, (val) => tempRole.value = val),
-                  _buildFilterChoiceChip('Transporter', 'transporter', tempRole.value, (val) => tempRole.value = val),
+                  _buildFilterChoiceChip('All Roles'.tr, 'all', tempRole.value, (val) => tempRole.value = val),
+                  _buildFilterChoiceChip('Buyer'.tr, 'buyer', tempRole.value, (val) => tempRole.value = val),
+                  _buildFilterChoiceChip('Seller'.tr, 'seller', tempRole.value, (val) => tempRole.value = val),
+                  _buildFilterChoiceChip('Transporter'.tr, 'transporter', tempRole.value, (val) => tempRole.value = val),
                 ],
               ),
               const SizedBox(height: 20),
               Text(
-                'KYC status',
+                'KYC status'.tr,
                 style: TextStyle(color: textLight, fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
@@ -279,12 +279,12 @@ class KycUsersScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _buildFilterChoiceChip('All Statuses', 'all', tempStatus.value, (val) => tempStatus.value = val),
-                  _buildFilterChoiceChip('Pending', 'pending', tempStatus.value, (val) => tempStatus.value = val, color: colorPending),
-                  _buildFilterChoiceChip('Approved', 'approved', tempStatus.value, (val) => tempStatus.value = val, color: colorApproved),
-                  _buildFilterChoiceChip('Rejected', 'rejected', tempStatus.value, (val) => tempStatus.value = val, color: colorRejected),
-                  _buildFilterChoiceChip('Resubmission Required', 'resubmission_required', tempStatus.value, (val) => tempStatus.value = val, color: colorResubmission),
-                  _buildFilterChoiceChip('Incomplete', 'incomplete', tempStatus.value, (val) => tempStatus.value = val, color: colorIncomplete),
+                  _buildFilterChoiceChip('All Statuses'.tr, 'all', tempStatus.value, (val) => tempStatus.value = val),
+                  _buildFilterChoiceChip('Pending'.tr, 'pending', tempStatus.value, (val) => tempStatus.value = val, color: colorPending),
+                  _buildFilterChoiceChip('Approved'.tr, 'approved', tempStatus.value, (val) => tempStatus.value = val, color: colorApproved),
+                  _buildFilterChoiceChip('Rejected'.tr, 'rejected', tempStatus.value, (val) => tempStatus.value = val, color: colorRejected),
+                  _buildFilterChoiceChip('Resubmission Required'.tr, 'resubmission_required', tempStatus.value, (val) => tempStatus.value = val, color: colorResubmission),
+                  _buildFilterChoiceChip('Incomplete'.tr, 'incomplete', tempStatus.value, (val) => tempStatus.value = val, color: colorIncomplete),
                 ],
               ),
               const SizedBox(height: 24),
@@ -301,7 +301,7 @@ class KycUsersScreen extends StatelessWidget {
                         controller.resetFilters();
                         Navigator.pop(ctx);
                       },
-                      child: Text('Reset All', style: TextStyle(color: textLight, fontWeight: FontWeight.w600)),
+                      child: Text('Reset All'.tr, style: TextStyle(color: textLight, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -318,7 +318,7 @@ class KycUsersScreen extends StatelessWidget {
                         controller.selectedFilter.value = tempStatus.value;
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Apply Filter', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text('Apply Filter'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -360,7 +360,7 @@ class KycUsersScreen extends StatelessWidget {
       child: Obx(() {
         final range = controller.dateRange.value;
         final label = range == null
-            ? 'All dates'
+            ? 'All dates'.tr
             : '${DateFormat('dd MMM yyyy').format(range.start)} – ${DateFormat('dd MMM yyyy').format(range.end)}';
         return InkWell(
           key: const Key('kyc-date-filter'),
@@ -393,7 +393,7 @@ class KycUsersScreen extends StatelessWidget {
               children: [
                 Icon(IconlyLight.calendar, size: 18, color: colorTotal),
                 const SizedBox(width: 10),
-                Text('Registered', style: TextStyle(color: textLight, fontSize: 13)),
+                Text('Registered'.tr, style: TextStyle(color: textLight, fontSize: 13)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -403,13 +403,13 @@ class KycUsersScreen extends StatelessWidget {
                 ),
                 if (range != null)
                   IconButton(
-                    tooltip: 'Clear dates',
+                    tooltip: 'Clear dates'.tr,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.close, size: 18, color: textLight),
                     onPressed: () => controller.setDateRange(null),
                   )
                 else
-                  Text('Change', style: TextStyle(color: colorTotal, fontWeight: FontWeight.w600, fontSize: 13)),
+                  Text('Change'.tr, style: TextStyle(color: colorTotal, fontWeight: FontWeight.w600, fontSize: 13)),
               ],
             ),
           ),
@@ -422,12 +422,12 @@ class KycUsersScreen extends StatelessWidget {
   Widget _buildStatusRail() {
     return Obx(() {
       final items = <(String, String, int?, Color)>[
-        ('All', 'all', controller.totalCount, colorTotal),
-        ('Pending', 'pending', controller.pendingCount, colorPending),
-        ('Approved', 'approved', controller.approvedCount, colorApproved),
-        ('Rejected', 'rejected', controller.rejectedCount, colorRejected),
-        ('Resubmission', 'resubmission_required', controller.resubmissionCount, colorResubmission),
-        ('Incomplete', 'incomplete', controller.incompleteCount, colorIncomplete),
+        ('All'.tr, 'all', controller.totalCount, colorTotal),
+        ('Pending'.tr, 'pending', controller.pendingCount, colorPending),
+        ('Approved'.tr, 'approved', controller.approvedCount, colorApproved),
+        ('Rejected'.tr, 'rejected', controller.rejectedCount, colorRejected),
+        ('Resubmission'.tr, 'resubmission_required', controller.resubmissionCount, colorResubmission),
+        ('Incomplete'.tr, 'incomplete', controller.incompleteCount, colorIncomplete),
       ];
       return SizedBox(
         height: 64,
@@ -532,7 +532,7 @@ class KycUsersScreen extends StatelessWidget {
     final branchStatus = user.branchStatus.toLowerCase();
     final branch = branchText.isEmpty
         ? ''
-        : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText, ${titleCase(branchStatus)}');
+        : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText, ${titleCase(branchStatus).tr}');
     final gst = filled(user.companyGst).isNotEmpty ? filled(user.companyGst) : filled(user.gstNumber);
     final pan = user.panMasked.isNotEmpty ? user.panMasked : filled(user.panNumber);
     final location = [filled(user.city), filled(user.state), filled(user.pincode)].where((part) => part.isNotEmpty).join(', ');
@@ -611,14 +611,14 @@ class KycUsersScreen extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            titleCase(user.role),
+                            titleCase(user.role).tr,
                             style: TextStyle(color: roleColor, fontSize: 12, fontWeight: FontWeight.w700),
                           ),
                           if (user.username.isNotEmpty)
-                            Text('ID ${user.username}', style: TextStyle(color: textLight, fontSize: 12)),
+                            Text('ID ${user.username}', style: TextStyle(color: textLight, fontSize: 12)), // l10n-ignore: login ID
                           if (user.accountStatus.isNotEmpty && user.accountStatus.toLowerCase() != 'active')
                             Text(
-                              titleCase(user.accountStatus),
+                              titleCase(user.accountStatus).tr,
                               style: TextStyle(color: colorRejected, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                         ],
@@ -634,7 +634,7 @@ class KycUsersScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    titleCase(user.kycStatus.isEmpty ? 'pending' : user.kycStatus),
+                    titleCase(user.kycStatus.isEmpty ? 'pending' : user.kycStatus).tr,
                     style: TextStyle(color: statusColor, fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -647,15 +647,15 @@ class KycUsersScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
             child: Column(
               children: [
-                factRow(fact('Company', filled(user.companyName)), fact('Branch', branch)),
-                factRow(fact('PAN', pan), fact('GST', gst)),
-                factRow(fact('Mobile', user.mobile.isEmpty ? '' : '+91 ${user.mobile}'), fact('Email', user.email)),
-                factRow(fact('Location', location), fact('Registered', day(user.dateJoined))),
+                factRow(fact('Company'.tr, filled(user.companyName)), fact('Branch'.tr, branch)),
+                factRow(fact('PAN'.tr, pan), fact('GST'.tr, gst)),
+                factRow(fact('Mobile'.tr, user.mobile.isEmpty ? '' : '+91 ${user.mobile}'), fact('Email'.tr, user.email)),
+                factRow(fact('Location'.tr, location), fact('Registered'.tr, day(user.dateJoined))),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
-                      Expanded(child: fact('KYC submitted', day(user.kycSubmittedAt))),
+                      Expanded(child: fact('KYC submitted'.tr, day(user.kycSubmittedAt))),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Row(
@@ -680,7 +680,7 @@ class KycUsersScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text('KYC score', style: TextStyle(color: textLight, fontSize: 11)),
+                            Text('KYC score'.tr, style: TextStyle(color: textLight, fontSize: 11)),
                           ],
                         ),
                       ),
@@ -716,7 +716,7 @@ class KycUsersScreen extends StatelessWidget {
                               key: Key('kyc-approve-${user.id}'),
                               onPressed: () => _confirmApprove(user),
                               icon: const Icon(IconlyLight.tick_square, size: 18),
-                              label: const Text('Approve'),
+                              label: Text('Approve'.tr),
                               style: FilledButton.styleFrom(
                                 backgroundColor: colorApproved,
                                 minimumSize: const Size(0, 44),
@@ -727,7 +727,7 @@ class KycUsersScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: _buildActionButton(
-                                IconlyLight.close_square, 'Reject', colorRejected, () => _showRejectDialog(context, user.id)),
+                                IconlyLight.close_square, 'Reject'.tr, colorRejected, () => _showRejectDialog(context, user.id)),
                           ),
                         ],
                       ),
@@ -736,22 +736,22 @@ class KycUsersScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _buildActionButton(
-                                Icons.assignment_return_outlined, 'Resubmit', colorResubmission,
+                                Icons.assignment_return_outlined, 'Resubmit'.tr, colorResubmission,
                                 () => _requestResubmission(context, user)),
                           ),
                           const SizedBox(width: 8),
-                          Expanded(child: _buildActionButton(IconlyLight.show, 'Review', colorTotal, () => _openReview(user))),
+                          Expanded(child: _buildActionButton(IconlyLight.show, 'Review'.tr, colorTotal, () => _openReview(user))),
                         ],
                       ),
                     ],
                   )
                 : Row(
                     children: [
-                      Expanded(child: _buildActionButton(IconlyLight.show, 'Review', colorTotal, () => _openReview(user))),
+                      Expanded(child: _buildActionButton(IconlyLight.show, 'Review'.tr, colorTotal, () => _openReview(user))),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildActionButton(
-                            IconlyLight.time_circle, 'History', colorRoleTransporter, () => _openReview(user)),
+                            IconlyLight.time_circle, 'History'.tr, colorRoleTransporter, () => _openReview(user)),
                       ),
                     ],
                   ),
@@ -766,7 +766,7 @@ class KycUsersScreen extends StatelessWidget {
     if (result == null) return;
     try {
       final response = await MyKycService.requestResubmission(user.id, result.remarks, result.fields);
-      AppSnackbar.showSuccess(message: '${response['message'] ?? 'Saved.'}');
+      AppSnackbar.showSuccess(message: response['message']?.toString() ?? 'Saved.');
       controller.fetchUsers();
     } catch (e) {
       AppSnackbar.showError(message: e.toString().replaceFirst('Exception: ', ''));
@@ -822,7 +822,7 @@ class KycUsersScreen extends StatelessWidget {
       AlertDialog(
         backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text("User Details", style: TextStyle(color: textDark, fontWeight: FontWeight.bold)),
+        title: Text("User Details".tr, style: TextStyle(color: textDark, fontWeight: FontWeight.bold)),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -830,33 +830,33 @@ class KycUsersScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _detailRow("Name", formatVal(user.name)),
-                _detailRow("Email", formatVal(user.email)),
-                _detailRow("Mobile", formatVal(user.mobile)),
-                _detailRow("Role", formatVal(user.role)),
-                _detailRow("First Name", formatVal(user.firstName)),
-                _detailRow("Last Name", formatVal(user.lastName)),
-                _detailRow("PAN Number", formatVal(user.panNumber)),
-                _detailRow("GST Number", formatVal(user.gstNumber)),
-                _detailRow("Company", formatVal(user.companyName)),
-                _detailRow("Company GST", formatVal(user.companyGst)),
-                _detailRow("Country", formatVal(user.country)),
-                _detailRow("State / Province", formatVal(user.state)),
-                _detailRow("City", formatVal(user.city)),
-                _detailRow("Complete Address", formatVal(user.fullAddress)),
+                _detailRow("Name".tr, formatVal(user.name)),
+                _detailRow("Email".tr, formatVal(user.email)),
+                _detailRow("Mobile".tr, formatVal(user.mobile)),
+                _detailRow("Role".tr, formatVal(user.role)),
+                _detailRow("First Name".tr, formatVal(user.firstName)),
+                _detailRow("Last Name".tr, formatVal(user.lastName)),
+                _detailRow("PAN Number".tr, formatVal(user.panNumber)),
+                _detailRow("GST Number".tr, formatVal(user.gstNumber)),
+                _detailRow("Company".tr, formatVal(user.companyName)),
+                _detailRow("Company GST".tr, formatVal(user.companyGst)),
+                _detailRow("Country".tr, formatVal(user.country)),
+                _detailRow("State / Province".tr, formatVal(user.state)),
+                _detailRow("City".tr, formatVal(user.city)),
+                _detailRow("Complete Address".tr, formatVal(user.fullAddress)),
                 _detailRow(
-                  "Branch Membership",
+                  "Branch Membership".tr,
                   user.branchCode == null || user.branchCode!.isEmpty
                       ? user.branchStatus
                       : '${user.branchStatus} (${user.branchCode})',
                 ),
-                _detailRow("Account Status", user.accountStatus.isNotEmpty ? user.accountStatus : "active"),
-                _detailRow("KYC Status", user.kycStatus.isNotEmpty ? user.kycStatus : "pending"),
-                _detailRow("Submitted At", formatTimestamp(user.kycSubmittedAt)),
-                _detailRow("Approved At", formatTimestamp(user.kycApprovedAt)),
-                _detailRow("Rejected At", formatTimestamp(user.kycRejectedAt)),
-                _detailRow("Rejection Reason", formatVal(user.kycRejectionReason)),
-                _detailRow("Date Joined", formatTimestamp(user.dateJoined ?? user.kycSubmittedAt)),
+                _detailRow("Account Status".tr, user.accountStatus.isNotEmpty ? user.accountStatus : "active"),
+                _detailRow("KYC Status".tr, user.kycStatus.isNotEmpty ? user.kycStatus : "pending"),
+                _detailRow("Submitted At".tr, formatTimestamp(user.kycSubmittedAt)),
+                _detailRow("Approved At".tr, formatTimestamp(user.kycApprovedAt)),
+                _detailRow("Rejected At".tr, formatTimestamp(user.kycRejectedAt)),
+                _detailRow("Rejection Reason".tr, formatVal(user.kycRejectionReason)),
+                _detailRow("Date Joined".tr, formatTimestamp(user.dateJoined ?? user.kycSubmittedAt)),
               ],
             ),
           ),
@@ -876,8 +876,8 @@ class KycUsersScreen extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
-                "Close",
+              child: Text(
+                "Close".tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -911,18 +911,18 @@ class KycUsersScreen extends StatelessWidget {
       AlertDialog(
         backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text("KYC History", style: TextStyle(color: textDark)),
+        title: Text("KYC History".tr, style: TextStyle(color: textDark)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _detailRow("Submitted At", user.kycSubmittedAt != null ? DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.parse(user.kycSubmittedAt!).toLocal()) : "N/A"),
+            _detailRow("Submitted At".tr, user.kycSubmittedAt != null ? DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.parse(user.kycSubmittedAt!).toLocal()) : "N/A"),
             if (user.kycApprovedAt != null)
-              _detailRow("Approved At", DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.parse(user.kycApprovedAt!).toLocal())),
+              _detailRow("Approved At".tr, DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.parse(user.kycApprovedAt!).toLocal())),
             if (user.kycRejectedAt != null)
-              _detailRow("Rejected At", DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.parse(user.kycRejectedAt!).toLocal())),
+              _detailRow("Rejected At".tr, DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.parse(user.kycRejectedAt!).toLocal())),
             if (user.kycRejectionReason != null && user.kycRejectionReason!.isNotEmpty)
-              _detailRow("Reject Reason", user.kycRejectionReason!),
+              _detailRow("Reject Reason".tr, user.kycRejectionReason!),
           ],
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -940,8 +940,8 @@ class KycUsersScreen extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
-                "Close",
+              child: Text(
+                "Close".tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -958,17 +958,17 @@ class KycUsersScreen extends StatelessWidget {
   void _confirmApprove(KycUserModel user) {
     Get.dialog(
       AlertDialog(
-        title: const Text('Approve KYC'),
-        content: Text('Approve KYC for ${user.name}?'),
+        title: Text('Approve KYC'.tr),
+        content: Text('Approve KYC for @name?'.trParams({'name': user.name})),
         actions: [
           DialogActionPair(
-            cancel: OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+            cancel: OutlinedButton(onPressed: () => Get.back(), child: Text('Cancel'.tr)),
             primary: FilledButton(
               onPressed: () {
                 Get.back();
                 controller.approve(user.id);
               },
-              child: const Text('Approve'),
+              child: Text('Approve'.tr),
             ),
           ),
         ],
@@ -987,7 +987,7 @@ class KycUsersScreen extends StatelessWidget {
           children: [
             Icon(IconlyLight.danger, color: colorRejected),
             const SizedBox(width: 8),
-            Text("Reject KYC", style: TextStyle(color: textDark)),
+            Text("Reject KYC".tr, style: TextStyle(color: textDark)),
           ],
         ),
         content: Column(
@@ -999,7 +999,7 @@ class KycUsersScreen extends StatelessWidget {
               maxLines: 3,
               style: TextStyle(color: textDark),
               decoration: InputDecoration(
-                hintText: "Enter rejection reason",
+                hintText: "Enter rejection reason".tr,
                 hintStyle: TextStyle(color: textLight),
                 filled: true,
                 fillColor: bgColor,
@@ -1012,7 +1012,7 @@ class KycUsersScreen extends StatelessWidget {
           DialogActionPair(
             cancel: OutlinedButton(
               onPressed: () => Get.back(),
-              child: Text("Cancel", style: TextStyle(color: textLight)),
+              child: Text("Cancel".tr, style: TextStyle(color: textLight)),
             ),
             primary: ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: colorRejected, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
@@ -1025,7 +1025,7 @@ class KycUsersScreen extends StatelessWidget {
               Get.back(); // close dialog
               controller.reject(userId, reason);
             },
-              child: const Text("Reject", style: TextStyle(color: Colors.white)),
+              child: Text("Reject".tr, style: TextStyle(color: Colors.white)),
             ),
           ),
         ],

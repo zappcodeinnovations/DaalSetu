@@ -100,7 +100,7 @@ class AdminDCListController extends GetxController with RealtimeRefresh {
       debugPrint("✅ [AdminDCListController] Loaded ${challans.length} challans.");
     } catch (e) {
       debugPrint("❌ [AdminDCListController] Error loading challans: $e");
-      errorMessage.value = "Failed to load Delivery Challans: $e";
+      errorMessage.value = 'Failed to load Delivery Challans: @error'.trParams({'error': '$e'});
       AppSnackbar.snackbar(
         "Notice",
         "Could not load Delivery Challans. Please pull down to refresh.",

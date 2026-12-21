@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 const _counterActions = {'negotiation_message', 'offer_revised'};
 
 /// "Seller" / "Buyer" for a row an Admin wrote for that party, else ''.
@@ -11,7 +13,7 @@ String _actedFor(Map<dynamic, dynamic> row) {
 String adminCounterLabel(Map<dynamic, dynamic> row) {
   final party = _actedFor(row);
   if (party.isEmpty || !_counterActions.contains(row['action'])) return '';
-  return 'Admin on behalf of $party';
+  return 'Admin on behalf of @party'.trParams({'party': party.tr});
 }
 
 /// "Accepted by Admin on behalf of Seller" for an answer an Admin gave for a party, else ''.
@@ -22,5 +24,5 @@ String adminOnBehalfTitle(Map<dynamic, dynamic> row) {
   final decision = (row['decision'] ?? '').toString().toLowerCase();
   final status = (row['to_status'] ?? '').toString().toLowerCase();
   final rejected = decision.startsWith('reject') || status == 'rejected' || status == 'cancelled';
-  return '${rejected ? 'Rejected' : 'Accepted'} by Admin on behalf of $party';
+  return (rejected ? 'Rejected by Admin on behalf of @party' : 'Accepted by Admin on behalf of @party').trParams({'party': party.tr});
 }

@@ -469,8 +469,8 @@ class AdminNotificationView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               controller.searchQuery.value.isNotEmpty
-                  ? "No matching notifications"
-                  : "No notifications yet",
+                  ? "No matching notifications".tr
+                  : "No notifications yet".tr,
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -479,8 +479,8 @@ class AdminNotificationView extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               controller.searchQuery.value.isNotEmpty
-                  ? "Try adjusting your search or filters"
-                  : "All caught up! New alerts will appear here.",
+                  ? "Try adjusting your search or filters".tr
+                  : "All caught up! New alerts will appear here.".tr,
               style: TextStyle(
                 fontSize: 13,
                 color: Colors.grey.shade500,

@@ -2,7 +2,6 @@ import 'package:daalsetu/services/dispatch_bill_services.dart';
 import 'package:daalsetu/utils/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
 import 'package:daalsetu/widgets/dialog_icon_title.dart';
@@ -13,15 +12,15 @@ Future<List<String>?> askDispatchBills({Future<List<String>> Function()? picker}
   final ok = await Get.dialog<bool>(
     AlertDialog(
       key: const Key('dispatch-confirm-dialog'),
-      title: const DialogIconTitle(icon: Icons.local_shipping_outlined, title: 'Confirm Shipment Dispatch'),
-      content: const Text(
-        'Ready to dispatch this shipment? The seller\'s bill has already been attached to this consignment.',
+      title: DialogIconTitle(icon: Icons.local_shipping_outlined, title: 'Confirm Shipment Dispatch'.tr),
+      content: Text(
+        'Ready to dispatch this shipment? The seller\'s bill has already been attached to this consignment.'.tr,
       ),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         DialogActionPair(
-          cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: const _OneLine('Cancel')),
-          primary: FilledButton(onPressed: () => Get.back(result: true), child: const _OneLine('Dispatch')),
+          cancel: OutlinedButton(onPressed: () => Get.back(result: false), child: _OneLine('Cancel'.tr)),
+          primary: FilledButton(onPressed: () => Get.back(result: true), child: _OneLine('Dispatch'.tr)),
         ),
       ],
     ),
@@ -44,8 +43,8 @@ class _OneLine extends StatelessWidget {
 Future<List<String>?> askReadyBills({Future<List<String>> Function()? picker}) {
   return Get.dialog<List<String>>(DispatchBillsDialog(
     picker: picker,
-    title: 'Ready for Loading',
-    message: 'Transporters will be able to bid on this consignment. Upload the bill now: the admin can create '
+    title: 'Ready for Loading', // l10n-ignore: the dialog translates it
+    message: 'Transporters will be able to bid on this consignment. Upload the bill now: the admin can create ' // l10n-ignore: the dialog translates it
         'the delivery challan only after the bill is uploaded.',
     confirmWithFiles: 'Mark Ready & Upload',
     confirmWithout: 'Mark Ready without bill',
@@ -56,8 +55,8 @@ Future<List<String>?> askReadyBills({Future<List<String>> Function()? picker}) {
 Future<List<String>?> askConsignmentBills({Future<List<String>> Function()? picker}) {
   return Get.dialog<List<String>>(DispatchBillsDialog(
     picker: picker,
-    title: 'Upload Bill',
-    message: 'The bill (PDF or image) is shared with the buyer, transporter and admin. The delivery challan needs it.',
+    title: 'Upload Bill', // l10n-ignore: the dialog translates it
+    message: 'The bill (PDF or image) is shared with the buyer, transporter and admin. The delivery challan needs it.', // l10n-ignore: the dialog translates it
     confirmWithFiles: 'Upload',
     confirmWithout: null,
   ));
@@ -107,13 +106,13 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
   Widget build(BuildContext context) {
     final hasFiles = _paths.isNotEmpty;
     return AlertDialog(
-      title: Text(widget.title),
+      title: Text(widget.title.tr),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.message),
+            Text(widget.message.tr),
             const SizedBox(height: 16),
             // The upload area: a tall tinted box, so it reads apart from the dialog's buttons.
             OutlinedButton(
@@ -129,7 +128,7 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                 children: [
                   const Icon(Icons.cloud_upload_outlined, size: 30),
                   const SizedBox(height: 6),
-                  Text(hasFiles ? 'Change Files' : 'Choose Files'),
+                  Text(hasFiles ? 'Change Files'.tr : 'Choose Files'.tr),
                 ],
               ),
             ),
@@ -150,7 +149,7 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                         child: Text(_name(path),),
                       ),
                       IconButton(
-                        tooltip: 'Remove',
+                        tooltip: 'Remove'.tr,
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.close, size: 18),
                         onPressed: () => setState(() => _paths = _paths.where((p) => p != path).toList()),
@@ -169,7 +168,7 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
           cancel: OutlinedButton(
             onPressed: () => Get.back(),
             style: OutlinedButton.styleFrom(minimumSize: const Size(96, 46)),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           primary: (hasFiles || widget.confirmWithout == null)
               ? FilledButton(
@@ -181,8 +180,8 @@ class _DispatchBillsDialogState extends State<DispatchBillsDialog> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: Text(hasFiles
-                    ? '${widget.confirmWithFiles} (${_paths.length} file${_paths.length == 1 ? '' : 's'})'
-                    : widget.confirmWithFiles),
+                    ? (_paths.length == 1 ? '@action (@count file)' : '@action (@count files)').trParams({'action': widget.confirmWithFiles.tr, 'count': '${_paths.length}'})
+                    : widget.confirmWithFiles.tr),
               )
               : OutlinedButton(
                 onPressed: () => Get.back(result: const <String>[]),
@@ -206,7 +205,7 @@ Future<void> uploadDispatchBills(int challanId, List<String> paths) async {
     AppSnackbar.showSuccess(message: 'Bill uploaded successfully.');
   } catch (error) {
     AppSnackbar.showError(
-      message: 'Dispatched, but the bill could not be uploaded: ${error.toString().replaceFirst('Exception: ', '')}',
+      message: 'Dispatched, but the bill could not be uploaded: @error'.trParams({'error': error.toString().replaceFirst('Exception: ', '')}),
     );
   }
 }
@@ -274,7 +273,7 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
     setState(() => _downloadingId = bill.id);
     try {
       await DispatchBillServices.download(bill);
-      AppSnackbar.showSuccess(message: '${bill.fileName} saved to Downloads.');
+      AppSnackbar.showSuccess(message: '@fileName saved to Downloads.'.trParams({'fileName': bill.fileName}));
     } catch (error) {
       AppSnackbar.showError(message: error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -315,7 +314,7 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
           ),
           const SizedBox(height: 8),
           if (!_loading && _bills.isEmpty)
-            Text('No bill uploaded yet.', style: GoogleFonts.inter(fontSize: 12, color: Colors.grey)),
+            Text('No bill uploaded yet.'.tr, style: GoogleFonts.inter(fontSize: 12, color: Colors.grey)),
           for (final bill in _bills)
             ListTile(
               dense: true,
@@ -325,11 +324,11 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
                 color: accent,
               ),
               title: Text(bill.fileName,),
-              subtitle: bill.uploadedBy.isEmpty ? null : Text('By ${bill.uploadedBy}'),
+              subtitle: bill.uploadedBy.isEmpty ? null : Text('By @name'.trParams({'name': bill.uploadedBy})),
               trailing: _downloadingId == bill.id
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : IconButton(
-                      tooltip: 'Download',
+                      tooltip: 'Download'.tr,
                       icon: const Icon(Icons.download_rounded),
                       onPressed: () => _download(bill),
                     ),
@@ -343,7 +342,7 @@ class _DispatchBillsSectionState extends State<DispatchBillsSection> {
                 icon: _uploading
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.upload_file_outlined),
-                label: Text(_uploading ? 'Uploading' : 'Upload Bill (PDF / Image)'),
+                label: Text(_uploading ? 'Uploading'.tr : 'Upload Bill (PDF / Image)'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: accent,
                   side: const BorderSide(color: accent),

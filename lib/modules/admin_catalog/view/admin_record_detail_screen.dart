@@ -66,7 +66,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
         widget.config.key == 'category_requests' &&
         data['categories'] is List &&
         (data['categories'] as List).isEmpty) {
-      return 'Category removed from Category Master';
+      return 'Category removed from Category Master'.tr;
     }
     for (final altKey in keyPath.split('|')) {
       final parts = altKey.trim().split('.');
@@ -448,7 +448,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           final lines = raw is List ? raw.map(adminDisplayValue).where((text) => text.isNotEmpty) : [adminDisplayValue(raw)];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final text in lines) SelectableText(text, style: valueStyle)],
+            children: [for (final text in lines) SelectableText(text.tr, style: valueStyle)],
           );
       }
     }
@@ -652,7 +652,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
   Widget _buildQuotationItemCard(Map q, int numericId, bool isDark) {
     final sellerName = q['seller_name'] ??
         (q['seller'] is Map ? q['seller']['name'] : null) ??
-        'Seller';
+        'Seller'.tr;
     final branch = q['branch_name'] ?? q['branch'] ?? q['seller_branch'] ?? '';
     final sellerTitle = branch.toString().trim().isNotEmpty
         ? '$sellerName / $branch'
@@ -811,8 +811,8 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
               field.label.toLowerCase().contains('status') ||
               field.label.toLowerCase().contains('active');
           final labelText = isStatusField
-              ? (boolVal ? 'Active' : 'Inactive')
-              : (boolVal ? 'Yes' : 'No');
+              ? (boolVal ? 'Active'.tr : 'Inactive'.tr)
+              : (boolVal ? 'Yes'.tr : 'No'.tr);
           content = isStatusField
               ? StatusPill(labelText, tone: boolVal ? StatusTone.good : StatusTone.bad)
               : Text(labelText, style: valueStyle);
@@ -851,7 +851,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           );
           break;
         case AdminDetailFieldType.text:
-          content = SelectableText(adminDisplayValue(value), style: valueStyle);
+          content = SelectableText(adminDisplayValue(value).tr, style: valueStyle);
           break;
       }
     }
@@ -1029,7 +1029,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri);
       } else if (mounted) {
-        AppSnackbar.showSnackBar(context, SnackBar(content: Text('Could not launch $urlString')));
+        AppSnackbar.showSnackBar(context, SnackBar(content: Text('Could not launch @urlString'.trParams({'urlString': urlString}))));
       }
     } catch (e) {
       debugPrint("Error launching $urlString: $e");

@@ -152,7 +152,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
       for (final c in controller.contracts)
         if (c.categoryId != null && c.productCategory.isNotEmpty) '${c.categoryId}': c.productCategory,
     };
-    if (category != null && !categories.containsKey(category)) categories[category] = 'Selected category';
+    if (category != null && !categories.containsKey(category)) categories[category] = 'Selected category'.tr;
 
     Future<String?> pickDate(String? value) async {
       final picked = await showDatePicker(
@@ -181,7 +181,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 initialValue: category,
                 decoration: InputDecoration(labelText: 'Category'.tr, border: const OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('All categories')),
+                  DropdownMenuItem(value: '', child: Text('All categories'.tr)),
                   for (final e in categories.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
                 ],
                 onChanged: (v) => setSheet(() => category = (v ?? '').isEmpty ? null : v),
@@ -296,7 +296,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
           titleWidget: Obx(
             () => Text(
               isSelectionMode.value
-                  ? '${selectedContracts.length} selected'
+                  ? '@count selected'.trParams({'count': '${selectedContracts.length}'})
                   : 'Contracts'.tr,
               style: const TextStyle(
                 fontSize: 18,
@@ -308,7 +308,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
           trailing: Obx(() {
             if (!isSelectionMode.value) {
               return IconButton(
-                tooltip: 'Refresh',
+                tooltip: 'Refresh'.tr,
                 onPressed: controller.fetchContracts,
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
               );
@@ -317,7 +317,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Select all',
+                  tooltip: 'Select all'.tr,
                   onPressed: () {
                     if (selectedContracts.length ==
                         controller.contracts.length) {
@@ -331,7 +331,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   icon: const Icon(Icons.select_all_rounded, color: Colors.white, size: 21),
                 ),
                 IconButton(
-                  tooltip: 'Close selection',
+                  tooltip: 'Close selection'.tr,
                   onPressed: () {
                     selectedContracts.clear();
                     isSelectionMode.value = false;
@@ -650,7 +650,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                             border: Border.all(color: Colors.amber.shade700),
                           ),
                           child: Text(
-                            '${contract.activeBidCount} new bid${contract.activeBidCount == 1 ? '' : 's'}',
+                            (contract.activeBidCount == 1 ? '@count new bid' : '@count new bids').trParams({'count': '${contract.activeBidCount}'}),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -665,14 +665,14 @@ class _ContractsScreenState extends State<ContractsScreen> {
               const SizedBox(height: 12),
               _infoLine(
                 Icons.tag_rounded,
-                'Contract ID',
+                'Contract ID'.tr,
                 _text(contract.contractId),
               ),
               const SizedBox(height: 6),
               // Start -> expected (or actual) completion, and the last update.
               _infoLine(
                 Icons.event_outlined,
-                'Timeline',
+                'Timeline'.tr,
                 contract.completedAt.isNotEmpty
                     ? '${'Created'.tr} → ${AppDate.date(contract.startDate)}\n'
                         '${'Completed'.tr} → ${AppDate.dateTime(contract.completedAt)}'
@@ -688,7 +688,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   Expanded(
                     child: _partyCompact(
                       Icons.person_outline_rounded,
-                      'Seller',
+                      'Seller'.tr,
                       contract.sellerName.isNotEmpty ? contract.sellerName : contract.displaySellerId,
                     ),
                   ),
@@ -696,7 +696,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   Expanded(
                     child: _partyCompact(
                       Icons.business_center_outlined,
-                      'Buyer',
+                      'Buyer'.tr,
                       contract.buyerName.isNotEmpty ? contract.buyerName : contract.displayBuyerId,
                     ),
                   ),
@@ -709,13 +709,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
                   // No deal price is sent to a transporter.
                   if (contract.dealAmount.isNotEmpty)
                     _metric(
-                      'Deal amount',
+                      'Deal amount'.tr,
                       '₹${_text(contract.dealAmount)}'
                           '${contract.amountUnit.isEmpty ? '' : '/${contract.amountUnit}'}',
                       theme.colorScheme.primary,
                     ),
                   _metric(
-                    'Quantity',
+                    'Quantity'.tr,
                     '${_text(contract.dealQuantity)}'
                         '${contract.quantityUnit.isEmpty ? '' : ' ${contract.quantityUnit}'}',
                     theme.colorScheme.secondary,
@@ -858,7 +858,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        _text(status).toUpperCase(),
+        _text(status).tr.toUpperCase(),
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.w800,

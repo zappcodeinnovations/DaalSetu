@@ -161,7 +161,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   Text(
                     controller.errorMessage.value.isNotEmpty
                         ? controller.errorMessage.value
-                        : "Something went wrong while fetching data.",
+                        : "Something went wrong while fetching data.".tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -390,11 +390,11 @@ class AdminDashboardScreen extends StatelessWidget {
     return Obx(() {
       final profile = profileController.profile.value;
       final profileName = profile == null ? '' : "${profile.firstName} ${profile.lastName}".trim();
-      final name = data.identityName.isNotEmpty ? data.identityName : (profileName.isEmpty ? 'Admin' : profileName);
+      final name = data.identityName.isNotEmpty ? data.identityName : (profileName.isEmpty ? 'Admin'.tr : profileName);
       final role = (profile?.role ?? '').trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
       return AdminGreeting(
         name: name,
-        roleLabel: role == 'super_admin' ? 'Super Admin' : role == 'sub_admin' ? 'Sub Admin' : 'Admin',
+        roleLabel: role == 'super_admin' ? 'Super Admin'.tr : role == 'sub_admin' ? 'Sub Admin'.tr : 'Admin'.tr,
         isSuperAdmin: role == 'super_admin' || data.isSuperAdmin,
         branchName: data.branchName,
         branchCode: data.branchCode,
@@ -694,9 +694,9 @@ class AdminDashboardScreen extends StatelessWidget {
         children: [
           _buildPerformanceCard(
             context,
-            "Sellers",
+            "Sellers".tr,
             kpis.activeSellers.toString(),
-            "Active",
+            "Active".tr,
             true,
             onTap: () => Get.to(
               () =>
@@ -706,9 +706,9 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(width: 12),
           _buildPerformanceCard(
             context,
-            "Buyers",
+            "Buyers".tr,
             kpis.activeBuyers.toString(),
-            "Active",
+            "Active".tr,
             true,
             onTap: () => Get.to(
               () =>
@@ -718,9 +718,9 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(width: 12),
           _buildPerformanceCard(
             context,
-            "Transporters",
+            "Transporters".tr,
             kpis.activeTransporters.toString(),
-            "Active",
+            "Active".tr,
             true,
             onTap: () => Get.to(
               () => AdminOverviewKpisView(
@@ -732,9 +732,9 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(width: 12),
           _buildPerformanceCard(
             context,
-            "OTD %",
+            "OTD %".tr,
             "${kpis.otdPercent % 1 == 0 ? kpis.otdPercent.toInt() : kpis.otdPercent}%",
-            "On-Time",
+            "On-Time".tr,
             true,
             onTap: () => Get.to(
               () => AdminOverviewKpisView(
@@ -746,9 +746,9 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(width: 12),
           _buildPerformanceCard(
             context,
-            "Transit",
+            "Transit".tr,
             "${kpis.avgTransitDays}",
-            "Avg Days",
+            "Avg Days".tr,
             false,
             onTap: () => Get.to(
               () => AdminOverviewKpisView(
@@ -920,8 +920,8 @@ class AdminDashboardScreen extends StatelessWidget {
                 children: [
                   _buildDonutCard(
                     context,
-                    "Pipeline by Stage",
-                    "Deals in negotiation & signed",
+                    "Pipeline by Stage".tr,
+                    "Deals in negotiation & signed".tr,
                     pipelineLabels,
                     pipelineValues,
                     colorResolver: resolvePipelineStageColor,
@@ -930,8 +930,8 @@ class AdminDashboardScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   _buildDonutCard(
                     context,
-                    "Commodity Mix (Volume)",
-                    "Volume distribution by crop",
+                    "Commodity Mix (Volume)".tr,
+                    "Volume distribution by crop".tr,
                     charts.commodityMix.labels,
                     charts.commodityMix.volumes,
                     colorResolver: resolveCommodityColor,
@@ -946,8 +946,8 @@ class AdminDashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _buildDonutCard(
                     context,
-                    "Pipeline by Stage",
-                    "Deals in negotiation & signed",
+                    "Pipeline by Stage".tr,
+                    "Deals in negotiation & signed".tr,
                     pipelineLabels,
                     pipelineValues,
                     colorResolver: resolvePipelineStageColor,
@@ -958,8 +958,8 @@ class AdminDashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _buildDonutCard(
                     context,
-                    "Commodity Mix (Volume)",
-                    "Volume distribution by crop",
+                    "Commodity Mix (Volume)".tr,
+                    "Volume distribution by crop".tr,
                     charts.commodityMix.labels,
                     charts.commodityMix.volumes,
                     colorResolver: resolveCommodityColor,
@@ -1166,7 +1166,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                 child: SizedBox(
                                   width: 76,
                                   child: Text(
-                                    sla.labels[index],
+                                    sla.labels[index].tr,
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 8,
@@ -1588,9 +1588,9 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Divider(color: theme.dividerColor.withValues(alpha: 0.6)),
           const SizedBox(height: 10),
-          _chartLegend(const [
-            ('Received (₹ Lakhs)', receivedColor),
-            ('Outstanding (₹ Lakhs)', outstandingColor),
+          _chartLegend([
+            ('Received (₹ Lakhs)'.tr, receivedColor),
+            ('Outstanding (₹ Lakhs)'.tr, outstandingColor),
           ], theme),
           const SizedBox(height: 14),
           SizedBox(
@@ -1664,7 +1664,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                 child: SizedBox(
                                   width: 58,
                                   child: Text(
-                                    labels[index],
+                                    labels[index].tr,
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 8,
@@ -1785,7 +1785,7 @@ class AdminDashboardScreen extends StatelessWidget {
               List.generate(
                 itemCount,
                 (index) => (
-                  users.labels[index],
+                  users.labels[index].tr,
                   colors[index % colors.length],
                 ),
               ),
@@ -1996,7 +1996,7 @@ class AdminDashboardScreen extends StatelessWidget {
 
           // Aging Buckets Breakdown
           ...List.generate(labels.length, (index) {
-            final label = labels[index];
+            final label = labels[index].tr;
             final recVal = index < received.length ? received[index] : 0.0;
             final outVal = index < outstanding.length
                 ? outstanding[index]
@@ -2161,7 +2161,7 @@ class AdminDashboardScreen extends StatelessWidget {
           // Role Badges & Details Grid
           Row(
             children: List.generate(labels.length, (index) {
-              final label = labels[index];
+              final label = labels[index].tr;
               final count = index < counts.length ? counts[index] : 0;
               final percent = total > 0
                   ? ((count / total) * 100).toStringAsFixed(0)
@@ -2416,7 +2416,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              labels[index],
+                              labels[index].tr,
                               softWrap: true,
                               style: GoogleFonts.inter(
                                 fontSize: 11,
@@ -2612,7 +2612,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             (currentVal == 'This Year' || currentVal == '1Y'));
                     return ListTile(
                       title: Text(
-                        p,
+                        p.tr,
                         style: TextStyle(
                           fontWeight: isSelected
                               ? FontWeight.bold
@@ -2777,9 +2777,9 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Divider(color: theme.dividerColor.withValues(alpha: 0.6)),
           const SizedBox(height: 10),
-          _chartLegend(const [
-            ('GTV (₹ Lakhs)', gtvColor),
-            ('Deals Closed', dealsColor),
+          _chartLegend([
+            ('GTV (₹ Lakhs)'.tr, gtvColor),
+            ('Deals Closed'.tr, dealsColor),
           ], theme),
           const SizedBox(height: 12),
           SizedBox(
@@ -2952,7 +2952,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             return Padding(
                               padding: const EdgeInsets.only(top: 7),
                               child: Text(
-                                labels[index],
+                                labels[index].tr,
                                 style: GoogleFonts.inter(
                                   fontSize: 9,
                                   color: axisColor,
@@ -3018,7 +3018,7 @@ class AdminDashboardScreen extends StatelessWidget {
         total * 0.10,
       ];
     } else if (norm.contains('1m') || norm.contains('this month')) {
-      labels = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'];
+      labels = ['Wk 1'.tr, 'Wk 2'.tr, 'Wk 3'.tr, 'Wk 4'.tr];
       final total = gtvValues.isNotEmpty ? gtvValues.last : 720000.0;
       gtvValues = [total * 0.15, total * 0.25, total * 0.35, total * 0.25];
     } else if (norm.contains('3m') || norm.contains('quarter')) {
@@ -3067,7 +3067,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(top: 8.0),
                         child: Text(
-                          labels[value.toInt()],
+                          labels[value.toInt()].tr,
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w600,

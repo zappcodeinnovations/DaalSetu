@@ -124,8 +124,8 @@ class _ContractEditViewState extends State<ContractEditView> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
-        title: 'Edit ${c.contractId}',
-        subtitle: 'Modify deal metrics, locations, schedule & remarks',
+        title: 'Edit @contractId'.trParams({'contractId': c.contractId}),
+        subtitle: 'Modify deal metrics, locations, schedule & remarks'.tr,
       ),
       body: Form(
         key: _formKey,
@@ -139,22 +139,22 @@ class _ContractEditViewState extends State<ContractEditView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _section('Deal Parameters', Icons.payments_outlined),
+                  _section('Deal Parameters'.tr, Icons.payments_outlined),
                   const SizedBox(height: 12),
                   Row(children: [
-                    Expanded(flex: 3, child: _number('deal_amount', 'Rate / Price', decimal: true)),
+                    Expanded(flex: 3, child: _number('deal_amount', 'Rate / Price'.tr, decimal: true)),
                     const SizedBox(width: 10),
-                    Expanded(flex: 2, child: _readOnly('Per', c.amountUnit.toUpperCase())),
+                    Expanded(flex: 2, child: _readOnly('Per'.tr, c.amountUnit.toUpperCase())),
                   ]),
                   Row(children: [
-                    Expanded(flex: 3, child: _number('deal_quantity', 'Quantity', decimal: true)),
+                    Expanded(flex: 3, child: _number('deal_quantity', 'Quantity'.tr, decimal: true)),
                     const SizedBox(width: 10),
-                    Expanded(flex: 2, child: _readOnly('Unit', c.quantityUnit.toUpperCase())),
+                    Expanded(flex: 2, child: _readOnly('Unit'.tr, c.quantityUnit.toUpperCase())),
                   ]),
                   Row(children: [
-                    Expanded(child: _number('bag_count', 'Bags')),
+                    Expanded(child: _number('bag_count', 'Bags'.tr)),
                     const SizedBox(width: 10),
-                    Expanded(child: _number('packing_weight_kg', 'Packing weight (KG)', decimal: true)),
+                    Expanded(child: _number('packing_weight_kg', 'Packing weight (KG)'.tr, decimal: true)),
                   ]),
                 ],
               ),
@@ -167,14 +167,14 @@ class _ContractEditViewState extends State<ContractEditView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _section('Locations & Schedule', Icons.local_shipping_outlined),
+                  _section('Locations & Schedule'.tr, Icons.local_shipping_outlined),
                   const SizedBox(height: 12),
-                  _textField('pickup_location', 'Pickup location', required: true),
-                  _textField('delivery_location', 'Delivery location', required: true),
-                  _dateField('loading_from_date', 'Loading from date'),
-                  _dateField('loading_to_date', 'Loading to date'),
-                  _dateField('delivery_date', 'Delivery from date'),
-                  _dateField('delivery_date_to', 'Delivery to date'),
+                  _textField('pickup_location', 'Pickup location'.tr, required: true),
+                  _textField('delivery_location', 'Delivery location'.tr, required: true),
+                  _dateField('loading_from_date', 'Loading from date'.tr),
+                  _dateField('loading_to_date', 'Loading to date'.tr),
+                  _dateField('delivery_date', 'Delivery from date'.tr),
+                  _dateField('delivery_date_to', 'Delivery to date'.tr),
                 ],
               ),
             ),
@@ -186,20 +186,20 @@ class _ContractEditViewState extends State<ContractEditView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _section('Status & Remarks', Icons.fact_check_outlined),
+                  _section('Status & Remarks'.tr, Icons.fact_check_outlined),
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: DropdownButtonFormField<String>(
                       initialValue: _status,
-                      decoration: const InputDecoration(labelText: 'Status'),
-                      items: _statuses.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+                      decoration: InputDecoration(labelText: 'Status'.tr),
+                      items: _statuses.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value.tr))).toList(),
                       onChanged: (value) => _status = value ?? _status,
                     ),
                   ),
-                  _textField('buyer_remark', 'Buyer remark', maxLines: 2),
-                  _textField('seller_remark', 'Seller remark', maxLines: 2),
-                  _textField('admin_remark', 'Admin remark', maxLines: 2),
+                  _textField('buyer_remark', 'Buyer remark'.tr, maxLines: 2),
+                  _textField('seller_remark', 'Seller remark'.tr, maxLines: 2),
+                  _textField('admin_remark', 'Admin remark'.tr, maxLines: 2),
                 ],
               ),
             ),
@@ -241,8 +241,8 @@ class _ContractEditViewState extends State<ContractEditView> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.save_outlined, color: Colors.white),
-                label: const Text(
-                  'Save changes',
+                label: Text(
+                  'Save changes'.tr,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -324,7 +324,7 @@ class _ContractEditViewState extends State<ContractEditView> {
           controller: _text[key],
           maxLines: maxLines,
           decoration: InputDecoration(labelText: required ? '$label *' : label, alignLabelWithHint: maxLines > 1),
-          validator: (value) => required && (value ?? '').trim().isEmpty ? '$label is required' : null,
+          validator: (value) => required && (value ?? '').trim().isEmpty ? '@label is required'.trParams({'label': label}) : null,
         ),
       );
 
@@ -351,7 +351,7 @@ class _ContractEditViewState extends State<ContractEditView> {
                 ? const Icon(Icons.calendar_month)
                 : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => _dates[key] = null)),
           ),
-          child: Text(value == null ? 'Select date' : AppDate.fromDateTime(value)),
+          child: Text(value == null ? 'Select date'.tr : AppDate.fromDateTime(value)),
         ),
       ),
     );
