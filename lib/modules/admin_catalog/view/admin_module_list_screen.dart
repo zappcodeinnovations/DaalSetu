@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/widgets/dashboard_period_bar.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'dart:async';
@@ -475,14 +476,16 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                             : theme.textTheme.bodyMedium?.color,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Approval Queue'.tr,
-                        style: TextStyle(
-                          color: _activeCategoryRequestTab == 0
-                              ? Colors.white
-                              : theme.textTheme.bodyMedium?.color,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                      Flexible(
+                        child: Text(
+                          'Approval Queue'.tr,
+                          style: TextStyle(
+                            color: _activeCategoryRequestTab == 0
+                                ? Colors.white
+                                : theme.textTheme.bodyMedium?.color,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -519,14 +522,16 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                             : theme.textTheme.bodyMedium?.color,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'All Buyers'.tr,
-                        style: TextStyle(
-                          color: _activeCategoryRequestTab == 1
-                              ? Colors.white
-                              : theme.textTheme.bodyMedium?.color,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                      Flexible(
+                        child: Text(
+                          'All Buyers'.tr,
+                          style: TextStyle(
+                            color: _activeCategoryRequestTab == 1
+                                ? Colors.white
+                                : theme.textTheme.bodyMedium?.color,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -1163,7 +1168,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                 if (subtitles.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   const LedgerRule(),
-                  for (final entry in subtitles) LedgerRow(_label(entry.key), entry.value),
+                  for (final entry in subtitles) LedgerRow(_label(entry.key), trValue(entry.value)),
                 ],
                 const LedgerRule(),
                 Wrap(
@@ -1312,7 +1317,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
     'expiry_datetime': 'Expiry',
   };
 
-  String _label(String key) => (_shortLabels[key] ?? key
+  String _label(String key) => trServer(_shortLabels[key] ?? key
       .replaceAll(RegExp(r'_display$'), '')
       .split('_')
       .map(
@@ -1320,7 +1325,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             ? word
             : '${word[0].toUpperCase()}${word.substring(1)}',
       )
-      .join(' ')).tr;
+      .join(' '));
 
   /// Status-like rows (status, kyc_status, is_active, ...) render as one chip style.
   static bool _isStatusKey(String key) =>

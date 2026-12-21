@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/utils/app_preferences.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
@@ -708,17 +709,22 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 children: [
                   // No deal price is sent to a transporter.
                   if (contract.dealAmount.isNotEmpty)
-                    _metric(
-                      'Deal amount'.tr,
-                      '₹${_text(contract.dealAmount)}'
-                          '${contract.amountUnit.isEmpty ? '' : '/${contract.amountUnit}'}',
-                      theme.colorScheme.primary,
+                    Flexible(
+                      child: _metric(
+                        'Deal amount'.tr,
+                        '₹${_text(contract.dealAmount)}'
+                            '${contract.amountUnit.isEmpty ? '' : '/${contract.amountUnit}'}',
+                        theme.colorScheme.primary,
+                      ),
                     ),
-                  _metric(
-                    'Quantity'.tr,
-                    '${_text(contract.dealQuantity)}'
-                        '${contract.quantityUnit.isEmpty ? '' : ' ${contract.quantityUnit}'}',
-                    theme.colorScheme.secondary,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: _metric(
+                      'Quantity'.tr,
+                      '${_text(contract.dealQuantity)}'
+                          '${contract.quantityUnit.isEmpty ? '' : ' ${contract.quantityUnit}'}',
+                      theme.colorScheme.secondary,
+                    ),
                   ),
                 ],
               ),
@@ -825,7 +831,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
         child: Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
       ),
       Expanded(
-        child: Text(AppTranslations.localizeDigits(value), style: const TextStyle(fontWeight: FontWeight.w600)),
+        child: Text(AppTranslations.localizeDigits(trMeasure(value)), style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     ],
   );
@@ -838,7 +844,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
         Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 2),
         Text(
-          AppTranslations.localizeDigits(value),
+          AppTranslations.localizeDigits(trMeasure(value)),
           style: TextStyle(
             color: color,
             fontSize: 16,
@@ -858,7 +864,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        _text(status).tr.toUpperCase(),
+        trServer(_text(status)).toUpperCase(),
         style: TextStyle(
           color: color,
           fontWeight: FontWeight.w800,

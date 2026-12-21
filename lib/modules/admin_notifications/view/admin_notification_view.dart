@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/load_more.dart';
 import 'package:get/get.dart';
@@ -377,7 +378,7 @@ class AdminNotificationView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          item.title,
+                          trMessage(item.title),
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600,
@@ -400,7 +401,7 @@ class AdminNotificationView extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    item.message,
+                    trMessage(item.message),
                     style: GoogleFonts.inter(
                       fontSize: 12.5,
                       color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
@@ -418,7 +419,7 @@ class AdminNotificationView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          item.type.toUpperCase(),
+                          trServer(item.type.toUpperCase()),
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
@@ -428,7 +429,7 @@ class AdminNotificationView extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        item.displayTime,
+                        trTimeAgo(item.displayTime),
                         style: TextStyle(
                           fontSize: 11,
                           color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.6),

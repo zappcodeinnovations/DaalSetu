@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/theme/app_theme.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +86,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
         return false;
       }
       if (query.isEmpty) return true;
-      final text = '${c['id']} ${c['title']} ${c['contract_id']} ${c['raised_by']} ${c['description']}'.toLowerCase();
+      final text = '${c['id']} ${c['title']} ${c['contract_id']} ${c['raised_by']} ${c['description']} ${trServer('${c['title']}')}'.toLowerCase();
       return text.contains(query);
     }).toList();
   }
@@ -388,7 +389,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                     border: Border.all(color: statusColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
-                    item['status'] as String,
+                    trServer(item['status'] as String),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -400,12 +401,12 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
             ),
             const SizedBox(height: 10),
             Text(
-              item['title'] as String,
+              trServer(item['title'] as String),
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(
-              item['description'] as String,
+              trServer(item['description'] as String),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.textTheme.bodySmall?.color,
                 height: 1.35,
@@ -434,7 +435,7 @@ class _AdminComplaintsViewState extends State<AdminComplaintsView> {
                   ],
                 ),
                 Text(
-                  item['created_at'] as String,
+                  trMonths(item['created_at'] as String),
                   style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
                 ),
               ],

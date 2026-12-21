@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'dart:io';
 
@@ -110,9 +111,7 @@ class ProfileScreen extends StatelessWidget {
                   context,
                   icon: Icons.person,
                   title: "Account Status".tr,
-                  value: user.accountStatus.toLowerCase() == 'active'
-                      ? 'active'
-                      : user.accountStatus,
+                  value: trServer(user.accountStatus.toLowerCase() == 'active' ? 'active' : user.accountStatus),
                   valueColor: user.accountStatus.toLowerCase() == 'active'
                       ? accentGreen
                       : Colors.orange,
@@ -298,7 +297,7 @@ class ProfileScreen extends StatelessWidget {
                       _roleIcon(user.role),
                     ),
                     _buildPillBadge(
-                      status.tr,
+                      trServer(status),
                       status == 'ACTIVE' ? accentGreen : Colors.orange,
                       Icons.circle,
                       iconSize: 8,
@@ -1326,7 +1325,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              _buildBadge(kycStatus.toUpperCase(), kycColor, kycIcon),
+              _buildBadge(trServer(kycStatus.toUpperCase()), kycColor, kycIcon),
             ],
           ),
           if (user.isKycAwaitingApproval) ...[

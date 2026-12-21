@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'kyc_resubmission_dialog.dart';
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/modules/kyc/view/kyc_document_tile.dart';
@@ -68,7 +69,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
   String _date(dynamic value, {bool time = true}) {
     final parsed = value is DateTime ? value : DateTime.tryParse('${value ?? ''}')?.toLocal();
     if (parsed == null) return '-';
-    return DateFormat(time ? 'dd MMM yyyy, hh:mm a' : 'dd MMM yyyy').format(parsed);
+    return trMonths(DateFormat(time ? 'dd MMM yyyy, hh:mm a' : 'dd MMM yyyy').format(parsed));
   }
 
   Future<void> _act(Future<Map<String, dynamic>> Function() call) async {
@@ -306,13 +307,13 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${entry.actionLabel.tr}${entry.version != null ? ' · v${entry.version}' : ''} → ${entry.toStatusLabel.tr}', // l10n-ignore: server labels translated, version number
+                      Text('${trServer(entry.actionLabel)}${entry.version != null ? ' · v${entry.version}' : ''} → ${trServer(entry.toStatusLabel)}', // l10n-ignore: server labels translated, version number
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       Text('${_date(entry.createdAt)}${entry.actor.isNotEmpty ? ' · ${entry.actor}' : ''}', // l10n-ignore: date and person name
                           style: TextStyle(fontSize: 12, color: theme.disabledColor)),
                       if (entry.remarks.isNotEmpty) Text(entry.remarks),
                       if (entry.correctionLabels.isNotEmpty)
-                        Text('Correct: @fields'.trParams({'fields': entry.correctionLabels.map((label) => label.tr).join(', ')}), style: const TextStyle(fontSize: 12)),
+                        Text('Correct: @fields'.trParams({'fields': entry.correctionLabels.map(trServer).join(', ')}), style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),
@@ -322,7 +323,7 @@ class _KycReviewScreenState extends State<KycReviewScreen> {
               for (final item in kyc.previousSubmissions)
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  title: Text('v${item.version} · ${item.statusLabel.tr}'), // l10n-ignore: version number and translated status
+                  title: Text('v${item.version} · ${trServer(item.statusLabel)}'), // l10n-ignore: version number and translated status
                   subtitle: Text('PAN ${item.panNumber.isNotEmpty ? item.panNumber : item.panNumberMasked}' // l10n-ignore: PAN number
                       '${item.adminRemarks.isNotEmpty ? '\n${item.adminRemarks}' : ''}'),
                   children: [

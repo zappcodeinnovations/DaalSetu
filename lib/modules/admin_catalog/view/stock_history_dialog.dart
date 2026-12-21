@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/services/seller_services.dart';
@@ -197,7 +198,7 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                       children: [
                         _infoRow('Product'.tr, widget.productTitle),
                         _infoRow('Seller'.tr, widget.sellerName),
-                        _infoRow('Current Stock'.tr, widget.currentStock),
+                        _infoRow('Current Stock'.tr, trUnits(widget.currentStock)),
                       ],
                     ),
                   ),
@@ -320,14 +321,14 @@ class StockHistoryRecordCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      record['actionType']?.toString() ?? '',
+                      trServer(record['actionType']?.toString() ?? ''),
                       style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  record['dateTime']?.toString() ?? '',
+                  trMonths(record['dateTime']?.toString() ?? ''),
                   style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
                 ),
               ],
@@ -335,17 +336,17 @@ class StockHistoryRecordCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: _detailItem('Quantity Change'.tr, record['quantityChange']?.toString() ?? '')),
+                Expanded(child: _detailItem('Quantity Change'.tr, trUnits(record['quantityChange']?.toString() ?? ''))),
                 Expanded(
-                  child: _detailItem('Bags / Packing'.tr, '${record['bags']} / ${record['packingKg']} kg'),
+                  child: _detailItem('Bags / Packing'.tr, '${record['bags']} / ${record['packingKg']} ${'KG'.tr}'),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(child: _detailItem('Previous Stock'.tr, record['previousStock']?.toString() ?? '')),
-                Expanded(child: _detailItem('Updated Stock'.tr, record['updatedStock']?.toString() ?? '')),
+                Expanded(child: _detailItem('Previous Stock'.tr, trUnits(record['previousStock']?.toString() ?? ''))),
+                Expanded(child: _detailItem('Updated Stock'.tr, trUnits(record['updatedStock']?.toString() ?? ''))),
               ],
             ),
             const Divider(height: 16),
@@ -410,7 +411,7 @@ class StockHistoryFullScreen extends StatelessWidget {
                   const Divider(height: 20),
                   Text('Seller: @name'.trParams({'name': sellerName}), style: TextStyle(color: AppTheme.textMuted)),
                   const SizedBox(height: 4),
-                  Text('Current Stock: @value'.trParams({'value': currentStock}), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('Current Stock: @value'.trParams({'value': trUnits(currentStock)}), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ],
               ),
             ),

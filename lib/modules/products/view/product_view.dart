@@ -311,7 +311,7 @@ class ProductScreen extends StatelessWidget {
                           children: [
                             Text('Available'.tr, style: GoogleFonts.inter(fontSize: 11, color: muted)),
                             Text(
-                              '${RfqTerms.trim(quantity)} QTL', // l10n-ignore: unit code
+                              '${RfqTerms.trim(quantity)} ${'QTL'.tr}',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,

@@ -153,7 +153,7 @@ class _AdminGlobalSearchScreenState extends State<AdminGlobalSearchScreen> {
                       ListTile(
                         minVerticalPadding: 12,
                         leading: Icon(item.icon, color: p.muted),
-                        title: Text(item.title, style: GoogleFonts.inter(fontSize: 14.5, color: p.ink)),
+                        title: Text(item.title.tr, style: GoogleFonts.inter(fontSize: 14.5, color: p.ink)),
                         trailing: Icon(Icons.chevron_right_rounded, color: p.muted),
                         onTap: () => Get.offNamed(_routeFor(item)),
                       ),

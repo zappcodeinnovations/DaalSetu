@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
@@ -12,8 +13,8 @@ String formatInr(dynamic value) {
 
 /// Short chart-axis label: 850 -> "850", 2500 -> "2.5k", 45000 -> "45k", 250000 -> "2.5L".
 String compactInr(num value) {
-  if (value >= 100000) return '${(value / 100000).toStringAsFixed(1)}L';
-  if (value >= 1000) return '${(value / 1000).toStringAsFixed(value < 10000 ? 1 : 0)}k';
+  if (value >= 100000) return '${(value / 100000).toStringAsFixed(1)}${'L'.tr}';
+  if (value >= 1000) return '${(value / 1000).toStringAsFixed(value < 10000 ? 1 : 0)}${'k'.tr}';
   return value.toStringAsFixed(0);
 }
 
@@ -22,12 +23,12 @@ String priceUnitLabel(String? unit) {
   switch ((unit ?? '').trim().toLowerCase()) {
     case 'qtl':
     case 'quintal':
-      return 'Quintal';
+      return 'Quintal'.tr;
     case 'kg':
-      return 'KG';
+      return 'KG'.tr;
     case 'ton':
     case 'tonne':
-      return 'Ton';
+      return 'Ton'.tr;
     default:
       return (unit ?? '').trim().toUpperCase();
   }

@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:daalsetu/network/api_client.dart';
@@ -147,11 +148,11 @@ class _AdminPermissionsMatrixScreenState
   String _text(Object? value) => (value ?? '').toString().trim();
   String _message(Object error) =>
       error.toString().replaceFirst('Exception: ', '');
-  String _pretty(String value) => value
+  String _pretty(String value) => trServer(value
       .split('_')
       .where((part) => part.isNotEmpty)
       .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-      .join(' ');
+      .join(' '));
 
   @override
   Widget build(BuildContext context) {

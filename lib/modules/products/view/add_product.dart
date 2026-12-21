@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'dart:io';
 
@@ -589,7 +590,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     decoration: InputDecoration(labelText: label),
     items: [
       for (final unit in units)
-        DropdownMenuItem(value: unit, child: Text(PriceUnitRules.labels[unit]!)),
+        DropdownMenuItem(value: unit, child: Text(trUnits(PriceUnitRules.labels[unit]!))),
     ],
     onChanged: onChanged,
   );
@@ -616,7 +617,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _rate.text = converted;
     }
     rateUnit = fallback;
-    AppSnackbar.snackbar('Price unit changed', 'Price unit set to @value, the largest unit allowed for this quantity unit.'.trParams({'value': '${PriceUnitRules.labels[fallback]}'}));
+    AppSnackbar.snackbar('Price unit changed', 'Price unit set to @value, the largest unit allowed for this quantity unit.'.trParams({'value': trUnits('${PriceUnitRules.labels[fallback]}')}));
   }
 
   Widget _branches() {

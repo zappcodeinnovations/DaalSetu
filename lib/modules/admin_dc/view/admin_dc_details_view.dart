@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
@@ -324,7 +325,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      challan.displaySeller,
+                      trServer(challan.displaySeller),
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                     ),
                     if (challan.sellerAddress != null && challan.sellerAddress!.isNotEmpty) ...[
@@ -359,7 +360,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      challan.displayBuyer,
+                      trServer(challan.displayBuyer),
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                     ),
                     if (challan.buyerAddress != null && challan.buyerAddress!.isNotEmpty) ...[
@@ -408,7 +409,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  challan.displayQuantity,
+                  trUnits(challan.displayQuantity),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
@@ -452,7 +453,7 @@ class AdminChallanDetailsView extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      "${item.quantity} ${item.unit}",
+                      trUnits("${item.quantity} ${item.unit}"),
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                     ),
                   ],
@@ -460,8 +461,8 @@ class AdminChallanDetailsView extends StatelessWidget {
               );
             }),
           ] else ...[
-            _metaRow("Commodity".tr, challan.displayCommodity, isDark),
-            _metaRow("Total Weight".tr, challan.displayQuantity, isDark),
+            _metaRow("Commodity".tr, trServer(challan.displayCommodity), isDark),
+            _metaRow("Total Weight".tr, trUnits(challan.displayQuantity), isDark),
             if (challan.displayBagCount > 0)
               _metaRow("Total Bags".tr, '@count Bags'.trParams({'count': '${challan.displayBagCount}'}), isDark),
           ],
@@ -486,8 +487,8 @@ class AdminChallanDetailsView extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
           const Divider(height: 18),
-          _metaRow("Vehicle / Truck No.".tr, challan.displayTruck, isDark),
-          _metaRow("Driver Name".tr, challan.displayDriver, isDark),
+          _metaRow("Vehicle / Truck No.".tr, trServer(challan.displayTruck), isDark),
+          _metaRow("Driver Name".tr, trServer(challan.displayDriver), isDark),
           if (challan.driverMobile != null && challan.driverMobile!.isNotEmpty) ...[
             const SizedBox(height: 6),
             Row(

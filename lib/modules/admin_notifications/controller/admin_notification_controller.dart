@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/services/realtime_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -448,11 +449,11 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.title,
+                      trMessage(item.title),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     Text(
-                      item.displayTime,
+                      trTimeAgo(item.displayTime),
                       style: const TextStyle(color: Colors.grey, fontSize: 12),
                     ),
                   ],
@@ -464,7 +465,7 @@ class AdminNotificationController extends GetxController with RealtimeRefresh {
           const Divider(),
           const SizedBox(height: 12),
           Text(
-            item.message,
+            trMessage(item.message),
             style: TextStyle(
               fontSize: 14,
               height: 1.5,

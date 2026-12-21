@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -198,7 +199,7 @@ class _TagUsersSheetState extends State<TagUsersSheet> {
                                     [
                                       '${row['mobile'] ?? ''}',
                                       if (company.isNotEmpty) company,
-                                      role,
+                                      trServer(role),
                                     ].where((part) => part.isNotEmpty).join(' · '),
                                   ),
                                   onChanged: (on) => setState(() {

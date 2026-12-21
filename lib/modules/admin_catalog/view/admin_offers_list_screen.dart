@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:flutter/material.dart';
@@ -184,11 +185,11 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                 child: IntrinsicHeight(
                   child: Row(
                     children: [
-                      _buildFigure('Rate'.tr, '₹${offer.amount}', '/${offer.amountUnit.toUpperCase()}', AppTheme.successGreen),
+                      _buildFigure('Rate'.tr, '₹${offer.amount}', '/${trUnits(offer.amountUnit.toUpperCase())}', AppTheme.successGreen),
                       VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
                       _buildFigure('Bags'.tr, (offer.remainingBagCount ?? offer.originalBagCount)?.toString() ?? '-', '', textPrimary),
                       VerticalDivider(width: 1, thickness: 1, color: lineColor, indent: 10, endIndent: 10),
-                      _buildFigure('Quantity'.tr, offer.availableQuantity.toString(), 'QTL', AppTheme.accentDeepSaffron),
+                      _buildFigure('Quantity'.tr, offer.availableQuantity.toString(), 'QTL'.tr, AppTheme.accentDeepSaffron),
                     ],
                   ),
                 ),
@@ -449,7 +450,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
     if (parsed == null) return raw;
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final local = parsed.isUtc ? parsed.toLocal() : parsed;
-    return '${local.day.toString().padLeft(2, '0')} ${months[local.month - 1]} ${local.year}';
+    return trMonths('${local.day.toString().padLeft(2, '0')} ${months[local.month - 1]} ${local.year}');
   }
 
   Widget _buildDateRow(ProductModel offer) {
@@ -482,10 +483,10 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status
+        trServer(status
             .split('_')
             .map((w) => w.isEmpty || w.toLowerCase() == 'of' ? w.toLowerCase() : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
-            .join(' '),
+            .join(' ')),
         style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
       ),
     );

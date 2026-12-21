@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
@@ -161,7 +162,7 @@ class AdminChallanCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          challan.displaySeller,
+                          trServer(challan.displaySeller),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -192,7 +193,7 @@ class AdminChallanCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          challan.displayBuyer,
+                          trServer(challan.displayBuyer),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -230,7 +231,7 @@ class AdminChallanCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              challan.displayCommodity,
+                              trServer(challan.displayCommodity),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -241,7 +242,7 @@ class AdminChallanCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      challan.displayQuantity,
+                      trValue(challan.displayQuantity),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
@@ -269,7 +270,7 @@ class AdminChallanCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            challan.displayTruck,
+                            trServer(challan.displayTruck),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -293,7 +294,7 @@ class AdminChallanCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            challan.displayDriver,
+                            trServer(challan.displayDriver),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,

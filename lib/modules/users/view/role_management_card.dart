@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/widgets/dialog_action_pair.dart';
@@ -134,7 +135,7 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.swap_horiz_rounded),
-                    title: Text('${row['previous_role_label']} → ${row['new_role_label']}'), // l10n-ignore: server labels
+                    title: Text('${trServer('${row['previous_role_label']}')} → ${trServer('${row['new_role_label']}')}'),
                     subtitle: Text([
                       'By @name'.trParams({'name': '${row['converted_by'] ?? '-'}'}),
                       AppDate.dateTime(row['converted_at']?.toString()),
@@ -185,8 +186,8 @@ class _RoleManagementCardState extends State<RoleManagementCard> {
             ],
           ),
           const SizedBox(height: 12),
-          _row('Current Role'.tr, '${info['current_role_label'] ?? '-'}'),
-          _row('Conversion Status'.tr, '${info['conversion_status_label'] ?? '-'}', color: statusColor),
+          _row('Current Role'.tr, trServer('${info['current_role_label'] ?? '-'}')),
+          _row('Conversion Status'.tr, trServer('${info['conversion_status_label'] ?? '-'}'), color: statusColor),
           if (info['converted_at'] != null) _row('Converted On'.tr, AppDate.dateTime(info['converted_at'].toString())),
           const SizedBox(height: 8),
           Wrap(

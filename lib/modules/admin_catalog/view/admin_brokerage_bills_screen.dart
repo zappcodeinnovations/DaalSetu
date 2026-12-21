@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:io';
 
 import 'package:daalsetu/comman/api_url.dart';
@@ -1606,7 +1607,7 @@ class _AdminCreateBrokerageBillScreenState
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
-                '${_billingText(challan['product_name'])} • ${_billingText(challan['quantity'])} ${_billingText(challan['quantity_unit'])}\n' // l10n-ignore: server data
+                '${_billingText(challan['product_name'])} • ${_billingText(challan['quantity'])} ${trUnits(_billingText(challan['quantity_unit']))}\n' // l10n-ignore: names from the server
                 '${_billingText(challan['buyer_name'])} • ${_billingText(challan['delivery_date'])}',
               ),
               onChanged: id.isEmpty
@@ -2491,7 +2492,7 @@ class _AdminBrokerageBillDetailScreenState
         border: const OutlineInputBorder(),
       ),
       items: units
-          .map((unit) => DropdownMenuItem(value: unit, child: Text(unit)))
+          .map((unit) => DropdownMenuItem(value: unit, child: Text(trServer(unit))))
           .toList(),
       onChanged: (next) => onChanged(next ?? current),
     );
@@ -2575,7 +2576,7 @@ class _AdminBrokerageBillDetailScreenState
                                     : _billingText(source['challan_number']),
                               ),
                               subtitle: Text(
-                                '${_billingText(source['product_name'])} • ${_billingText(source['quantity'])} ${_billingText(source['quantity_unit'])}', // l10n-ignore: server data
+                                '${_billingText(source['product_name'])} • ${_billingText(source['quantity'])} ${trUnits(_billingText(source['quantity_unit']))}', // l10n-ignore: names from the server
                               ),
                               onChanged: id.isEmpty
                                   ? null
@@ -2720,7 +2721,7 @@ class _AdminBrokerageBillDetailScreenState
     try {
       final parsed = DateTime.tryParse(str);
       if (parsed != null) {
-        return DateFormat('dd MMM yyyy, hh:mm a').format(parsed.toLocal());
+        return trMonths(DateFormat('dd MMM yyyy, hh:mm a').format(parsed.toLocal()));
       }
     } catch (_) {}
     return str;
@@ -2791,7 +2792,7 @@ class _AdminBrokerageBillDetailScreenState
             ),
             _summaryRow(
               'Commission'.tr,
-              '${_billingText(bill['commission_type'])} • ${_billingText(bill['default_brokerage_rate'])}',
+              '${trServer(_billingText(bill['commission_type']))} • ${_billingText(bill['default_brokerage_rate'])}',
             ),
             _summaryRow('Trade value'.tr, _money(bill['total_trade_value'])),
             _summaryRow(
@@ -3070,19 +3071,19 @@ class _AdminBrokerageBillDetailScreenState
           const SizedBox(height: 8),
           _lineInfo(
             'Quantity'.tr,
-            '${_billingText(line['quantity'])} ${_billingText(line['quantity_unit'])}',
+            '${_billingText(line['quantity'])} ${trUnits(_billingText(line['quantity_unit']))}',
           ),
           _lineInfo(
             'Rate'.tr,
-            '${_money(line['rate'])}/${_billingText(line['rate_unit'])}',
+            '${_money(line['rate'])}/${trUnits(_billingText(line['rate_unit']))}',
           ),
           _lineInfo(
             'Bags / packing'.tr,
-            '${_billingText(line['bag_count'])} / ${_billingText(line['packing_weight_kg'])} KG',
+            '${_billingText(line['bag_count'])} / ${_billingText(line['packing_weight_kg'])} ${'KG'.tr}',
           ),
           _lineInfo(
             'Commission'.tr,
-            '${_billingText(line['commission_type'])} • ${_billingText(line['brokerage_rate'])}',
+            '${trServer(_billingText(line['commission_type']))} • ${_billingText(line['brokerage_rate'])}',
           ),
           const Divider(height: 18),
           _lineInfo('Brokerage'.tr, _money(line['brokerage_amount']), bold: true),

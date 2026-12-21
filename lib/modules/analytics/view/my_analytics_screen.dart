@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:daalsetu/utils/app_date.dart';
@@ -396,7 +397,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
     final from = _applied['date_from'], to = _applied['date_to'];
     return [
       if (_applied['status'] case final value?)
-        chip('status', _nameOf(statuses, 'value', value, (item) => '${item['label'] ?? item['value']}'), () => status = ''),
+        chip('status', _nameOf(statuses, 'value', value, (item) => trServer('${item['label'] ?? item['value']}')), () => status = ''),
       if (_applied['brand'] case final value?) chip('brand', _nameOf(brands, 'id', value, name), () => brand = ''),
       if (_applied['category'] case final value?) chip('category', _nameOf(categories, 'id', value, name), () => category = ''),
       if (_applied['branch'] case final value?) chip('branch', _nameOf(branches, 'id', value, name), () => branch = ''),
@@ -513,7 +514,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
                       runSpacing: 4,
                       children: [
                         statusChip('', 'All'.tr),
-                        for (final item in statuses) statusChip('${item['value'] ?? ''}', '${item['label'] ?? item['value'] ?? ''}'.tr),
+                        for (final item in statuses) statusChip('${item['value'] ?? ''}', trServer('${item['label'] ?? item['value'] ?? ''}')),
                       ],
                     ),
                   ],
@@ -679,7 +680,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < amounts.length; i++)
-              LedgerRow('${amounts[i]['label'] ?? '-'}', '${amounts[i]['value'] ?? '-'}', total: i == 0),
+              LedgerRow(trServer('${amounts[i]['label'] ?? '-'}'), '${amounts[i]['value'] ?? '-'}', total: i == 0),
             if (amounts.isNotEmpty && counts.isNotEmpty) const LedgerRule(),
             if (counts.isNotEmpty)
               LayoutBuilder(
@@ -709,7 +710,7 @@ class _MyAnalyticsScreenState extends State<MyAnalyticsScreen> {
         ),
       ),
       Text(
-        '${kpi['label'] ?? ''}'.replaceAll(RegExp(r'\s*Contracts$'), '').tr,
+        trServer('${kpi['label'] ?? ''}'.replaceAll(RegExp(r'\s*Contracts$'), '')),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),

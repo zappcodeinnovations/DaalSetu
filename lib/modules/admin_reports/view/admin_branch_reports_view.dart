@@ -395,7 +395,7 @@ class AdminBranchReportsView extends StatelessWidget {
               padding: const EdgeInsets.only(right: 6),
               child: FilterChip(
                 label: Text(
-                  b,
+                  b == 'All' ? 'All'.tr : b,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

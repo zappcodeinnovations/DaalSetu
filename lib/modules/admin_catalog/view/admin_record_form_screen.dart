@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/utils/email_input.dart';
 import 'package:daalsetu/modules/users/view/user_form_parts.dart' show UpperCaseTextFormatter;
 import 'package:daalsetu/modules/admin_catalog/config/admin_actions.dart';
@@ -755,7 +756,7 @@ class _AdminRecordFormScreenState extends State<AdminRecordFormScreen> {
           .map(
             (option) => DropdownMenuItem(
               value: option.value,
-              child: Text(option.label.tr,),
+              child: Text(trServer(option.label)),
             ),
           )
           .toList(),

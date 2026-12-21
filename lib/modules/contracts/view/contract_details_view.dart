@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:io';
 import 'package:daalsetu/utils/app_date.dart';
 import 'package:http/http.dart' as http;
@@ -218,8 +219,8 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
                         [
-                          (change['timestamp'] ?? change['at'] ?? change['created_at'] ?? '').toString(),
-                          (change['message'] ?? change['note'] ?? change['summary'] ?? change['changes'] ?? '').toString(),
+                          trMonths((change['timestamp'] ?? change['at'] ?? change['created_at'] ?? '').toString()),
+                          trMessage((change['message'] ?? change['note'] ?? change['summary'] ?? change['changes'] ?? '').toString()),
                         ].where((part) => part.trim().isNotEmpty).join('  -  '),
                       ),
                     ),
@@ -274,8 +275,8 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                     _item(
                       AppDate.dateTime(row['at']),
                       row['action'] == 'status_changed'
-                          ? '${'Status:'.tr} ${row['from_status_label'] ?? '-'} → ${row['to_status_label'] ?? '-'} (${row['by'] ?? 'System'.tr})'
-                          : '${row['note'] ?? row['action']} (${row['by'] ?? 'System'.tr})',
+                          ? '${'Status:'.tr} ${trServer('${row['from_status_label'] ?? '-'}')} → ${trServer('${row['to_status_label'] ?? '-'}')} (${row['by'] ?? 'System'.tr})'
+                          : '${trMessage('${row['note'] ?? row['action']}')} (${row['by'] ?? 'System'.tr})',
                     ),
               ]),
             ],
@@ -414,7 +415,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(
-                _label(contract.status).tr,
+                trServer(_label(contract.status)),
                 style: TextStyle(color: color, fontWeight: FontWeight.w700),
               ),
             ),
@@ -744,7 +745,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
           Expanded(
             flex: 5,
             child: Text(
-              AppTranslations.localizeDigits(value.isEmpty ? '—' : value),
+              AppTranslations.localizeDigits(value.isEmpty ? '—' : trMeasure(value)),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),

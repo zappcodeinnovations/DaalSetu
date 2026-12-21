@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:get/get.dart';
@@ -767,7 +768,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
-                  text: displayStock,
+                  text: trUnits(displayStock),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
@@ -789,7 +790,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
-                  text: displayPrice,
+                  text: trUnits(displayPrice),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
@@ -811,7 +812,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
-                  text: displayExpiry,
+                  text: trMonths(displayExpiry),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
@@ -1204,7 +1205,7 @@ class _OfferInterestsDialogState extends State<OfferInterestsDialog> {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        statusStr,
+        trServer(statusStr),
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,

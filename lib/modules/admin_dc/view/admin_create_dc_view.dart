@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
@@ -209,8 +210,8 @@ class AdminCreateChallanView extends StatelessWidget {
             _infoRow("Commodity".tr, contract.productTitle, isDark),
             _infoRow("Seller".tr, contract.displaySellerId.isNotEmpty ? contract.displaySellerId : contract.sellerName, isDark),
             _infoRow("Buyer".tr, contract.displayBuyerId.isNotEmpty ? contract.displayBuyerId : contract.buyerName, isDark),
-            _infoRow("Deal Quantity".tr, "${contract.dealQuantity} ${contract.quantityUnit}", isDark),
-            _infoRow("Deal Rate".tr, "₹${contract.dealAmount} / ${contract.amountUnit}", isDark),
+            _infoRow("Deal Quantity".tr, trUnits("${contract.dealQuantity} ${contract.quantityUnit}"), isDark),
+            _infoRow("Deal Rate".tr, trUnits("₹${contract.dealAmount} / ${contract.amountUnit}"), isDark),
             if (controller.bagCountController.text.isNotEmpty)
               _infoRow("Total Bags".tr, '@count Bags'.trParams({'count': controller.bagCountController.text}), isDark),
             if (controller.transporterNameController.text.isNotEmpty)
@@ -837,7 +838,7 @@ class AdminCreateChallanView extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  "${c.dealQuantity} ${c.quantityUnit}",
+                  trUnits("${c.dealQuantity} ${c.quantityUnit}"),
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                 ),
               ],

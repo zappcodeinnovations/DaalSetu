@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -111,7 +112,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
           .whereType<Map>()
           .map((row) => _Option(
                 int.tryParse('${row['id']}') ?? 0,
-                '@title (Available: @quantity @unit)'.trParams({'title': '${row['title'] ?? ''}', 'quantity': '${row['remaining_quantity'] ?? 0}', 'unit': '${row['quantity_unit'] ?? 'kg'}'}),
+                '@title (Available: @quantity @unit)'.trParams({'title': '${row['title'] ?? ''}', 'quantity': '${row['remaining_quantity'] ?? 0}', 'unit': trUnits('${row['quantity_unit'] ?? 'kg'}')}),
               ))
           .where((option) => option.id > 0)
           .toList();

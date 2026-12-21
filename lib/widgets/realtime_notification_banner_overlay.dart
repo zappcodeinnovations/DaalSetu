@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -313,7 +314,7 @@ class _RealtimeNotificationBannerOverlayState
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        title,
+                                        trMessage(title),
                                         style: GoogleFonts.poppins(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13.5,
@@ -325,7 +326,7 @@ class _RealtimeNotificationBannerOverlayState
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      timeAgo,
+                                      trTimeAgo(timeAgo),
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w500,
@@ -339,7 +340,7 @@ class _RealtimeNotificationBannerOverlayState
                                 if (message.isNotEmpty) ...[
                                   const SizedBox(height: 3),
                                   Text(
-                                    message,
+                                    trMessage(message),
                                     style: GoogleFonts.inter(
                                       fontSize: 12.5,
                                       height: 1.3,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../l10n/server_text.dart';
 import '../../../routes/app_routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/money_format.dart';
@@ -302,9 +303,9 @@ class AdminGreeting extends StatelessWidget {
                   ),
                   // A Super Admin is in no branch: no branch code or location.
                   if (!isSuperAdmin) ...[
-                    fact('Branch'.tr, branchName.isEmpty ? 'N/A' : branchName),
-                    fact('Branch code'.tr, branchCode.isEmpty ? 'N/A' : branchCode),
-                    fact('Location'.tr, location.isEmpty ? 'N/A' : location),
+                    fact('Branch'.tr, branchName.isEmpty ? 'N/A'.tr : branchName),
+                    fact('Branch code'.tr, branchCode.isEmpty ? 'N/A'.tr : branchCode),
+                    fact('Location'.tr, location.isEmpty ? 'N/A'.tr : location),
                   ],
                 ],
               ),
@@ -378,7 +379,7 @@ class ApprovalsPanel extends StatelessWidget {
         'categories' => 'Category approvals'.tr,
         'brands' => 'Brand approvals'.tr,
         'branch_requests' => 'Branch requests'.tr,
-        _ => item.label,
+        _ => item.label.tr,
       };
 
   static IconData _icon(String key) => switch (key) {
@@ -632,7 +633,7 @@ class _GrowthPanelState extends State<GrowthPanel> {
     final caption = switch (_tab) {
       0 => 'new users'.tr,
       1 => 'new companies'.tr,
-      2 => 'contracts',
+      2 => 'contracts'.tr,
       _ => 'brokerage billed'.tr,
     };
 
@@ -700,7 +701,7 @@ class _GrowthPanelState extends State<GrowthPanel> {
           getTitlesWidget: (value, meta) {
             final i = value.toInt();
             if (i < 0 || i >= labels.length || value != i.toDouble()) return const SizedBox.shrink();
-            return Padding(padding: const EdgeInsets.only(top: 6), child: Text(labels[i], style: style));
+            return Padding(padding: const EdgeInsets.only(top: 6), child: Text(trMonths(labels[i]), style: style));
           },
         ),
       ),
@@ -850,12 +851,12 @@ class _ActivityPanelState extends State<ActivityPanel> {
     final rows = _tab == 0
         ? [
             for (final a in widget.activities.take(6))
-              (title: a.title, detail: _clean(a.description), time: a.time),
+              (title: a.title.trim().tr, detail: trActivityDetail(_clean(a.description)), time: a.time),
           ]
         : [
             for (final a in widget.adminActions)
               (
-                title: a.action,
+                title: a.action.trim().tr,
                 detail: [a.object, if (a.actor.isNotEmpty) 'by @name'.trParams({'name': a.actor})].where((s) => s.isNotEmpty).join(', '),
                 time: _when(a.at),
               ),
@@ -1120,7 +1121,7 @@ class StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
-      child: Text(label, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+      child: Text(label.tr, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
     );
   }
 }
@@ -1165,9 +1166,9 @@ class RecentContractsPanel extends StatelessWidget {
                               Text(
                                 [
                                   if (c.commodity.trim().isNotEmpty) c.commodity,
-                                  if (c.bagCount.trim().isNotEmpty) '${c.bagCount} bags',
-                                  if (c.packingWeightKg.trim().isNotEmpty) '${c.packingWeightKg} kg',
-                                  if (c.quantity.trim().isNotEmpty) c.quantity,
+                                  if (c.bagCount.trim().isNotEmpty) '@count bags'.trParams({'count': c.bagCount}),
+                                  if (c.packingWeightKg.trim().isNotEmpty) '@weight kg'.trParams({'weight': c.packingWeightKg}),
+                                  if (c.quantity.trim().isNotEmpty) trUnits(c.quantity),
                                 ].join(', '),
                                 style: GoogleFonts.inter(fontSize: 12, color: p.muted),
                               ),

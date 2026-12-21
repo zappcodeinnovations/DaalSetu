@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -448,7 +449,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           final lines = raw is List ? raw.map(adminDisplayValue).where((text) => text.isNotEmpty) : [adminDisplayValue(raw)];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final text in lines) SelectableText(text.tr, style: valueStyle)],
+            children: [for (final text in lines) SelectableText(trValue(text), style: valueStyle)],
           );
       }
     }
@@ -714,7 +715,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '₹$price / $priceUnit',
+                      '₹$price / ${trUnits('$priceUnit')}',
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -737,7 +738,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$qty $qtyUnit',
+                      '$qty ${trUnits('$qtyUnit')}',
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -851,7 +852,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           );
           break;
         case AdminDetailFieldType.text:
-          content = SelectableText(adminDisplayValue(value).tr, style: valueStyle);
+          content = SelectableText(trValue(adminDisplayValue(value)), style: valueStyle);
           break;
       }
     }
@@ -943,7 +944,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
           : (date.hour > 12 ? date.hour - 12 : date.hour);
       final amPm = date.hour >= 12 ? 'PM' : 'AM';
       final min = date.minute.toString().padLeft(2, '0');
-      return '${date.day} $month ${date.year}, $hour:$min $amPm';
+      return trMonths('${date.day} $month ${date.year}, $hour:$min $amPm');
     } catch (e) {
       return isoString;
     }
@@ -1112,7 +1113,7 @@ class _AdminRecordDetailScreenState extends State<AdminRecordDetailScreen> {
         ),
       );
     }
-    return _fallbackTextCard(_label(key), text);
+    return _fallbackTextCard(_label(key), trValue(text));
   }
 
   Widget _fallbackTextCard(String label, String value) {

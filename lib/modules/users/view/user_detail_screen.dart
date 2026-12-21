@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/widgets/offer_media_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -142,7 +143,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                 _infoRow("Username".tr, user.username.isNotEmpty ? user.username : "-"),
                 _infoRow("Mobile".tr, user.mobile.isNotEmpty ? user.mobile : "-"),
                 _infoRow("Email".tr, user.email ?? "-"),
-                _infoRow("Gender".tr, user.gender ?? "-"),
+                _infoRow("Gender".tr, trServer(user.gender ?? "-")),
                 _infoRow("DOB".tr, AppDate.date(user.dob)),
               ],
             ),
@@ -330,7 +331,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                     ),
                   ),
                   child: Text(
-                    user.role.toUpperCase(),
+                    trServer(user.role.toUpperCase()),
                     style: const TextStyle(
                       color: Color(0xFFE65100),
                       fontWeight: FontWeight.bold,

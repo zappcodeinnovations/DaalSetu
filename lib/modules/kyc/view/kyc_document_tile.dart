@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:io';
 
 import 'package:daalsetu/utils/app_preferences.dart';
@@ -187,7 +188,7 @@ class KycDocumentTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label.tr, style: const TextStyle(fontWeight: FontWeight.w700))),
+              Expanded(child: Text(trServer(label), style: const TextStyle(fontWeight: FontWeight.w700))),
               _chip(required ? 'Mandatory'.tr : 'Optional'.tr, required ? Colors.red : Colors.blueGrey),
             ],
           ),

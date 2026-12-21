@@ -11,6 +11,7 @@ import '../controller/dashboard_controller.dart';
 import '../model/dashboard_model.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../../../theme/glass_widgets.dart';
+import '../../../l10n/server_text.dart';
 import '../../../routes/app_routes.dart';
 import '../../admin_notifications/controller/admin_notification_controller.dart';
 import '../../contracts/view/contract_view.dart';
@@ -619,7 +620,7 @@ class AdminDashboardScreen extends StatelessWidget {
           (
             title: 'Payments Overdue'.tr,
             value: '${kpis.paymentsOverdue}',
-            subtitle: '₹ at risk: ₹@valueL'.trParams({'valueL': '${(kpis.atRiskAmount / 100000).toStringAsFixed(1)}L'}),
+            subtitle: '₹ at risk: ₹@valueL'.trParams({'valueL': '${(kpis.atRiskAmount / 100000).toStringAsFixed(1)}${'L'.tr}'}),
             icon: IconlyLight.paper,
             onTap: () => Get.toNamed(AppRoutes.adminBrokerageBills),
           ),
@@ -1061,7 +1062,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '₹${values[index].toStringAsFixed(2)}L', // l10n-ignore: amount
+                            '₹${values[index].toStringAsFixed(2)}${'L'.tr}', // l10n-ignore: amount
                             style: GoogleFonts.inter(
                               fontSize: 9,
                               fontWeight: FontWeight.w600,
@@ -1122,7 +1123,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         touchTooltipData: BarTouchTooltipData(
                           getTooltipItem: (group, groupIndex, rod, rodIndex) {
                             return BarTooltipItem(
-                              '${slaPercentText(sla.otdPercentages[groupIndex])}% on-time',
+                              '@value% on-time'.trParams({'value': slaPercentText(sla.otdPercentages[groupIndex])}),
                               const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
@@ -1618,8 +1619,8 @@ class AdminDashboardScreen extends StatelessWidget {
                                 : 0.0;
                             return BarTooltipItem(
                               'Received: ₹@receivedL\nOutstanding: ₹@outstandingL'.trParams({
-                                'received': received.toStringAsFixed(2),
-                                'outstanding': outstanding.toStringAsFixed(2),
+                                'receivedL': '${received.toStringAsFixed(2)}${'L'.tr}',
+                                'outstandingL': '${outstanding.toStringAsFixed(2)}${'L'.tr}',
                               }),
                               const TextStyle(
                                 color: Colors.white,
@@ -1664,7 +1665,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                 child: SizedBox(
                                   width: 58,
                                   child: Text(
-                                    labels[index].tr,
+                                    trMonths(labels[index].tr),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 8,
@@ -1943,7 +1944,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "₹${(totalReceived / 100000).toStringAsFixed(2)} L", // l10n-ignore: amount
+                        trMeasure("₹${(totalReceived / 100000).toStringAsFixed(2)} L"),
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -1979,7 +1980,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "₹${(totalOutstanding / 100000).toStringAsFixed(2)} L", // l10n-ignore: amount
+                        trMeasure("₹${(totalOutstanding / 100000).toStringAsFixed(2)} L"),
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -2416,7 +2417,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              labels[index].tr,
+                              trMonths(labels[index].tr),
                               softWrap: true,
                               style: GoogleFonts.inter(
                                 fontSize: 11,
@@ -2716,10 +2717,15 @@ class AdminDashboardScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          // Side by side when both fit, else the range buttons go under the title (longer words in Hindi / Gujarati).
+          SizedBox(
+            width: double.infinity,
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.start,
+              overflowSpacing: 8,
+              children: [
+                Text(
                   'Gross Trade Value & Deals'.tr,
                   style: GoogleFonts.poppins(
                     fontSize: 15,
@@ -2727,7 +2733,9 @@ class AdminDashboardScreen extends StatelessWidget {
                     color: theme.textTheme.bodyLarge?.color,
                   ),
                 ),
-              ),
+                Wrap(
+                  runSpacing: 6,
+                  children: [
               for (final range in const ['7D', '1M', '3M', '1Y'])
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
@@ -2758,7 +2766,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          range,
+                          range.tr,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.inter(
                             fontSize: 10,
@@ -2772,7 +2780,10 @@ class AdminDashboardScreen extends StatelessWidget {
                     }),
                   ),
                 ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Divider(color: theme.dividerColor.withValues(alpha: 0.6)),
@@ -2883,7 +2894,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         fitInsideVertically: true,
                         getTooltipItem: (group, groupIndex, rod, rodIndex) {
                           return BarTooltipItem(
-                            '${deals[groupIndex].toInt()} deals',
+                            '@count deals'.trParams({'count': '${deals[groupIndex].toInt()}'}),
                             const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
@@ -2952,7 +2963,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             return Padding(
                               padding: const EdgeInsets.only(top: 7),
                               child: Text(
-                                labels[index].tr,
+                                trMonths(labels[index].tr),
                                 style: GoogleFonts.inter(
                                   fontSize: 9,
                                   color: axisColor,
@@ -3067,7 +3078,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(top: 8.0),
                         child: Text(
-                          labels[value.toInt()].tr,
+                          trMonths(labels[value.toInt()].tr),
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -288,7 +289,7 @@ class _DownloadsViewState extends State<DownloadsView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_formatSize(file.size)} • ${DateFormat('dd MMM yyyy, hh:mm a').format(file.modifiedAt.toLocal())}',
+                      '${_formatSize(file.size)} • ${trMonths(DateFormat('dd MMM yyyy, hh:mm a').format(file.modifiedAt.toLocal()))}',
                       style: theme.textTheme.bodySmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

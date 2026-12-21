@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -53,7 +54,7 @@ class UnitEquivalentChips extends StatelessWidget {
                 Chip(
                   key: const Key('rate-unit-original'),
                   visualDensity: VisualDensity.compact,
-                  label: Text('Original: ₹@price / @unit'.trParams({'price': number.format(value), 'unit': current.toUpperCase()})),
+                  label: Text('Original: ₹@price / @unit'.trParams({'price': number.format(value), 'unit': trUnits(current.toUpperCase())})),
                 ),
               for (final other in units)
                 if (other != current && allow(converted(other)))
@@ -61,8 +62,8 @@ class UnitEquivalentChips extends StatelessWidget {
                     key: Key('${rate ? 'rate' : 'qty'}-unit-$other'),
                     visualDensity: VisualDensity.compact,
                     label: Text(rate
-                        ? '= \u20B9${number.format(converted(other))} / ${other.toUpperCase()}' // l10n-ignore: unit code
-                        : '= ${number.format(converted(other))} ${other.toUpperCase()}'),
+                        ? '= \u20B9${number.format(converted(other))} / ${trUnits(other.toUpperCase())}' // l10n-ignore: unit code
+                        : '= ${number.format(converted(other))} ${trUnits(other.toUpperCase())}'),
                     onPressed: () => onUnit(other),
                   ),
             ],

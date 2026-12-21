@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/utils/email_input.dart';
 import 'package:flutter/services.dart';
 import 'package:iconly/iconly.dart';
@@ -332,8 +333,9 @@ class AddUserScreenState extends State<AddUserScreen> {
             ),
             DropdownButtonFormField<String>(
               key: ValueKey('add-user-role-${roles.length}'),
+              isExpanded: true,
               initialValue: roles.any((role) => role.value == selectedRole.value) ? selectedRole.value : null,
-              items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(role.label))],
+              items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(trServer(role.label)))],
               onChanged: (value) => selectedRole.value = value ?? roles.first.value,
               decoration: InputDecoration(
                 labelText: 'Role *'.tr,

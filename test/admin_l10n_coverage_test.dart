@@ -480,4 +480,15 @@ void main() {
     });
     expect(wrong, isEmpty, reason: wrong.join('\n'));
   });
+
+  test('no letter is written in two broken pieces', () {
+    // A vowel letter followed by a vowel sign shows a dotted circle on the phone: Marathi "Admin" needs U+0972.
+    final broken = RegExp(r'[\u0904-\u0914\u0972-\u0977\u0A85-\u0A94][\u200C\u200D]?[\u093E-\u094D\u0ABE-\u0ACD]');
+    final bad = <String>[
+      for (final locale in AppTranslations().keys.entries)
+        for (final e in locale.value.entries)
+          if (broken.hasMatch(e.value)) '${locale.key}: ${e.key} -> ${e.value}',
+    ];
+    expect(bad, isEmpty, reason: bad.join('\n'));
+  });
 }

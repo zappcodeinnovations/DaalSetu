@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -82,7 +83,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
             suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          child: Text(value == null ? 'Select date'.tr : DateFormat('dd MMM yyyy').format(value)),
+          child: Text(value == null ? 'Select date'.tr : trMonths(DateFormat('dd MMM yyyy').format(value))),
         ),
       );
 

@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/l10n/app_translations.dart';
@@ -24,7 +25,7 @@ class LedgerRow extends StatelessWidget {
     final ink = dark ? AppTheme.textPrimary : AppTheme.textPrimaryLight;
     final labelText = Text(label.tr, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: muted));
     final valueText = Text(
-      AppTranslations.localizeDigits(value),
+      AppTranslations.localizeDigits(trMeasure(value)),
       textAlign: TextAlign.right,
       style: total
           ? GoogleFonts.poppins(
@@ -93,7 +94,7 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(color: base.withValues(alpha: .14), borderRadius: BorderRadius.circular(999)),
       child: Text(
-        label.tr,
+        trServer(label),
         style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: dark ? onDark : onLight),
       ),
     );

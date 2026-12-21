@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/utils/media_cache.dart';
 import 'package:video_player/video_player.dart';
 import 'package:daalsetu/widgets/media_url.dart';
@@ -707,7 +708,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           const SizedBox(height: 3),
           Text(
-            value.isEmpty ? '—' : value.tr,
+            value.isEmpty ? '—' : trValue(value),
             style: theme.textTheme.bodyMedium?.copyWith(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
@@ -753,13 +754,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       final hour12 = h % 12 == 0 ? 12 : h % 12;
       final minuteStr = min.toString().padLeft(2, '0');
       final amPm = h >= 12 ? 'PM' : 'AM';
-      return '$d $monthName $y, $hour12:$minuteStr $amPm';
+      return trMonths('$d $monthName $y, $hour12:$minuteStr $amPm');
     }
 
     final parsed = DateTime.tryParse(trimmed);
     if (parsed == null) return value;
     final local = parsed.toLocal();
-    return DateFormat('d MMM yyyy, hh:mm a').format(local);
+    return trMonths(DateFormat('d MMM yyyy, hh:mm a').format(local));
   }
 }
 

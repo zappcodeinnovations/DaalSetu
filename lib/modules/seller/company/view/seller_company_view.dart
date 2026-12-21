@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -528,12 +529,12 @@ class SellerCompanyView extends StatelessWidget {
                 for (final doc in documents)
                   ActionChip(
                     avatar: const Icon(Icons.description_outlined, size: 16),
-                    label: Text('${doc['label'] ?? 'Document'}'.tr),
+                    label: Text(trServer('${doc['label'] ?? 'Document'}')),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         fullscreenDialog: true,
                         builder: (_) =>
-                            _CompanyDocumentViewer(title: '${doc['label'] ?? 'Document'}'.tr, url: '${doc['url'] ?? ''}'),
+                            _CompanyDocumentViewer(title: trServer('${doc['label'] ?? 'Document'}'), url: '${doc['url'] ?? ''}'),
                       ),
                     ),
                   ),
@@ -558,9 +559,9 @@ class SellerCompanyView extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Text(
                             [
-                              '${entry['action'] ?? ''}',
+                              trServer('${entry['action'] ?? ''}'),
                               if ('${entry['by'] ?? ''}'.isNotEmpty) 'by @name'.trParams({'name': '${entry['by']}'}),
-                              '${entry['at_display'] ?? ''}',
+                              trMonths('${entry['at_display'] ?? ''}'),
                               if ('${entry['reason'] ?? ''}'.isNotEmpty) 'Reason: @reason'.trParams({'reason': '${entry['reason']}'}),
                             ].where((v) => v.trim().isNotEmpty).join(' · '),
                             style: theme.textTheme.bodySmall,
@@ -642,7 +643,7 @@ class SellerCompanyView extends StatelessWidget {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
     final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.day.toString().padLeft(2, '0')} ${months[local.month - 1]} ${local.year}, '
+    return '${local.day.toString().padLeft(2, '0')} ${months[local.month - 1].tr} ${local.year}, '
         '$hour:$minute ${local.hour < 12 ? 'AM' : 'PM'}';
   }
 

@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:async';
 
 import 'package:daalsetu/network/api_client.dart';
@@ -586,9 +587,13 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                     ),
                   ],
                 ),
-                Text(
-                  '${bid['bid_date'] ?? ''}', // l10n-ignore: server data
-                  style: TextStyle(fontSize: 11, color: theme.textTheme.bodySmall?.color),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    trMonths('${bid['bid_date'] ?? ''}'),
+                    textAlign: TextAlign.end,
+                    style: TextStyle(fontSize: 11, color: theme.textTheme.bodySmall?.color),
+                  ),
                 ),
               ],
             ),
@@ -605,7 +610,7 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                   ),
                 ),
                 child: Text(
-                  '${bid['bid_type_label']}', // l10n-ignore: server label
+                  trServer('${bid['bid_type_label']}'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -647,10 +652,10 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
                             // Who did what first, the date and time at the end.
                             child: Text(
                               '${(step['by'] == 'admin' ? 'Admin' : 'Transporter').tr}: ' // l10n-ignore: rest is server data
-                              '${'${step['action'] ?? ''}'.replaceAll('_', ' ')} '
+                              '${trServer('${step['action'] ?? ''}'.replaceAll('_', ' '))} '
                               '${'${step['amount'] ?? ''}'.isEmpty ? '' : '₹${step['amount']}'}'
                               '${'${step['note'] ?? ''}'.isEmpty ? '' : ' – ${step['note']}'}'
-                              '${'${step['at'] ?? ''}'.isEmpty ? '' : ' • ${step['at']}'}',
+                              '${'${step['at'] ?? ''}'.isEmpty ? '' : ' • ${trMonths('${step['at']}')}'}',
                               style: const TextStyle(fontSize: 12),
                             ),
                           ),
@@ -729,10 +734,10 @@ class _TransportBidsSheetState extends State<TransportBidsSheet> {
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(
-        value.replaceFirst(
+        trServer(value.replaceFirst(
           value.isEmpty ? '' : value[0],
           value.isEmpty ? '' : value[0].toUpperCase(),
-        ),
+        )),
         style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 11),
       ),
     );

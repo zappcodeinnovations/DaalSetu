@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:daalsetu/l10n/server_text.dart';
 
 import '../../../network/api_client.dart';
 import '../../../theme/app_theme.dart';
@@ -233,7 +234,7 @@ class _AdminDealsInNegotiationViewState extends State<AdminDealsInNegotiationVie
               Row(children: [fact('Offered Price'.tr, price), fact('Required Qty'.tr, quantity)]),
               if (updated != null) ...[
                 const SizedBox(height: 10),
-                Text('Updated @time'.trParams({'time': DateFormat('dd MMM yyyy, hh:mm a').format(updated)}),
+                Text('Updated @time'.trParams({'time': trMonths(DateFormat('dd MMM yyyy, hh:mm a').format(updated))}),
                     style: TextStyle(fontSize: 11.5, color: muted)),
               ],
             ],

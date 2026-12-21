@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -598,7 +599,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
       final u = unit ?? _currentPriceUnit;
       clean = '$clean/$u';
     }
-    return clean;
+    return trUnits(clean);
   }
 
   String _formatQty(String? raw) {
@@ -610,7 +611,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
         !upper.contains('KG')) {
       clean = '$clean QTL';
     }
-    return clean;
+    return trUnits(clean);
   }
 
   Widget _buildSummaryCard() {
@@ -673,7 +674,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                     ),
                   ),
                   child: Text(
-                    (_liveInterest.status ?? 'Interested').replaceAll('_', ' ').toUpperCase(),
+                    trServer((_liveInterest.status ?? 'Interested').replaceAll('_', ' ').toUpperCase()),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFFEA580C),
@@ -827,20 +828,26 @@ class _NegotiationPageState extends State<NegotiationPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: textDark.withValues(alpha: 0.85),
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: textDark.withValues(alpha: 0.85),
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            color: textDark,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              color: textDark,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
           ),
         ),
       ],
@@ -966,7 +973,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
 
     if (dt != null) {
       // Same as the web negotiation log: "18 Oct 16:24" in local time.
-      return DateFormat('dd MMM HH:mm').format(dt.toLocal());
+      return trMonths(DateFormat('dd MMM HH:mm').format(dt.toLocal()));
     }
 
     return trimmed;
@@ -1230,7 +1237,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
         border: Border.all(color: tone.withValues(alpha: .5)),
       ),
       child: Text(
-        status[0].toUpperCase() + status.substring(1),
+        trServer(status[0].toUpperCase() + status.substring(1)),
         style: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
@@ -1382,7 +1389,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             if (bags.isNotEmpty || packingKg.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(
-                "Bags: @value".trParams({'value': '${bags.isNotEmpty ? '@count bags'.trParams({'count': bags}) : ''}${packingKg.isNotEmpty ? ' ($packingKg KG)' : ''}'}),
+                "Bags: @value".trParams({'value': '${bags.isNotEmpty ? '@count bags'.trParams({'count': bags}) : ''}${packingKg.isNotEmpty ? ' ($packingKg ${'KG'.tr})' : ''}'}),
                 style: TextStyle(
                   color: textDark,
                   fontWeight: FontWeight.w600,
@@ -1429,7 +1436,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
                   _buildProposalStatusChip(proposalStatus),
                   if (proposalStatus == 'pending' && waitingFor.isNotEmpty)
                     Text(
-                      'Waiting for @who'.trParams({'who': waitingFor.tr}),
+                      'Waiting for @who'.trParams({'who': trServer(waitingFor)}),
                       style: TextStyle(color: textLight, fontSize: 11.5, fontWeight: FontWeight.w500),
                     ),
                 ],
@@ -1437,7 +1444,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
             ] else if (status.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                status.toUpperCase(),
+                trServer(status.toUpperCase()),
                 style: TextStyle(color: textLight, fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ],
@@ -1509,7 +1516,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
       bannerColor = const Color(0xFFF59E0B);
       bannerIcon = Icons.sync_rounded;
       displayTitle = cleanStatus.isNotEmpty
-          ? (cleanStatus[0].toUpperCase() + cleanStatus.substring(1)).tr
+          ? trServer(cleanStatus[0].toUpperCase() + cleanStatus.substring(1))
           : 'Status Updated'.tr;
     }
 
@@ -1568,7 +1575,7 @@ class _NegotiationPageState extends State<NegotiationPage> {
   String get _expiredReason {
     final reason = _thread?['blocked_reason']?.toString() ?? '';
     return reason.isNotEmpty
-        ? reason
+        ? trMessage(reason)
         : 'Deal has expired. Negotiation and accept stay closed until the offer is reactivated.'.tr;
   }
 

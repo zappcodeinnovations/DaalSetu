@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -126,9 +127,9 @@ class _AdminPermissionTogglePanelState
                 (item) => DropdownMenuItem<String>(
                   value: permissionText(item['key']),
                   child: Text(
-                    permissionText(item['label']).isEmpty
+                    trServer(permissionText(item['label']).isEmpty
                         ? permissionText(item['key'])
-                        : permissionText(item['label']),
+                        : permissionText(item['label'])),
                   ),
                 ),
               )
@@ -167,9 +168,9 @@ class _AdminPermissionTogglePanelState
               value: enabled,
               onChanged: canChange ? (value) => _setAllowed(id, value) : null,
               title: Text(
-                permissionText(permission['name']).isEmpty
+                trServer(permissionText(permission['name']).isEmpty
                     ? permissionText(permission['code'])
-                    : permissionText(permission['name']),
+                    : permissionText(permission['name'])),
               ),
               subtitle: Text(
                 (directlyAllowed

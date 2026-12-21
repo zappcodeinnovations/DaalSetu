@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -36,7 +37,7 @@ class AppSnackbar {
 
   /// A form value the user has to correct: the same popup, with a heading that says what to check.
   static void showValidation({required String heading, required String message}) =>
-      _showErrorDialog(_clean(message).tr, heading: heading);
+      _showErrorDialog(trMessage(_clean(message)), heading: heading);
 
   /// A short answer that is not a failure (for example "already exists"): the message and OK, no icon, no heading.
   static void showNotice(String message) {
@@ -206,7 +207,7 @@ class AppSnackbar {
     if (isError && BackgroundRefresh.active) return;
     // Error vs success was decided on the English text; translate only what is shown.
     final cleaned = _clean(message);
-    final text = params == null ? cleaned.tr : cleaned.trParams(params);
+    final text = params == null ? trMessage(cleaned) : cleaned.trParams(params);
 
     void show() {
       // Errors and permission alerts are a centred popup (like the web), not a strip at the screen edge.

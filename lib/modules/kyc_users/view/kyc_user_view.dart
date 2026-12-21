@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'kyc_resubmission_dialog.dart';
 import 'kyc_review_screen.dart';
 import 'package:daalsetu/services/my_kyc_service.dart';
@@ -361,7 +362,7 @@ class KycUsersScreen extends StatelessWidget {
         final range = controller.dateRange.value;
         final label = range == null
             ? 'All dates'.tr
-            : '${DateFormat('dd MMM yyyy').format(range.start)} – ${DateFormat('dd MMM yyyy').format(range.end)}';
+            : trMonths('${DateFormat('dd MMM yyyy').format(range.start)} – ${DateFormat('dd MMM yyyy').format(range.end)}');
         return InkWell(
           key: const Key('kyc-date-filter'),
           borderRadius: BorderRadius.circular(12),
@@ -515,7 +516,7 @@ class KycUsersScreen extends StatelessWidget {
 
     String day(String? raw) {
       final parsed = DateTime.tryParse((raw ?? '').trim());
-      return parsed == null ? '-' : DateFormat('dd MMM yyyy').format(parsed.toLocal());
+      return parsed == null ? '-' : trMonths(DateFormat('dd MMM yyyy').format(parsed.toLocal()));
     }
 
     String filled(String? value) => (value ?? '').trim();
@@ -532,7 +533,7 @@ class KycUsersScreen extends StatelessWidget {
     final branchStatus = user.branchStatus.toLowerCase();
     final branch = branchText.isEmpty
         ? ''
-        : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText, ${titleCase(branchStatus).tr}');
+        : (branchStatus == 'approved' || branchStatus == 'none' ? branchText : '$branchText, ${trServer(titleCase(branchStatus))}');
     final gst = filled(user.companyGst).isNotEmpty ? filled(user.companyGst) : filled(user.gstNumber);
     final pan = user.panMasked.isNotEmpty ? user.panMasked : filled(user.panNumber);
     final location = [filled(user.city), filled(user.state), filled(user.pincode)].where((part) => part.isNotEmpty).join(', ');
@@ -611,14 +612,14 @@ class KycUsersScreen extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            titleCase(user.role).tr,
+                            trServer(titleCase(user.role)),
                             style: TextStyle(color: roleColor, fontSize: 12, fontWeight: FontWeight.w700),
                           ),
                           if (user.username.isNotEmpty)
                             Text('ID ${user.username}', style: TextStyle(color: textLight, fontSize: 12)), // l10n-ignore: login ID
                           if (user.accountStatus.isNotEmpty && user.accountStatus.toLowerCase() != 'active')
                             Text(
-                              titleCase(user.accountStatus).tr,
+                              trServer(titleCase(user.accountStatus)),
                               style: TextStyle(color: colorRejected, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                         ],
@@ -634,7 +635,7 @@ class KycUsersScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    titleCase(user.kycStatus.isEmpty ? 'pending' : user.kycStatus).tr,
+                    trServer(titleCase(user.kycStatus.isEmpty ? 'pending' : user.kycStatus)),
                     style: TextStyle(color: statusColor, fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                 ),

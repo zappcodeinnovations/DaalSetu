@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:get/get.dart';
 
 /// The price unit can never be bigger than the quantity (stock) unit:
@@ -44,10 +45,10 @@ class PriceUnitRules {
     final price = double.tryParse(priceText.trim());
     final from = normalize(priceUnit);
     if (price == null || price <= 0 || from.isEmpty) return '';
-    final parts = <String>['Original: ₹@price / @unit'.trParams({'price': _money(price), 'unit': '${labels[from]}'})];
+    final parts = <String>['Original: ₹@price / @unit'.trParams({'price': _money(price), 'unit': trUnits('${labels[from]}')})];
     for (final unit in allowed(stockUnit)) {
       if (unit == from) continue;
-      parts.add('₹${_money(convert(price, from, unit))} / ${labels[unit]}');
+      parts.add('₹${_money(convert(price, from, unit))} / ${trUnits('${labels[unit]}')}');
     }
     return parts.join('   •   ');
   }

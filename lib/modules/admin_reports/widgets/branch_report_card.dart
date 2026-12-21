@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../theme/app_theme.dart';
@@ -94,7 +95,7 @@ class BranchReportCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    report.status.toUpperCase(),
+                    trServer(report.status.toUpperCase()),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -116,7 +117,7 @@ class BranchReportCard extends StatelessWidget {
                 Expanded(
                   child: _metricBox(
                     label: "Gross Trade Value".tr,
-                    value: report.formattedGtv,
+                    value: trMeasure(report.formattedGtv),
                     color: AppTheme.primaryGold,
                     icon: Icons.currency_rupee_rounded,
                     isDark: isDark,
@@ -266,26 +267,29 @@ class BranchReportCard extends StatelessWidget {
     required Color color,
     required Color textMuted,
   }) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: color,
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-            color: textMuted,
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: textMuted,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:io';
 
 import 'package:daalsetu/utils/email_input.dart';
@@ -274,7 +275,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
                         child: DropdownButtonFormField<String>(
                           initialValue: roles.any((role) => role.value == _role) ? _role : null,
                           decoration: InputDecoration(labelText: 'Role'.tr, border: OutlineInputBorder()),
-                          items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(role.label))],
+                          items: [for (final role in roles) DropdownMenuItem(value: role.value, child: Text(trServer(role.label)))],
                           onChanged: (value) => setState(() => _role = value ?? _role),
                         ),
                       ),

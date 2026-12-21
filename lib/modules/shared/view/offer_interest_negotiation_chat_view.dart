@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -716,7 +717,7 @@ class _OfferInterestNegotiationChatViewState
     final count = '${NumberFormat('#,##0', 'en_IN').format(bags)} bags';
     final weight = double.tryParse('${rawWeight ?? ''}');
     if (weight == null || weight <= 0) return count;
-    return '$count × ${weight == weight.roundToDouble() ? weight.toStringAsFixed(0) : weight} kg';
+    return '$count × ${weight == weight.roundToDouble() ? weight.toStringAsFixed(0) : weight} ${'KG'.tr}';
   }
 
   /// Price, quantity and delivery at a glance: the current offer big, the seller's side small.
@@ -725,8 +726,8 @@ class _OfferInterestNegotiationChatViewState
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final status = (thread['status']?.toString() ?? 'pending').replaceAll('_', ' ');
-    final priceUnit = (thread['price_unit'] ?? thread['amount_unit'] ?? 'QTL').toString().toUpperCase();
-    final qtyUnit = (thread['quantity_unit'] ?? 'QTL').toString().toUpperCase();
+    final priceUnit = trUnits((thread['price_unit'] ?? thread['amount_unit'] ?? 'QTL').toString().toUpperCase());
+    final qtyUnit = trUnits((thread['quantity_unit'] ?? 'QTL').toString().toUpperCase());
 
     String money(dynamic raw) {
       final clean = (raw ?? '').toString().replaceAll('\u20b9', '').replaceAll(',', '').trim();
@@ -1124,7 +1125,7 @@ class _OfferInterestNegotiationChatViewState
         thread['required_quantity'] ??
         thread['quantity'] ??
         '-';
-    final qtyUnit = (thread['quantity_unit'] ?? 'QTL').toString().toUpperCase();
+    final qtyUnit = trUnits((thread['quantity_unit'] ?? 'QTL').toString().toUpperCase());
     final buyerRemark =
         thread['buyer_remark'] ?? thread['remark'] ?? thread['initial_remark'];
 
@@ -1263,7 +1264,7 @@ class _OfferInterestNegotiationChatViewState
                   ),
                 ),
                 child: Text(
-                  titleCase(status),
+                  trServer(titleCase(status)),
                   style: GoogleFonts.inter(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -1276,7 +1277,7 @@ class _OfferInterestNegotiationChatViewState
           const Divider(height: 16),
           row(
             "Seller Price:".tr,
-            pSeller == '-' ? '₹-' : "₹$pSeller / $priceUnit",
+            pSeller == '-' ? '₹-' : "₹$pSeller / ${trUnits(priceUnit)}",
           ),
           row(
             thread['status'] == 'deal_confirmed'
@@ -1289,7 +1290,7 @@ class _OfferInterestNegotiationChatViewState
               "Seller Delivery:".tr,
               DeliveryPeriodPicker.periodText(thread['offer_delivery_from']?.toString(), thread['offer_delivery_to']?.toString()),
             ),
-          row(agreed ? "Agreed Price:".tr : "Current Offer:".tr, pOffer == '-' ? '₹-' : "₹$pOffer / $priceUnit"),
+          row(agreed ? "Agreed Price:".tr : "Current Offer:".tr, pOffer == '-' ? '₹-' : "₹$pOffer / ${trUnits(priceUnit)}"),
           row(agreed ? "Agreed Qty:".tr : "Current Qty:".tr, qOffer == '-' ? '-' : "$qOffer $qtyUnit"),
           if (DeliveryPeriodPicker.periodText(
             (agreed ? thread['agreed_delivery_date'] : thread['delivery_date'])?.toString(),
@@ -1303,7 +1304,7 @@ class _OfferInterestNegotiationChatViewState
               ),
             ),
           if (agreed && (thread['agreed_by']?.toString() ?? '').isNotEmpty)
-            row("Accepted by:".tr, titleCase(thread['agreed_by'].toString()).tr, bold: false),
+            row("Accepted by:".tr, trServer(titleCase(thread['agreed_by'].toString())), bold: false),
           if (buyerRemark != null &&
               buyerRemark.toString().trim().isNotEmpty) ...[
             const SizedBox(height: 6),
@@ -1366,7 +1367,7 @@ class _OfferInterestNegotiationChatViewState
         thread['requested_quantity'] ??
         thread['required_quantity'] ??
         '-';
-    final qtyUnit = (thread['quantity_unit'] ?? 'QTL').toString().toUpperCase();
+    final qtyUnit = trUnits((thread['quantity_unit'] ?? 'QTL').toString().toUpperCase());
     final timestamp = _formatNegotiationDateTime(
       thread['created_at'] ??
           thread['interest_created_at'] ??
@@ -1432,7 +1433,7 @@ class _OfferInterestNegotiationChatViewState
             Text(
               displayPrice == '-'
                   ? "Price: ₹-".tr
-                  : 'Price: ₹@displayPrice/@priceUnit'.trParams({'displayPrice': '$displayPrice', 'priceUnit': priceUnit}),
+                  : 'Price: ₹@displayPrice/@priceUnit'.trParams({'displayPrice': '$displayPrice', 'priceUnit': trUnits(priceUnit)}),
               style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -1557,7 +1558,7 @@ class _OfferInterestNegotiationChatViewState
 
     if (dt != null) {
       // Same as the web negotiation log: "18 Oct 16:24" in local time.
-      return DateFormat('dd MMM HH:mm').format(dt.toLocal());
+      return trMonths(DateFormat('dd MMM HH:mm').format(dt.toLocal()));
     }
 
     return trimmed;
@@ -1824,7 +1825,7 @@ class _OfferInterestNegotiationChatViewState
     final kg = packing == packing.roundToDouble()
         ? packing.toStringAsFixed(0)
         : packing.toString();
-    return '${'Bags:'.tr} $bagsText × $kg kg';
+    return '${'Bags:'.tr} $bagsText × $kg ${'KG'.tr}';
   }
 
   static String _plain(dynamic value) =>
@@ -1902,10 +1903,10 @@ class _OfferInterestNegotiationChatViewState
     // Every changed parameter is shown as its own labelled, highlighted row.
     final changes = <MapEntry<String, String>>[
       if (price.isNotEmpty)
-        MapEntry('Target Price'.tr, '₹$price / ${message['price_unit'] ?? ''}'),
+        MapEntry('Target Price'.tr, '₹$price / ${trUnits('${message['price_unit'] ?? ''}')}'),
       if (quantity.isNotEmpty)
-        MapEntry('Quantity'.tr, '$quantity ${message['quantity_unit'] ?? ''}'),
-      if (bags.isNotEmpty) MapEntry('Bags:'.tr, '$bags × $packing kg'),
+        MapEntry('Quantity'.tr, '$quantity ${trUnits('${message['quantity_unit'] ?? ''}')}'),
+      if (bags.isNotEmpty) MapEntry('Bags:'.tr, '$bags × $packing ${'KG'.tr}'),
       if (text(message['counter_delivery_from']).isNotEmpty)
         MapEntry(
           'Delivery Date'.tr,
@@ -1918,7 +1919,7 @@ class _OfferInterestNegotiationChatViewState
     final body = <String>[
       if (remark.isNotEmpty) remark,
       if (status.isNotEmpty && (price.isNotEmpty || quantity.isNotEmpty))
-        'Status: @status'.trParams({'status': status}),
+        'Status: @status'.trParams({'status': trServer(status)}),
     ].join('\n');
 
     if (changes.isEmpty &&
@@ -2000,7 +2001,7 @@ class _OfferInterestNegotiationChatViewState
         border: Border.all(color: tone.withValues(alpha: .5)),
       ),
       child: Text(
-        _titleCase(status).tr,
+        trServer(_titleCase(status)),
         style: GoogleFonts.inter(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
@@ -2126,7 +2127,7 @@ class _OfferInterestNegotiationChatViewState
                 _proposalStatusChip(proposalStatus),
                 if (proposalStatus == 'pending' && waitingFor.isNotEmpty)
                   Text(
-                    'Waiting for @who'.trParams({'who': waitingFor.tr}),
+                    'Waiting for @who'.trParams({'who': trServer(waitingFor)}),
                     style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w500),
                   ),
               ],
@@ -2402,7 +2403,7 @@ class _OfferInterestNegotiationChatViewState
                         decoration: inputDecoration(
                           label: 'Packing Weight'.tr,
                           hint: 'KG',
-                          suffixText: 'KG',
+                          suffixText: 'KG'.tr,
                         ),
                       ),
                     ),
@@ -2433,7 +2434,7 @@ class _OfferInterestNegotiationChatViewState
                     decoration: inputDecoration(
                       label: 'Counter Price (₹)'.tr,
                       hint: 'Optional'.tr,
-                      suffixText: '/$priceUnit',
+                      suffixText: '/${trUnits(priceUnit)}',
                     ),
                   ),
                 ),

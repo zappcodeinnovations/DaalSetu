@@ -1,3 +1,4 @@
+import 'package:daalsetu/l10n/server_text.dart';
 import 'package:get/get.dart';
 
 /// Backend status codes (lowercase, `_` separated) and the English word shown
@@ -33,5 +34,5 @@ String trStatus(String? raw) {
   if (raw == null) return '';
   final code = raw.trim().toLowerCase().replaceAll(RegExp(r'[\s-]+'), '_');
   final label = kStatusLabels[code];
-  return label == null ? raw : label.tr;
+  return label == null ? trServer(raw) : label.tr;
 }
