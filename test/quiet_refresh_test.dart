@@ -47,9 +47,11 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(failure, isA<ApiRequestException>());
+      await tester.pump(const Duration(seconds: 4)); // Allow the offline check to time out.
       expect(find.text('No Internet Connection'), findsNothing);
 
       await ApiClient.get(endpoint: '/api/anything/').catchError((Object _) => null);
+      await tester.pump(const Duration(seconds: 4)); // Allow the offline check to time out.
       await tester.pumpAndSettle();
       expect(find.text('No Internet Connection'), findsOneWidget);
     }, () => MockClient((_) async => throw const SocketException('offline')));

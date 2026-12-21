@@ -30,11 +30,11 @@ class SellerCompanyView extends StatelessWidget {
     refreshOnOpen: false,
     onRefresh: () async {
       final company = Get.find<SellerCompanyController>();
-      if (company.isReviewer.value && company.showApprovals.value) {
-        await company.fetchApprovals(page: company.approvalPage.value);
-      } else {
-        await company.fetchCompanies();
-      }
+      // Reviewers see the pending count on both tabs.
+      await Future.wait([
+        if (company.isReviewer.value) company.fetchApprovals(page: company.approvalPage.value),
+        if (!company.isReviewer.value || !company.showApprovals.value) company.fetchCompanies(),
+      ]);
     },
     child: _page(context),
   );

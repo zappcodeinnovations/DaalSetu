@@ -62,6 +62,7 @@ class _FakeCompanies extends SellerCompanyController {
   final bool reviewer;
   final decisions = <String>[];
   String lastStatus = '';
+  int pending = 1;
 
   @override
   // ignore: must_call_super
@@ -77,10 +78,10 @@ class _FakeCompanies extends SellerCompanyController {
   @override
   Future<Map<String, dynamic>> loadApprovals({required String status, required String search, required int page}) async {
     lastStatus = status;
-    final all = [_review(1, 'pending'), _review(2, 'approved')];
+    final all = [_review(1, 'pending'), _review(2, 'approved'), if (pending == 2) _review(3, 'pending')];
     return {
       'status': status,
-      'counts': {'all': 2, 'pending': 1, 'approved': 1, 'rejected': 0},
+      'counts': {'all': all.length, 'pending': pending, 'approved': 1, 'rejected': 0},
       'page': 1,
       'total_pages': 1,
       'results': status == 'all' ? all : all.where((row) => row['approval_status'] == status).toList(),
@@ -216,7 +217,7 @@ void main() {
 
     expect(find.byKey(const Key('company-admin-tabs')), findsOneWidget);
     expect(find.text('Approvals (1)'), findsOneWidget);
-    expect(find.text('Pending (1)'), findsOneWidget);
+    expect(find.text('1 Pending'), findsOneWidget);
     expect(find.text('Review Co 1'), findsOneWidget);
     expect(find.text('Review Co 2'), findsNothing); // the default filter is Pending
     expect(find.text('NAG001 Nagpur Branch'), findsOneWidget);
@@ -250,10 +251,14 @@ void main() {
     expect(controller.decisions.last, 'approve:1:');
     await tester.pump(const Duration(seconds: 4)); // let the message go
 
-    // My Companies is the other tab.
+    // The pending badge stays current even on My Companies.
     await tester.tap(find.text('My Companies'));
     await tester.pumpAndSettle();
     expect(find.text('No companies found'), findsOneWidget);
+    controller.pending = 2;
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Approvals (2)'), findsOneWidget);
   });
 
   test('rejecting without a reason is refused before anything is sent', () async {

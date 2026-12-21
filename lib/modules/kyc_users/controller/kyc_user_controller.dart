@@ -141,21 +141,29 @@ class KycController extends GetxController {
         page: page,
       );
 
-  /// The first page, again.
+  /// Quiet reloads keep the pages the admin has already opened.
   Future<void> fetchUsers({String? search, String? role, String? status}) async {
-    // A background reload leaves a list that was scrolled further as it is.
-    if (BackgroundRefresh.active && (_page > 1 || isLoading.value || isLoadingMore.value)) return;
+    if (BackgroundRefresh.active && (isLoading.value || isLoadingMore.value)) return;
+    final pages = BackgroundRefresh.active ? _page : 1;
     final generation = ++_generation;
     final term = (search ?? searchQuery.value).trim();
     try {
       if (!BackgroundRefresh.active) isLoading.value = true;
       final data = await _readPage(1, term, role: role, status: status);
       if (generation != _generation) return; // an answer for an older filter or search
-      _page = 1;
+      final counts = KycService.lastSummary;
+      var page = 1;
+      final seen = {for (final user in data) user.id};
+      while (page < pages && KycService.lastHasNext) {
+        final rows = await _readPage(++page, term, role: role, status: status);
+        if (generation != _generation || isClosed) return;
+        data.addAll(rows.where((user) => seen.add(user.id)));
+      }
+      _page = page;
       _serverSearch = term;
       hasMore.value = KycService.lastHasNext;
       kycUsers.value = data;
-      summary.assignAll(KycService.lastSummary);
+      summary.assignAll(counts);
     } catch (e) {
       if (generation == _generation && Get.context != null) {
         AppSnackbar.snackbar("Error", e.toString());
@@ -167,7 +175,7 @@ class KycController extends GetxController {
 
   Future<void> loadMore() async {
     if (!hasMore.value || isLoading.value || isLoadingMore.value) return;
-    final generation = _generation;
+    final generation = ++_generation;
     isLoadingMore.value = true;
     try {
       final data = await _readPage(_page + 1, _serverSearch);

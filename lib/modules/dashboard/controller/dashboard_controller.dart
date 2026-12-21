@@ -78,6 +78,7 @@ class DashboardController extends GetxController with RealtimeRefresh {
         debugPrint("Commodity Mix: ${data.charts.commodityMix.labels}");
       }
     } catch (e, stackTrace) {
+      if (silent && dashboardData.value != null) return;
       isError.value = true;
       errorMessage.value = e.toString().replaceFirst('Exception: ', '');
       if (kDebugMode) {

@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
+import 'package:daalsetu/modules/profile/model/profile_model.dart';
+import 'package:daalsetu/utils/kyc_lock.dart';
+
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
@@ -39,6 +43,15 @@ Map<String, dynamic> _payload(String status, {Map<String, dynamic>? extra}) => {
       ...?extra,
     };
 
+class _ApprovalProfile extends ProfileController {
+  late ProfileModel current;
+
+  @override
+  Future<void> fetchProfile({bool showError = false, bool silent = false}) async {
+    profile.value = current;
+  }
+}
+
 void main() {
   setUp(() {
     Get.testMode = true;
@@ -47,11 +60,67 @@ void main() {
   });
   tearDown(Get.reset);
 
+  for (final role in ['buyer', 'seller', 'transporter']) {
+    testWidgets('$role follows approvals without a notification', (tester) async {
+      ProfileModel account(String stage) => ProfileModel.fromJson({
+        'id': 42,
+        'role': role,
+        'kyc_locked': stage == 'kyc',
+        'kyc_status': stage == 'kyc' ? 'pending' : 'approved',
+        'lock_reason': stage,
+        'company_status': stage == 'company' ? 'pending' : 'approved',
+      });
+      final profile = _ApprovalProfile()..current = account('kyc');
+      Get.put<ProfileController>(profile);
+      var status = 'pending';
+      await tester.pumpWidget(GetMaterialApp(
+        home: KycStatusGate(
+          load: () async => MyKycModel.fromJson(_payload(status)),
+          child: const Scaffold(body: AccountStatusCard()),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(KycLock.active, isTrue);
+      expect(find.byType(KycMessageCard), findsOneWidget);
+      status = 'approved';
+      profile.current = account('company');
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(KycLock.companyStage, isTrue);
+      expect(find.byType(CompanyMessageCard), findsOneWidget);
+      profile.current = account('');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 10));
+      expect(KycLock.companyStage, isTrue);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(KycLock.active, isFalse);
+      expect(find.byType(CompanyMessageCard), findsNothing);
+    });
+  }
+
   void tall(WidgetTester tester) {
     tester.view.physicalSize = const Size(1080, 4200);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
   }
+
+  testWidgets('an open pending popup clears after approval without a tap', (tester) async {
+    var current = MyKycModel.fromJson(_payload('pending', extra: {
+      'popup': {'type': 'pending', 'title': 'Pending', 'message': 'Under review', 'button': 'View'},
+    }));
+    await tester.pumpWidget(GetMaterialApp(
+      home: KycStatusGate(load: () async => current, child: const Scaffold(body: AccountStatusCard())),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-popup-pending')), findsOneWidget);
+    current = MyKycModel.fromJson(_payload('approved'));
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kyc-popup-pending')), findsNothing);
+    expect(find.byType(KycMessageCard), findsNothing);
+  });
 
   test('PAN format check', () {
     expect(MyKycModel.panError(''), 'PAN number is required.');
