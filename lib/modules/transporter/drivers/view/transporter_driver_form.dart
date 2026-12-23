@@ -157,7 +157,7 @@ class _TransporterDriverFormState extends State<TransporterDriverForm> {
                     required: true,
                     keyboard: TextInputType.phone,
                     formatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                    validator: (v) => (v ?? '').trim().length < 10 ? "Phone number must be 10-15 digits" : null),
+                    validator: (v) => (v ?? '').trim().length != 10 ? "Phone number must be 10 digits" : null),
                 _textField("Email", _emailCtrl,
                     keyboard: TextInputType.emailAddress,
                     formatters: [lowerCaseEmailFormatter],
