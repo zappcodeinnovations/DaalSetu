@@ -31,8 +31,8 @@ class ChangePasswordScreen extends StatelessWidget {
                 )
               : null,
         ),
-        title: "Change Password",
-        subtitle: "Update and secure your account credentials",
+        title: "Change Password".tr,
+        subtitle: "Update and secure your account credentials".tr,
       ),
       body: SafeArea(
         top: false,
@@ -42,7 +42,7 @@ class ChangePasswordScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Please enter your current password and your new desired password to update your account security.",
+                "Please enter your current password and your new desired password to update your account security.".tr,
                 style: GoogleFonts.inter(
                   color: theme.textTheme.bodyMedium?.color,
                   fontSize: 14,
@@ -59,24 +59,24 @@ class ChangePasswordScreen extends StatelessWidget {
                           children: [
                             _buildPasswordField(
                               context: context,
-                              label: "Old Password",
-                              hint: "Enter old password",
+                              label: "Old Password".tr,
+                              hint: "Enter old password".tr,
                               controller: controller.oldPasswordController,
                               obscureText: _isOldPassHidden,
                             ),
                             const SizedBox(height: 20),
                             _buildPasswordField(
                               context: context,
-                              label: "New Password",
-                              hint: "Enter new password",
+                              label: "New Password".tr,
+                              hint: "Enter new password".tr,
                               controller: controller.newPasswordController,
                               obscureText: _isNewPassHidden,
                             ),
                             const SizedBox(height: 20),
                             _buildPasswordField(
                               context: context,
-                              label: "Confirm Password",
-                              hint: "Confirm new password",
+                              label: "Confirm Password".tr,
+                              hint: "Confirm new password".tr,
                               controller:
                                   controller.confirmPasswordController,
                               obscureText: _isConfirmPassHidden,
@@ -122,7 +122,7 @@ class ChangePasswordScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
-                                          "Password Requirements",
+                                          "Password Requirements".tr,
                                           style: GoogleFonts.inter(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -137,25 +137,25 @@ class ChangePasswordScreen extends StatelessWidget {
                                     _buildRequirementItem(
                                       theme: theme,
                                       isValid: hasMinLength,
-                                      text: "At least 8 characters",
+                                      text: "At least 8 characters".tr,
                                     ),
                                     const SizedBox(height: 6),
                                     _buildRequirementItem(
                                       theme: theme,
                                       isValid: hasLetter,
-                                      text: "Contains at least 1 letter (a-z, A-Z)",
+                                      text: "Contains at least 1 letter (a-z, A-Z)".tr,
                                     ),
                                     const SizedBox(height: 6),
                                     _buildRequirementItem(
                                       theme: theme,
                                       isValid: hasNumber,
-                                      text: "Contains at least 1 number (0-9)",
+                                      text: "Contains at least 1 number (0-9)".tr,
                                     ),
                                     const SizedBox(height: 6),
                                     _buildRequirementItem(
                                       theme: theme,
                                       isValid: hasSymbol,
-                                      text: "Contains at least 1 symbol (!@#\$%)",
+                                      text: "Contains at least 1 symbol (!@#\$%)".tr,
                                     ),
                                   ],
                                 ),
@@ -174,7 +174,7 @@ class ChangePasswordScreen extends StatelessWidget {
                                   const Color(0xFFFF8F00),
                                 ],
                                 child: Text(
-                                  "Update Password",
+                                  "Update Password".tr,
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,

@@ -219,12 +219,12 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
               onPressed: () => goBackOrHome(context),
             ),
       title: widget.moduleKey == 'category_requests'
-          ? 'Category Requests'
+          ? 'Category Requests'.tr
           : _isBuyerRequirements
-          ? 'Buyer Requirements'
-          : config.title,
+          ? 'Buyer Requirements'.tr
+          : config.title.tr,
       trailing: IconButton(
-        tooltip: 'Refresh',
+        tooltip: 'Refresh'.tr,
         onPressed: _refresh,
         icon: const Icon(Icons.refresh_rounded, color: Colors.white),
       ),
@@ -241,7 +241,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             backgroundColor: _solid, // white text keeps 4.5:1 on it
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded, size: 22),
-            label: Text('Create', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
+            label: Text('Create'.tr, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15)),
           )
         : null,
     body: Column(
@@ -258,7 +258,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             child: AdminSearchBar(
               controller: _searchController,
-              hint: 'Search ${config.title}',
+              hint: '${'Search'.tr} ${config.title.tr}',
               onChanged: _onSearch,
               onClear: () {
                 debounce?.cancel();
@@ -285,7 +285,7 @@ class _AdminModuleListScreenState extends State<AdminModuleListScreen> {
                       ? ''
                       : config.filterOptions[index - 1];
                   return Obx(() => ChoiceChip(
-                    label: Text(value.isEmpty ? 'All' : _label(value)),
+                    label: Text(value.isEmpty ? 'All'.tr : _label(value).tr),
                     selected: controller.selectedFilter.value == value,
                     showCheckmark: false,
                     selectedColor: _solid,

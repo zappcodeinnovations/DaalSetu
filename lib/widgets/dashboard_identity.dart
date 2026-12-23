@@ -19,7 +19,7 @@ import '../modules/profile/controller/profile_controller.dart';
 /// "Pune • Code: PUN01"; empty when neither is known.
 String branchLine(String name, String code) => [
   if (name.isNotEmpty) name,
-  if (code.isNotEmpty) 'Code: $code',
+  if (code.isNotEmpty) '${'Code'.tr}: $code',
 ].join(' • ');
 
 /// "Hello, name" with the branch name and code, for the orange dashboard header.
@@ -45,7 +45,7 @@ class DashboardIdentity extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hello, $name 👋',
+                '${'Hello'.tr}, $name 👋',
                 style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
               ),
               Text(

@@ -30,11 +30,11 @@ class SellerContractsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: statusFilter == 'active' ? "Active Contracts" : "Deal Contracts",
-        subtitle: "Signed deals & legal trade agreements",
+        title: statusFilter == 'active' ? "Active Contracts".tr : "Deal Contracts".tr,
+        subtitle: "Signed deals & legal trade agreements".tr,
         leading: const AppBarLeading(showBack: false),
         trailing: IconButton(
-          tooltip: 'Refresh contracts',
+          tooltip: 'Refresh contracts'.tr,
           onPressed: controller.fetchContracts,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
         ),
@@ -65,7 +65,7 @@ class SellerContractsView extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "No signed deal contracts yet",
+                  "No signed deal contracts yet".tr,
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -74,7 +74,7 @@ class SellerContractsView extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  "Confirmed deals and agreements will appear here",
+                  "Confirmed deals and agreements will appear here".tr,
                   style: TextStyle(
                     fontSize: 13,
                     color: isDark ? Colors.white38 : Colors.grey.shade500,
@@ -137,7 +137,7 @@ class SellerContractsView extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                "Contract ${item.contractId ?? '-'}",
+                                "${'Contract'.tr} ${item.contractId ?? '-'}",
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -158,7 +158,7 @@ class SellerContractsView extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                status.label,
+                                status.label.tr,
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
@@ -235,7 +235,7 @@ class SellerContractsView extends StatelessWidget {
                         ],
                         const SizedBox(height: 4),
                         Text(
-                          "Buyer: ${item.buyerCompany ?? 'Buyer'}",
+                          "${'Buyer'.tr}: ${item.buyerCompany ?? 'Buyer'.tr}",
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 13,
@@ -249,7 +249,7 @@ class SellerContractsView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "Deal Amount",
+                                    "Deal Amount".tr,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey.shade600,
@@ -272,7 +272,7 @@ class SellerContractsView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "Commodity",
+                                    "Commodity".tr,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey.shade600,
@@ -301,7 +301,7 @@ class SellerContractsView extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              "Date: ${SellerUi.date(item.createdAt)}",
+                              "${'Date'.tr}: ${SellerUi.date(item.createdAt)}",
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey,
@@ -317,7 +317,7 @@ class SellerContractsView extends StatelessWidget {
                                       () => SellerContractDetailView(contractId: item.id!),
                                     ),
                               icon: const Icon(Icons.visibility_outlined, size: 16),
-                              label: const Text('View'),
+                              label: Text('View'.tr),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: primaryColor,
                                 side: const BorderSide(color: primaryColor),

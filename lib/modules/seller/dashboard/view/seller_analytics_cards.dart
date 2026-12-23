@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../theme/glass_widgets.dart';
@@ -11,7 +12,7 @@ import '../model/seller_dashboard_model.dart';
 /// and Transport Status.
 
 Widget _cardTitle(BuildContext context, String title) => Text(
-      title,
+      title.tr,
       style: GoogleFonts.poppins(
         fontSize: 12,
         fontWeight: FontWeight.bold,
@@ -23,7 +24,7 @@ Widget _noData(BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Center(
         child: Text(
-          'No data for this period',
+          'No data for this period'.tr,
           style: GoogleFonts.inter(fontSize: 11, color: Theme.of(context).textTheme.bodyMedium?.color),
         ),
       ),
@@ -71,10 +72,10 @@ class _SellerTrendCardState extends State<SellerTrendCard> {
             _noData(context)
           else ...[
             const SizedBox(height: 10),
-            _bars(context, 'Earnings (₹ Lakhs)', data.labels, data.earningsLakhs,
+            _bars(context, 'Earnings (₹ Lakhs)'.tr, data.labels, data.earningsLakhs,
                 Theme.of(context).colorScheme.primary),
             const SizedBox(height: 12),
-            _bars(context, 'Deals Closed', data.labels, data.deals,
+            _bars(context, 'Deals Closed'.tr, data.labels, data.deals,
                 Theme.of(context).colorScheme.secondary),
           ],
         ],
@@ -191,7 +192,7 @@ class SellerBarListCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(child: Text(row.label, style: GoogleFonts.inter(fontSize: 11))),
+                  Expanded(child: Text(row.label.tr, style: GoogleFonts.inter(fontSize: 11))),
                   Text(row.text, style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w700)),
                 ],
               ),

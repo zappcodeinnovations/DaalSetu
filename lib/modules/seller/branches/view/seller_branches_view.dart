@@ -38,11 +38,11 @@ class SellerBranchesView extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text("All Branches", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: Text("All Branches".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
                 Expanded(
                   child: branches.isEmpty
-                      ? const Center(child: Text("No branches found"))
+                      ? Center(child: Text("No branches found".tr))
                       : ListView.builder(
                           itemCount: branches.length,
                           itemBuilder: (context, index) {
@@ -54,7 +54,7 @@ class SellerBranchesView extends StatelessWidget {
                               title: Text(b['location_name']?.toString() ?? code),
                               subtitle: Text("$code • ${b['city'] ?? ''}, ${b['state'] ?? ''}"),
                               trailing: joined
-                                  ? const Text("JOINED / REQUESTED", style: TextStyle(fontSize: 10, color: Colors.grey))
+                                  ? Text("JOINED / REQUESTED".tr, style: const TextStyle(fontSize: 10, color: Colors.grey))
                                   : TextButton(
                                       onPressed: code.isEmpty
                                           ? null
@@ -62,7 +62,7 @@ class SellerBranchesView extends StatelessWidget {
                                               Get.back();
                                               controller.joinBranchByCode(code);
                                             },
-                                      child: const Text("REQUEST"),
+                                      child: Text("REQUEST".tr),
                                     ),
                             );
                           },
@@ -92,8 +92,8 @@ class SellerBranchesView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "My Branches",
-        subtitle: "Warehouse branches & network directory",
+        title: "My Branches".tr,
+        subtitle: "Warehouse branches & network directory".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -101,7 +101,7 @@ class SellerBranchesView extends StatelessWidget {
         trailing: IconButton(
           icon: const Icon(IconlyLight.search, color: Colors.white),
           onPressed: () => _showBranchDirectory(controller),
-          tooltip: "Browse Branches",
+          tooltip: "Browse Branches".tr,
         ),
       ),
       body: Obx(() {
@@ -168,7 +168,7 @@ class SellerBranchesView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Join Existing Branch",
+                                "Join Existing Branch".tr,
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
@@ -176,7 +176,7 @@ class SellerBranchesView extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text("Connect via branch code", style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                              Text("Connect via branch code".tr, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
                             ],
                           ),
                         ),
@@ -203,7 +203,7 @@ class SellerBranchesView extends StatelessWidget {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               padding: const EdgeInsets.symmetric(horizontal: 14),
                             ),
-                            child: const Text("JOIN CODE", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                            child: Text("JOIN CODE".tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                           ),
                         ),
                       ],
@@ -225,7 +225,7 @@ class SellerBranchesView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text("Primary Branch", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text("Primary Branch".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -255,7 +255,7 @@ class SellerBranchesView extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  controller.primaryBranch.value!.locationName ?? 'Primary Branch',
+                                  controller.primaryBranch.value!.locationName ?? 'Primary Branch'.tr,
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
@@ -270,9 +270,9 @@ class SellerBranchesView extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(color: const Color(0xFF1976D2).withValues(alpha: 0.3)),
                                 ),
-                                child: const Text(
-                                  "PRIMARY",
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1976D2)),
+                                child: Text(
+                                  "PRIMARY".tr,
+                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1976D2)),
                                 ),
                               ),
                             ],
@@ -282,7 +282,7 @@ class SellerBranchesView extends StatelessWidget {
                             children: [
                               Icon(Icons.tag_rounded, size: 14, color: Colors.grey.shade600),
                               const SizedBox(width: 4),
-                              Text("Branch Code: ", style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                              Text("${'Branch Code'.tr}: ", style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
                               Text(
                                 controller.primaryBranch.value!.branchCode ?? 'N/A',
                                 style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13),
@@ -296,7 +296,7 @@ class SellerBranchesView extends StatelessWidget {
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  "Location: ${controller.primaryBranch.value!.city ?? ''}, ${controller.primaryBranch.value!.state ?? ''}",
+                                  "${'Location'.tr}: ${controller.primaryBranch.value!.city ?? ''}, ${controller.primaryBranch.value!.state ?? ''}",
                                   style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                                 ),
                               ),
@@ -322,7 +322,7 @@ class SellerBranchesView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text("Pending Join Requests", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text("Pending Join Requests".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -342,11 +342,11 @@ class SellerBranchesView extends StatelessWidget {
                           ),
                         ),
                         child: ListTile(
-                          title: Text(req.locationName ?? "Branch Request", style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14)),
-                          subtitle: Text("Code: ${req.branchCode ?? 'N/A'} • Status: Pending Approval", style: const TextStyle(fontSize: 12)),
+                          title: Text(req.locationName ?? "Branch Request".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14)),
+                          subtitle: Text("${'Code'.tr}: ${req.branchCode ?? 'N/A'} • ${'Status'.tr}: ${'Pending Approval'.tr}", style: const TextStyle(fontSize: 12)),
                           trailing: OutlinedButton(
                             onPressed: () => controller.cancelRequest(req.branchId ?? req.id!),
-                            child: const Text("CANCEL", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
+                            child: Text("CANCEL".tr, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
                           ),
                         ),
                       );
@@ -367,7 +367,7 @@ class SellerBranchesView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text("My Warehouse Network", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
+                    Text("My Warehouse Network".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -375,7 +375,7 @@ class SellerBranchesView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Center(
-                      child: Text("No secondary warehouse branches found", style: TextStyle(color: Colors.grey.shade600)),
+                      child: Text("No secondary warehouse branches found".tr, style: TextStyle(color: Colors.grey.shade600)),
                     ),
                   )
                 else
@@ -395,8 +395,8 @@ class SellerBranchesView extends StatelessWidget {
                           ),
                         ),
                         child: ListTile(
-                          title: Text(b.locationName ?? "Warehouse Branch", style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14)),
-                          subtitle: Text("Code: ${b.branchCode ?? 'N/A'} • ${b.city ?? ''}, ${b.state ?? ''}", style: const TextStyle(fontSize: 12)),
+                          title: Text(b.locationName ?? "Warehouse Branch".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14)),
+                          subtitle: Text("${'Code'.tr}: ${b.branchCode ?? 'N/A'} • ${b.city ?? ''}, ${b.state ?? ''}", style: const TextStyle(fontSize: 12)),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -412,7 +412,7 @@ class SellerBranchesView extends StatelessWidget {
                                       contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
                                       actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 22),
                                       title: Text(
-                                        "Make Primary",
+                                        "Make Primary".tr,
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.poppins(
                                           fontWeight: FontWeight.w700,
@@ -420,7 +420,7 @@ class SellerBranchesView extends StatelessWidget {
                                         ),
                                       ),
                                       content: Text(
-                                        "Make ${b.branchCode ?? 'this branch'} your primary branch?",
+                                        "${'Make'.tr} ${b.branchCode ?? 'this branch'} ${'your primary branch?'.tr}",
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(fontSize: 14, height: 1.4),
                                       ),
@@ -443,9 +443,9 @@ class SellerBranchesView extends StatelessWidget {
                                                       borderRadius: BorderRadius.circular(12),
                                                     ),
                                                   ),
-                                                  child: const Text(
-                                                    "CANCEL",
-                                                    style: TextStyle(fontWeight: FontWeight.w600),
+                                                  child: Text(
+                                                    "CANCEL".tr,
+                                                    style: const TextStyle(fontWeight: FontWeight.w600),
                                                   ),
                                                 ),
                                               ),
@@ -468,9 +468,9 @@ class SellerBranchesView extends StatelessWidget {
                                                       borderRadius: BorderRadius.circular(12),
                                                     ),
                                                   ),
-                                                  child: const Text(
-                                                    "YES",
-                                                    style: TextStyle(fontWeight: FontWeight.w700),
+                                                  child: Text(
+                                                    "YES".tr,
+                                                    style: const TextStyle(fontWeight: FontWeight.w700),
                                                   ),
                                                 ),
                                               ),
@@ -480,12 +480,12 @@ class SellerBranchesView extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  tooltip: "Make Primary",
+                                  tooltip: "Make Primary".tr,
                                 ),
                               IconButton(
                                 icon: const Icon(IconlyLight.logout, color: Colors.red, size: 20),
                                 onPressed: () => controller.leaveBranch(b.id!),
-                                tooltip: "Leave Branch",
+                                tooltip: "Leave Branch".tr,
                               ),
                             ],
                           ),

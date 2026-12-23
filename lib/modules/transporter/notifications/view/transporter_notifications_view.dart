@@ -20,8 +20,8 @@ class TransporterNotificationsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Notifications",
-        subtitle: "Shipment alerts & trade updates",
+        title: "Notifications".tr,
+        subtitle: "Shipment alerts & trade updates".tr,
         leading: AppBarLeading(
           child: IconButton(
             icon: const Icon(
@@ -34,7 +34,7 @@ class TransporterNotificationsView extends StatelessWidget {
         ),
         trailing: IconButton(
           icon: const Icon(Icons.done_all, color: Colors.white),
-          tooltip: "Mark all as read",
+          tooltip: "Mark all as read".tr,
           onPressed: controller.markAllAsRead,
         ),
       ),
@@ -67,7 +67,7 @@ class TransporterNotificationsView extends StatelessWidget {
                     Icon(IconlyLight.notification, size: 64, color: Colors.grey.shade400),
                     const SizedBox(height: 16),
                     Text(
-                      "No notifications yet",
+                      "No notifications yet".tr,
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -76,7 +76,7 @@ class TransporterNotificationsView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "You will be alerted when new loads or updates arrive.",
+                      "You will be alerted when new loads or updates arrive.".tr,
                       style: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
                     ),
                   ],

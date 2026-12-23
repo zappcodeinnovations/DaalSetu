@@ -740,7 +740,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              "Delete account?",
+              "Delete account?".tr,
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
@@ -756,7 +756,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.",
+              "Your account will be deactivated and you will be signed out. Existing business records will be preserved for audit purposes.".tr,
               style: GoogleFonts.inter(
                 fontSize: 13,
                 height: 1.45,
@@ -771,7 +771,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               autofocus: true,
               style: TextStyle(color: theme.textTheme.bodyLarge?.color),
               decoration: InputDecoration(
-                labelText: "Current password",
+                labelText: "Current password".tr,
                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                 suffixIcon: IconButton(
                   onPressed: () => setState(
@@ -804,7 +804,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   final password = _passwordController.text;
                   if (password.isEmpty) {
                     AppSnackbar.showError(
-                      message: "Please enter your current password.",
+                      message: "Please enter your current password.".tr,
                     );
                     return;
                   }
@@ -838,12 +838,12 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   ),
                 )
               : const Icon(Icons.delete_outline_rounded, size: 18),
-          label: Text(_isDeleting ? "Deleting" : "Delete Account"),
+          label: Text(_isDeleting ? "Deleting".tr : "Delete Account".tr),
         ),
         OutlinedButton(
           onPressed: _isDeleting ? null : () => Navigator.of(context).pop(),
           child: Text(
-            "Cancel",
+            "Cancel".tr,
             style: TextStyle(
               color: theme.textTheme.bodyMedium?.color,
               fontWeight: FontWeight.w600,

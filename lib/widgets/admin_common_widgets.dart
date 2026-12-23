@@ -79,7 +79,9 @@ class AdminEmptyWidget extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'No $title found',
+            'No $title found'.tr != 'No $title found'
+                ? 'No $title found'.tr
+                : '${'No'.tr} ${title.tr} ${'found'.tr}',
             textAlign: TextAlign.center,
             style: Theme.of(
               context,

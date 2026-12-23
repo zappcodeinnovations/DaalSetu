@@ -2,6 +2,7 @@ import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_permission_toggle_panel.dart';
 import 'package:daalsetu/network/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import '../../../utils/app_snackbar.dart';
@@ -120,10 +121,10 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
               onPressed: () => goBackOrHome(context),
             ),
-      title: 'Roles',
-      subtitle: 'Manage administrative roles & permissions',
+      title: 'Roles'.tr,
+      subtitle: 'Manage administrative roles & permissions'.tr,
       trailing: IconButton(
-        tooltip: 'Refresh',
+        tooltip: 'Refresh'.tr,
         onPressed: _load,
         icon: const Icon(Icons.refresh_rounded, color: Colors.white),
       ),
@@ -153,16 +154,16 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(30),
           onTap: _loading ? null : () => _openEditor(),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.add, color: Colors.white, size: 20),
-                SizedBox(width: 8),
+                const Icon(Icons.add, color: Colors.white, size: 20),
+                const SizedBox(width: 8),
                 Text(
-                  'Add Role',
-                  style: TextStyle(
+                  'Add Role'.tr,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -186,10 +187,10 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                 TextField(
                   controller: _search,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Search roles',
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: 'Search roles'.tr,
+                    prefixIcon: const Icon(Icons.search),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -199,8 +200,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                     child: Center(
                       child: Text(
                         _roles.isEmpty
-                            ? 'No roles created yet.'
-                            : 'No roles match this search.',
+                            ? 'No roles created yet.'.tr
+                            : 'No roles match this search.'.tr,
                       ),
                     ),
                   )

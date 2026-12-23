@@ -47,16 +47,16 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: statusFilter == 'dispatched' ? "In Transit" : "Delivery Challans",
+        title: statusFilter == 'dispatched' ? "In Transit".tr : "Delivery Challans".tr,
         subtitle: statusFilter == 'dispatched'
-            ? "Dispatched shipments on the way"
-            : "Dispatched shipments & transit tracking",
+            ? "Dispatched shipments on the way".tr
+            : "Dispatched shipments & transit tracking".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
         trailing: IconButton(
-          tooltip: 'Refresh challans',
+          tooltip: 'Refresh challans'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: controller.fetchChallans,
         ),
@@ -99,14 +99,14 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "No Delivery Challans Found",
+                  "No Delivery Challans Found".tr,
                   style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold, color: theme.textTheme.titleMedium?.color),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   controller.filter.value.isActive && statusFilter == null
-                      ? "No challan matches these filters."
-                      : "Delivery challans generated for confirmed deals will appear here.",
+                      ? "No challan matches these filters.".tr
+                      : "Delivery challans generated for confirmed deals will appear here.".tr,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade600),
                 ),
@@ -181,7 +181,7 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  "Challan ${item.challanNumber ?? '-'}",
+                                  "${'Challan'.tr} ${item.challanNumber ?? '-'}",
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
@@ -199,7 +199,7 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  "Buyer: ${item.buyerName ?? 'Buyer'} • ${AppDate.date(item.challanDate, empty: 'Date not available')}",
+                                  "${'Buyer'.tr}: ${item.buyerName ?? 'Buyer'.tr} • ${AppDate.date(item.challanDate, empty: 'Date not available'.tr)}",
                                   style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                                 ),
                               ),
@@ -255,7 +255,7 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text("Truck Number", style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                                            Text("Truck Number".tr, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
                                             const SizedBox(height: 1),
                                             Text(
                                               item.truckNumber ?? 'N/A',
@@ -285,7 +285,7 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text("Driver Mobile", style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                                            Text("Driver Mobile".tr, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
                                             const SizedBox(height: 1),
                                             Text(
                                               item.driverMobile ?? 'N/A',
@@ -305,8 +305,8 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                             spacing: 8,
                             runSpacing: 6,
                             children: [
-                              _infoChip(Icons.inventory_2_outlined, '${item.items.length} item${item.items.length == 1 ? '' : 's'}', isDark),
-                              if (item.totalBags > 0) _infoChip(Icons.shopping_bag_outlined, '${item.totalBags} bags', isDark),
+                              _infoChip(Icons.inventory_2_outlined, '${item.items.length} ${(item.items.length == 1 ? 'item' : 'items').tr}', isDark),
+                              if (item.totalBags > 0) _infoChip(Icons.shopping_bag_outlined, '${item.totalBags} ${'bags'.tr}', isDark),
                               if ((item.totalAmount ?? '').isNotEmpty)
                                 _infoChip(Icons.currency_rupee_rounded, formatInr(item.totalAmount), isDark, highlight: true),
                               if ((item.companyName ?? '').isNotEmpty)
@@ -337,7 +337,7 @@ class _SellerDeliveryChallanViewState extends State<SellerDeliveryChallanView> {
                                 onPressed: () => controller.dispatchChallan(item.id!),
                                 icon: const Icon(IconlyLight.send, size: 16, color: Colors.white),
                                 label: Text(
-                                  "DISPATCH SHIPMENT",
+                                  "DISPATCH SHIPMENT".tr,
                                   maxLines: 1,
                                   style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                 ),

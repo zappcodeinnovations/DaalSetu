@@ -32,14 +32,14 @@ class SellerMasterManagementView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: HeroHeader(
-          title: "Master Data",
-          subtitle: "Registered brands & commodity quality tags",
+          title: "Master Data".tr,
+          subtitle: "Registered brands & commodity quality tags".tr,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
             onPressed: () => goBackOrHome(context),
           ),
           trailing: IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: controller.fetchAllMasters,
           ),
@@ -49,9 +49,9 @@ class SellerMasterManagementView extends StatelessWidget {
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white.withValues(alpha: 0.75),
             labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13),
-            tabs: const [
-              Tab(text: "Brands"),
-              Tab(text: "Quality Tags"),
+            tabs: [
+              Tab(text: "Brands".tr),
+              Tab(text: "Quality Tags".tr),
             ],
           ),
         ),
@@ -80,14 +80,14 @@ class SellerMasterManagementView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text("Registered Brands", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
+                        Text("Registered Brands".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
                       ],
                     ),
                     const SizedBox(height: 12),
                     if (controller.brandsList.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: Text("No brands found in master list", style: TextStyle(color: Colors.grey))),
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Center(child: Text("No brands found in master list".tr, style: const TextStyle(color: Colors.grey))),
                       )
                     else
                       for (final brand in controller.brandsList)
@@ -121,14 +121,14 @@ class SellerMasterManagementView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text("Quality Tags Master", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
+                        Text("Quality Tags Master".tr, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 15)),
                       ],
                     ),
                     const SizedBox(height: 14),
                     if (controller.tagsList.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: Text("No quality tags found", style: TextStyle(color: Colors.grey))),
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Center(child: Text("No quality tags found".tr, style: const TextStyle(color: Colors.grey))),
                       )
                     else
                       ListView.separated(
@@ -175,7 +175,7 @@ class SellerMasterManagementView extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              tag.name ?? 'Tag',
+                                              tag.name ?? 'Tag'.tr,
                                               style: GoogleFonts.poppins(
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 14,
@@ -189,9 +189,9 @@ class SellerMasterManagementView extends StatelessWidget {
                                               color: const Color(0xFF16A34A).withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(12),
                                             ),
-                                            child: const Text(
-                                              'Active',
-                                              style: TextStyle(
+                                            child: Text(
+                                              'Active'.tr,
+                                              style: const TextStyle(
                                                 fontSize: 10.5,
                                                 fontWeight: FontWeight.w700,
                                                 color: Color(0xFF16A34A),
@@ -202,7 +202,7 @@ class SellerMasterManagementView extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        'Type: Product  •  Owner: ${isAdminTag ? 'Admin' : 'Seller'}',
+                                        '${'Type'.tr}: ${'Product'.tr}  •  ${'Owner'.tr}: ${(isAdminTag ? 'Admin' : 'Seller').tr}',
                                         style: TextStyle(
                                           fontSize: 11.5,
                                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -219,7 +219,7 @@ class SellerMasterManagementView extends StatelessWidget {
                                     color: primaryColor,
                                   ),
                                   onPressed: () => isAdminTag
-                                      ? Get.snackbar('Admin tag', 'You can add these tags to your offers. Only the admin can edit them.')
+                                      ? Get.snackbar('Admin tag'.tr, 'You can add these tags to your offers. Only the admin can edit them.'.tr)
                                       : Get.bottomSheet(
                                           Container(
                                             color: theme.cardColor,
@@ -228,7 +228,7 @@ class SellerMasterManagementView extends StatelessWidget {
                                                 children: [
                                                   ListTile(
                                                     leading: const Icon(IconlyLight.edit),
-                                                    title: const Text("Edit Quality Tag"),
+                                                    title: Text("Edit Quality Tag".tr),
                                                     onTap: () {
                                                       Get.back();
                                                       controller.editTag(tag);
@@ -236,7 +236,7 @@ class SellerMasterManagementView extends StatelessWidget {
                                                   ),
                                                   ListTile(
                                                     leading: const Icon(IconlyLight.delete, color: Colors.red),
-                                                    title: const Text("Delete Quality Tag", style: TextStyle(color: Colors.red)),
+                                                    title: Text("Delete Quality Tag".tr, style: const TextStyle(color: Colors.red)),
                                                     onTap: () {
                                                       Get.back();
                                                       controller.deleteTag(tag);
@@ -282,7 +282,7 @@ class SellerMasterManagementView extends StatelessWidget {
               highlightElevation: 0,
               backgroundColor: Colors.transparent,
               icon: const Icon(Icons.add, color: Colors.white),
-              label: Text("Add", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold)),
+              label: Text("Add".tr, style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold)),
               onPressed: () {
                 final isBrandTab = DefaultTabController.of(tabContext).index == 0;
                 Get.dialog(isBrandTab ? const SellerAddBrandDialog() : const SellerAddTagDialog());
@@ -312,12 +312,12 @@ class _BrandCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final muted = isDark ? const Color(0xFFAAAAAA) : const Color(0xFF64748B);
-    final name = brand.name ?? 'Brand';
+    final name = brand.name ?? 'Brand'.tr;
     final (statusText, statusColor) = switch (brand.status) {
-      'active' => ('Approved', Colors.green),
-      'pending' => ('Pending', Colors.orange),
-      'rejected' => ('Rejected', Colors.red),
-      _ => ('Inactive', Colors.grey),
+      'active' => ('Approved'.tr, Colors.green),
+      'pending' => ('Pending'.tr, Colors.orange),
+      'rejected' => ('Rejected'.tr, Colors.red),
+      _ => ('Inactive'.tr, Colors.grey),
     };
     final detail = GoogleFonts.inter(fontSize: 12, color: muted);
 
@@ -359,27 +359,27 @@ class _BrandCard extends StatelessWidget {
               ],
             ),
           ),
-          if (brand.code.isNotEmpty) Text('Brand ID: ${brand.code}', style: detail),
+          if (brand.code.isNotEmpty) Text('${'Brand ID'.tr}: ${brand.code}', style: detail),
           const SizedBox(height: 4),
           Text(
-            'Mapped Categories: ${brand.categoryNames.isEmpty ? '-' : brand.categoryNames.join(', ')}',
+            '${'Mapped Categories'.tr}: ${brand.categoryNames.isEmpty ? '-' : brand.categoryNames.join(', ')}',
             style: detail,
           ),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Products: ${brand.productCount}  |  Created: ${AppDate.date(brand.createdAt)}',
+                  '${'Products'.tr}: ${brand.productCount}  |  ${'Created'.tr}: ${AppDate.date(brand.createdAt)}',
                   style: detail,
                 ),
               ),
               IconButton(
-                tooltip: 'Edit Brand',
+                tooltip: 'Edit Brand'.tr,
                 icon: const Icon(IconlyLight.edit, size: 20),
                 onPressed: onEdit,
               ),
               IconButton(
-                tooltip: 'Delete Brand',
+                tooltip: 'Delete Brand'.tr,
                 icon: const Icon(IconlyLight.delete, size: 20, color: Colors.red),
                 onPressed: onDelete,
               ),

@@ -34,7 +34,7 @@ class SellerCategoryView extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          "Category Master",
+          "Category Master".tr,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -45,9 +45,9 @@ class SellerCategoryView extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () => showAddForm(context),
               icon: const Icon(Icons.add, size: 18, color: Colors.white),
-              label: const Text(
-                "Add",
-                style: TextStyle(color: Colors.white),
+              label: Text(
+                "Add".tr,
+                style: const TextStyle(color: Colors.white),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
@@ -119,7 +119,7 @@ class SellerCategoryView extends StatelessWidget {
             Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: _dashboardItem(context, item.$1, item.$2.toString(), item.$3),
+                child: _dashboardItem(context, item.$1.tr, item.$2.toString(), item.$3),
               ),
             ),
         ],
@@ -152,7 +152,7 @@ class SellerCategoryView extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   key: Key('seller-category-tab-$key'),
-                  label: Text(count == null ? label : '$label ($count)'),
+                  label: Text(count == null ? label.tr : '${label.tr} ($count)'),
                   selected: selected == key,
                   onSelected: (_) => controller.statusTab.value = key,
                   selectedColor: primaryColor.withValues(alpha: 0.18),
@@ -204,14 +204,14 @@ class SellerCategoryView extends StatelessWidget {
             controller: controller.searchController,
             onChanged: controller.search,
             decoration: InputDecoration(
-              hintText: "Search Categories",
+              hintText: "Search Categories".tr,
               prefixIcon: const Icon(IconlyLight.search),
               suffixIcon: value.text.isNotEmpty
                   ? IconButton(
                       key: const Key('clear_category_search_btn'),
                       icon: const Icon(Icons.clear, size: 20),
                       splashRadius: 20,
-                      tooltip: "Clear search",
+                      tooltip: "Clear search".tr,
                       onPressed: () {
                         controller.searchController.clear();
                         controller.search('');
@@ -254,7 +254,7 @@ class SellerCategoryView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                "No categories found",
+                "No categories found".tr,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),

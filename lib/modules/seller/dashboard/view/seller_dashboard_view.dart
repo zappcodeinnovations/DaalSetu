@@ -22,6 +22,7 @@ import '../../../../services/notification_services.dart';
 import '../../../../routes/app_routes.dart';
 import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
+import 'package:daalsetu/widgets/language_picker_sheet.dart';
 
 class SellerDashboardView extends StatelessWidget {
   final RxBool _isKpiHorizontal =
@@ -57,7 +58,7 @@ class SellerDashboardView extends StatelessWidget {
                 Icon(Icons.cloud_off_outlined, size: 52, color: theme.colorScheme.error),
                 const SizedBox(height: 16),
                 Text(
-                  'Dashboard could not be loaded',
+                  'Dashboard could not be loaded'.tr,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -68,7 +69,7 @@ class SellerDashboardView extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: controller.fetchDashboardData,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Try Again'),
+                    label: Text('Try Again'.tr),
                   ),
                 ),
               ],
@@ -77,7 +78,7 @@ class SellerDashboardView extends StatelessWidget {
         }
 
         final data = controller.dashboardData.value;
-        if (data == null) return const Center(child: Text("No Data Found"));
+        if (data == null) return Center(child: Text("No Data Found".tr));
 
         return RefreshIndicator(
           onRefresh: () => Future.wait([
@@ -97,7 +98,7 @@ class SellerDashboardView extends StatelessWidget {
                 const SizedBox(height: 10),
                 const DashboardTodayBoard(role: 'seller'),
                 const SizedBox(height: 18),
-                _buildSectionHeader(context, "Business summary"),
+                _buildSectionHeader(context, "Business summary".tr),
                 const SizedBox(height: 6),
                 DashboardPeriodBar(onChanged: controller.fetchDashboardData),
                 const SizedBox(height: 2),
@@ -106,7 +107,7 @@ class SellerDashboardView extends StatelessWidget {
                     Expanded(
                       child: _buildSectionHeader(
                         context,
-                        "Overview KPIs",
+                        "Overview KPIs".tr,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -182,8 +183,8 @@ class SellerDashboardView extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildSectionHeader(
                   context,
-                  "Analytics Overview",
-                  trailingText: "View All",
+                  "Analytics Overview".tr,
+                  trailingText: "View All".tr,
                   onTrailingTap: () =>
                       _showAnalyticsDetails(context, data.charts),
                 ),
@@ -193,8 +194,8 @@ class SellerDashboardView extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildSectionHeader(
                   context,
-                  "Recent Deals",
-                  trailingText: "View All",
+                  "Recent Deals".tr,
+                  trailingText: "View All".tr,
                   onTrailingTap: () =>
                       Get.to(() => const SellerRfqListView()),
                 ),
@@ -204,8 +205,8 @@ class SellerDashboardView extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildSectionHeader(
                   context,
-                  "Recent Contracts",
-                  trailingText: "View All",
+                  "Recent Contracts".tr,
+                  trailingText: "View All".tr,
                   onTrailingTap: () =>
                       Get.to(() => const SellerContractsView()),
                 ),
@@ -236,51 +237,65 @@ class SellerDashboardView extends StatelessWidget {
           ),
         ),
       ),
-      trailing: StatefulBuilder(
-        builder: (context, setState) => FutureBuilder<int>(
-          future: NotificationServices.getUnreadCount(
-            silent: true,
-          ).catchError((_) => 0),
-          builder: (context, snapshot) {
-            final unread = snapshot.data ?? 0;
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    IconlyLight.notification,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                  onPressed: () async {
-                    await Get.toNamed(AppRoutes.sellerNotifications);
-                    setState(() {});
-                  },
-                ),
-                if (unread > 0)
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.translate_rounded,
+              size: 22,
+              color: Colors.white,
+            ),
+            tooltip: 'App Language'.tr,
+            onPressed: () => showLanguagePickerSheet(context),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) => FutureBuilder<int>(
+              future: NotificationServices.getUnreadCount(
+                silent: true,
+              ).catchError((_) => 0),
+              builder: (context, snapshot) {
+                final unread = snapshot.data ?? 0;
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        IconlyLight.notification,
+                        color: Colors.white,
+                        size: 24,
                       ),
-                      child: Text(
-                        unread > 99 ? '99+' : '$unread',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
+                      onPressed: () async {
+                        await Get.toNamed(AppRoutes.sellerNotifications);
+                        setState(() {});
+                      },
+                    ),
+                    if (unread > 0)
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            unread > 99 ? '99+' : '$unread',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
       bottom: Obx(() {
         final header = controller.dashboardData.value?.header;
@@ -297,12 +312,12 @@ class SellerDashboardView extends StatelessWidget {
         final branchText = branchLine(branchName, branchCode);
 
         return DashboardIdentity(
-          name: sellerName.isEmpty ? 'Seller' : sellerName,
+          name: sellerName.isEmpty ? 'Seller'.tr : sellerName,
           details: header == null
               ? ''
               : [
-                  branchText.isEmpty ? 'No branch assigned' : branchText,
-                  if (kyc.isNotEmpty) 'KYC: $kyc',
+                  branchText.isEmpty ? 'No branch assigned'.tr : branchText,
+                  if (kyc.isNotEmpty) '${'KYC'.tr}: ${kyc.tr}',
                 ].join(' • '),
         );
       }),
@@ -461,6 +476,29 @@ class SellerDashboardView extends StatelessWidget {
     });
   }
 
+  String _localizeKpiSubtitle(String subtitle) {
+    final trimmed = subtitle.trim();
+    if (trimmed.isEmpty) return trimmed;
+    const prefixes = [
+      'Offers that became deals: ',
+      'Brands: ',
+      'Avg transit: ',
+      'Vs last month: ',
+    ];
+    for (final prefix in prefixes) {
+      if (trimmed.startsWith(prefix)) {
+        final key = prefix.substring(0, prefix.length - 2);
+        final rest = trimmed.substring(prefix.length);
+        return '${key.tr}: $rest';
+      }
+    }
+    if (trimmed.startsWith('Share: ') && trimmed.endsWith(' of GTV')) {
+      final middle = trimmed.substring('Share: '.length, trimmed.length - ' of GTV'.length);
+      return '${'Share'.tr}: $middle ${'of GTV'.tr}';
+    }
+    return trimmed.tr;
+  }
+
   Widget _buildDynamicMetricCard(
     BuildContext context,
     SellerKpi metric,
@@ -510,7 +548,7 @@ class SellerDashboardView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                          metric.title,
+                          metric.title.tr,
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -533,7 +571,7 @@ class SellerDashboardView extends StatelessWidget {
                         if (metric.subtitle.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                            metric.subtitle,
+                            _localizeKpiSubtitle(metric.subtitle),
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
@@ -584,7 +622,7 @@ class SellerDashboardView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                    metric.title,
+                    metric.title.tr,
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -605,7 +643,7 @@ class SellerDashboardView extends StatelessWidget {
                   if (metric.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                      metric.subtitle,
+                      _localizeKpiSubtitle(metric.subtitle),
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
@@ -693,7 +731,7 @@ class SellerDashboardView extends StatelessWidget {
           child: ListView(
             children: [
               Text(
-                'Analytics Overview',
+                'Analytics Overview'.tr,
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -701,34 +739,34 @@ class SellerDashboardView extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                'Deal Pipeline',
+                'Deal Pipeline'.tr,
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               if (pipeline.isEmpty)
-                const Text('No pipeline data is available yet.')
+                Text('No pipeline data is available yet.'.tr)
               else
                 ...pipeline.entries.map(
                   (entry) => ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(entry.key.replaceAll('_', ' ')),
+                    title: Text(entry.key.replaceAll('_', ' ').tr),
                     trailing: Text(countText(entry.value)),
                   ),
                 ),
               const Divider(height: 28),
               Text(
-                'Commodity Mix',
+                'Commodity Mix'.tr,
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               if (commodities.isEmpty)
-                const Text('No commodity data is available yet.')
+                Text('No commodity data is available yet.'.tr)
               else
                 ...commodities.map(
                   (item) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(item.categoryName),
-                    trailing: Text('${chartValueLabel(item.volume)} Qtl'),
+                    trailing: Text('${chartValueLabel(item.volume)} ${'Qtl'.tr}'),
                   ),
                 ),
               const Divider(height: 28),
@@ -759,8 +797,8 @@ class SellerDashboardView extends StatelessWidget {
         const SizedBox(height: 12),
         _buildDonutCard(
           context,
-          "Commodity Mix",
-          "Overall",
+          "Commodity Mix".tr,
+          "Overall".tr,
           charts.commodityMix,
         ),
         const SizedBox(height: 12),
@@ -799,7 +837,7 @@ class SellerDashboardView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Deal Pipeline",
+                    "Deal Pipeline".tr,
                     style: GoogleFonts.poppins(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -807,7 +845,7 @@ class SellerDashboardView extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    "By Stage",
+                    "By Stage".tr,
                     style: GoogleFonts.inter(
                       fontSize: 8,
                       color: theme.textTheme.bodyMedium?.color,
@@ -826,7 +864,7 @@ class SellerDashboardView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    "0 Active",
+                    "0 Active".tr,
                     style: GoogleFonts.inter(
                       fontSize: 8,
                       fontWeight: FontWeight.w600,
@@ -1030,7 +1068,7 @@ class SellerDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "No commodity volume data available yet",
+                      "No commodity volume data available yet".tr,
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
@@ -1128,7 +1166,7 @@ class SellerDashboardView extends StatelessWidget {
                           ),
                           Text(
                             // Volume in quintals (the server's volumeQtl), not a percentage.
-                            "${chartValueLabel(e.value.volume)} Qtl",
+                            "${chartValueLabel(e.value.volume)} ${'Qtl'.tr}",
                             style: GoogleFonts.inter(
                               fontSize: 8,
                               fontWeight: FontWeight.bold,
@@ -1234,8 +1272,8 @@ class SellerDashboardView extends StatelessWidget {
       return _buildEmptySectionCard(
         context: context,
         icon: IconlyLight.swap,
-        title: "No recent deals",
-        subtitle: "Deals will appear here once buyers confirm quotes.",
+        title: "No recent deals".tr,
+        subtitle: "Deals will appear here once buyers confirm quotes.".tr,
       );
     }
 
@@ -1279,7 +1317,7 @@ class SellerDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "${deal.requestedQuantity} Tons",
+                      "${deal.requestedQuantity} ${'Tons'.tr}",
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         color: theme.textTheme.bodyMedium?.color,
@@ -1338,8 +1376,8 @@ class SellerDashboardView extends StatelessWidget {
       return _buildEmptySectionCard(
         context: context,
         icon: IconlyLight.document,
-        title: "No recent contracts",
-        subtitle: "Signed trade contracts will be listed here.",
+        title: "No recent contracts".tr,
+        subtitle: "Signed trade contracts will be listed here.".tr,
       );
     }
 
@@ -1397,7 +1435,7 @@ class SellerDashboardView extends StatelessWidget {
                               if (contract.brandName.trim().isNotEmpty)
                                 contract.brandName.trim(),
                             ].join(' • ')
-                          : 'Confirmed Deal',
+                          : 'Confirmed Deal'.tr,
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         color: theme.textTheme.bodyMedium?.color,

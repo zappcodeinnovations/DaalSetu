@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../utils/app_preferences.dart';
 import 'buyer_translations.dart';
+import 'seller_translations.dart';
+import 'transporter_translations.dart';
 
 class AppLanguageOption {
   const AppLanguageOption({
@@ -89,9 +91,25 @@ class AppTranslations extends Translations {
 
   @override
   Map<String, Map<String, String>> get keys => {
-        'en_US': BuyerTranslations.en,
-        'hi_IN': BuyerTranslations.hi,
-        'mr_IN': BuyerTranslations.mr,
-        'gu_IN': BuyerTranslations.gu,
+        'en_US': {
+          ...BuyerTranslations.en,
+          ...SellerTranslations.en,
+          ...TransporterTranslations.en,
+        },
+        'hi_IN': {
+          ...BuyerTranslations.hi,
+          ...SellerTranslations.hi,
+          ...TransporterTranslations.hi,
+        },
+        'mr_IN': {
+          ...BuyerTranslations.mr,
+          ...SellerTranslations.mr,
+          ...TransporterTranslations.mr,
+        },
+        'gu_IN': {
+          ...BuyerTranslations.gu,
+          ...SellerTranslations.gu,
+          ...TransporterTranslations.gu,
+        },
       };
 }

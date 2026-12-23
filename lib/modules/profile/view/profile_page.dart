@@ -62,7 +62,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         titleWidget: Obx(
           () => Text(
-            "${_roleLabel(controller.profile.value?.role ?? '')} Profile",
+            "${_roleLabel(controller.profile.value?.role ?? '').tr} ${'Profile'.tr}",
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -70,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ),
-        subtitle: "Account credentials & KYC verification",
+        subtitle: "Account credentials & KYC verification".tr,
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -81,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
 
         if (user == null) {
           return Center(
-            child: Text("No Data", style: TextStyle(color: textLight)),
+            child: Text("No Data".tr, style: TextStyle(color: textLight)),
           );
         }
 
@@ -100,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionTitle(
                   context,
                   Icons.person_outline,
-                  "GENERAL INFORMATION",
+                  "GENERAL INFORMATION".tr,
                   showEdit: true,
                 ),
                 const SizedBox(height: 16),
@@ -109,10 +109,10 @@ class ProfileScreen extends StatelessWidget {
                 _buildFullWidthCard(
                   context,
                   icon: Icons.person,
-                  title: "Account Status",
+                  title: "Account Status".tr,
                   value: user.accountStatus.toLowerCase() == 'active'
-                      ? 'active'
-                      : user.accountStatus,
+                      ? 'active'.tr
+                      : user.accountStatus.tr,
                   valueColor: user.accountStatus.toLowerCase() == 'active'
                       ? accentGreen
                       : Colors.orange,
@@ -127,7 +127,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionTitle(
                   context,
                   Icons.work_outline,
-                  "COMPLIANCE & BUSINESS",
+                  "COMPLIANCE & BUSINESS".tr,
                 ),
                 const SizedBox(height: 16),
                 _buildKycComplianceCard(context, user),
@@ -135,13 +135,13 @@ class ProfileScreen extends StatelessWidget {
                 _buildFullWidthCard(
                   context,
                   icon: Icons.description_outlined,
-                  title: "GST Number",
+                  title: "GST Number".tr,
                   value: user.gstNumber.isEmpty
-                      ? "Not Available"
+                      ? "Not Available".tr
                       : user.gstNumber,
                   trailing: user.gstNumber.isNotEmpty
                       ? _buildBadge(
-                          "Verified",
+                          "Verified".tr,
                           accentGreen,
                           Icons.check_circle_outline,
                         )
@@ -156,13 +156,13 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionTitle(
                   context,
                   Icons.insert_drive_file_outlined,
-                  "DOCUMENTS",
+                  "DOCUMENTS".tr,
                 ),
                 const SizedBox(height: 16),
 
                 _buildDocumentRow(
                   context,
-                  title: "PAN Card",
+                  title: "PAN Card".tr,
                   iconColor: accentGreen,
                   iconText: "PAN",
                   documentUrl: user.panImage,
@@ -171,7 +171,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _buildDocumentRow(
                   context,
-                  title: "GST Certificate",
+                  title: "GST Certificate".tr,
                   iconColor: accentBlue,
                   iconText: "GST",
                   documentUrl: user.gstImage,
@@ -180,7 +180,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _buildDocumentRow(
                   context,
-                  title: "Aadhaar Card",
+                  title: "Aadhaar Card".tr,
                   iconColor: const Color(0xFF8B5CF6),
                   iconText: "ID",
                   documentUrl: user.aadhaarImage,
@@ -188,19 +188,19 @@ class ProfileScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 28),
-                _buildSectionTitle(context, Icons.gavel_rounded, "LEGAL"),
+                _buildSectionTitle(context, Icons.gavel_rounded, "LEGAL".tr),
                 const SizedBox(height: 16),
                 _legalRow(
                   context,
                   icon: IconlyLight.document,
-                  title: "Terms & Conditions",
+                  title: "Terms & Conditions".tr,
                   url: 'https://www.daall-setu.com/terms-and-conditions/',
                 ),
                 const SizedBox(height: 12),
                 _legalRow(
                   context,
                   icon: IconlyLight.shield_done,
-                  title: "Privacy Policy",
+                  title: "Privacy Policy".tr,
                   url: 'https://www.daall-setu.com/privacy-policy/',
                 ),
 
@@ -293,12 +293,12 @@ class ProfileScreen extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     _buildPillBadge(
-                      roleLabel.toUpperCase(),
+                      roleLabel.toUpperCase().tr,
                       accentGold,
                       _roleIcon(user.role),
                     ),
                     _buildPillBadge(
-                      status,
+                      status.tr,
                       status == 'ACTIVE' ? accentGreen : Colors.orange,
                       Icons.circle,
                       iconSize: 8,
@@ -351,7 +351,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from Gallery'),
+              title: Text('Choose from Gallery'.tr),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadAvatar(ImageSource.gallery);
@@ -359,7 +359,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined),
-              title: const Text('Take a Photo'),
+              title: Text('Take a Photo'.tr),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadAvatar(ImageSource.camera);
@@ -500,7 +500,7 @@ class ProfileScreen extends StatelessWidget {
                   TextButton.icon(
                     onPressed: () => Get.back(),
                     icon: const Icon(Icons.arrow_back, size: 16),
-                    label: const Text("Back"),
+                    label: Text("Back".tr),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -513,7 +513,7 @@ class ProfileScreen extends StatelessWidget {
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: const Text("Open"),
+                    child: Text("Open".tr),
                   ),
                 ],
               ),
@@ -601,7 +601,7 @@ class ProfileScreen extends StatelessWidget {
                   Icon(Icons.edit, color: accentGold, size: 12),
                   const SizedBox(width: 4),
                   Text(
-                    "Edit",
+                    "Edit".tr,
                     style: TextStyle(
                       color: textDark,
                       fontSize: 12,
@@ -617,9 +617,10 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildGeneralInfoGrid(BuildContext context, ProfileModel user) {
-    String displayGender = "Not Specified";
+    String displayGender = "Not Specified".tr;
     if (user.gender.isNotEmpty) {
-      displayGender = user.gender[0].toUpperCase() + user.gender.substring(1);
+      final rawGender = user.gender[0].toUpperCase() + user.gender.substring(1);
+      displayGender = rawGender.tr;
     }
 
     return Column(
@@ -631,8 +632,8 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.call,
-                  "Mobile Number",
-                  user.mobile.isEmpty ? "Not Provided" : user.mobile,
+                  "Mobile Number".tr,
+                  user.mobile.isEmpty ? "Not Provided".tr : user.mobile,
                   const Color(0xFF6366F1),
                 ),
               ),
@@ -640,7 +641,7 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.male,
-                  "Gender",
+                  "Gender".tr,
                   displayGender,
                   const Color(0xFF3B82F6),
                 ),
@@ -656,7 +657,7 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.calendar_today,
-                  "Date of Birth",
+                  "Date of Birth".tr,
                   _formatDob(user.dob),
                   accentGreen,
                 ),
@@ -665,8 +666,8 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: _buildGridItem(
                   Icons.badge_outlined,
-                  "PAN Number",
-                  user.panNumber.isEmpty ? "Not Provided" : user.panNumber,
+                  "PAN Number".tr,
+                  user.panNumber.isEmpty ? "Not Provided".tr : user.panNumber,
                   const Color(0xFFF97316),
                 ),
               ),
@@ -679,7 +680,7 @@ class ProfileScreen extends StatelessWidget {
 
   String _formatDob(String raw) {
     final trimmed = raw.trim();
-    if (trimmed.isEmpty || trimmed == 'null') return "Not Provided";
+    if (trimmed.isEmpty || trimmed == 'null') return "Not Provided".tr;
     if (trimmed.contains('-')) {
       final parts = trimmed.split('-');
       if (parts.length == 3) {

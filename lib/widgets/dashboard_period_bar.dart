@@ -171,13 +171,13 @@ class ListDateFilterBar extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(
-                value.isActive ? 'Date: ${value.label}' : 'Date: all dates',
+                value.isActive ? '${'Date'.tr}: ${value.label.tr}' : 'Date: all dates'.tr,
                 style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               )),
             ),
             if (value.isActive)
               IconButton(
-                tooltip: 'Clear the date filter',
+                tooltip: 'Clear the date filter'.tr,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: () => onChanged(DashboardFilterValue.none),
@@ -187,7 +187,7 @@ class ListDateFilterBar extends StatelessWidget {
                 final picked = await showPeriodSheet(context, value);
                 if (picked != null) onChanged(picked);
               },
-              child: const Text('Change'),
+              child: Text('Change'.tr),
             ),
           ],
         ),

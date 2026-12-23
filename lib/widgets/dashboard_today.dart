@@ -270,7 +270,7 @@ class SellerCreateOfferButton extends StatelessWidget {
         onPressed: () => _guarded(context, 'offers', _createOffer),
         icon: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
         label: Text(
-          'Create Offer',
+          'Create Offer'.tr,
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Colors.white, fontSize: 13),
         ),
         backgroundColor: _solid,
@@ -315,9 +315,9 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
           );
         }
         return _Card(
-          title: 'To do',
+          title: 'To do'.tr,
           trailing: '',
-          child: _Empty(message: 'Could not load the list.', action: 'Try again', onTap: controller.load),
+          child: _Empty(message: 'Could not load the list.'.tr, action: 'Try again'.tr, onTap: controller.load),
         );
       }
       if (!data.enabled || data.tasks.isEmpty) return const SizedBox.shrink();
@@ -331,7 +331,7 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
         children: [
           _Card(
             title: 'To do'.tr,
-            trailing: data.total > 0 ? '${data.total} waiting' : 'All done'.tr,
+            trailing: data.total > 0 ? '${data.total} ${'waiting'.tr}' : 'All done'.tr,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -441,7 +441,7 @@ class _DashboardTodayBoardState extends State<DashboardTodayBoard> {
         child: TextButton(
           onPressed: () => _openGroup(context, group),
           child: Text(
-            group.count > group.items.length ? 'View all ${group.count}' : 'View all',
+            group.count > group.items.length ? '${'View all'.tr} ${group.count}' : 'View all'.tr,
             style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: _darkOrange),
           ),
         ),
@@ -652,7 +652,7 @@ class _Row extends StatelessWidget {
                       icon: const Icon(Icons.call_rounded, size: 15),
                       label: Text(row.phone),
                     ),
-                  OutlinedButton(onPressed: onOpen, style: buttonStyle, child: Text(row.action)),
+                  OutlinedButton(onPressed: onOpen, style: buttonStyle, child: Text(row.action.tr)),
                 ],
               ),
             ],
