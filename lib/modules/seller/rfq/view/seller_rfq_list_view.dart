@@ -32,14 +32,14 @@ class SellerRfqListView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Buyer Requirements",
-        subtitle: "Live demands & RFQs from verified buyers",
+        title: "Buyer Requirements".tr,
+        subtitle: "Live demands & RFQs from verified buyers".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: controller.fetchRFQs,
         ),
@@ -50,7 +50,7 @@ class SellerRfqListView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
             child: AppSearchBar(
               onChanged: (val) => controller.searchQuery.value = val,
-              hintText: "Search by category or ID",
+              hintText: "Search by category or ID".tr,
             ),
           ),
           SizedBox(
@@ -67,7 +67,7 @@ class SellerRfqListView extends StatelessWidget {
                           vertical: 6,
                         ),
                         child: ChoiceChip(
-                          label: Text(entry.value),
+                          label: Text(entry.value.tr),
                           selected: controller.statusFilter.value == entry.key,
                           selectedColor: const Color(0xFFE65100).withValues(
                             alpha: 0.15,
@@ -99,7 +99,7 @@ class SellerRfqListView extends StatelessWidget {
                 onRefresh: controller.fetchRFQs,
                 color: const Color(0xFFE65100),
                 child: controller.rfqList.isEmpty
-                    ? SellerUi.emptyState("No buyer requirements found")
+                    ? SellerUi.emptyState("No buyer requirements found".tr)
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
                         itemCount: controller.rfqList.length,
@@ -181,14 +181,14 @@ class SellerRfqListView extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _metric(
-                        "Target Price",
+                        "Target Price".tr,
                         "₹${item.targetPrice ?? '-'} / ${item.priceUnit}",
                         highlight: true,
                       ),
                     ),
                     Expanded(
                       child: _metric(
-                        "Qty Needed",
+                        "Qty Needed".tr,
                         "${item.requiredQuantity ?? '-'} ${item.quantityUnit}",
                       ),
                     ),
@@ -206,7 +206,7 @@ class SellerRfqListView extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          "Delivery: ${RfqTerms.period(item.deliveryFrom, item.deliveryTo)}",
+                          "${'Delivery'.tr}: ${RfqTerms.period(item.deliveryFrom, item.deliveryTo)}",
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark ? Colors.white38 : Colors.grey.shade600,
@@ -227,7 +227,7 @@ class SellerRfqListView extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        "Expires: ${SellerUi.date(item.expiryDatetime)}",
+                        "${'Expires'.tr}: ${SellerUi.date(item.expiryDatetime)}",
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark ? Colors.white38 : Colors.grey.shade600,

@@ -144,8 +144,8 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
     if (_nameCtrl.text.trim().isEmpty) errors['driver_name'] = 'Please enter driver name.'.tr;
     if (phone.isEmpty) {
       errors['phone_number'] = 'Please enter phone number.'.tr;
-    } else if (!RegExp(r'^\d{10,15}$').hasMatch(phone)) {
-      errors['phone_number'] = 'Phone number must be 10 to 15 digits.'.tr;
+    } else if (!RegExp(r'^\d{10}$').hasMatch(phone)) {
+      errors['phone_number'] = 'Phone number must be 10 digits.'.tr;
     }
     if (_licenseCtrl.text.replaceAll(RegExp(r'\s+'), '').isEmpty) {
       errors['license_number'] = 'Please enter license number.'.tr;
@@ -220,10 +220,13 @@ class _CreateDriverPanelState extends State<CreateDriverPanel> {
           TextField(
             key: const ValueKey('new-driver-phone'),
             controller: _phoneCtrl,
-            maxLength: 15,
+            maxLength: 10,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
             decoration: _decoration('Phone Number *'.tr, errorText: _errors['phone_number']).copyWith(counterText: ''),
             onChanged: (_) => _clearError('phone_number'),
           ),

@@ -42,14 +42,14 @@ class SellerProductView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "My Products",
-        subtitle: "Active listings & stock inventory",
+        title: "My Products".tr,
+        subtitle: "Active listings & stock inventory".tr,
         leading: const AppBarLeading(showBack: false),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Notifications',
+              tooltip: 'Notifications'.tr,
               onPressed: () => Get.toNamed(AppRoutes.sellerNotifications),
               icon: const Icon(
                 IconlyLight.notification,
@@ -58,7 +58,7 @@ class SellerProductView extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Share offers',
+              tooltip: 'Share offers'.tr,
               onPressed: controller.shareProducts,
               icon: const Icon(
                 Icons.share_outlined,
@@ -67,7 +67,7 @@ class SellerProductView extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Download offers',
+              tooltip: 'Download offers'.tr,
               onPressed: controller.exportProducts,
               icon: const Icon(
                 IconlyLight.download,
@@ -96,7 +96,7 @@ class SellerProductView extends StatelessWidget {
                   Icon(IconlyLight.bag, size: 64, color: theme.disabledColor),
                   const SizedBox(height: 16),
                   Text(
-                    "No products listed yet",
+                    "No products listed yet".tr,
                     style: theme.textTheme.titleMedium,
                   ),
                 ],
@@ -143,9 +143,9 @@ class SellerProductView extends StatelessWidget {
             hoverElevation: 0,
             highlightElevation: 0,
             icon: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
-            label: const Text(
-              "Add Product",
-              style: TextStyle(
+            label: Text(
+              "Add Product".tr,
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
@@ -179,7 +179,7 @@ class SellerProductView extends StatelessWidget {
     final hasPacking = product.packingWeight > 0;
     final bagsPackingText = (hasBags || hasPacking)
         ? [
-            if (hasBags) "${product.bagCount} Bags",
+            if (hasBags) "${product.bagCount} ${'Bags'.tr}",
             if (hasPacking) "${product.packingWeight} KG",
           ].join(" × ")
         : null;
@@ -312,7 +312,7 @@ class SellerProductView extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          OfferStatusBadge(label: status.label, color: status.color),
+                          OfferStatusBadge(label: status.label.tr, color: status.color),
                           PopupMenuButton<String>(
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
@@ -351,25 +351,25 @@ class SellerProductView extends StatelessWidget {
                               }
                             },
                             itemBuilder: (context) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'edit',
-                                child: Text("Edit Offer"),
+                                child: Text("Edit Offer".tr),
                               ),
                               PopupMenuItem(
                                 value: 'toggle',
                                 child: Text(
-                                  product.isActive ? "Deactivate" : "Activate",
+                                  product.isActive ? "Deactivate".tr : "Activate".tr,
                                 ),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'history',
-                                child: Text("Stock History"),
+                                child: Text("Stock History".tr),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'delete',
                                 child: Text(
-                                  "Delete",
-                                  style: TextStyle(color: Colors.red),
+                                  "Delete".tr,
+                                  style: const TextStyle(color: Colors.red),
                                 ),
                               ),
                             ],
@@ -408,7 +408,7 @@ class SellerProductView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Offer Price:",
+                          "Offer Price:".tr,
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
@@ -447,7 +447,7 @@ class SellerProductView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Available:",
+                          "Available:".tr,
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
@@ -611,7 +611,7 @@ class SellerProductView extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                'Interests (${product.interestCount})',
+                                '${'Interests'.tr} (${product.interestCount})',
                                 maxLines: 1,
                                 style: const TextStyle(
                                   fontSize: 12,
@@ -667,7 +667,7 @@ class SellerProductView extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                "Stock",
+                                "Stock".tr,
                                 maxLines: 1,
                                 style: TextStyle(
                                   fontSize: 12,
@@ -727,7 +727,7 @@ class SellerProductView extends StatelessWidget {
       if ((product.brandName ?? '').trim().isNotEmpty)
         product.brandName!.trim(),
     ];
-    return labels.isEmpty ? 'Category not specified' : labels.join(' | ');
+    return labels.isEmpty ? 'Category not specified'.tr : labels.join(' | ');
   }
 
   _ProductStatusPresentation _statusPresentation(SellerProductModel product) {

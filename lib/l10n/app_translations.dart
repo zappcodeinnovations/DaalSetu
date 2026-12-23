@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import '../utils/app_preferences.dart';
 import 'admin_translations.dart';
 import 'buyer_translations.dart';
+import 'seller_translations.dart';
+import 'transporter_translations.dart';
 
 class AppLanguageOption {
   const AppLanguageOption({
@@ -90,9 +92,29 @@ class AppTranslations extends Translations {
 
   @override
   Map<String, Map<String, String>> get keys => {
-        'en_US': {...BuyerTranslations.en, ...AdminTranslations.en},
-        'hi_IN': {...BuyerTranslations.hi, ...AdminTranslations.hi},
-        'mr_IN': {...BuyerTranslations.mr, ...AdminTranslations.mr},
-        'gu_IN': {...BuyerTranslations.gu, ...AdminTranslations.gu},
+        'en_US': {
+          ...BuyerTranslations.en,
+          ...SellerTranslations.en,
+          ...TransporterTranslations.en,
+          ...AdminTranslations.en,
+        },
+        'hi_IN': {
+          ...BuyerTranslations.hi,
+          ...SellerTranslations.hi,
+          ...TransporterTranslations.hi,
+          ...AdminTranslations.hi,
+        },
+        'mr_IN': {
+          ...BuyerTranslations.mr,
+          ...SellerTranslations.mr,
+          ...TransporterTranslations.mr,
+          ...AdminTranslations.mr,
+        },
+        'gu_IN': {
+          ...BuyerTranslations.gu,
+          ...SellerTranslations.gu,
+          ...TransporterTranslations.gu,
+          ...AdminTranslations.gu,
+        },
       };
 }

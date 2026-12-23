@@ -78,6 +78,14 @@
 - **Files Changed**: `product_detail.dart`
 - **Verification**: `flutter test test/product_detail_status_label_test.dart` (**1/1 passed**).
 
+## Bug 89 ? KYC and company decisions left dashboards and access locks stale
+
+Buyer, Seller and Transporter relied on notifications to update the profile and KYC card while the app stayed open. Admin had the same gap on the dashboard. The KYC list also skipped automatic updates after the first page, and the pending company count stopped updating on My Companies.
+
+The shared account gate now checks unresolved account status every 10 seconds in the foreground. It refreshes on route return and retires an outdated KYC popup when a decision arrives. Navigation observes the profile from the first build. My KYC ignores responses from before submission and loads saved fields once on opening. Admin uses the existing visible-page refresh schedule and keeps loaded KYC pages and both company tabs in sync.
+
+Regression tests simulate a missed notification for each role, approval with a popup open, a paused app, a second KYC page and a changed company count. The tests use simulated responses. Live delivery between devices remains unverified.
+
 ## Bug 88: Create Brokerage Bill Filled In the Optional Line Rate
 - **Symptom**: Selecting a challan showed 200.0000 in "Line brokerage rate (optional)" although the default rate was 100.
 - **Root Cause**: The field was filled from the server's `brokerage_rate` when the challans loaded, and was sent as an override. A default typed later was ignored for that line, so the bill could have the wrong amount.

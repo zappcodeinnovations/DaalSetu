@@ -19,6 +19,7 @@ import 'package:daalsetu/widgets/account_status_card.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/widgets/dashboard_today.dart';
 import 'package:daalsetu/widgets/dashboard_identity.dart';
+import 'package:daalsetu/widgets/language_picker_sheet.dart';
 
 /// Mirrors the web transporter dashboard: KPIs, trend, delivery status and routes.
 /// The web menu items (shipment offers, my deals, drivers, vehicles, company,
@@ -117,51 +118,65 @@ class TransporterDashboardView extends StatelessWidget {
           ),
         ),
       ),
-      trailing: StatefulBuilder(
-        builder: (context, setState) => FutureBuilder<int>(
-          future: NotificationServices.getUnreadCount(
-            silent: true,
-          ).catchError((_) => 0),
-          builder: (context, snapshot) {
-            final unread = snapshot.data ?? 0;
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    IconlyLight.notification,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                  onPressed: () async {
-                    await Get.toNamed(AppRoutes.transporterNotifications);
-                    setState(() {});
-                  },
-                ),
-                if (unread > 0)
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.translate_rounded,
+              size: 22,
+              color: Colors.white,
+            ),
+            tooltip: 'App Language'.tr,
+            onPressed: () => showLanguagePickerSheet(context),
+          ),
+          StatefulBuilder(
+            builder: (context, setState) => FutureBuilder<int>(
+              future: NotificationServices.getUnreadCount(
+                silent: true,
+              ).catchError((_) => 0),
+              builder: (context, snapshot) {
+                final unread = snapshot.data ?? 0;
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        IconlyLight.notification,
+                        color: Colors.white,
+                        size: 24,
                       ),
-                      child: Text(
-                        unread > 99 ? '99+' : '$unread',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
+                      onPressed: () async {
+                        await Get.toNamed(AppRoutes.transporterNotifications);
+                        setState(() {});
+                      },
+                    ),
+                    if (unread > 0)
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            unread > 99 ? '99+' : '$unread',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -170,15 +185,15 @@ class TransporterDashboardView extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final name = controller.username.value.isEmpty
-        ? 'Transporter'
+        ? 'Transporter'.tr
         : controller.username.value;
     final kyc = controller.kycStatus.value.trim();
     // Branch name and code from the profile; any other branches the account has follow by code.
     final branch = approvedBranch();
     final otherCodes = controller.branchCodes.where((code) => code != branch.code).join(', ');
     final branchText = branch.name.isEmpty
-        ? (controller.branchCodes.isEmpty ? '' : 'Code: ${controller.branchCodes.join(', ')}')
-        : [branchLine(branch.name, branch.code), if (otherCodes.isNotEmpty) 'Also: $otherCodes'].join(' • ');
+        ? (controller.branchCodes.isEmpty ? '' : '${'Code'.tr}: ${controller.branchCodes.join(', ')}')
+        : [branchLine(branch.name, branch.code), if (otherCodes.isNotEmpty) '${'Also'.tr}: $otherCodes'].join(' • ');
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -212,7 +227,7 @@ class TransporterDashboardView extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          "Hello, ",
+                          "${'Hello'.tr}, ",
                           style: GoogleFonts.poppins(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -234,7 +249,7 @@ class TransporterDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Fleet Operations & Transit Overview",
+                      "Fleet Operations & Transit Overview".tr,
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         color: Colors.grey.shade600,
@@ -275,7 +290,7 @@ class TransporterDashboardView extends StatelessWidget {
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          branchText.isEmpty ? 'No branch assigned' : 'Branch: $branchText',
+                          branchText.isEmpty ? 'No branch assigned'.tr : '${'Branch'.tr}: $branchText',
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -308,7 +323,7 @@ class TransporterDashboardView extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    "KYC: ${kyc.toUpperCase().replaceAll('_', ' ')}",
+                    "${'KYC'.tr}: ${kyc.toUpperCase().replaceAll('_', ' ').tr}",
                     style: GoogleFonts.inter(
                       fontSize: 10,
                       color: kyc.toLowerCase() == 'approved'
@@ -338,7 +353,7 @@ class TransporterDashboardView extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          text,
+          text.tr,
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -355,7 +370,7 @@ class TransporterDashboardView extends StatelessWidget {
         k[key] == null ? fallback : '${k[key]}';
     final cards = <(String, String, String, IconData, VoidCallback?)>[
       (
-        "Earnings (MTD)",
+        "Earnings (MTD)".tr,
         v('earn', '₹0.00'),
         v('earnDelta', ''),
         Icons.currency_rupee,
@@ -368,9 +383,9 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
-        "Active Shipments",
+        "Active Shipments".tr,
         v('active', '0'),
-        "Pickup due: ${v('pickupDue', '0')}",
+        "${'Pickup due'.tr}: ${v('pickupDue', '0')}",
         IconlyLight.bag,
         () => Get.to(
           () => const TransporterBiddingView(
@@ -380,7 +395,7 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
-        "Bids Waiting",
+        "Bids Waiting".tr,
         v('pendingBids', '0'),
         "",
         IconlyLight.time_circle,
@@ -392,9 +407,9 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
-        "Delivered (MTD)",
+        "Delivered (MTD)".tr,
         v('delivered', '0'),
-        "Of dispatched loads: ${v('onTime')}",
+        "${'Of dispatched loads'.tr}: ${v('onTime')}",
         IconlyLight.tick_square,
         () => Get.to(
           () => const TransporterBiddingView(
@@ -404,9 +419,9 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
-        "In Transit",
+        "In Transit".tr,
         v('inTransit', '0'),
-        "Avg delivery time: ${v('avgTime')}",
+        "${'Avg delivery time'.tr}: ${v('avgTime')}",
         Icons.local_shipping_outlined,
         () => Get.to(
           () => const TransporterBiddingView(
@@ -416,9 +431,9 @@ class TransporterDashboardView extends StatelessWidget {
         ),
       ),
       (
-        "Fleet Utilization",
+        "Fleet Utilization".tr,
         v('util', '0%'),
-        "Vehicles: ${v('vehicles', '0')}",
+        "${'Vehicles'.tr}: ${v('vehicles', '0')}",
         IconlyLight.chart,
         () => Get.toNamed(AppRoutes.transporterVehicles),
       ),
@@ -543,7 +558,7 @@ class TransporterDashboardView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  "Earnings & Shipments Trend",
+                  "Earnings & Shipments Trend".tr,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -573,8 +588,8 @@ class TransporterDashboardView extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.trending_up_rounded,
-              title: "No accepted shipments in this period",
-              subtitle: "Earnings and shipment activity will be plotted here.",
+              title: "No accepted shipments in this period".tr,
+              subtitle: "Earnings and shipment activity will be plotted here.".tr,
               height: 140,
             )
           else ...[
@@ -594,7 +609,7 @@ class TransporterDashboardView extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  "Earnings (₹ Lakhs)",
+                  "Earnings (₹ Lakhs)".tr,
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -612,7 +627,7 @@ class TransporterDashboardView extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  "Shipments",
+                  "Shipments".tr,
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -1018,7 +1033,7 @@ class TransporterDashboardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Delivery Status",
+            "Delivery Status".tr,
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -1029,9 +1044,9 @@ class TransporterDashboardView extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.local_shipping_outlined,
-              title: "No deliveries yet",
+              title: "No deliveries yet".tr,
               subtitle:
-                  "Completed and active delivery statuses will appear here.",
+                  "Completed and active delivery statuses will appear here.".tr,
               height: 130,
             )
           else
@@ -1082,7 +1097,7 @@ class TransporterDashboardView extends StatelessWidget {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  status.labels[i],
+                                  status.labels[i].tr,
                                   style: const TextStyle(fontSize: 12),
                                 ),
                               ),
@@ -1134,7 +1149,7 @@ class TransporterDashboardView extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                "Transport Types",
+                "Transport Types".tr,
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -1148,9 +1163,9 @@ class TransporterDashboardView extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.directions_bus_outlined,
-              title: "No vehicle fleet data yet",
+              title: "No vehicle fleet data yet".tr,
               subtitle:
-                  "Vehicle fleet breakdown will appear once vehicles are assigned.",
+                  "Vehicle fleet breakdown will appear once vehicles are assigned.".tr,
               height: 120,
             )
           else ...[
@@ -1180,7 +1195,7 @@ class TransporterDashboardView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          "${series.values.length > i ? series.values[i].toInt() : 0} vehicles",
+                          "${series.values.length > i ? series.values[i].toInt() : 0} ${'vehicles'.tr}",
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1238,7 +1253,7 @@ class TransporterDashboardView extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                "Top Routes (Trips)",
+                "Top Routes (Trips)".tr,
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -1252,9 +1267,9 @@ class TransporterDashboardView extends StatelessWidget {
             _buildAnalyticsEmptyState(
               context: context,
               icon: Icons.alt_route_rounded,
-              title: "No route trips completed yet",
+              title: "No route trips completed yet".tr,
               subtitle:
-                  "Frequent transit routes will be listed as shipments complete.",
+                  "Frequent transit routes will be listed as shipments complete.".tr,
               height: 120,
             )
           else ...[
@@ -1287,7 +1302,7 @@ class TransporterDashboardView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      "${series.values.length > i ? series.values[i].toInt() : 0} trips",
+                      "${series.values.length > i ? series.values[i].toInt() : 0} ${'trips'.tr}",
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

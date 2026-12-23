@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:daalsetu/modules/admin_catalog/config/admin_module_config.dart';
 import 'package:daalsetu/modules/admin_catalog/model/admin_record.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart';
@@ -22,6 +27,33 @@ void main() {
   });
 
   tearDown(Get.reset);
+
+  test('admin refresh after scrolling updates KYC counts and both pages', () async {
+    var submitted = false;
+    await http.runWithClient(
+      () async {
+        final controller = KycController();
+        await controller.fetchUsers();
+        await controller.loadMore();
+        expect(controller.kycUsers.length, 2);
+        submitted = true;
+        await BackgroundRefresh.run(() => controller.fetchUsers());
+        expect(controller.pendingCount, 2);
+        expect(controller.kycUsers.map((row) => row.kycStatus), ['pending', 'pending']);
+        expect(controller.hasMore.value, isFalse);
+        controller.onClose();
+      },
+      () => MockClient((request) async {
+        final page = int.parse(request.url.queryParameters['page']!);
+        return http.Response(jsonEncode({
+          'success': true,
+          'summary': [{'status': 'pending', 'count': submitted ? 2 : 0}],
+          'pagination': {'has_next': page == 1},
+          'results': [{'id': page, 'kyc_status': submitted ? 'pending' : 'incomplete'}],
+        }), 200);
+      }),
+    );
+  });
 
   group('KYC Drawer, Navigation & Review Integration Scenarios', () {
     testWidgets('Scenario 1: KYC screen renders 3 lines (hamburger menu) when on root and opens AdminDrawer', (tester) async {

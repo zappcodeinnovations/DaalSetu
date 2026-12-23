@@ -70,7 +70,7 @@ void main() {
     expect(calls, 0);
   });
 
-  testWidgets('the phone number needs 10 to 15 digits', (tester) async {
+  testWidgets('the phone number needs exactly 10 digits', (tester) async {
     var calls = 0;
     await open(tester, ({required name, required phone, required license, expiry}) async {
       calls++;
@@ -78,7 +78,7 @@ void main() {
     }, (_) {});
     await fill(tester, name: 'Ramesh', phone: '98765', license: 'MH12');
     await save(tester);
-    expect(find.text('Phone number must be 10 to 15 digits.'), findsOneWidget);
+    expect(find.text('Phone number must be 10 digits.'), findsOneWidget);
     expect(calls, 0);
   });
 

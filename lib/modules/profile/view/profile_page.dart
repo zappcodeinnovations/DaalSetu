@@ -292,7 +292,7 @@ class ProfileScreen extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     _buildPillBadge(
-                      roleLabel.toUpperCase(),
+                      roleLabel.toUpperCase().tr,
                       accentGold,
                       _roleIcon(user.role),
                     ),
@@ -618,7 +618,8 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildGeneralInfoGrid(BuildContext context, ProfileModel user) {
     String displayGender = "Not Specified".tr;
     if (user.gender.isNotEmpty) {
-      displayGender = user.gender[0].toUpperCase() + user.gender.substring(1);
+      final rawGender = user.gender[0].toUpperCase() + user.gender.substring(1);
+      displayGender = rawGender.tr;
     }
 
     return Column(

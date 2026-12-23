@@ -39,8 +39,8 @@ class TransporterDriversView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "My Drivers",
-        subtitle: "Register drivers and assign vehicles",
+        title: "My Drivers".tr,
+        subtitle: "Register drivers and assign vehicles".tr,
         leading: AppBarLeading(
           showBack: !inNavShell,
           child: !inNavShell
@@ -72,7 +72,7 @@ class TransporterDriversView extends StatelessWidget {
                     const Icon(Icons.add_rounded, color: Colors.white, size: 18),
                     const SizedBox(width: 4),
                     Text(
-                      "Register",
+                      "Register".tr,
                       style: GoogleFonts.inter(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -93,7 +93,7 @@ class TransporterDriversView extends StatelessWidget {
             child: TextField(
               onChanged: (v) => controller.searchQuery.value = v,
               decoration: InputDecoration(
-                hintText: "Search drivers",
+                hintText: "Search drivers".tr,
                 hintStyle: GoogleFonts.inter(fontSize: 13, color: Colors.grey),
                 prefixIcon: const Icon(IconlyLight.search, size: 20, color: Color(0xFFE65100)),
                 isDense: true,
@@ -147,8 +147,8 @@ class TransporterDriversView extends StatelessWidget {
                           Center(
                             child: Text(
                               controller.drivers.isEmpty
-                                  ? "No drivers registered yet"
-                                  : "No drivers match this filter",
+                                  ? "No drivers registered yet".tr
+                                  : "No drivers match this filter".tr,
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -227,7 +227,7 @@ class TransporterDriversView extends StatelessWidget {
               : null,
         ),
         child: Text(
-          "$label (${controller.getCount(key)})",
+          "${label.tr} (${controller.getCount(key)})",
           style: GoogleFonts.inter(
             fontSize: 12,
             fontWeight: FontWeight.bold,
@@ -315,7 +315,7 @@ class TransporterDriversView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        _buildStatusBadge(badgeText, badgeColor),
+                        _buildStatusBadge(badgeText.tr, badgeColor),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -353,15 +353,15 @@ class TransporterDriversView extends StatelessWidget {
                     child: _buildDetailColumn(
                       context,
                       IconlyLight.time_circle,
-                      "Experience",
-                      "${driver.experience ?? 0} Yrs",
+                      "Experience".tr,
+                      "${driver.experience ?? 0} ${'Yrs'.tr}",
                     ),
                   ),
                   Expanded(
                     child: _buildDetailColumn(
                       context,
                       IconlyLight.calendar,
-                      "License Expiry",
+                      "License Expiry".tr,
                       _formatDate(driver.licenseExpiry),
                     ),
                   ),
@@ -369,7 +369,7 @@ class TransporterDriversView extends StatelessWidget {
                     child: _buildDetailColumn(
                       context,
                       Icons.local_shipping_outlined,
-                      "Vehicle",
+                      "Vehicle".tr,
                       vehicle?.vehicleNumber ?? "—",
                     ),
                   ),
@@ -386,7 +386,7 @@ class TransporterDriversView extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _openDetail(driver),
                     icon: const Icon(IconlyLight.show, size: 16),
-                    label: const Text("View", maxLines: 1),
+                    label: Text("View".tr, maxLines: 1),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFE65100),
                       side: const BorderSide(
@@ -422,7 +422,7 @@ class TransporterDriversView extends StatelessWidget {
                           : null,
                       icon: const Icon(Icons.local_shipping_outlined, size: 16),
                       label: Text(
-                        vehicle == null ? "Assign Vehicle" : "Change Vehicle",
+                        vehicle == null ? "Assign Vehicle".tr : "Change Vehicle".tr,
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,

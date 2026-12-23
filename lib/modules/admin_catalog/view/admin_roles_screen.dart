@@ -155,15 +155,15 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
           borderRadius: BorderRadius.circular(30),
           onTap: _loading ? null : () => _openEditor(),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.add, color: Colors.white, size: 20),
-                SizedBox(width: 8),
+                const Icon(Icons.add, color: Colors.white, size: 20),
+                const SizedBox(width: 8),
                 Text(
                   'Add Role'.tr,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -189,8 +189,8 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: 'Search roles'.tr,
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.search),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),

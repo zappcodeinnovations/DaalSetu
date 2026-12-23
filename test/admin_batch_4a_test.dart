@@ -15,7 +15,15 @@ import 'package:daalsetu/widgets/hero_header.dart';
 
 class _OfflineDashboardController extends DashboardController {
   @override
-  Future<void> fetchDashboard({bool silent = false}) async {}
+  Future<void> fetchDashboard({bool silent = false}) async {
+    if (silent) {
+      dashboardData.value = DashboardModel.fromJson({
+        'approvals': [
+          {'key': 'kyc', 'label': 'Pending KYC', 'count': 1},
+        ],
+      });
+    }
+  }
 }
 
 class _OfflineProfileController extends ProfileController {
@@ -86,6 +94,9 @@ void main() {
 
     // Nothing to approve for this admin: no approvals panel
     expect(find.text('Waiting for approval'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(find.text('Waiting for approval'), findsOneWidget);
   });
 
   testWidgets('AdminNotificationView renders HeroHeader, search, filters, and notification cards', (tester) async {

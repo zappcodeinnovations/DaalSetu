@@ -46,8 +46,8 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Create Offer",
-        subtitle: "Commodity pricing, stock quantity & terms",
+        title: "Create Offer".tr,
+        subtitle: "Commodity pricing, stock quantity & terms".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
@@ -55,7 +55,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
         trailing: IconButton(
           key: const Key('refresh_button'),
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          tooltip: "Reset Form",
+          tooltip: "Reset Form".tr,
           onPressed: () {
             controller.clearForm();
             controller.fetchSupportData();
@@ -80,7 +80,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              sectionTitle("Category & Brand"),
+              sectionTitle("Category & Brand".tr),
               const SizedBox(height: 16),
               // No approved category yet: an offer needs one, so say so and lead to Categories.
               AnimatedSize(
@@ -94,13 +94,13 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               _categoryCascade(context, controller),
               buildDropdown<int>(
                 hint: controller.selectedCategoryId.value == null
-                    ? "Select category first"
+                    ? "Select category first".tr
                     : controller.isBrandsLoading.value
-                    ? "Loading brands"
+                    ? "Loading brands".tr
                     : controller.brands.isEmpty
-                    ? (controller.canCreateBrand.value ? "No brand yet - create one" : "No brand for this category")
-                    : "Select Brand (optional)",
-                label: 'Brand',
+                    ? (controller.canCreateBrand.value ? "No brand yet - create one".tr : "No brand for this category".tr)
+                    : "Select Brand (optional)".tr,
+                label: 'Brand'.tr,
                 value: controller.selectedBrandId.value,
                 items: [
                   if (controller.selectedBrandId.value != null) _clearChoice(),
@@ -120,9 +120,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     : (id) {
                         if (id == -1) {
                           _quickCreate(
-                            title: 'Create New Brand',
-                            label: 'Brand name',
-                            note: 'Your brand is ready to use at once; no admin approval is needed.',
+                            title: 'Create New Brand'.tr,
+                            label: 'Brand name'.tr,
+                            note: 'Your brand is ready to use at once; no admin approval is needed.'.tr,
                             save: (name) async {
                               await controller.createBrandFromForm(name);
                               return 'Brand "${name.trim()}" is ready and selected for this offer.';
@@ -134,7 +134,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                       },
                 icon: IconlyLight.info_square,
               ),
-              helperLine('Brands mapped to the selected category.'),
+              helperLine('Brands mapped to the selected category.'.tr),
               // Product tags: a picked brand ticks its own; the seller can change them.
               Obx(() {
                 return Padding(
@@ -142,7 +142,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Product Tags', style: theme.textTheme.labelLarge),
+                      Text('Product Tags'.tr, style: theme.textTheme.labelLarge),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
@@ -158,11 +158,11 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                           ActionChip(
                             key: const Key('offer-add-tag'),
                             avatar: const Icon(Icons.add, size: 18),
-                            label: const Text('Add Tag'),
+                            label: Text('Add Tag'.tr),
                             onPressed: () => _quickCreate(
-                              title: 'Add Product Tag',
-                              label: 'Tag name',
-                              note: 'New tags are available immediately without admin approval.',
+                              title: 'Add Product Tag'.tr,
+                              label: 'Tag name'.tr,
+                              note: 'New tags are available immediately without admin approval.'.tr,
                               save: (name) async {
                                 await controller.createTagFromForm(name);
                                 return 'Tag "${name.trim()}" is added to this offer.';
@@ -189,7 +189,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        "Seller: ${controller.sellerName.value}",
+                        "${'Seller'.tr}: ${controller.sellerName.value}",
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -200,7 +200,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                const SizedBox(height: 16),
                if (controller.companiesLoaded.value && controller.companies.isEmpty) ...[
                  const SizedBox(height: 8),
-                 sectionTitle("Company"),
+                 sectionTitle("Company".tr),
                  const SizedBox(height: 12),
                  Container(
                    key: const Key('no-company-notice'),
@@ -214,9 +214,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                    child: Column(
                      crossAxisAlignment: CrossAxisAlignment.start,
                      children: [
-                       const Text(
-                         "You have not registered a company yet. An offer can be published only with a registered company and approved KYC.",
-                         style: TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
+                       Text(
+                         "You have not registered a company yet. An offer can be published only with a registered company and approved KYC.".tr,
+                         style: const TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
                        ),
                        const SizedBox(height: 10),
                        SizedBox(
@@ -224,7 +224,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                          child: OutlinedButton.icon(
                            onPressed: () => Get.toNamed(AppRoutes.sellerCompany),
                            icon: const Icon(Icons.business_outlined, size: 18),
-                           label: const Text("Register company"),
+                           label: Text("Register company".tr),
                          ),
                        ),
                      ],
@@ -234,11 +234,11 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                ],
                if (controller.companies.isNotEmpty) ...[
                  const SizedBox(height: 8),
-                 sectionTitle("Company"),
+                 sectionTitle("Company".tr),
                  const SizedBox(height: 16),
                  buildDropdown<int>(
-                   hint: "Select Company",
-                   label: "Company Name",
+                   hint: "Select Company".tr,
+                   label: "Company Name".tr,
                    value: controller.selectedCompanyId.value,
                    items: controller.companies
                        .map(
@@ -246,7 +246,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                            value: c.id,
                            child: Text(
                              c.isPrimary
-                                 ? "${c.legalName} (Primary)"
+                                 ? "${c.legalName} (${'Primary'.tr})"
                                  : c.legalName,
                            ),
                          ),
@@ -255,14 +255,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                    onChanged: (val) => controller.selectedCompanyId.value = val,
                    icon: IconlyLight.work,
                  ),
-                 helperLine('Choose the company name that should appear on this offer.'),
+                 helperLine('Choose the company name that should appear on this offer.'.tr),
                ],
 
               // The branch choice is always on the form: a seller sees the branches they belong to, or - when
               // they are in none - why the offer cannot be published and where to join one.
               if (controller.branches.isEmpty) ...[
                 const SizedBox(height: 24),
-                sectionTitle("Visible in Branches"),
+                sectionTitle("Visible in Branches".tr),
                 const SizedBox(height: 12),
                 Container(
                   key: const Key('no-branch-notice'),
@@ -276,9 +276,9 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "You are not in any branch yet. An offer is shown to buyers through your branches, so join a branch first.",
-                        style: TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
+                      Text(
+                        "You are not in any branch yet. An offer is shown to buyers through your branches, so join a branch first.".tr,
+                        style: const TextStyle(color: Color(0xFF7C2D12), fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 10),
                       SizedBox(
@@ -286,7 +286,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                         child: OutlinedButton.icon(
                           onPressed: () => Get.toNamed(AppRoutes.sellerBranches),
                           icon: const Icon(Icons.account_tree_outlined, size: 18),
-                          label: const Text("Join a branch"),
+                          label: Text("Join a branch".tr),
                         ),
                       ),
                     ],
@@ -295,7 +295,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ],
               if (controller.branches.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                sectionTitle("Visible in Branches"),
+                sectionTitle("Visible in Branches".tr),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -305,7 +305,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     final isDarkTheme = theme.brightness == Brightness.dark;
                     final selectedText = isDarkTheme ? Colors.white : const Color(0xFF172033);
                     return FilterChip(
-                      label: Text(b.locationName ?? b.branchCode ?? 'Branch'),
+                      label: Text(b.locationName ?? b.branchCode ?? 'Branch'.tr),
                       selected: selected,
                       selectedColor: isDarkTheme
                           ? const Color(0xFFE65100)
@@ -324,18 +324,18 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     );
                   }).toList(),
                 ),
-                helperLine('Choose one or more branches where this offer should appear.'),
+                helperLine('Choose one or more branches where this offer should appear.'.tr),
               ],
 
                const SizedBox(height: 24),
-               sectionTitle("Pricing & Packaging"),
+               sectionTitle("Pricing & Packaging".tr),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: buildTextField(
                       controller.quantityController,
-                      "Quantity *",
+                      "Quantity *".tr,
                       Icons.inventory_2_outlined,
                       labelled: true,
                       keyboardType: TextInputType.number,
@@ -347,13 +347,13 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: buildDropdown<String>(
-                        hint: "Quantity Unit",
-                        label: "Quantity Unit",
+                        hint: "Quantity Unit".tr,
+                        label: "Quantity Unit".tr,
                         value: controller.quantityUnit.value,
-                        items: const [
-                          DropdownMenuItem(value: 'kg', child: Text('Kg')),
-                          DropdownMenuItem(value: 'qtl', child: Text('Quintal')),
-                          DropdownMenuItem(value: 'ton', child: Text('Ton')),
+                        items: [
+                          DropdownMenuItem(value: 'kg', child: Text('Kg'.tr)),
+                          DropdownMenuItem(value: 'qtl', child: Text('Quintal'.tr)),
+                          DropdownMenuItem(value: 'ton', child: Text('Ton'.tr)),
                         ],
                         onChanged: controller.setQuantityUnit,
                         icon: Icons.scale_outlined,
@@ -370,7 +370,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                      key: const Key('offer-price-field'),
                      child: buildTextField(
                       controller.amountController,
-                      "Price *",
+                      "Price *".tr,
                       Icons.currency_rupee,
                       labelled: true,
                       keyboardType: TextInputType.number,
@@ -383,15 +383,15 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: buildDropdown<String>(
-                        hint: "Per",
-                        label: "Rate Unit",
+                        hint: "Per".tr,
+                        label: "Rate Unit".tr,
                         value: controller.amountUnit.value,
                         // The price unit can never be bigger than the quantity unit.
                         items: [
                           for (final unit in PriceUnitRules.allowed(controller.quantityUnit.value))
                             DropdownMenuItem(
                               value: unit,
-                              child: Text(unit == 'kg' ? 'per Kg' : unit == 'qtl' ? 'per Quintal' : 'per Ton'),
+                              child: Text((unit == 'kg' ? 'per Kg' : unit == 'qtl' ? 'per Quintal' : 'per Ton').tr),
                             ),
                         ],
                         onChanged: controller.setRateUnit,
@@ -442,7 +442,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   Expanded(
                     child: buildTextField(
                       controller.packingWeightController,
-                      "Package Weight *",
+                      "Package Weight *".tr,
                       null, // no icon: on a phone it left no room for the whole name
                       labelled: true,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -453,13 +453,13 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   const SizedBox(width: 16),
                   Expanded(
                     child: buildDropdown<String>(
-                      hint: "Package Unit",
-                      label: "Package Unit",
+                      hint: "Package Unit".tr,
+                      label: "Package Unit".tr,
                       value: controller.packingUnit.value,
-                      items: const [
-                        DropdownMenuItem(value: 'kg', child: Text('Kg')),
-                        DropdownMenuItem(value: 'qtl', child: Text('Quintal')),
-                        DropdownMenuItem(value: 'ton', child: Text('Ton')),
+                      items: [
+                        DropdownMenuItem(value: 'kg', child: Text('Kg'.tr)),
+                        DropdownMenuItem(value: 'qtl', child: Text('Quintal'.tr)),
+                        DropdownMenuItem(value: 'ton', child: Text('Ton'.tr)),
                       ],
                       onChanged: controller.setPackingUnit,
                       icon: Icons.scale_outlined,
@@ -487,10 +487,10 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     children: [
                       // The calculated bag count is shown under the name; before it is known only the name shows.
                       if (bags.isNotEmpty) ...[
-                        Text('Total Bags', style: TextStyle(fontSize: 11, color: theme.disabledColor)),
+                        Text('Total Bags'.tr, style: TextStyle(fontSize: 11, color: theme.disabledColor)),
                         Text(bags, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                       ] else
-                        Text('Total Bags', style: TextStyle(fontSize: 14, color: theme.hintColor)),
+                        Text('Total Bags'.tr, style: TextStyle(fontSize: 14, color: theme.hintColor)),
                     ],
                   ),
                 );
@@ -545,14 +545,14 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ),
 
               const SizedBox(height: 24),
-              sectionTitle("Loading & Validity"),
+              sectionTitle("Loading & Validity".tr),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: _dateField(
                       context,
-                      "Loading From *",
+                      "Loading From *".tr,
                       controller.loadingFrom.value,
                       (d) => controller.setLoadingFrom(d),
                     ),
@@ -561,7 +561,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   Expanded(
                     child: _dateField(
                       context,
-                      "Loading To *",
+                      "Loading To *".tr,
                       controller.loadingTo.value,
                       (d) => controller.setLoadingTo(d),
                     ),
@@ -573,7 +573,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 from: controller.deliveryFrom.value,
                 to: controller.deliveryTo.value,
                 onChanged: (from, to) => controller.setDeliveryPeriod(from, to),
-                hint: 'Buyers will see this delivery time, and they can discuss changes with you.',
+                hint: 'Buyers will see this delivery time, and they can discuss changes with you.'.tr,
               ),
               const SizedBox(height: 8),
               _expiryField(context, controller),
@@ -582,7 +582,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 builder: (context, value, _) {
                   return buildTextField(
                     controller.locationController,
-                    "Loading Location",
+                    "Loading Location".tr,
                     IconlyLight.location,
                     labelled: true,
                     minLines: 1,
@@ -593,7 +593,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                             key: const Key('clear_location_btn'),
                             icon: const Icon(Icons.clear, size: 18),
                             splashRadius: 18,
-                            tooltip: "Clear location",
+                            tooltip: "Clear location".tr,
                             onPressed: () =>
                                 controller.locationController.clear(),
                           )
@@ -603,18 +603,18 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ),
               buildTextField(
                 controller.remarkController,
-                "Remark",
+                "Remark".tr,
                 IconlyLight.edit,
                 labelled: true,
                 maxLines: 2,
               ),
 
               const SizedBox(height: 8),
-              sectionTitle("Offer Media (Optional)"),
+              sectionTitle("Offer Media (Optional)".tr),
               const SizedBox(height: 16),
               _offerImagesPicker(),
               mediaPicker(
-                label: "Offer Video",
+                label: "Offer Video".tr,
                 fileName: controller.fileName(
                   controller.selectedVideoPath.value,
                 ),
@@ -624,11 +624,11 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               ),
 
               const SizedBox(height: 24),
-              sectionTitle("Offer Details"),
+              sectionTitle("Offer Details".tr),
               const SizedBox(height: 16),
               buildTextField(
                 controller.descController,
-                "Detailed Description",
+                "Detailed Description".tr,
                 IconlyLight.document,
                 labelled: true,
                 minLines: 3,
@@ -679,20 +679,20 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              "CREATE OFFER",
-                              style: TextStyle(
+                              "CREATE OFFER".tr,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                                 letterSpacing: 0.5,
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
                           ],
                         ),
                 ),
@@ -727,13 +727,13 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 Expanded(
                   child: Text(
                     paths.isEmpty
-                        ? "Offer Images (up to $maxOfferImages)"
-                        : "${paths.length} of $maxOfferImages images selected",
+                        ? "${'Offer Images'.tr} (${'up to'.tr} $maxOfferImages)"
+                        : "${paths.length}/$maxOfferImages ${'images selected'.tr}",
                   ),
                 ),
                 TextButton(
                   onPressed: paths.length >= maxOfferImages ? null : controller.pickOfferImage,
-                  child: Text(paths.isEmpty ? "Choose" : "Add more"),
+                  child: Text(paths.isEmpty ? "Choose".tr : "Add more".tr),
                 ),
               ],
             ),
@@ -766,7 +766,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                           right: -8,
                           child: IconButton(
                             visualDensity: VisualDensity.compact,
-                            tooltip: "Remove",
+                            tooltip: "Remove".tr,
                             onPressed: () => controller.removeOfferImage(path),
                             icon: const CircleAvatar(
                               radius: 10,
@@ -817,7 +817,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       context: context,
       value: controller.dealExpiry.value,
       defaultDay: DateTime.now().add(const Duration(days: 3)),
-      helper: 'Auto-filled from your loading details. You can edit this anytime.',
+      helper: 'Auto-filled from your loading details. You can edit this anytime.'.tr,
       onChanged: controller.setDealExpiry,
     );
   }
@@ -845,13 +845,13 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
   static const int _clearValue = -2;
 
   /// First row of a dropdown that has a choice: takes the choice back.
-  DropdownMenuItem<int> _clearChoice() => const DropdownMenuItem(
+  DropdownMenuItem<int> _clearChoice() => DropdownMenuItem(
         value: _clearValue,
-        child: Text('Clear selection', style: TextStyle(color: Colors.grey)),
+        child: Text('Clear selection'.tr, style: const TextStyle(color: Colors.grey)),
       );
 
   Widget _createNewLabel(String what) => Text(
-        '+ Create New $what',
+        '+ ${'Create New'.tr} ${what.tr}',
         style: const TextStyle(color: primaryColor, fontWeight: FontWeight.w700),
       );
 
@@ -873,7 +873,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
               // All three steps chosen: nothing deeper, so this makes a new product category (top level).
               onPressed: () => _createCategoryStep(context, controller, level >= 3 ? 0 : level),
               icon: const Icon(Icons.add, size: 18),
-              label: Text(level >= 3 ? 'Create New Product Category' : 'Create New $label'),
+              label: Text(level >= 3 ? 'Create New Product Category'.tr : '${'Create New'.tr} ${label.tr}'),
             ),
           ));
         }
@@ -883,8 +883,8 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       steps.add(KeyedSubtree(
         key: Key('offer-category-step-$level'),
         child: buildDropdown<int>(
-          hint: level == 0 ? 'Select $label *' : 'Select $label',
-          label: level == 0 ? '$label *' : label,
+          hint: level == 0 ? '${'Select'.tr} ${label.tr} *' : '${'Select'.tr} ${label.tr}',
+          label: level == 0 ? '${label.tr} *' : label.tr,
           value: options.any((node) => node.id == selected) ? selected : null,
           items: [
             if (options.any((node) => node.id == selected)) _clearChoice(),
@@ -971,7 +971,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
             DialogActionPair(
               cancel: OutlinedButton(
                 onPressed: busy ? null : () => Navigator.of(dialogContext).pop(),
-                child: const Text('Cancel'),
+                child: Text('Cancel'.tr),
               ),
               primary: FilledButton(
               key: const Key('offer-quick-save'),
@@ -979,7 +979,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                   ? null
                   : () async {
                       if (name.text.trim().isEmpty) {
-                        setState(() => error = 'Please enter a name.');
+                        setState(() => error = 'Please enter a name.'.tr);
                         return;
                       }
                       setState(() {
@@ -992,7 +992,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                         // (GetX closes an open snackbar first), and the popup kept spinning after the save.
                         if (dialogContext.mounted) Navigator.of(dialogContext).pop();
                         if (message != null && message.isNotEmpty) {
-                          AppSnackbar.snackbar('Saved', message, snackPosition: SnackPosition.BOTTOM);
+                          AppSnackbar.snackbar('Saved'.tr, message, snackPosition: SnackPosition.BOTTOM);
                         }
                       } catch (e) {
                         setState(() {
@@ -1003,7 +1003,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                     },
                 child: busy
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Create'),
+                  : Text('Create'.tr),
               ),
             ),
           ],
@@ -1028,22 +1028,22 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.category_outlined, color: color),
-              SizedBox(width: 10),
+              const Icon(Icons.category_outlined, color: color),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  "You don't have a category yet",
-                  style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 14),
+                  "You don't have a category yet".tr,
+                  style: const TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 14),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Every offer needs a category. Create one first; it can carry offers once the admin approves it.',
-            style: TextStyle(fontSize: 13),
+          Text(
+            'Every offer needs a category. Create one first; it can carry offers once the admin approves it.'.tr,
+            style: const TextStyle(fontSize: 13),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -1056,7 +1056,7 @@ class _AddProductViewState extends State<AddProductView> with OfferFormStyle {
                 await controller.fetchSupportData(); // back with a category? it shows in the list
               },
               icon: const Icon(Icons.add),
-              label: const Text('Create Category'),
+              label: Text('Create Category'.tr),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
 import 'package:daalsetu/utils/kyc_lock.dart';
 import 'package:daalsetu/widgets/kyc_status_gate.dart';
 import 'package:daalsetu/widgets/branch_join_gate.dart';
@@ -88,6 +89,10 @@ class MainNavigationScreen extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
 
+      // Subscribe to the profile on the first build, before the branch gate mounts.
+      if (_tradingRoles.contains(navController.userRole.value) && !Get.isRegistered<ProfileController>()) {
+        Get.put(ProfileController());
+      }
       return PopScope(
         canPop: navController.selectedIndex.value == 0,
         onPopInvokedWithResult: (didPop, _) {

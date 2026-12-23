@@ -165,14 +165,14 @@ class SellerConsignmentsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: HeroHeader(
-        title: "Consignments",
-        subtitle: "Stock consignments & warehouse dispatch tracking",
+        title: "Consignments".tr,
+        subtitle: "Stock consignments & warehouse dispatch tracking".tr,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
           onPressed: () => goBackOrHome(context),
         ),
         trailing: IconButton(
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           onPressed: controller.fetch,
         ),
@@ -184,7 +184,7 @@ class SellerConsignmentsView extends StatelessWidget {
             child: TextField(
               onChanged: (val) => controller.search.value = val,
               decoration: InputDecoration(
-                hintText: "Search consignments",
+                hintText: "Search consignments".tr,
                 hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                 prefixIcon: const Icon(IconlyLight.search, color: Color(0xFFFFB300)),
                 border: OutlineInputBorder(
@@ -250,7 +250,7 @@ class SellerConsignmentsView extends StatelessWidget {
                               ),
                               child: Center(
                                 child: Text(
-                                  entry.value,
+                                  entry.value.tr,
                                   style: TextStyle(
                                     color: isSelected
                                         ? Colors.white
@@ -276,7 +276,7 @@ class SellerConsignmentsView extends StatelessWidget {
                 color: SellerUi.primary,
                 onRefresh: controller.fetch,
                 child: controller.rows.isEmpty
-                    ? SellerUi.emptyState("No consignments found", icon: IconlyLight.buy)
+                    ? SellerUi.emptyState("No consignments found".tr, icon: IconlyLight.buy)
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         itemCount: controller.rows.length,
@@ -294,7 +294,7 @@ class SellerConsignmentsView extends StatelessWidget {
   Widget _billLine(Map<String, dynamic> row) {
     final bills = (row['bills'] as List? ?? const []);
     if (bills.isNotEmpty) {
-      final names = bills.map((b) => b is Map ? '${b['file_name'] ?? 'Bill'}' : 'Bill').join(', ');
+      final names = bills.map((b) => b is Map ? '${b['file_name'] ?? 'Bill'.tr}' : 'Bill'.tr).join(', ');
       return Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Row(
@@ -302,7 +302,7 @@ class SellerConsignmentsView extends StatelessWidget {
             const Icon(Icons.receipt_long_rounded, size: 16, color: Color(0xFF16A34A)),
             const SizedBox(width: 6),
             Expanded(
-              child: Text('Bill: $names',
+              child: Text('${'Bill'.tr}: $names',
                   style: const TextStyle(fontSize: 12, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
             ),
           ],
@@ -310,10 +310,10 @@ class SellerConsignmentsView extends StatelessWidget {
       );
     }
     if (row['ready_label'] == 'Ready') {
-      return const Padding(
-        padding: EdgeInsets.only(top: 6),
-        child: Text('Bill pending: the delivery challan needs it.',
-            key: Key('bill-pending'), style: TextStyle(fontSize: 12, color: Color(0xFFDC2626), fontWeight: FontWeight.w600)),
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text('Bill pending: the delivery challan needs it.'.tr,
+            key: const Key('bill-pending'), style: const TextStyle(fontSize: 12, color: Color(0xFFDC2626), fontWeight: FontWeight.w600)),
       );
     }
     return const SizedBox.shrink();
@@ -359,7 +359,7 @@ class SellerConsignmentsView extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        "Contract #${row['contract_id']}",
+                        "${'Contract'.tr} #${row['contract_id']}",
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -377,7 +377,7 @@ class SellerConsignmentsView extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        "${row['product_title'] ?? '-'} • Buyer ${row['display_buyer_id'] ?? '-'}",
+                        "${row['product_title'] ?? '-'} • ${'Buyer'.tr} ${row['display_buyer_id'] ?? '-'}",
                         style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                       ),
                     ),
@@ -410,9 +410,9 @@ class SellerConsignmentsView extends StatelessWidget {
                     ],
                   ),
                 ),
-                SellerUi.infoRow("Quantity", "${row['deal_quantity'] ?? '-'} ${row['quantity_unit'] ?? ''}"),
-                SellerUi.infoRow("Trade Value", SellerUi.money(row['trade_value'])),
-                SellerUi.infoRow("Transporter", row['assigned_transporter']?.toString()),
+                SellerUi.infoRow("Quantity".tr, "${row['deal_quantity'] ?? '-'} ${row['quantity_unit'] ?? ''}"),
+                SellerUi.infoRow("Trade Value".tr, SellerUi.money(row['trade_value'])),
+                SellerUi.infoRow("Transporter".tr, row['assigned_transporter']?.toString()),
                 _billLine(row),
                 if (row['can_upload_bill'] == true && row['can_mark_ready'] != true)
                   Padding(
@@ -421,7 +421,7 @@ class SellerConsignmentsView extends StatelessWidget {
                       key: Key('upload-bill-${row['id']}'),
                       onPressed: () => controller.uploadBill(row),
                       icon: const Icon(Icons.upload_file_rounded, size: 18),
-                      label: Text((row['bills'] as List? ?? const []).isEmpty ? 'Upload Bill' : 'Add Bill'),
+                      label: Text((row['bills'] as List? ?? const []).isEmpty ? 'Upload Bill'.tr : 'Add Bill'.tr),
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                     ),
                   ),
@@ -449,7 +449,7 @@ class SellerConsignmentsView extends StatelessWidget {
                       onPressed: () => controller.markReady(row),
                       icon: const Icon(Icons.local_shipping, size: 16, color: Colors.white),
                       label: Text(
-                        "MARK READY FOR LOADING",
+                        "MARK READY FOR LOADING".tr,
                         maxLines: 1,
                         style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                       ),

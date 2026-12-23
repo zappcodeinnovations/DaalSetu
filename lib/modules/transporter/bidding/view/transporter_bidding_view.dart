@@ -91,14 +91,14 @@ class TransporterBiddingView extends StatelessWidget {
       return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: HeroHeader(
-          title: "My Contract Bids",
-          subtitle: "Freight bids & submitted quotes",
+          title: "My Contract Bids".tr,
+          subtitle: "Freight bids & submitted quotes".tr,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
             onPressed: () => goBackOrHome(context),
           ),
           trailing: IconButton(
-            tooltip: "Refresh",
+            tooltip: "Refresh".tr,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: controller.fetchMyBids,
           ),
@@ -113,7 +113,7 @@ class TransporterBiddingView extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => Get.to(() => const TransporterBiddingView(showBack: true), preventDuplicates: false),
                   icon: const Icon(Icons.search_rounded, size: 18),
-                  label: const Text('Browse Contracts'),
+                  label: Text('Browse Contracts'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFE65100),
                     side: const BorderSide(color: Color(0xFFFFB300), width: 1.2),
@@ -138,11 +138,11 @@ class TransporterBiddingView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: HeroHeader(
-          title: "Shipments",
-          subtitle: "Active shipment offers & live freight bids",
+          title: "Shipments".tr,
+          subtitle: "Active shipment offers & live freight bids".tr,
           leading: AppBarLeading(showBack: showBack),
           trailing: IconButton(
-            tooltip: "Refresh",
+            tooltip: "Refresh".tr,
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: () {
               controller.fetchOffers();
@@ -165,9 +165,9 @@ class TransporterBiddingView extends StatelessWidget {
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
-            tabs: const [
-              Tab(text: "Active Shipment Offers"),
-              Tab(text: "My Deals"),
+            tabs: [
+              Tab(text: "Active Shipment Offers".tr),
+              Tab(text: "My Deals".tr),
             ],
           ),
         ),
@@ -498,7 +498,7 @@ class _OffersTab extends StatelessWidget {
           child: TextField(
             onChanged: (v) => controller.offerSearch.value = v,
             decoration: InputDecoration(
-              hintText: "Search contract or product",
+              hintText: "Search contract or product".tr,
               prefixIcon: const Icon(IconlyLight.search, color: _gold),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -534,7 +534,7 @@ class _OffersTab extends StatelessWidget {
                             child: Text(
                               controller.offersError.value.isNotEmpty
                                   ? controller.offersError.value
-                                  : "No shipments open for bidding right now",
+                                  : "No shipments open for bidding right now".tr,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 color: Colors.grey.shade600,
@@ -547,7 +547,7 @@ class _OffersTab extends StatelessWidget {
                             child: TextButton(
                               onPressed: () =>
                                   Get.toNamed(AppRoutes.transporterCompany),
-                              child: const Text("Complete Company Profile"),
+                              child: Text("Complete Company Profile".tr),
                             ),
                           ),
                       ],
@@ -598,7 +598,7 @@ class _OffersTab extends StatelessWidget {
                   child: Text(
                     offer.productTitle.trim().isNotEmpty
                         ? offer.productTitle.trim()
-                        : "Deal Contract",
+                        : "Deal Contract".tr,
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -641,22 +641,22 @@ class _OffersTab extends StatelessWidget {
               ),
             ),
             const Divider(height: 20),
-            _row("Loading", offer.loadingDateRange),
+            _row("Loading".tr, offer.loadingDateRange),
             _row(
-              "Quantity",
-              "${offer.dealQuantity} ${offer.quantityUnit}${offer.bagCount != null ? ' • ${offer.bagCount} bags' : ''}",
+              "Quantity".tr,
+              "${offer.dealQuantity} ${offer.quantityUnit}${offer.bagCount != null ? ' • ${offer.bagCount} ${'bags'.tr}' : ''}",
             ),
             _row(
-              "Lowest Bid",
+              "Lowest Bid".tr,
               offer.currentLowestBid != null
                   ? "₹${offer.currentLowestBid}"
-                  : "No bids yet",
+                  : "No bids yet".tr,
             ),
-            _row("Total Bids", "${offer.activeBidCount}"),
+            _row("Total Bids".tr, "${offer.activeBidCount}"),
             if (hasBid)
               _row(
-                "My Bid",
-                "₹${offer.myBid}${offer.myBidPosition != null ? '  (Rank #${offer.myBidPosition})' : ''}",
+                "My Bid".tr,
+                "₹${offer.myBid}${offer.myBidPosition != null ? '  (${'Rank'.tr} #${offer.myBidPosition})' : ''}",
               ),
             const SizedBox(height: 14),
             Row(
@@ -672,9 +672,9 @@ class _OffersTab extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      "VIEW BIDS",
-                      style: TextStyle(
+                    child: Text(
+                      "VIEW BIDS".tr,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                         letterSpacing: 0.5,
@@ -713,10 +713,10 @@ class _OffersTab extends StatelessWidget {
                       ),
                       child: Text(
                         offer.hasCounterOffer
-                            ? "COUNTER ₹${offer.counterAmount}"
+                            ? "${'COUNTER'.tr} ₹${offer.counterAmount}"
                             : offer.hasAdminPrice
-                                ? "ACCEPT / NEGOTIATE"
-                                : (hasBid ? "UPDATE BID" : "PLACE BID"),
+                                ? "ACCEPT / NEGOTIATE".tr
+                                : (hasBid ? "UPDATE BID".tr : "PLACE BID".tr),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -941,7 +941,7 @@ class _MyDealsTab extends StatelessWidget {
             initialValue: controller.bidSearch.value,
             onChanged: (v) => controller.bidSearch.value = v,
             decoration: InputDecoration(
-              hintText: "Search contracts",
+              hintText: "Search contracts".tr,
               prefixIcon: const Icon(IconlyLight.search, color: _gold),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
@@ -971,7 +971,7 @@ class _MyDealsTab extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      e.value,
+                      e.value.tr,
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1008,7 +1008,7 @@ class _MyDealsTab extends StatelessWidget {
                         const SizedBox(height: 12),
                         Center(
                           child: Text(
-                            controller.bidSearch.value.trim().isEmpty ? "No bids yet" : "No bids found",
+                            controller.bidSearch.value.trim().isEmpty ? "No bids yet".tr : "No bids found".tr,
                             style: GoogleFonts.poppins(
                               color: Colors.grey.shade600,
                             ),

@@ -1331,6 +1331,7 @@ class AdminTranslations {
     'e.g. @example': 'e.g. @example',
     'Read-only branch code': 'Read-only branch code',
     'Phone number must be 10 digits': 'Phone number must be 10 digits',
+    'Phone number must be 10 digits.': 'Phone number must be 10 digits.',
     'RC number must be 10 characters (e.g., MH31AB1234)': 'RC number must be 10 characters (e.g., MH31AB1234)',
     'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.':
         'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.',
@@ -3846,6 +3847,7 @@ class AdminTranslations {
     'e.g. @example': 'जैसे @example',
     'Read-only branch code': 'ब्रांच कोड (बदला नहीं जा सकता)',
     'Phone number must be 10 digits': 'फ़ोन नंबर 10 अंकों का होना चाहिए',
+    'Phone number must be 10 digits.': 'फ़ोन नंबर 10 अंकों का होना चाहिए।',
     'RC number must be 10 characters (e.g., MH31AB1234)': 'RC नंबर 10 अक्षरों का होना चाहिए (जैसे MH31AB1234)',
     'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.':
         'गाड़ी के प्रकार में गाड़ी नंबर नहीं चलेगा। ट्रक या ट्रेलर जैसा प्रकार डालें।',
@@ -6357,6 +6359,7 @@ class AdminTranslations {
     'e.g. @example': 'उदा. @example',
     'Read-only branch code': 'ब्रँच कोड (बदलता येत नाही)',
     'Phone number must be 10 digits': 'फोन नंबर 10 अंकी असावा',
+    'Phone number must be 10 digits.': 'फोन नंबर 10 अंकी असावा.',
     'RC number must be 10 characters (e.g., MH31AB1234)': 'RC नंबर 10 अक्षरांचा असावा (उदा. MH31AB1234)',
     'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.':
         'गाडीच्या प्रकारात गाडी नंबर चालणार नाही. ट्रक किंवा ट्रेलर असा प्रकार टाका.',
@@ -8854,6 +8857,7 @@ class AdminTranslations {
     'e.g. @example': 'જેમ કે @example',
     'Read-only branch code': 'બ્રાન્ચ કોડ (બદલી શકાતો નથી)',
     'Phone number must be 10 digits': 'ફોન નંબર 10 અંકનો હોવો જોઈએ',
+    'Phone number must be 10 digits.': 'ફોન નંબર 10 અંકનો હોવો જોઈએ.',
     'RC number must be 10 characters (e.g., MH31AB1234)': 'RC નંબર 10 અક્ષરનો હોવો જોઈએ (જેમ કે MH31AB1234)',
     'Vehicle type cannot be the vehicle number. Enter a type such as Truck or Trailer.':
         'ગાડીના પ્રકારમાં ગાડી નંબર ન ચાલે. ટ્રક કે ટ્રેલર જેવો પ્રકાર નાખો.',

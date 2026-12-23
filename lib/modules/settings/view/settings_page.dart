@@ -829,7 +829,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   final password = _passwordController.text;
                   if (password.isEmpty) {
                     AppSnackbar.showError(
-                      message: "Please enter your current password.",
+                      message: "Please enter your current password.".tr,
                     );
                     return;
                   }
