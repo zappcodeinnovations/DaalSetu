@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:daalsetu/utils/background_refresh.dart';
+import 'package:daalsetu/utils/kyc_lock.dart';
+import 'package:daalsetu/widgets/page_auto_refresh.dart';
 import 'package:daalsetu/modules/kyc/model/my_kyc_model.dart';
 import 'package:daalsetu/modules/kyc/view/my_kyc_view.dart';
 import 'package:daalsetu/modules/profile/controller/profile_controller.dart';
@@ -58,7 +63,13 @@ class KycStatusGate extends StatefulWidget {
   State<KycStatusGate> createState() => _KycStatusGateState();
 }
 
-class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserver {
+class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserver, RouteAware {
+  Timer? _poll;
+  bool _foreground = true;
+  int _request = 0;
+  bool _checking = false;
+  ModalRoute<dynamic>? _route;
+  ModalRoute<dynamic>? _popupRoute;
   bool _dialogOpen = false;
 
   /// My KYC is open (opened from the popup): no popup on top of it.
@@ -72,6 +83,15 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final state = WidgetsBinding.instance.lifecycleState;
+    _foreground = state == null || state == AppLifecycleState.resumed;
+    // Decisions can arrive without a notification, even with a connected socket.
+    _poll = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (!_foreground || _checking) return;
+      if (_kyc != null || _lastStatus == null || KycLock.active) {
+        BackgroundRefresh.run(_refreshAccount);
+      }
+    });
     KycStatusGate.openKycFromCard = _openKyc;
     KycStatusGate.openCompanyFromCard = _openCompany;
     KycStatusGate.refreshAccount = _refreshAccount;
@@ -84,7 +104,28 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _route) return;
+    pageRefreshRouteObserver.unsubscribe(this);
+    _route = route;
+    if (route != null) pageRefreshRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPopNext() {
+    // My KYC may have been opened from the drawer or a lock dialog.
+    if (_dialogOpen || _inKyc || (_kyc == null && !KycLock.active)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _foreground) _refreshAccount();
+    });
+  }
+
+  @override
   void dispose() {
+    _poll?.cancel();
+    pageRefreshRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     KycStatusGate.dashboardKyc.value = null; // logout: the next user starts without the old message
     _live?.cancel();
@@ -96,28 +137,35 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _check();
+    _foreground = state == AppLifecycleState.resumed;
+    if (_foreground) _check();
   }
 
   Future<void> _check() async {
     // Also when My KYC was opened from the menu: coming back from the camera / file picker there must not
     // stack the popup on top of the KYC screen or its "submitted" dialog.
-    if (_dialogOpen || _inKyc || MyKycView.openCount > 0 || !mounted) return;
+    if (_inKyc || MyKycView.openCount > 0 || !mounted || !_foreground) return;
+    final request = ++_request;
+    _checking = true;
     MyKycModel kyc;
     try {
       kyc = await (widget.load ?? () => MyKycService.fetch(silent: true))();
     } catch (_) {
       return; // offline: the server still enforces the rules
+    } finally {
+      if (request == _request) _checking = false;
     }
-    if (!mounted || !kyc.isSubject) return;
-    if (_lastStatus != null && _lastStatus != kyc.status && Get.isRegistered<ProfileController>()) {
-      Get.find<ProfileController>().fetchProfile(silent: true); // the KYC lock follows the new status
-    }
+    if (!mounted || request != _request || !kyc.isSubject || MyKycView.openCount > 0) return;
+    final changed = _lastStatus != null && _lastStatus != kyc.status;
     _lastStatus = kyc.status;
-    setState(() => _kyc = kyc.isApproved ? null : kyc);
+    _kyc = kyc.isApproved ? null : kyc;
     KycStatusGate.dashboardKyc.value = _kyc;
+    if (changed && _popupRoute?.isCurrent == true) {
+      _popupRoute!.navigator!.removeRoute(_popupRoute!);
+      await Future<void>.value();
+    }
     final popup = kyc.popup;
-    if (popup == null) return;
+    if (!mounted || !_foreground || _dialogOpen || popup == null || _route?.isCurrent == false) return;
     final userId = '${kyc.registration['user_id'] ?? ''}';
     final key = '$userId|${popup.type}';
     // Each popup once per app session; "KYC Approved" until tapped (the server stops sending it).
@@ -126,8 +174,12 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     _dialogOpen = true;
     final choice = await showDialog<String>(
       context: context,
-      builder: (_) => KycPopupDialog(popup: popup),
+      builder: (context) {
+        _popupRoute = ModalRoute.of(context);
+        return KycPopupDialog(popup: popup);
+      },
     );
+    _popupRoute = null;
     _dialogOpen = false;
     if (!mounted) return;
     if (popup.type == 'approved') {
@@ -154,7 +206,7 @@ class _KycStatusGateState extends State<KycStatusGate> with WidgetsBindingObserv
     } finally {
       _inKyc = false;
     }
-    if (mounted) _check(); // the status may have changed (submitted)
+    if (mounted) _refreshAccount(); // the status may have changed (submitted)
   }
 
   /// KYC approved but no company yet: company registration, then the profile is read again.

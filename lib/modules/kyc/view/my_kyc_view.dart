@@ -67,6 +67,7 @@ class _MyKycViewState extends State<MyKycView> {
   /// Where each field is, so that Submit can scroll to the first one with an error.
   final _fieldKeys = {for (final field in ['pan_number', ...MyKycModel.documentFields]) field: GlobalKey()};
   MyKycModel? _kyc;
+  int _request = 0;
   bool _loading = true;
   bool _submitting = false;
   String? _loadError;
@@ -92,6 +93,8 @@ class _MyKycViewState extends State<MyKycView> {
   }
 
   Future<void> _load({bool preserveDraft = false}) async {
+    if (_submitting || (preserveDraft && _loading)) return;
+    final request = ++_request;
     if (!preserveDraft) {
       setState(() {
         _loading = true;
@@ -102,7 +105,10 @@ class _MyKycViewState extends State<MyKycView> {
     }
     try {
       final kyc = await MyKycService.fetch();
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
+      if (_kyc?.status != kyc.status && Get.isRegistered<ProfileController>()) {
+        Get.find<ProfileController>().fetchProfile(silent: true);
+      }
       setState(() {
         _kyc = kyc;
         if (!preserveDraft) {
@@ -115,7 +121,7 @@ class _MyKycViewState extends State<MyKycView> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
       setState(() {
         _loadError = e.toString();
         _loading = false;
@@ -219,6 +225,7 @@ class _MyKycViewState extends State<MyKycView> {
       return;
     }
     setState(() {
+      _request++; // Ignore any pre-submission response still in flight.
       _submitting = true;
       _errors = {};
     });
@@ -276,8 +283,7 @@ class _MyKycViewState extends State<MyKycView> {
           ],
         ),
       );
-      if (Get.isRegistered<ProfileController>()) Get.find<ProfileController>().fetchProfile(silent: true);
-      await _load();
+      if (mounted) await _load();
     } on ApiRequestException catch (e) {
       if (!mounted) return;
       setState(() => _errors = {...?e.fieldErrors, if ((e.fieldErrors ?? {}).isEmpty) 'non_field': e.message});
@@ -310,6 +316,7 @@ class _MyKycViewState extends State<MyKycView> {
   @override
   Widget build(BuildContext context) {
     return PageAutoRefresh(
+      refreshOnOpen: false,
       onRefresh: _refreshDraft,
       child: Scaffold(
       appBar: HeroHeader(
