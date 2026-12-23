@@ -12,6 +12,7 @@ class AppTourStep {
     required this.descriptionKey,
     this.padding = 8,
     this.borderRadius = 16,
+    this.leadsToKey,
   });
 
   final GlobalKey targetKey;
@@ -19,7 +20,23 @@ class AppTourStep {
   final String descriptionKey;
   final double padding;
   final double borderRadius;
+
+  /// Button text when the tour ends on this step but goes on elsewhere; null = "Finish".
+  final String? leadsToKey;
+
+  AppTourStep leadingTo(String key) => AppTourStep(
+        targetKey: targetKey,
+        titleKey: titleKey,
+        descriptionKey: descriptionKey,
+        padding: padding,
+        borderRadius: borderRadius,
+        leadsToKey: key,
+      );
 }
+
+/// How a tour ended: the last step was confirmed, the user left it (Skip / back button), or it could not go
+/// on (no step on screen, or another page or dialog opened over it).
+enum TourEnd { finished, skipped, interrupted }
 
 /// Shows a DaalSetu-themed "Take a Tour?" prompt, and if accepted, runs
 /// [steps] sequentially with a pulsing spotlight cutout and explanation card.
@@ -46,9 +63,43 @@ class AppTourController {
     String subtitleKey =
         'Take a quick 30-second tour of the Buyer Dashboard to see where everything lives.',
     bool showLanguageSwitcher = false,
+    void Function(TourEnd end)? onEnd,
+    String skipKey = 'Skip',
   }) async {
     if (!context.mounted || _activeOverlay != null) return;
 
+    final startTour = await ask(
+      context: context,
+      subtitleKey: subtitleKey,
+      skipKey: skipKey,
+      showLanguageSwitcher: showLanguageSwitcher,
+    );
+
+    if (!startTour) {
+      await onCompleteOrSkip();
+      return;
+    }
+
+    if (!context.mounted) return;
+    start(
+      context: context,
+      steps: steps,
+      onFinish: onCompleteOrSkip,
+      onEnd: onEnd,
+      skipKey: skipKey,
+      showLanguageSwitcher: showLanguageSwitcher,
+    );
+  }
+
+  /// The question before a tour; true when the user wants it.
+  static Future<bool> ask({
+    required BuildContext context,
+    required String subtitleKey,
+    String titleKey = 'Welcome to DaalSetu',
+    String startKey = 'Take a Tour',
+    String skipKey = 'Skip',
+    bool showLanguageSwitcher = false,
+  }) async {
     final startTour = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -92,7 +143,7 @@ class AppTourController {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Welcome to DaalSetu'.tr,
+                  titleKey.tr,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     fontSize: 19,
@@ -133,7 +184,8 @@ class AppTourController {
                           ),
                         ),
                         child: Text(
-                          'Skip'.tr,
+                          skipKey.tr,
+                          textAlign: TextAlign.center,
                           style: GoogleFonts.inter(
                             fontWeight: FontWeight.w600,
                             color: theme.textTheme.bodyMedium?.color,
@@ -158,7 +210,8 @@ class AppTourController {
                           ),
                         ),
                         child: Text(
-                          'Take a Tour'.tr,
+                          startKey.tr,
+                          textAlign: TextAlign.center,
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w600,
                           ),
@@ -175,32 +228,25 @@ class AppTourController {
       ),
     );
 
-    if (startTour != true) {
-      await onCompleteOrSkip();
-      return;
-    }
-
-    if (!context.mounted) return;
-    start(
-      context: context,
-      steps: steps,
-      onFinish: onCompleteOrSkip,
-      showLanguageSwitcher: showLanguageSwitcher,
-    );
+    return startTour == true;
   }
 
+  /// [onFinish] runs when the user went through the tour or left it, not when it was interrupted: a tour
+  /// nobody saw is not done. [onEnd] always runs, with how it ended.
   static void start({
     required BuildContext context,
     required List<AppTourStep> steps,
     Future<void> Function()? onFinish,
+    void Function(TourEnd end)? onEnd,
     bool showLanguageSwitcher = false,
+    String skipKey = 'Skip',
   }) {
     dismiss();
     // Skip steps whose target widget is not mounted (e.g. role-gated sections).
     final validSteps =
         steps.where((s) => s.targetKey.currentContext != null).toList();
     if (validSteps.isEmpty) {
-      if (onFinish != null) onFinish();
+      onEnd?.call(TourEnd.interrupted);
       return;
     }
     final overlay = Overlay.of(context, rootOverlay: true);
@@ -208,9 +254,12 @@ class AppTourController {
       builder: (_) => _AppTourOverlayWidget(
         steps: validSteps,
         showLanguageSwitcher: showLanguageSwitcher,
-        onClose: () async {
+        skipKey: skipKey,
+        route: ModalRoute.of(context),
+        onClose: (end) async {
           dismiss();
-          if (onFinish != null) await onFinish();
+          onEnd?.call(end);
+          if (end != TourEnd.interrupted && onFinish != null) await onFinish();
         },
       ),
     );
@@ -222,12 +271,20 @@ class _AppTourOverlayWidget extends StatefulWidget {
   const _AppTourOverlayWidget({
     required this.steps,
     required this.onClose,
+    this.route,
     this.showLanguageSwitcher = false,
+    this.skipKey = 'Skip',
   });
 
   final List<AppTourStep> steps;
-  final VoidCallback onClose;
+  final void Function(TourEnd end) onClose;
+
+  /// The page the tour explains: when it is no longer on top, the tour closes.
+  final ModalRoute<Object?>? route;
   final bool showLanguageSwitcher;
+
+  /// Text of the button that leaves the tour.
+  final String skipKey;
 
   @override
   State<_AppTourOverlayWidget> createState() => _AppTourOverlayWidgetState();
@@ -238,6 +295,7 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
   late final AnimationController _pulseController;
   int _index = 0;
   bool _showLanguages = false;
+  bool _closed = false;
 
   @override
   void initState() {
@@ -246,7 +304,9 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
+    )
+      ..addListener(_closeIfPageLeft)
+      ..repeat(reverse: true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureVisible());
   }
 
@@ -260,20 +320,37 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
   @override
   Future<bool> didPopRoute() async {
     // Dismiss the active tour overlay instead of popping the route behind it.
-    widget.onClose();
+    _close(TourEnd.skipped);
     return true;
+  }
+
+  void _close(TourEnd end) {
+    if (_closed) return;
+    _closed = true;
+    widget.onClose(end);
+  }
+
+  void _closeIfPageLeft() {
+    if (widget.route?.isCurrent == false) _close(TourEnd.interrupted);
   }
 
   Future<void> _ensureVisible() async {
     if (!mounted || _index >= widget.steps.length) return;
     final targetCtx = widget.steps[_index].targetKey.currentContext;
     if (targetCtx != null) {
+      // A target too tall to centre starts at the top, so its first lines are always seen.
+      final box = targetCtx.findRenderObject() as RenderBox?;
+      final tall = box != null &&
+          box.hasSize &&
+          box.size.height > MediaQuery.sizeOf(context).height * 0.4;
       await Scrollable.ensureVisible(
         targetCtx,
         duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
-        alignment: 0.35,
+        alignment: tall ? 0 : 0.35,
       );
+      // The highlight is measured once the page has stopped where it scrolled to.
+      await WidgetsBinding.instance.endOfFrame;
       if (mounted) setState(() {});
     }
   }
@@ -290,7 +367,7 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
   void _next() {
     HapticFeedback.selectionClick();
     if (_index + 1 >= widget.steps.length) {
-      widget.onClose();
+      _close(TourEnd.finished);
       return;
     }
     setState(() => _index++);
@@ -301,12 +378,7 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
   Widget build(BuildContext context) {
     final step = widget.steps[_index];
     final rect = _targetRect(step);
-    final size = MediaQuery.sizeOf(context);
     final isLast = _index == widget.steps.length - 1;
-
-    // Place card below target if there is room, otherwise above.
-    final bool showBelow =
-        rect == null || (size.height - rect.bottom) > 210 || rect.top < 200;
 
     return Material(
       color: Colors.transparent,
@@ -327,15 +399,11 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
           ),
 
           // Explanation card
-          Positioned(
-            left: 18,
-            right: 18,
-            top: showBelow && rect != null
-                ? (rect.bottom + 16).clamp(80.0, size.height - 230)
-                : null,
-            bottom: !showBelow && rect != null
-                ? (size.height - rect.top + 16).clamp(90.0, size.height - 230)
-                : (rect == null ? size.height * 0.3 : null),
+          CustomSingleChildLayout(
+            delegate: _TourCardLayout(
+              target: rect,
+              safeArea: MediaQuery.paddingOf(context),
+            ),
             child: Container(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
               decoration: BoxDecoration(
@@ -353,34 +421,41 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                   ),
                 ],
               ),
-              child: Column(
+              child: SingleChildScrollView(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.secondaryOrange.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'Step @current of @total'.trParams({
-                            'current': AppTranslations.localizeDigits('${_index + 1}'),
-                            'total': AppTranslations.localizeDigits('${widget.steps.length}'),
-                          }),
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.secondaryOrange,
+                      // Shrinks when a long "Close" or a large system font leaves it too little room.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.secondaryOrange.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Step @current of @total'.trParams({
+                                'current': AppTranslations.localizeDigits('${_index + 1}'),
+                                'total': AppTranslations.localizeDigits('${widget.steps.length}'),
+                              }),
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.secondaryOrange,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      const Spacer(),
                       if (widget.showLanguageSwitcher)
                         IconButton(
                           key: const ValueKey('tour-language-toggle'),
@@ -396,14 +471,14 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                           onPressed: () => setState(() => _showLanguages = !_showLanguages),
                         ),
                       TextButton(
-                        onPressed: widget.onClose,
+                        onPressed: () => _close(TourEnd.skipped),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           minimumSize: const Size(0, 30),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
-                          'Skip'.tr,
+                          widget.skipKey.tr,
                           style: GoogleFonts.inter(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -455,11 +530,11 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                         ),
                       ),
                       icon: Icon(
-                        isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
+                        isLast && step.leadsToKey == null ? Icons.check_rounded : Icons.arrow_forward_rounded,
                         size: 18,
                       ),
                       label: Text(
-                        isLast ? 'Finish'.tr : 'Next'.tr,
+                        (isLast ? step.leadsToKey ?? 'Finish' : 'Next').tr,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w600,
                           fontSize: 13.5,
@@ -468,6 +543,7 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
                     ),
                   ),
                 ],
+                ),
               ),
             ),
           ),
@@ -475,6 +551,47 @@ class _AppTourOverlayWidgetState extends State<_AppTourOverlayWidget>
       ),
     );
   }
+}
+
+/// Puts the card under the target, else above it, else at the bottom of the screen; always whole on the
+/// screen, however long the text is in the chosen language.
+class _TourCardLayout extends SingleChildLayoutDelegate {
+  _TourCardLayout({required this.target, required this.safeArea});
+
+  final Rect? target;
+  final EdgeInsets safeArea;
+
+  static const double _side = 18;
+  static const double _gap = 16;
+  static const double _edge = 12;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints(
+        minWidth: constraints.maxWidth - _side * 2,
+        maxWidth: constraints.maxWidth - _side * 2,
+        maxHeight: constraints.maxHeight - safeArea.vertical - _edge * 2,
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size card) {
+    final highest = safeArea.top + _edge;
+    final lowest = size.height - safeArea.bottom - _edge - card.height;
+    final rect = target;
+    double y;
+    if (rect == null) {
+      y = (size.height - card.height) / 2;
+    } else if (rect.bottom + _gap <= lowest) {
+      y = rect.bottom + _gap;
+    } else if (rect.top - _gap - card.height >= highest) {
+      y = rect.top - _gap - card.height;
+    } else {
+      y = lowest;
+    }
+    return Offset(_side, y < highest ? highest : y);
+  }
+
+  @override
+  bool shouldRelayout(_TourCardLayout old) => old.target != target || old.safeArea != safeArea;
 }
 
 /// Language chips shown inside the tour (each name in its own script, so a

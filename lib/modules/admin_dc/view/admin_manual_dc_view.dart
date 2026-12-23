@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../../../utils/app_snackbar.dart';
 import '../../../widgets/hero_header.dart';
 import '../../../widgets/searchable_selection_sheet.dart';
+import '../../admin_guide/admin_task_guide.dart';
 import '../controller/admin_dc_list_controller.dart';
 import '../service/admin_dc_service.dart';
 
@@ -51,6 +52,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
   static const _commissionTypes = {'': 'None', 'per_quantity': 'Per Qty', 'percentage': 'Percentage', 'fixed': 'Fixed'};
 
   bool _loading = true;
+  late final Future<void> _loaded;
   bool _saving = false;
   bool _bidsLoading = false;
 
@@ -80,7 +82,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
   @override
   void initState() {
     super.initState();
-    _loadOptions();
+    _loaded = _loadOptions();
   }
 
   @override
@@ -343,7 +345,13 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AdminTaskTourHost(
+        task: AdminTask.createChallan,
+        whenReady: () => _loaded,
+        builder: _buildPage,
+      );
+
+  Widget _buildPage(BuildContext context, AdminTaskTour tour) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
@@ -354,8 +362,9 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
           onPressed: () => Get.back(),
         ),
         title: 'Create Delivery Challan'.tr,
+        trailing: tour.helpButton(color: Colors.white),
       ),
-      bottomNavigationBar: _loading || _error.isNotEmpty ? null : _submitBar(theme, isDark),
+      bottomNavigationBar: _loading || _error.isNotEmpty ? null : KeyedSubtree(key: tour.key('submit'), child: _submitBar(theme, isDark)),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryGold))
           : _error.isNotEmpty
@@ -376,11 +385,13 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 800),
                     child: ListView(
+                      // The list builds only what is near the screen; the tour needs every part of the form.
+                      cacheExtent: tour.running ? 5000 : null,
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                       children: [
                         Align(
                           alignment: Alignment.centerRight,
-                          child: OutlinedButton.icon(
+                          child: KeyedSubtree(key: tour.key('bid'), child: OutlinedButton.icon(
                             key: const Key('find-accepted-bid'),
                             onPressed: _bidsLoading ? null : _findAcceptedBid,
                             icon: _bidsLoading
@@ -394,14 +405,14 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                               minimumSize: const Size(0, 44),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                          ),
+                          )),
                         ),
                         const SizedBox(height: 12),
                         if (_interestId != null) ...[
                           _linkedBanner(isDark),
                           const SizedBox(height: 12),
                         ],
-                        _section('Parties'.tr, isDark, [
+                        _section('Parties'.tr, isDark, key: tour.key('parties'), [
                           _picker('Seller'.tr, _seller, isDark, () async {
                             final picked = await _pick('Select Seller'.tr, _sellers, _seller);
                             if (picked != null) setState(() => _seller = picked);
@@ -413,7 +424,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                           }),
                         ]),
                         const SizedBox(height: 16),
-                        _section('Items'.tr, isDark, [
+                        _section('Items'.tr, isDark, key: tour.key('goods'), [
                           for (var index = 0; index < _items.length; index++) ...[
                             if (index > 0) Divider(height: 28, color: theme.dividerColor),
                             _itemCard(index, isDark),
@@ -434,7 +445,7 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
                           ),
                         ]),
                         const SizedBox(height: 16),
-                        _section('Transport Details'.tr, isDark, [
+                        _section('Transport Details'.tr, isDark, key: tour.key('transport'), [
                           _picker('Transporter'.tr, _transporter, isDark, () async {
                             final picked = await _pick('Select Transporter'.tr, _transporters, _transporter);
                             if (picked != null) setState(() => _transporter = picked);
@@ -560,8 +571,9 @@ class _AdminManualChallanViewState extends State<AdminManualChallanView> {
   }
 
   // ── Building blocks (the contract flow's card and field look) ──────────────
-  Widget _section(String title, bool isDark, List<Widget> children) {
+  Widget _section(String title, bool isDark, List<Widget> children, {Key? key}) {
     return Container(
+      key: key,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E2638) : Colors.white,

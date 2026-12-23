@@ -2431,6 +2431,106 @@ class AdminTranslations {
     'Weight': 'Weight',
     'Payment': 'Payment',
     'Contract created': 'Contract created',
+
+    // Work guide: learn to create an offer / a challan
+    'Next work': 'Next work',
+    'Show the work': 'Show the work',
+    'Show all the work, one by one': 'Show all the work, one by one',
+    'How to approve a deal': 'How to approve a deal',
+    'How to accept a transporter\'s bid': 'How to accept a transporter\'s bid',
+    'How to dispatch and deliver goods': 'How to dispatch and deliver goods',
+    'No offer yet': 'No offer yet',
+    'First create an offer. It will show here, and so will the bids buyers make on it. You approve the deal from here.':
+        'First create an offer. It will show here, and so will the bids buyers make on it. You approve the deal from here.',
+    'How many buyers want it': 'How many buyers want it',
+    'This number shows how many buyers have made a bid on this offer.':
+        'This number shows how many buyers have made a bid on this offer.',
+    'See the bids and approve the deal': 'See the bids and approve the deal',
+    'Press this button to see the bids. If the price and quantity are right, press "Accept" or "Approve" and choose a Sub Admin. Once the deal is approved, the contract is made.':
+        'Press this button to see the bids. If the price and quantity are right, press "Accept" or "Approve" and choose a Sub Admin. Once the deal is approved, the contract is made.',
+    'No contract yet': 'No contract yet',
+    'When you approve a deal, its contract shows here. Then you accept a transporter\'s bid from here.':
+        'When you approve a deal, its contract shows here. Then you accept a transporter\'s bid from here.',
+    'This is the contract': 'This is the contract',
+    'Every approved deal shows here as a contract. When a transporter makes a bid, the number of new bids shows on it.':
+        'Every approved deal shows here as a contract. When a transporter makes a bid, the number of new bids shows on it.',
+    'Accept a transporter\'s bid': 'Accept a transporter\'s bid',
+    'Press this button to see what each transporter asks. Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'Press this button to see what each transporter asks. Press "Accept" on the bid that suits you. After that the challan can be made.',
+    'Open the contract from here and go to "Transporter Bids". Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'Open the contract from here and go to "Transporter Bids". Press "Accept" on the bid that suits you. After that the challan can be made.',
+    'No challan yet': 'No challan yet',
+    'When you create a challan, it shows here. From here you mark when the goods leave and when they reach.':
+        'When you create a challan, it shows here. From here you mark when the goods leave and when they reach.',
+    'Where the goods are': 'Where the goods are',
+    'See here how many challans are pending, how many are on the way and how many have reached.':
+        'See here how many challans are pending, how many are on the way and how many have reached.',
+    'When the goods leave': 'When the goods leave',
+    'Press the challan to open it. When the vehicle leaves, press "MARK AS DISPATCHED" there.':
+        'Press the challan to open it. When the vehicle leaves, press "MARK AS DISPATCHED" there.',
+    'When the goods reach': 'When the goods reach',
+    'When the goods have reached the buyer, open the same challan and press "MARK AS DELIVERED". The work is then complete.':
+        'When the goods have reached the buyer, open the same challan and press "MARK AS DELIVERED". The work is then complete.',
+    'Start from the accepted bid': 'Start from the accepted bid',
+    'Press this button and choose the contract whose transporter bid is accepted. The form below fills in by itself. If nothing shows, first accept a transporter\'s bid.':
+        'Press this button and choose the contract whose transporter bid is accepted. The form below fills in by itself. If nothing shows, first accept a transporter\'s bid.',
+    'Seller and buyer': 'Seller and buyer',
+    'Check whose goods they are and who is buying. Without a bid, choose both here yourself.':
+        'Check whose goods they are and who is buying. Without a bid, choose both here yourself.',
+    'Check the offer, bags, quantity and rate. If something is wrong, correct it here.':
+        'Check the offer, bags, quantity and rate. If something is wrong, correct it here.',
+    'Check the transporter, vehicle number and driver. A challan is not created without a vehicle number.':
+        'Check the transporter, vehicle number and driver. A challan is not created without a vehicle number.',
+    'Now save the challan': 'Now save the challan',
+    'Check everything once, then press this button. The challan is created only when you press it.':
+        'Check everything once, then press this button. The challan is created only when you press it.',
+    'Learn the work': 'Learn the work',
+    'Learn from here how to do your work.': 'Learn from here how to do your work.',
+    'Press any work below. The app will show each step on that same screen.':
+        'Press any work below. The app will show each step on that same screen.',
+    'Hide this card': 'Hide this card',
+    'Learned': 'Learned',
+    'See how to do this work': 'See how to do this work',
+    'Yes, show me': 'Yes, show me',
+    'Not now': 'Not now',
+    'How to create an offer': 'How to create an offer',
+    'How to create a challan': 'How to create a challan',
+    'Do you want to learn to create an offer?': 'Do you want to learn to create an offer?',
+    'Do you want to learn to create a challan?': 'Do you want to learn to create a challan?',
+    'We will only show you what to fill where. No offer will be created by this.':
+        'We will only show you what to fill where. No offer will be created by this.',
+    'We will only show you what to fill where. No challan will be created by this.':
+        'We will only show you what to fill where. No challan will be created by this.',
+    'Which goods, and whose': 'Which goods, and whose',
+    'First choose the category and brand of the goods. Then choose the seller whose goods they are, and their company.':
+        'First choose the category and brand of the goods. Then choose the seller whose goods they are, and their company.',
+    'Who will see this offer': 'Who will see this offer',
+    'Only buyers of the branch you choose here will see this offer. If no branch shows even after choosing the seller, first add that seller to a branch.':
+        'Only buyers of the branch you choose here will see this offer. If no branch shows even after choosing the seller, first add that seller to a branch.',
+    'How much goods, at what price': 'How much goods, at what price',
+    'Fill in how much goods there is and its price. The app counts the bags by itself.':
+        'Fill in how much goods there is and its price. The app counts the bags by itself.',
+    'When, and from where': 'When, and from where',
+    'Choose the loading and delivery dates, and until when this offer stays open. Then write where the goods will be loaded.':
+        'Choose the loading and delivery dates, and until when this offer stays open. Then write where the goods will be loaded.',
+    'Now create the offer': 'Now create the offer',
+    'Check everything once, then press this button. The offer is created only when you press it.':
+        'Check everything once, then press this button. The offer is created only when you press it.',
+    'No contract is ready yet': 'No contract is ready yet',
+    'To create a challan, first create an offer, approve the deal, then accept a transporter\'s bid. After that the contract will show here.':
+        'To create a challan, first create an offer, approve the deal, then accept a transporter\'s bid. After that the contract will show here.',
+    'First choose the contract': 'First choose the contract',
+    'Press here to choose a contract. Only contracts whose transporter bid is accepted show here. If the vehicle is not decided yet, first ask the transporter to decide it.':
+        'Press here to choose a contract. Only contracts whose transporter bid is accepted show here. If the vehicle is not decided yet, first ask the transporter to decide it.',
+    'Check the goods': 'Check the goods',
+    'When you choose a contract, how much goods and how many bags fill in by themselves. Check once; if something is wrong, correct it here.':
+        'When you choose a contract, how much goods and how many bags fill in by themselves. Check once; if something is wrong, correct it here.',
+    'Vehicle and driver': 'Vehicle and driver',
+    'The vehicle number and driver name also come by themselves. If anything is empty, fill it in here.':
+        'The vehicle number and driver name also come by themselves. If anything is empty, fill it in here.',
+    'Now create the challan': 'Now create the challan',
+    'The challan is created when you press this button. When the goods leave, open that challan and press "MARK AS DISPATCHED"; when they reach, press "MARK AS DELIVERED".':
+        'The challan is created when you press this button. When the goods leave, open that challan and press "MARK AS DISPATCHED"; when they reach, press "MARK AS DELIVERED".',
   };
 
   static const Map<String, String> hi = {
@@ -4833,6 +4933,106 @@ class AdminTranslations {
     'Weight': 'वज़न',
     'Payment': 'भुगतान',
     'Contract created': 'अनुबंध बनाया गया',
+
+    // Work guide: learn to create an offer / a challan
+    'Next work': 'अगला काम',
+    'Show the work': 'काम दिखाएं',
+    'Show all the work, one by one': 'सारे काम एक-एक करके दिखाएं',
+    'How to approve a deal': 'सौदा कैसे मंज़ूर करें',
+    'How to accept a transporter\'s bid': 'ट्रांसपोर्टर की बोली कैसे मंज़ूर करें',
+    'How to dispatch and deliver goods': 'माल रवाना और डिलीवर कैसे करें',
+    'No offer yet': 'अभी कोई ऑफ़र नहीं है',
+    'First create an offer. It will show here, and so will the bids buyers make on it. You approve the deal from here.':
+        'पहले ऑफ़र बनाएं। वह यहाँ दिखेगा और उस पर खरीदारों की बोलियाँ भी यहीं आएंगी। सौदा यहीं से मंज़ूर होगा।',
+    'How many buyers want it': 'कितने खरीदारों को चाहिए',
+    'This number shows how many buyers have made a bid on this offer.':
+        'इस ऑफ़र पर कितने खरीदारों ने बोली लगाई है, यह नंबर वही बताता है।',
+    'See the bids and approve the deal': 'बोलियाँ देखें और सौदा मंज़ूर करें',
+    'Press this button to see the bids. If the price and quantity are right, press "Accept" or "Approve" and choose a Sub Admin. Once the deal is approved, the contract is made.':
+        'बोलियाँ देखने के लिए यह बटन दबाएं। भाव और माल ठीक लगे, तो "मंज़ूर करें" दबाएं और सब-एडमिन चुनें। सौदा मंज़ूर होने पर कॉन्ट्रैक्ट बन जाएगा।',
+    'No contract yet': 'अभी कोई कॉन्ट्रैक्ट नहीं है',
+    'When you approve a deal, its contract shows here. Then you accept a transporter\'s bid from here.':
+        'सौदा मंज़ूर करने पर उसका कॉन्ट्रैक्ट यहाँ दिखेगा। फिर यहीं से ट्रांसपोर्टर की बोली मंज़ूर करनी है।',
+    'This is the contract': 'यह कॉन्ट्रैक्ट है',
+    'Every approved deal shows here as a contract. When a transporter makes a bid, the number of new bids shows on it.':
+        'हर मंज़ूर सौदा यहाँ कॉन्ट्रैक्ट बनकर दिखता है। ट्रांसपोर्टर बोली लगाए, तो नई बोलियों की गिनती भी इसी पर दिखेगी।',
+    'Accept a transporter\'s bid': 'ट्रांसपोर्टर की बोली मंज़ूर करें',
+    'Press this button to see what each transporter asks. Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'कौन सा ट्रांसपोर्टर कितना माँग रहा है, यह बटन दबाकर देखें। जो बोली ठीक लगे, उस पर "मंज़ूर करें" दबाएं। उसके बाद चालान बन सकेगा।',
+    'Open the contract from here and go to "Transporter Bids". Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'यहाँ से कॉन्ट्रैक्ट खोलें और "ट्रांसपोर्टर बोलियाँ" पर जाएं। जो बोली ठीक लगे, उस पर "मंज़ूर करें" दबाएं। उसके बाद चालान बन सकेगा।',
+    'No challan yet': 'अभी कोई चालान नहीं है',
+    'When you create a challan, it shows here. From here you mark when the goods leave and when they reach.':
+        'चालान बनाने पर वह यहाँ दिखेगा। माल कब निकला और कब पहुँचा, यह यहीं से मार्क करना है।',
+    'Where the goods are': 'माल कहाँ तक पहुँचा',
+    'See here how many challans are pending, how many are on the way and how many have reached.':
+        'कितने चालान बाकी हैं, कितने रास्ते में हैं और कितने पहुँच गए, यहाँ देखें।',
+    'When the goods leave': 'जब माल निकले',
+    'Press the challan to open it. When the vehicle leaves, press "MARK AS DISPATCHED" there.':
+        'चालान दबाकर खोलें। गाड़ी निकले, तब वहाँ "रवाना मार्क करें" दबाएं।',
+    'When the goods reach': 'जब माल पहुँच जाए',
+    'When the goods have reached the buyer, open the same challan and press "MARK AS DELIVERED". The work is then complete.':
+        'माल खरीदार तक पहुँच जाए, तब वही चालान खोलकर "पहुँचा हुआ मार्क करें" दबाएं। इसके साथ काम पूरा हो जाएगा।',
+    'Start from the accepted bid': 'मंज़ूर बोली से शुरू करें',
+    'Press this button and choose the contract whose transporter bid is accepted. The form below fills in by itself. If nothing shows, first accept a transporter\'s bid.':
+        'यह बटन दबाकर वह कॉन्ट्रैक्ट चुनें जिसमें ट्रांसपोर्टर की बोली मंज़ूर हो चुकी है। नीचे का फ़ॉर्म अपने आप भर जाएगा। कुछ न दिखे, तो पहले ट्रांसपोर्टर की बोली मंज़ूर करें।',
+    'Seller and buyer': 'विक्रेता और खरीदार',
+    'Check whose goods they are and who is buying. Without a bid, choose both here yourself.':
+        'माल किसका है और कौन खरीद रहा है, जाँच लें। बोली से न भरा हो, तो दोनों को यहाँ खुद चुनें।',
+    'Check the offer, bags, quantity and rate. If something is wrong, correct it here.':
+        'ऑफ़र, बोरियाँ, कितना माल और भाव जाँच लें। कुछ गलत हो, तो यहीं ठीक कर लें।',
+    'Check the transporter, vehicle number and driver. A challan is not created without a vehicle number.':
+        'ट्रांसपोर्टर, गाड़ी का नंबर और ड्राइवर जाँच लें। गाड़ी के नंबर के बिना चालान नहीं बनेगा।',
+    'Now save the challan': 'अब चालान सेव करें',
+    'Check everything once, then press this button. The challan is created only when you press it.':
+        'सब कुछ एक बार जाँच लें, फिर यह बटन दबाएं। यह बटन दबाने पर ही चालान बनेगा।',
+    'Learn the work': 'काम करना सीखें',
+    'Learn from here how to do your work.': 'काम कैसे करना है, यहीं से सीखें।',
+    'Press any work below. The app will show each step on that same screen.':
+        'नीचे कोई भी काम दबाएं। ऐप उसी स्क्रीन पर एक-एक करके सब दिखाएगा।',
+    'Hide this card': 'यह कार्ड हटाएं',
+    'Learned': 'सीख लिया',
+    'See how to do this work': 'यह काम कैसे करें, देखें',
+    'Yes, show me': 'हाँ, दिखाएं',
+    'Not now': 'अभी नहीं',
+    'How to create an offer': 'ऑफ़र कैसे बनाएं',
+    'How to create a challan': 'चालान कैसे बनाएं',
+    'Do you want to learn to create an offer?': 'ऑफ़र बनाना सीखना है?',
+    'Do you want to learn to create a challan?': 'चालान बनाना सीखना है?',
+    'We will only show you what to fill where. No offer will be created by this.':
+        'हम सिर्फ़ दिखाएंगे कि कहाँ क्या भरना है। इससे कोई ऑफ़र नहीं बनेगा।',
+    'We will only show you what to fill where. No challan will be created by this.':
+        'हम सिर्फ़ दिखाएंगे कि कहाँ क्या भरना है। इससे कोई चालान नहीं बनेगा।',
+    'Which goods, and whose': 'कौन सा माल, किसका माल',
+    'First choose the category and brand of the goods. Then choose the seller whose goods they are, and their company.':
+        'पहले माल की कैटेगरी और ब्रांड चुनें। फिर जिसका माल है, उस विक्रेता को और उसकी कंपनी को चुनें।',
+    'Who will see this offer': 'यह ऑफ़र किसे दिखेगा',
+    'Only buyers of the branch you choose here will see this offer. If no branch shows even after choosing the seller, first add that seller to a branch.':
+        'यहाँ जो शाखा चुनेंगे, उसी के खरीदारों को यह ऑफ़र दिखेगा। विक्रेता चुनने के बाद भी शाखा न दिखे, तो पहले उस विक्रेता को किसी शाखा में जोड़ें।',
+    'How much goods, at what price': 'कितना माल, क्या भाव',
+    'Fill in how much goods there is and its price. The app counts the bags by itself.':
+        'कितना माल है और क्या भाव है, यहाँ भरें। कितनी बोरियाँ होंगी, ऐप खुद गिन लेगा।',
+    'When, and from where': 'माल कब और कहाँ से',
+    'Choose the loading and delivery dates, and until when this offer stays open. Then write where the goods will be loaded.':
+        'लोडिंग और डिलीवरी की तारीख चुनें। यह ऑफ़र कब तक खुला रहेगा, वह भी चुनें। फिर लिखें कि माल कहाँ से लोड होगा।',
+    'Now create the offer': 'अब ऑफ़र बनाएं',
+    'Check everything once, then press this button. The offer is created only when you press it.':
+        'सब कुछ एक बार जाँच लें, फिर यह बटन दबाएं। यह बटन दबाने पर ही ऑफ़र बनेगा।',
+    'No contract is ready yet': 'अभी कोई कॉन्ट्रैक्ट तैयार नहीं है',
+    'To create a challan, first create an offer, approve the deal, then accept a transporter\'s bid. After that the contract will show here.':
+        'चालान बनाने के लिए पहले ऑफ़र बनाएं और सौदा मंज़ूर करें। फिर ट्रांसपोर्टर की बोली मंज़ूर करें। उसके बाद कॉन्ट्रैक्ट यहाँ दिखेगा।',
+    'First choose the contract': 'पहले कॉन्ट्रैक्ट चुनें',
+    'Press here to choose a contract. Only contracts whose transporter bid is accepted show here. If the vehicle is not decided yet, first ask the transporter to decide it.':
+        'यहाँ दबाकर कॉन्ट्रैक्ट चुनें। जिनमें ट्रांसपोर्टर की बोली मंज़ूर हो चुकी है, वही यहाँ दिखेंगे। गाड़ी तय न हुई हो, तो पहले ट्रांसपोर्टर से गाड़ी तय करवाएं।',
+    'Check the goods': 'माल जाँच लें',
+    'When you choose a contract, how much goods and how many bags fill in by themselves. Check once; if something is wrong, correct it here.':
+        'कॉन्ट्रैक्ट चुनते ही कितना माल और कितनी बोरियाँ हैं, यह अपने आप भर जाता है। एक बार जाँच लें। कुछ गलत हो, तो यहीं ठीक कर लें।',
+    'Vehicle and driver': 'गाड़ी और ड्राइवर',
+    'The vehicle number and driver name also come by themselves. If anything is empty, fill it in here.':
+        'गाड़ी का नंबर और ड्राइवर का नाम भी अपने आप आ जाता है। कुछ खाली रह जाए, तो यहाँ भर दें।',
+    'Now create the challan': 'अब चालान बनाएं',
+    'The challan is created when you press this button. When the goods leave, open that challan and press "MARK AS DISPATCHED"; when they reach, press "MARK AS DELIVERED".':
+        'यह बटन दबाते ही चालान बन जाएगा। माल निकले, तब उसी चालान को खोलकर "रवाना मार्क करें" दबाएं। माल पहुँच जाए, तब "पहुँचा हुआ मार्क करें" दबाएं।',
   };
 
   static const Map<String, String> mr = {
@@ -4904,7 +5104,7 @@ class AdminTranslations {
     'Offer Video': 'ऑफर व्हिडिओ',
     'Branch Requests': 'ब्रँच विनंत्या',
     'Branch Master': 'ब्रँच यादी',
-    'Create Challan': 'चलन तयार करा',
+    'Create Challan': 'चालान तयार करा',
     'ACCOUNTING': 'हिशोब',
     'Billing Companies': 'बिलिंग कंपन्या',
     'REPORTS & ANALYTICS': 'रिपोर्ट आणि आकडेवारी',
@@ -5043,7 +5243,7 @@ class AdminTranslations {
     'Select Time Period': 'कालावधी निवडा',
     'Sellers @count': 'विक्रेते @count',
     'Shipments awaiting truck loading or delivery challan release':
-        'ट्रक लोडिंग किंवा डिलिव्हरी चलनाची वाट पाहणारा माल',
+        'ट्रक लोडिंग किंवा डिलिव्हरी चालानची वाट पाहणारा माल',
     'Sort': 'क्रम',
     'Sort branches': 'ब्रँचचा क्रम',
     'Stakeholder Ecosystem': 'सर्व जोडलेले लोक',
@@ -5079,7 +5279,7 @@ class AdminTranslations {
     'View Contracts': 'कॉन्ट्रॅक्ट पहा',
     'View Brokerage Bills': 'ब्रोकरेज बिले पहा',
     'View All Contracts': 'सर्व कॉन्ट्रॅक्ट पहा',
-    'View Delivery Challans': 'डिलिव्हरी चलन पहा',
+    'View Delivery Challans': 'डिलिव्हरी चालान पहा',
     'View Contract History': 'कॉन्ट्रॅक्टचा इतिहास पहा',
     'View Deals in Negotiation': 'भाव-ताव चालू सौदे पहा',
     'Branch Performance': 'ब्रँचची कामगिरी',
@@ -5110,7 +5310,7 @@ class AdminTranslations {
     'Converted On': 'बदलाची तारीख',
     'Create Platform User': 'नवीन युझर तयार करा',
     'Create User': 'युझर तयार करा',
-    'Create challan': 'चलन तयार करा',
+    'Create challan': 'चालान तयार करा',
     'Create offer': 'ऑफर तयार करा',
     'Current Role': 'सध्याचा रोल',
     'Custom Roles': 'खास रोल',
@@ -6088,7 +6288,7 @@ class AdminTranslations {
     'Default brokerage rate *': 'डीफॉल्ट ब्रोकरेज दर *',
     'Enter a valid brokerage rate': 'योग्य ब्रोकरेज दर टाका',
     'Remarks (optional)': 'शेरा (ऐच्छिक)',
-    'Delivery challan': 'डिलिव्हरी चलन',
+    'Delivery challan': 'डिलिव्हरी चालान',
     'Required': 'आवश्यक आहे',
     'Issue Final Bill?': 'अंतिम बिल द्यायचे का?',
     'Please confirm you want to issue this bill. Once issued, it cannot be edited.':
@@ -6205,12 +6405,12 @@ class AdminTranslations {
         'बोली नामंजूर झाल्याची सूचना ट्रान्सपोर्टरला मिळेल.',
     'The transporter has not assigned a vehicle to this contract yet. Please contact the transporter.':
         'ट्रान्सपोर्टरने या करारासाठी अजून गाडी दिलेली नाही. ट्रान्सपोर्टरशी संपर्क करा.',
-    'Challan #@challanNo Created!': 'चलन #@challanNo तयार झाले!',
-    'Delivery Challan Created!': 'डिलिव्हरी चलन तयार झाले!',
+    'Challan #@challanNo Created!': 'चालान #@challanNo तयार झाले!',
+    'Delivery Challan Created!': 'डिलिव्हरी चालान तयार झाले!',
     'Delivery Challan #@challanNo has been created successfully as Draft.':
-        'डिलिव्हरी चलन #@challanNo मसुदा म्हणून तयार झाले आहे.',
-    'Delivery Challan generated successfully!': 'डिलिव्हरी चलन तयार झाले!',
-    'Failed to load Delivery Challans: @error': 'डिलिव्हरी चलने लोड झाली नाहीत: @error',
+        'डिलिव्हरी चालान #@challanNo मसुदा म्हणून तयार झाले आहे.',
+    'Delivery Challan generated successfully!': 'डिलिव्हरी चालान तयार झाले!',
+    'Failed to load Delivery Challans: @error': 'डिलिव्हरी चालान लोड झाले नाहीत: @error',
     '1. Select Confirmed Deal': '1. निश्चित सौदा निवडा',
     '2. Items & Quantity (Auto-filled)': '2. माल आणि प्रमाण (आपोआप भरलेले)',
     '3. Transport & Driver Details (Auto-filled)': '3. ट्रान्सपोर्ट आणि ड्रायव्हरची माहिती (आपोआप भरलेली)',
@@ -6221,14 +6421,14 @@ class AdminTranslations {
     'Contract, seller and buyer details': 'करार, विक्रेता आणि खरेदीदाराची माहिती',
     'Goods are dispatched and currently in transit to destination.': 'माल पाठवला आहे आणि वाटेत आहे.',
     'Goods have reached destination and delivery is completed.': 'माल पोहोचला असून डिलिव्हरी पूर्ण झाली आहे.',
-    'This delivery challan has been cancelled.': 'हे डिलिव्हरी चलन रद्द केले आहे.',
-    'Challan generated. Awaiting vehicle loading and dispatch.': 'चलन तयार आहे. गाडीत माल भरून पाठवण्याची वाट आहे.',
-    'This challan was cancelled': 'हे चलन रद्द झाले',
+    'This delivery challan has been cancelled.': 'हे डिलिव्हरी चालान रद्द केले आहे.',
+    'Challan generated. Awaiting vehicle loading and dispatch.': 'चालान तयार आहे. गाडीत माल भरून पाठवण्याची वाट आहे.',
+    'This challan was cancelled': 'हे चालान रद्द झाले',
     'Shipment Completed & Delivered': 'माल पोहोचला, डिलिव्हरी पूर्ण',
-    'No matching challans found': 'जुळणारे चलन सापडले नाही',
-    'No Delivery Challans Yet': 'अजून डिलिव्हरी चलन नाही',
+    'No matching challans found': 'जुळणारे चालान सापडले नाही',
+    'No Delivery Challans Yet': 'अजून डिलिव्हरी चालान नाही',
     'Try changing your search terms or filters.': 'शोधाचे शब्द किंवा फिल्टर बदलून पाहा.',
-    'Delivery challans generated for contracts will appear here.': 'करारांसाठी तयार केलेली डिलिव्हरी चलने इथे दिसतील.',
+    'Delivery challans generated for contracts will appear here.': 'करारांसाठी तयार केलेली डिलिव्हरी चालान इथे दिसतील.',
     '@title (Available: @quantity @unit)': '@title (उपलब्ध: @quantity @unit)',
     'Lorry Freight (per Bag) ₹': 'ट्रक भाडे (प्रति पोते) ₹',
     'Loading Charges ₹': 'लोडिंग खर्च ₹',
@@ -6786,12 +6986,12 @@ class AdminTranslations {
     'Ready to dispatch this shipment? The seller\'s bill has already been attached to this consignment.':
         'हा माल पाठवण्यासाठी तयार आहे का? विक्रेत्याचे बिल या माल खेपेसोबत आधीच जोडले आहे.',
     'Transporters will be able to bid on this consignment. Upload the bill now: the admin can create the delivery challan only after the bill is uploaded.':
-        'ट्रान्सपोर्टर या माल खेपेवर बोली लावू शकतील. बिल आताच अपलोड करा: बिल अपलोड झाल्यावरच ॲडमिन डिलिव्हरी चलन तयार करू शकतो.',
+        'ट्रान्सपोर्टर या माल खेपेवर बोली लावू शकतील. बिल आताच अपलोड करा: बिल अपलोड झाल्यावरच ॲडमिन डिलिव्हरी चालान तयार करू शकतो.',
     'Mark Ready & Upload': 'तयार दाखवा आणि अपलोड करा',
     'Mark Ready without bill': 'बिलाशिवाय तयार दाखवा',
     'Upload Bill': 'बिल अपलोड करा',
     'The bill (PDF or image) is shared with the buyer, transporter and admin. The delivery challan needs it.':
-        'बिल (PDF किंवा फोटो) खरेदीदार, ट्रान्सपोर्टर आणि ॲडमिनला दिसेल. डिलिव्हरी चलनासाठी ते आवश्यक आहे.',
+        'बिल (PDF किंवा फोटो) खरेदीदार, ट्रान्सपोर्टर आणि ॲडमिनला दिसेल. डिलिव्हरी चालानसाठी ते आवश्यक आहे.',
     'Attach the bill (PDF or image)? It is shared with the buyer, transporter and admin.':
         'बिल (PDF किंवा फोटो) जोडायचे का? ते खरेदीदार, ट्रान्सपोर्टर आणि ॲडमिनला दिसेल.',
     'Bill uploaded successfully.': 'बिल अपलोड झाले.',
@@ -6919,7 +7119,7 @@ class AdminTranslations {
     'Saved.': 'सेव्ह झाले.',
     'Invalid consignment selected.': 'चुकीची माल खेप निवडली आहे.',
     'Enter an amount greater than 0.': '0 पेक्षा जास्त रक्कम टाका.',
-    'Failed to create Delivery Challan.': 'डिलिव्हरी चलन तयार झाले नाही.',
+    'Failed to create Delivery Challan.': 'डिलिव्हरी चालान तयार झाले नाही.',
     'Truck number': 'ट्रक नंबर',
     'Driver mobile': 'ड्रायव्हरचा मोबाइल',
     'Driver license': 'ड्रायव्हरचे लायसन्स',
@@ -6934,7 +7134,7 @@ class AdminTranslations {
     'Seller and Buyer required.': 'विक्रेता आणि खरेदीदार आवश्यक आहेत.',
     'At least one product required.': 'किमान एक उत्पादन आवश्यक आहे.',
     'Please enter the vehicle (truck) number. A delivery challan needs a vehicle.':
-        'गाडी (ट्रक) नंबर टाका. डिलिव्हरी चलनासाठी गाडी आवश्यक आहे.',
+        'गाडी (ट्रक) नंबर टाका. डिलिव्हरी चालानसाठी गाडी आवश्यक आहे.',
     'This Week': 'या आठवड्यात',
     'Month (MTD)': 'या महिन्यात आतापर्यंत',
     'All Time': 'सुरुवातीपासून',
@@ -7166,7 +7366,7 @@ class AdminTranslations {
     'Resubmitted': 'पुन्हा सादर केले',
     'Read': 'पाहा',
     'Update': 'बदला',
-    'Challans': 'चलन',
+    'Challans': 'चालान',
     'Drivers': 'ड्रायव्हर',
     'Reports': 'अहवाल',
     'Shipment': 'शिपमेंट',
@@ -7190,7 +7390,7 @@ class AdminTranslations {
     'Contract not found.': 'करार सापडला नाही.',
     'Product not found.': 'उत्पादन सापडले नाही.',
     'Brand not found.': 'ब्रँड सापडला नाही.',
-    'Delivery challan not found.': 'डिलिव्हरी चलन सापडले नाही.',
+    'Delivery challan not found.': 'डिलिव्हरी चालान सापडले नाही.',
     'Notification not found.': 'सूचना सापडली नाही.',
     'Category name is required.': 'श्रेणीचे नाव आवश्यक आहे.',
     'Product title is required.': 'उत्पादनाचे नाव आवश्यक आहे.',
@@ -7233,6 +7433,106 @@ class AdminTranslations {
     'Weight': 'वजन',
     'Payment': 'पेमेंट',
     'Contract created': 'करार तयार केला',
+
+    // Work guide: learn to create an offer / a challan
+    'Next work': 'पुढचे काम',
+    'Show the work': 'काम दाखवा',
+    'Show all the work, one by one': 'सगळी कामे एक-एक करून दाखवा',
+    'How to approve a deal': 'सौदा कसा मंजूर करायचा',
+    'How to accept a transporter\'s bid': 'ट्रान्सपोर्टरची बोली कशी मंजूर करायची',
+    'How to dispatch and deliver goods': 'माल रवाना आणि डिलिव्हर कसा करायचा',
+    'No offer yet': 'अजून एकही ऑफर नाही',
+    'First create an offer. It will show here, and so will the bids buyers make on it. You approve the deal from here.':
+        'आधी ऑफर तयार करा. ती इथे दिसेल आणि तिच्यावर खरेदीदारांच्या बोलीही इथेच येतील. सौदा इथूनच मंजूर होईल.',
+    'How many buyers want it': 'किती खरेदीदारांना हवे आहे',
+    'This number shows how many buyers have made a bid on this offer.':
+        'या ऑफरवर किती खरेदीदारांनी बोली लावली आहे, ते हा आकडा सांगतो.',
+    'See the bids and approve the deal': 'बोली पहा आणि सौदा मंजूर करा',
+    'Press this button to see the bids. If the price and quantity are right, press "Accept" or "Approve" and choose a Sub Admin. Once the deal is approved, the contract is made.':
+        'बोली पाहण्यासाठी हे बटण दाबा. भाव आणि माल योग्य वाटला, तर "मंजूर करा" दाबा आणि सब-ॲडमिन निवडा. सौदा मंजूर झाला की कॉन्ट्रॅक्ट तयार होईल.',
+    'No contract yet': 'अजून एकही कॉन्ट्रॅक्ट नाही',
+    'When you approve a deal, its contract shows here. Then you accept a transporter\'s bid from here.':
+        'सौदा मंजूर केल्यावर त्याचे कॉन्ट्रॅक्ट इथे दिसेल. मग इथूनच ट्रान्सपोर्टरची बोली मंजूर करायची आहे.',
+    'This is the contract': 'हे कॉन्ट्रॅक्ट आहे',
+    'Every approved deal shows here as a contract. When a transporter makes a bid, the number of new bids shows on it.':
+        'प्रत्येक मंजूर सौदा इथे कॉन्ट्रॅक्ट म्हणून दिसतो. ट्रान्सपोर्टरने बोली लावली, की नवीन बोलींची संख्याही यावरच दिसेल.',
+    'Accept a transporter\'s bid': 'ट्रान्सपोर्टरची बोली मंजूर करा',
+    'Press this button to see what each transporter asks. Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'कोणता ट्रान्सपोर्टर किती मागतो आहे, ते हे बटण दाबून पहा. जी बोली योग्य वाटेल, तिच्यावर "मंजूर करा" दाबा. त्यानंतर चालान तयार करता येईल.',
+    'Open the contract from here and go to "Transporter Bids". Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'इथून कॉन्ट्रॅक्ट उघडा आणि "ट्रान्सपोर्टर बोली" वर जा. जी बोली योग्य वाटेल, तिच्यावर "मंजूर करा" दाबा. त्यानंतर चालान तयार करता येईल.',
+    'No challan yet': 'अजून एकही चालान नाही',
+    'When you create a challan, it shows here. From here you mark when the goods leave and when they reach.':
+        'चालान तयार केल्यावर ते इथे दिसेल. माल कधी निघाला आणि कधी पोहोचला, याची खूण इथूनच करायची आहे.',
+    'Where the goods are': 'माल कुठपर्यंत पोहोचला',
+    'See here how many challans are pending, how many are on the way and how many have reached.':
+        'किती चालान बाकी आहेत, किती वाटेत आहेत आणि किती पोहोचले, ते इथे पहा.',
+    'When the goods leave': 'माल निघाल्यावर',
+    'Press the challan to open it. When the vehicle leaves, press "MARK AS DISPATCHED" there.':
+        'चालान दाबून उघडा. गाडी निघाली की तिथे "रवाना म्हणून खूण करा" दाबा.',
+    'When the goods reach': 'माल पोहोचल्यावर',
+    'When the goods have reached the buyer, open the same challan and press "MARK AS DELIVERED". The work is then complete.':
+        'माल खरेदीदारापर्यंत पोहोचला, की तेच चालान उघडून "पोहोचले म्हणून खूण करा" दाबा. यासोबत काम पूर्ण होईल.',
+    'Start from the accepted bid': 'मंजूर बोलीपासून सुरू करा',
+    'Press this button and choose the contract whose transporter bid is accepted. The form below fills in by itself. If nothing shows, first accept a transporter\'s bid.':
+        'हे बटण दाबून ते कॉन्ट्रॅक्ट निवडा ज्यात ट्रान्सपोर्टरची बोली मंजूर झाली आहे. खालचा फॉर्म आपोआप भरेल. काही दिसले नाही, तर आधी ट्रान्सपोर्टरची बोली मंजूर करा.',
+    'Seller and buyer': 'विक्रेता आणि खरेदीदार',
+    'Check whose goods they are and who is buying. Without a bid, choose both here yourself.':
+        'माल कोणाचा आहे आणि कोण खरेदी करत आहे ते तपासा. बोलीतून भरले नसेल, तर दोघांना इथे स्वतः निवडा.',
+    'Check the offer, bags, quantity and rate. If something is wrong, correct it here.':
+        'ऑफर, पोती, किती माल आणि भाव तपासा. काही चुकले असेल, तर इथेच दुरुस्त करा.',
+    'Check the transporter, vehicle number and driver. A challan is not created without a vehicle number.':
+        'ट्रान्सपोर्टर, गाडीचा नंबर आणि ड्रायव्हर तपासा. गाडीच्या नंबरशिवाय चालान तयार होणार नाही.',
+    'Now save the challan': 'आता चालान सेव्ह करा',
+    'Check everything once, then press this button. The challan is created only when you press it.':
+        'सगळे एकदा तपासा, मग हे बटण दाबा. हे बटण दाबल्यावरच चालान तयार होईल.',
+    'Learn the work': 'काम करायला शिका',
+    'Learn from here how to do your work.': 'काम कसे करायचे ते इथूनच शिका.',
+    'Press any work below. The app will show each step on that same screen.':
+        'खाली कोणत्याही कामावर दाबा. ॲप त्याच स्क्रीनवर एक-एक करून सगळे दाखवेल.',
+    'Hide this card': 'हे कार्ड काढून टाका',
+    'Learned': 'शिकून झाले',
+    'See how to do this work': 'हे काम कसे करायचे ते पहा',
+    'Yes, show me': 'हो, दाखवा',
+    'Not now': 'आत्ता नको',
+    'How to create an offer': 'ऑफर कशी तयार करायची',
+    'How to create a challan': 'चालान कसे तयार करायचे',
+    'Do you want to learn to create an offer?': 'ऑफर तयार करायला शिकायचे आहे?',
+    'Do you want to learn to create a challan?': 'चालान तयार करायला शिकायचे आहे?',
+    'We will only show you what to fill where. No offer will be created by this.':
+        'कुठे काय भरायचे ते आम्ही फक्त दाखवू. यातून कोणतीही ऑफर तयार होणार नाही.',
+    'We will only show you what to fill where. No challan will be created by this.':
+        'कुठे काय भरायचे ते आम्ही फक्त दाखवू. यातून कोणतेही चालान तयार होणार नाही.',
+    'Which goods, and whose': 'कोणता माल, कोणाचा माल',
+    'First choose the category and brand of the goods. Then choose the seller whose goods they are, and their company.':
+        'आधी मालाची कॅटेगरी आणि ब्रँड निवडा. मग ज्याचा माल आहे तो विक्रेता आणि त्याची कंपनी निवडा.',
+    'Who will see this offer': 'ही ऑफर कोणाला दिसेल',
+    'Only buyers of the branch you choose here will see this offer. If no branch shows even after choosing the seller, first add that seller to a branch.':
+        'इथे जी शाखा निवडाल, तिथल्याच खरेदीदारांना ही ऑफर दिसेल. विक्रेता निवडूनही शाखा दिसली नाही, तर आधी त्या विक्रेत्याला एखाद्या शाखेत जोडा.',
+    'How much goods, at what price': 'किती माल, काय भाव',
+    'Fill in how much goods there is and its price. The app counts the bags by itself.':
+        'किती माल आहे आणि काय भाव आहे ते इथे भरा. किती पोती होतील ते ॲप स्वतः मोजेल.',
+    'When, and from where': 'माल कधी आणि कुठून',
+    'Choose the loading and delivery dates, and until when this offer stays open. Then write where the goods will be loaded.':
+        'लोडिंग आणि डिलिव्हरीची तारीख निवडा. ही ऑफर कधीपर्यंत चालू राहील तेही निवडा. मग माल कुठून लोड होणार ते लिहा.',
+    'Now create the offer': 'आता ऑफर तयार करा',
+    'Check everything once, then press this button. The offer is created only when you press it.':
+        'सगळे एकदा तपासा, मग हे बटण दाबा. हे बटण दाबल्यावरच ऑफर तयार होईल.',
+    'No contract is ready yet': 'अजून एकही कॉन्ट्रॅक्ट तयार नाही',
+    'To create a challan, first create an offer, approve the deal, then accept a transporter\'s bid. After that the contract will show here.':
+        'चालान तयार करण्यासाठी आधी ऑफर तयार करा आणि सौदा मंजूर करा. मग ट्रान्सपोर्टरची बोली मंजूर करा. त्यानंतर कॉन्ट्रॅक्ट इथे दिसेल.',
+    'First choose the contract': 'आधी कॉन्ट्रॅक्ट निवडा',
+    'Press here to choose a contract. Only contracts whose transporter bid is accepted show here. If the vehicle is not decided yet, first ask the transporter to decide it.':
+        'इथे दाबून कॉन्ट्रॅक्ट निवडा. ज्यात ट्रान्सपोर्टरची बोली मंजूर झाली आहे, तेच इथे दिसतील. गाडी ठरली नसेल, तर आधी ट्रान्सपोर्टरला गाडी ठरवायला सांगा.',
+    'Check the goods': 'माल तपासा',
+    'When you choose a contract, how much goods and how many bags fill in by themselves. Check once; if something is wrong, correct it here.':
+        'कॉन्ट्रॅक्ट निवडताच किती माल आणि किती पोती आहेत ते आपोआप भरले जाते. एकदा तपासा. काही चुकले असेल, तर इथेच दुरुस्त करा.',
+    'Vehicle and driver': 'गाडी आणि ड्रायव्हर',
+    'The vehicle number and driver name also come by themselves. If anything is empty, fill it in here.':
+        'गाडीचा नंबर आणि ड्रायव्हरचे नाव पण आपोआप येते. काही रिकामे राहिले, तर इथे भरा.',
+    'Now create the challan': 'आता चालान तयार करा',
+    'The challan is created when you press this button. When the goods leave, open that challan and press "MARK AS DISPATCHED"; when they reach, press "MARK AS DELIVERED".':
+        'हे बटण दाबताच चालान तयार होईल. माल निघाला की तेच चालान उघडून "रवाना म्हणून खूण करा" दाबा. माल पोहोचला की "पोहोचले म्हणून खूण करा" दाबा.',
   };
 
   static const Map<String, String> gu = {
@@ -9618,5 +9918,105 @@ class AdminTranslations {
     'Weight': 'વજન',
     'Payment': 'ચુકવણી',
     'Contract created': 'કરાર બનાવ્યો',
+
+    // Work guide: learn to create an offer / a challan
+    'Next work': 'આગળનું કામ',
+    'Show the work': 'કામ બતાવો',
+    'Show all the work, one by one': 'બધાં કામ એક-એક કરીને બતાવો',
+    'How to approve a deal': 'સોદો કેવી રીતે મંજૂર કરવો',
+    'How to accept a transporter\'s bid': 'ટ્રાન્સપોર્ટરની બોલી કેવી રીતે મંજૂર કરવી',
+    'How to dispatch and deliver goods': 'માલ રવાના અને ડિલિવર કેવી રીતે કરવો',
+    'No offer yet': 'હજી કોઈ ઑફર નથી',
+    'First create an offer. It will show here, and so will the bids buyers make on it. You approve the deal from here.':
+        'પહેલાં ઑફર બનાવો. તે અહીં દેખાશે અને તેના પર ખરીદનારની બોલીઓ પણ અહીં જ આવશે. સોદો અહીંથી જ મંજૂર થશે.',
+    'How many buyers want it': 'કેટલા ખરીદનારને જોઈએ છે',
+    'This number shows how many buyers have made a bid on this offer.':
+        'આ ઑફર પર કેટલા ખરીદનારે બોલી લગાવી છે, તે આ આંકડો બતાવે છે.',
+    'See the bids and approve the deal': 'બોલીઓ જુઓ અને સોદો મંજૂર કરો',
+    'Press this button to see the bids. If the price and quantity are right, press "Accept" or "Approve" and choose a Sub Admin. Once the deal is approved, the contract is made.':
+        'બોલીઓ જોવા માટે આ બટન દબાવો. ભાવ અને માલ બરાબર લાગે, તો "મંજૂર કરો" દબાવો અને સબ-એડમિન પસંદ કરો. સોદો મંજૂર થયા પછી કોન્ટ્રાક્ટ બની જશે.',
+    'No contract yet': 'હજી કોઈ કોન્ટ્રાક્ટ નથી',
+    'When you approve a deal, its contract shows here. Then you accept a transporter\'s bid from here.':
+        'સોદો મંજૂર કર્યા પછી તેનો કોન્ટ્રાક્ટ અહીં દેખાશે. પછી અહીંથી જ ટ્રાન્સપોર્ટરની બોલી મંજૂર કરવાની છે.',
+    'This is the contract': 'આ કોન્ટ્રાક્ટ છે',
+    'Every approved deal shows here as a contract. When a transporter makes a bid, the number of new bids shows on it.':
+        'દરેક મંજૂર સોદો અહીં કોન્ટ્રાક્ટ તરીકે દેખાય છે. ટ્રાન્સપોર્ટર બોલી લગાવે, ત્યારે નવી બોલીઓની સંખ્યા પણ આના પર જ દેખાશે.',
+    'Accept a transporter\'s bid': 'ટ્રાન્સપોર્ટરની બોલી મંજૂર કરો',
+    'Press this button to see what each transporter asks. Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'કયો ટ્રાન્સપોર્ટર કેટલા માગે છે, તે આ બટન દબાવીને જુઓ. જે બોલી બરાબર લાગે, તેના પર "મંજૂર કરો" દબાવો. ત્યાર પછી ચલણ બની શકશે.',
+    'Open the contract from here and go to "Transporter Bids". Press "Accept" on the bid that suits you. After that the challan can be made.':
+        'અહીંથી કોન્ટ્રાક્ટ ખોલો અને "ટ્રાન્સપોર્ટર બોલીઓ" પર જાઓ. જે બોલી બરાબર લાગે, તેના પર "મંજૂર કરો" દબાવો. ત્યાર પછી ચલણ બની શકશે.',
+    'No challan yet': 'હજી કોઈ ચલણ નથી',
+    'When you create a challan, it shows here. From here you mark when the goods leave and when they reach.':
+        'ચલણ બનાવ્યા પછી તે અહીં દેખાશે. માલ ક્યારે નીકળ્યો અને ક્યારે પહોંચ્યો, તે અહીંથી જ નોંધવાનું છે.',
+    'Where the goods are': 'માલ ક્યાં સુધી પહોંચ્યો',
+    'See here how many challans are pending, how many are on the way and how many have reached.':
+        'કેટલાં ચલણ બાકી છે, કેટલાં રસ્તામાં છે અને કેટલાં પહોંચી ગયાં, તે અહીં જુઓ.',
+    'When the goods leave': 'માલ નીકળે ત્યારે',
+    'Press the challan to open it. When the vehicle leaves, press "MARK AS DISPATCHED" there.':
+        'ચલણ દબાવીને ખોલો. ગાડી નીકળે ત્યારે ત્યાં "રવાના તરીકે નોંધો" દબાવો.',
+    'When the goods reach': 'માલ પહોંચે ત્યારે',
+    'When the goods have reached the buyer, open the same challan and press "MARK AS DELIVERED". The work is then complete.':
+        'માલ ખરીદનાર સુધી પહોંચી જાય, ત્યારે એ જ ચલણ ખોલીને "પહોંચ્યું તરીકે નોંધો" દબાવો. આ સાથે કામ પૂરું થઈ જશે.',
+    'Start from the accepted bid': 'મંજૂર બોલીથી શરૂ કરો',
+    'Press this button and choose the contract whose transporter bid is accepted. The form below fills in by itself. If nothing shows, first accept a transporter\'s bid.':
+        'આ બટન દબાવીને તે કોન્ટ્રાક્ટ પસંદ કરો જેમાં ટ્રાન્સપોર્ટરની બોલી મંજૂર થઈ ગઈ છે. નીચેનું ફોર્મ આપોઆપ ભરાઈ જશે. કંઈ ન દેખાય, તો પહેલાં ટ્રાન્સપોર્ટરની બોલી મંજૂર કરો.',
+    'Seller and buyer': 'વેચનાર અને ખરીદનાર',
+    'Check whose goods they are and who is buying. Without a bid, choose both here yourself.':
+        'માલ કોનો છે અને કોણ ખરીદે છે તે તપાસી લો. બોલીથી ન ભરાયું હોય, તો બંનેને અહીં જાતે પસંદ કરો.',
+    'Check the offer, bags, quantity and rate. If something is wrong, correct it here.':
+        'ઑફર, થેલા, કેટલો માલ અને ભાવ તપાસી લો. કંઈ ખોટું હોય, તો અહીં જ સુધારી લો.',
+    'Check the transporter, vehicle number and driver. A challan is not created without a vehicle number.':
+        'ટ્રાન્સપોર્ટર, ગાડીનો નંબર અને ડ્રાઇવર તપાસી લો. ગાડીના નંબર વગર ચલણ બનશે નહીં.',
+    'Now save the challan': 'હવે ચલણ સેવ કરો',
+    'Check everything once, then press this button. The challan is created only when you press it.':
+        'બધું એક વાર તપાસી લો, પછી આ બટન દબાવો. આ બટન દબાવશો ત્યારે જ ચલણ બનશે.',
+    'Learn the work': 'કામ કરતાં શીખો',
+    'Learn from here how to do your work.': 'કામ કેવી રીતે કરવું તે અહીંથી જ શીખો.',
+    'Press any work below. The app will show each step on that same screen.':
+        'નીચે કોઈ પણ કામ દબાવો. એપ એ જ સ્ક્રીન પર એક-એક કરીને બધું બતાવશે.',
+    'Hide this card': 'આ કાર્ડ હટાવો',
+    'Learned': 'શીખી લીધું',
+    'See how to do this work': 'આ કામ કેવી રીતે કરવું તે જુઓ',
+    'Yes, show me': 'હા, બતાવો',
+    'Not now': 'હમણાં નહીં',
+    'How to create an offer': 'ઑફર કેવી રીતે બનાવવી',
+    'How to create a challan': 'ચલણ કેવી રીતે બનાવવું',
+    'Do you want to learn to create an offer?': 'ઑફર બનાવતાં શીખવું છે?',
+    'Do you want to learn to create a challan?': 'ચલણ બનાવતાં શીખવું છે?',
+    'We will only show you what to fill where. No offer will be created by this.':
+        'ક્યાં શું ભરવું તે અમે ફક્ત બતાવીશું. આનાથી કોઈ ઑફર બનશે નહીં.',
+    'We will only show you what to fill where. No challan will be created by this.':
+        'ક્યાં શું ભરવું તે અમે ફક્ત બતાવીશું. આનાથી કોઈ ચલણ બનશે નહીં.',
+    'Which goods, and whose': 'કયો માલ, કોનો માલ',
+    'First choose the category and brand of the goods. Then choose the seller whose goods they are, and their company.':
+        'પહેલાં માલની કેટેગરી અને બ્રાન્ડ પસંદ કરો. પછી જેનો માલ છે તે વેચનાર અને તેની કંપની પસંદ કરો.',
+    'Who will see this offer': 'આ ઑફર કોને દેખાશે',
+    'Only buyers of the branch you choose here will see this offer. If no branch shows even after choosing the seller, first add that seller to a branch.':
+        'અહીં જે શાખા પસંદ કરશો, તેના જ ખરીદનારને આ ઑફર દેખાશે. વેચનાર પસંદ કર્યા પછી પણ શાખા ન દેખાય, તો પહેલાં તે વેચનારને કોઈ શાખામાં જોડો.',
+    'How much goods, at what price': 'કેટલો માલ, શું ભાવ',
+    'Fill in how much goods there is and its price. The app counts the bags by itself.':
+        'કેટલો માલ છે અને શું ભાવ છે તે અહીં ભરો. કેટલા થેલા થશે તે એપ જાતે ગણી લેશે.',
+    'When, and from where': 'માલ ક્યારે અને ક્યાંથી',
+    'Choose the loading and delivery dates, and until when this offer stays open. Then write where the goods will be loaded.':
+        'લોડિંગ અને ડિલિવરીની તારીખ પસંદ કરો. આ ઑફર ક્યાં સુધી ચાલુ રહેશે તે પણ પસંદ કરો. પછી માલ ક્યાંથી લોડ થશે તે લખો.',
+    'Now create the offer': 'હવે ઑફર બનાવો',
+    'Check everything once, then press this button. The offer is created only when you press it.':
+        'બધું એક વાર તપાસી લો, પછી આ બટન દબાવો. આ બટન દબાવશો ત્યારે જ ઑફર બનશે.',
+    'No contract is ready yet': 'હજી કોઈ કોન્ટ્રાક્ટ તૈયાર નથી',
+    'To create a challan, first create an offer, approve the deal, then accept a transporter\'s bid. After that the contract will show here.':
+        'ચલણ બનાવવા માટે પહેલાં ઑફર બનાવો અને સોદો મંજૂર કરો. પછી ટ્રાન્સપોર્ટરની બોલી મંજૂર કરો. ત્યાર પછી કોન્ટ્રાક્ટ અહીં દેખાશે.',
+    'First choose the contract': 'પહેલાં કોન્ટ્રાક્ટ પસંદ કરો',
+    'Press here to choose a contract. Only contracts whose transporter bid is accepted show here. If the vehicle is not decided yet, first ask the transporter to decide it.':
+        'અહીં દબાવીને કોન્ટ્રાક્ટ પસંદ કરો. જેમાં ટ્રાન્સપોર્ટરની બોલી મંજૂર થઈ ગઈ છે, તે જ અહીં દેખાશે. ગાડી નક્કી ન થઈ હોય, તો પહેલાં ટ્રાન્સપોર્ટરને ગાડી નક્કી કરવા કહો.',
+    'Check the goods': 'માલ તપાસી લો',
+    'When you choose a contract, how much goods and how many bags fill in by themselves. Check once; if something is wrong, correct it here.':
+        'કોન્ટ્રાક્ટ પસંદ કરતાં જ કેટલો માલ અને કેટલા થેલા છે તે આપોઆપ ભરાઈ જાય છે. એક વાર તપાસી લો. કંઈ ખોટું હોય, તો અહીં જ સુધારી લો.',
+    'Vehicle and driver': 'ગાડી અને ડ્રાઇવર',
+    'The vehicle number and driver name also come by themselves. If anything is empty, fill it in here.':
+        'ગાડીનો નંબર અને ડ્રાઇવરનું નામ પણ આપોઆપ આવી જાય છે. કંઈ ખાલી રહી જાય, તો અહીં ભરી દો.',
+    'Now create the challan': 'હવે ચલણ બનાવો',
+    'The challan is created when you press this button. When the goods leave, open that challan and press "MARK AS DISPATCHED"; when they reach, press "MARK AS DELIVERED".':
+        'આ બટન દબાવતાં જ ચલણ બની જશે. માલ નીકળે ત્યારે એ જ ચલણ ખોલીને "રવાના તરીકે નોંધો" દબાવો. માલ પહોંચી જાય ત્યારે "પહોંચ્યું તરીકે નોંધો" દબાવો.',
   };
 }

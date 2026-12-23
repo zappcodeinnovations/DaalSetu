@@ -16,6 +16,7 @@
 | 2026-12-19 | **`trStatus()` for Backend Status Codes** | `lib/l10n/status_labels.dart` turns codes like `pending`/`issued` into translated words for display; the code itself is never changed. | Translating the raw code (rejected: codes are compared everywhere). |
 | 2026-12-19 | **Everyday Word Glossary** | `LOCALIZATION_GLOSSARY.md`: common trade words stay as people say them (ऑफर, बिल, ब्रोकरेज, चालान, KYC); no bookish words. Shared keys keep Buyer wording. | Formal/dictionary translations (rejected by the product owner). |
 | 2026-12-19 | **Source-Scanning Coverage Test** | `test/admin_l10n_coverage_test.dart` fails when a covered Admin file shows English text without `.tr`, a key is missing in any language, a translation equals English or mixes scripts, or placeholders differ. | Manual review only (rejected: missing keys fail silently in GetX). |
+| 2026-12-22 | **Guides Are Tested on the App's Own Routes** | A guide test must use `AppPages.routes`; a test with its own route list hid that the guide was on a screen its route does not open. | Registering screens by hand in the test (rejected: caused Bug 100). |
 
 ---
 

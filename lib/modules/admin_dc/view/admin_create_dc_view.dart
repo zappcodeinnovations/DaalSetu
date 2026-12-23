@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import '../../../theme/app_theme.dart';
 import '../../contracts/model/contract_model.dart';
+import '../../admin_guide/admin_task_guide.dart';
 import '../controller/admin_create_dc_controller.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 
@@ -13,6 +14,17 @@ class AdminCreateChallanView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(AdminCreateDCController());
+    return AdminTaskTourHost(
+      task: AdminTask.createChallan,
+      steps: AdminTaskGuide.contractChallanSteps,
+      whenReady: () => AdminTaskGuide.loaded(controller.isLoadingContracts),
+      nothingToWorkOn: () =>
+          controller.contracts.isEmpty && controller.selectedContract.value == null,
+      builder: (context, tour) => _buildPage(context, controller, tour),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, AdminCreateDCController controller, AdminTaskTour tour) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -25,8 +37,12 @@ class AdminCreateChallanView extends StatelessWidget {
         ),
         title: "Create Delivery Challan".tr,
         subtitle: "Generate official dispatch note from contract".tr,
+        trailing: tour.helpButton(color: Colors.white),
       ),
-      bottomNavigationBar: _buildBottomSubmitBar(context, controller, isDark),
+      bottomNavigationBar: KeyedSubtree(
+        key: tour.key('submit'),
+        child: _buildBottomSubmitBar(context, controller, isDark),
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isTablet = constraints.maxWidth >= 650;
@@ -46,21 +62,30 @@ class AdminCreateChallanView extends StatelessWidget {
                       // ── Section 1: Contract Selection ────────────────────
                       _buildSectionTitle(context, "1. Select Confirmed Deal".tr, IconlyLight.document),
                       const SizedBox(height: 10),
-                      _buildContractSelector(context, controller, isDark),
+                      KeyedSubtree(
+                        key: tour.key('contract'),
+                        child: _buildContractSelector(context, controller, isDark),
+                      ),
 
                       const SizedBox(height: 24),
 
                       // ── Section 2: Commodity & Items Table ───────────────
                       _buildSectionTitle(context, "2. Items & Quantity (Auto-filled)".tr, Icons.inventory_2_outlined),
                       const SizedBox(height: 10),
-                      _buildGoodsSection(context, controller, isDark, isTablet),
+                      KeyedSubtree(
+                        key: tour.key('goods'),
+                        child: _buildGoodsSection(context, controller, isDark, isTablet),
+                      ),
 
                       const SizedBox(height: 24),
 
                       // ── Section 3: Logistics & Transport Details ─────────
                       _buildSectionTitle(context, "3. Transport & Driver Details (Auto-filled)".tr, Icons.local_shipping_outlined),
                       const SizedBox(height: 10),
-                      _buildLogisticsSection(context, controller, isDark, isTablet),
+                      KeyedSubtree(
+                        key: tour.key('transport'),
+                        child: _buildLogisticsSection(context, controller, isDark, isTablet),
+                      ),
 
                       const SizedBox(height: 24),
 

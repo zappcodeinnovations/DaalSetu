@@ -1,6 +1,13 @@
 # Current Task State
 
-## Current Task: Admin Panel Full Localization (19 Dec 2026)
+## Current Task: Admin Work Tour Across Screens (22 Dec 2026)
+- **Goal**: Teach the admin the whole work on its real screens: offer, deal approval, transporter bid, challan, dispatch and delivery.
+- **Status**: **Implemented with automated tests (Bug 100 in `BUG_LOG.md`); not yet checked on a phone; not committed**
+- **Next Steps**: Phone check as Super Admin, Admin and Sub Admin: Settings, replay tour, "Show the work", through to the last screen, with and without data.
+
+---
+
+## Previous Task: Admin Panel Full Localization (19 Dec 2026)
 - **Goal**: Every Admin screen, dialog and pop-up shows everyday Hindi / Marathi / Gujarati words when that language is picked.
 - **Plan**: `docs/superpowers/plans/2026-12-19-admin-panel-full-localization.md` (Tasks 0–13, one commit per task on `dashbord_ui`, not pushed).
 - **Status**: **Implemented with automated tests (Bug 98 in `BUG_LOG.md`); not yet checked on a phone**

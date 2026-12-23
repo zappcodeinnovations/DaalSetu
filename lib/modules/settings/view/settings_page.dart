@@ -23,6 +23,7 @@ import 'package:daalsetu/widgets/confirm_actions.dart';
 import 'package:daalsetu/services/panel_service.dart';
 import 'package:daalsetu/modules/admin_catalog/view/admin_drawer.dart' show switchPanelFromMenu;
 import 'package:daalsetu/l10n/app_translations.dart';
+import 'package:daalsetu/modules/admin_guide/admin_task_guide.dart';
 import 'package:daalsetu/modules/dashboard/view/dashboard_page.dart';
 import 'package:daalsetu/widgets/language_picker_sheet.dart';
 import 'package:daalsetu/modules/buyer/dashboard/view/buyer_dashboard_view.dart';
@@ -249,6 +250,7 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: "Watch the Admin Dashboard walkthrough again".tr,
                       onTap: () async {
                         await AppPreferences.setAdminTourCompleted(false);
+                        await AdminTaskGuide.showCard();
                         AdminDashboardScreen.resetTourSession();
                         if (Get.isRegistered<BottomNavController>()) {
                           Get.find<BottomNavController>().changeIndex(0);

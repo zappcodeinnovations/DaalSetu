@@ -12,6 +12,7 @@ import 'package:daalsetu/widgets/load_more.dart';
 import '../model/contract_model.dart';
 import './contract_details_view.dart';
 import '../../admin_catalog/view/transport_bids_sheet.dart';
+import '../../admin_guide/admin_task_guide.dart';
 import 'package:daalsetu/widgets/app_shell.dart';
 import 'package:daalsetu/widgets/hero_header.dart';
 import 'package:daalsetu/widgets/buyer_branch_dropdown.dart';
@@ -113,6 +114,9 @@ class _ContractsScreenState extends State<ContractsScreen> {
   }
 
   bool get _isSuperAdmin => _userRole == 'super_admin';
+
+  /// Buyers, sellers and transporters see this page too; the work guide is for admins.
+  bool get _hasGuide => const {'admin', 'super_admin', 'sub_admin'}.contains(_userRole);
 
   List<ContractModel> get filteredContracts {
     var contracts = controller.contracts.toList();
@@ -271,10 +275,15 @@ class _ContractsScreenState extends State<ContractsScreen> {
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
     onRefresh: () => controller.fetchContracts(silent: true),
-    child: _buildPageContent(context),
+    child: AdminTaskTourHost(
+      task: AdminTask.acceptBid,
+      whenReady: () => AdminTaskGuide.loaded(controller.isLoading),
+      nothingToWorkOn: () => filteredContracts.isEmpty,
+      builder: _buildPageContent,
+    ),
   );
 
-  Widget _buildPageContent(BuildContext context) {
+  Widget _buildPageContent(BuildContext context, AdminTaskTour tour) {
     return PopScope(
       canPop: !isSelectionMode.value,
       onPopInvokedWithResult: (didPop, _) {
@@ -308,10 +317,16 @@ class _ContractsScreenState extends State<ContractsScreen> {
           ),
           trailing: Obx(() {
             if (!isSelectionMode.value) {
-              return IconButton(
-                tooltip: 'Refresh'.tr,
-                onPressed: controller.fetchContracts,
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_hasGuide) tour.helpButton(color: Colors.white),
+                  IconButton(
+                    tooltip: 'Refresh'.tr,
+                    onPressed: controller.fetchContracts,
+                    icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                  ),
+                ],
               );
             }
             return Row(
@@ -528,7 +543,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 final hasMore = controller.hasMore.value;
                 final loadingMore = controller.isLoadingMore.value;
                 return contracts.isEmpty && !hasMore
-                    ? _emptyState()
+                    ? _emptyState(tour)
                     : RefreshIndicator(
                         onRefresh: controller.fetchContracts,
                         child: LoadMoreOnScroll(
@@ -539,7 +554,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                             separatorBuilder: (_, __) => const SizedBox(height: 12),
                             itemBuilder: (_, index) => index == contracts.length
                                 ? LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMore)
-                                : _contractCard(contracts[index]),
+                                : _contractCard(contracts[index], index == 0 ? tour : null),
                           ),
                         ),
                       );
@@ -551,12 +566,14 @@ class _ContractsScreenState extends State<ContractsScreen> {
     );
   }
 
-  Widget _contractCard(ContractModel contract) {
+  /// [tour]: on the first card, whose parts the guide points at.
+  Widget _contractCard(ContractModel contract, AdminTaskTour? tour) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Obx(() {
       final selected = selectedContracts.contains(contract.id);
       return InkWell(
+        key: tour?.key('contract'),
         borderRadius: BorderRadius.circular(18),
         onTap: () {
           if (isSelectionMode.value) {
@@ -734,6 +751,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                 children: [
                   if (_isSuperAdmin) ...[
                     OutlinedButton.icon(
+                      key: tour?.key('bids'),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         visualDensity: VisualDensity.compact,
@@ -763,6 +781,7 @@ class _ContractsScreenState extends State<ContractsScreen> {
                       alignment: _isSuperAdmin ? Alignment.centerRight : Alignment.centerLeft,
                       // Pill-shaped button; the whole card is tappable, this makes the action visible.
                       child: Container(
+                        key: _isSuperAdmin ? null : tour?.key('details'),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.primary.withValues(alpha: 0.12),
@@ -874,12 +893,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
     );
   }
 
-  Widget _emptyState() => ListView(
+  Widget _emptyState(AdminTaskTour tour) => ListView(
     children: [
       const SizedBox(height: 90),
       const Icon(Icons.description_outlined, size: 60),
       const SizedBox(height: 12),
       Text(
+        key: tour.key('empty'),
         'No contracts found'.tr,
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),

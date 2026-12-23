@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import '../../../routes/app_routes.dart';
 import '../../../theme/app_theme.dart';
+import '../../admin_guide/admin_task_guide.dart';
 import '../controller/admin_dc_list_controller.dart';
 import '../model/admin_challan_model.dart';
 import '../widgets/admin_challan_card.dart';
@@ -50,6 +51,15 @@ class AdminChallanListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(AdminDCListController());
+    return AdminTaskTourHost(
+      task: AdminTask.dispatchGoods,
+      whenReady: () => AdminTaskGuide.loaded(controller.isLoading),
+      nothingToWorkOn: () => controller.filteredChallans.isEmpty,
+      builder: (context, tour) => _buildPage(context, controller, tour),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, AdminDCListController controller, AdminTaskTour tour) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -62,10 +72,16 @@ class AdminChallanListView extends StatelessWidget {
         ),
         title: "Delivery Challans".tr,
         subtitle: "Freight dispatch tracking & documentation".tr,
-        trailing: IconButton(
-          tooltip: "Refresh List".tr,
-          icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          onPressed: () => controller.fetchChallans(isRefresh: true),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            tour.helpButton(color: Colors.white),
+            IconButton(
+              tooltip: "Refresh List".tr,
+              icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+              onPressed: () => controller.fetchChallans(isRefresh: true),
+            ),
+          ],
         ),
       ),
       floatingActionButton: Container(
@@ -131,11 +147,14 @@ class AdminChallanListView extends StatelessWidget {
                 color: AppTheme.primaryGold,
                 onRefresh: () => controller.fetchChallans(isRefresh: true),
                 child: CustomScrollView(
+                  // The first challan can be below the screen; the tour needs it built.
+                  cacheExtent: tour.running ? 1500 : null,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     // ── KPI Summary Cards ────────────────────────────────────
                     SliverToBoxAdapter(
                       child: Padding(
+                        key: tour.key('summary'),
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         child: _buildKpiMetrics(context, controller, isDark),
                       ),
@@ -166,7 +185,7 @@ class AdminChallanListView extends StatelessWidget {
                       if (controller.filteredChallans.isEmpty) {
                         return SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _buildEmptyState(context, controller, isDark),
+                          child: _buildEmptyState(context, controller, isDark, tour),
                         );
                       }
 
@@ -185,6 +204,7 @@ class AdminChallanListView extends StatelessWidget {
                               (context, index) {
                                 final challan = controller.filteredChallans[index];
                                 return AdminChallanCard(
+                                  key: index == 0 ? tour.key('challan') : null,
                                   challan: challan,
                                   onMarkDelivered: () => _confirmDelivered(context, controller, challan),
                                   onTap: () {
@@ -209,6 +229,7 @@ class AdminChallanListView extends StatelessWidget {
                             (context, index) {
                               final challan = controller.filteredChallans[index];
                               return AdminChallanCard(
+                                key: index == 0 ? tour.key('challan') : null,
                                 challan: challan,
                                 onMarkDelivered: () => _confirmDelivered(context, controller, challan),
                                 onTap: () {
@@ -304,8 +325,10 @@ class AdminChallanListView extends StatelessWidget {
     BuildContext context,
     AdminDCListController controller,
     bool isDark,
+    AdminTaskTour tour,
   ) {
     return Center(
+      key: tour.key('empty'),
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(

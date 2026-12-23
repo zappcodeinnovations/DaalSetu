@@ -98,6 +98,17 @@ class AppPreferences {
     await prefs.setBool(key, completed);
   }
 
+  /// One yes/no the admin work guide remembers for this user (asked, done, card hidden).
+  static Future<bool> getAdminGuideFlag(String name) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(await _tourKeyForUser('admin_guide_$name')) ?? false;
+  }
+
+  static Future<void> setAdminGuideFlag(String name, [bool value = true]) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(await _tourKeyForUser('admin_guide_$name'), value);
+  }
+
   /// ===============================
   /// SAVE LOGIN DATA
   /// ===============================

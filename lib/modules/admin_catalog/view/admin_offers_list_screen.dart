@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:daalsetu/modules/products/model/product_model.dart';
 import 'package:daalsetu/modules/admin_catalog/controller/admin_offers_controller.dart';
+import 'package:daalsetu/modules/admin_guide/admin_task_guide.dart';
 import 'package:daalsetu/widgets/load_more.dart';
 import 'package:daalsetu/modules/admin_catalog/view/offer_interests_dialog.dart';
 import 'package:daalsetu/modules/admin_catalog/view/stock_history_dialog.dart';
@@ -39,10 +40,15 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
   @override
   Widget build(BuildContext context) => PageAutoRefresh(
     onRefresh: () => controller.fetchOffers(silent: true),
-    child: _buildPageContent(context),
+    child: AdminTaskTourHost(
+      task: AdminTask.approveDeal,
+      whenReady: () => AdminTaskGuide.loaded(controller.isLoading),
+      nothingToWorkOn: () => controller.offers.isEmpty,
+      builder: _buildPageContent,
+    ),
   );
 
-  Widget _buildPageContent(BuildContext context) {
+  Widget _buildPageContent(BuildContext context, AdminTaskTour tour) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: HeroHeader(
@@ -53,10 +59,16 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         ),
         title: 'Seller Products'.tr,
         subtitle: 'Live commodity trading offers & deal approvals'.tr,
-        trailing: IconButton(
-          icon: const Icon(Icons.refresh, color: Colors.white),
-          tooltip: 'Refresh'.tr,
-          onPressed: controller.fetchOffers,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            tour.helpButton(color: Colors.white),
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              tooltip: 'Refresh'.tr,
+              onPressed: controller.fetchOffers,
+            ),
+          ],
         ),
       ),
       body: Obx(() {
@@ -87,6 +99,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
         if (controller.offers.isEmpty && !hasMore) {
           return Center(
             child: Text(
+              key: tour.key('empty'),
               "No seller products yet".tr,
               style: TextStyle(color: textSecondary),
             ),
@@ -105,7 +118,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
               separatorBuilder: (context, index) => const SizedBox(height: 14),
               itemBuilder: (context, index) => index == controller.offers.length
                   ? LoadMoreFooter(loading: loadingMore, onLoadMore: controller.loadMore)
-                  : _buildOfferCard(controller.offers[index]),
+                  : _buildOfferCard(controller.offers[index], index == 0 ? tour : null),
             ),
           ),
         );
@@ -113,7 +126,8 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
     );
   }
 
-  Widget _buildOfferCard(ProductModel offer) {
+  /// [tour]: on the first card, whose parts the guide points at.
+  Widget _buildOfferCard(ProductModel offer, AdminTaskTour? tour) {
     final cardRadius = BorderRadius.circular(16);
     final lineColor = isDark ? AppTheme.borderColor : const Color(0xFFFFE0B2);
     final kind = [
@@ -237,6 +251,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                     ),
                     const Spacer(),
                     InkWell(
+                      key: tour?.key('interests'),
                       onTap: () => _showInterestsDialog(offer.id, offer.title),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
@@ -292,6 +307,7 @@ class _AdminOffersListScreenState extends State<AdminOffersListScreen> {
                 child: Column(
                   children: [
                     SizedBox(
+                      key: tour?.key('bids'),
                       width: double.infinity,
                       child: FilledButton.icon(
                         onPressed: () => _showInterestsDialog(offer.id, offer.title),

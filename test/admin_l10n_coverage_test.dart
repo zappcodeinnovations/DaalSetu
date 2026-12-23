@@ -12,6 +12,7 @@ import 'package:daalsetu/modules/admin_catalog/repository/drawer_menu_service.da
 import 'package:flutter_test/flutter_test.dart';
 
 const List<String> kCoveredFiles = [
+  'lib/modules/admin_guide/admin_task_guide.dart',
   'lib/modules/settings/view/settings_page.dart',
   'lib/modules/admin_catalog/view/admin_drawer.dart',
   'lib/modules/admin_notifications/view/admin_notification_view.dart',

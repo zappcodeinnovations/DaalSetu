@@ -2,6 +2,7 @@ import 'package:daalsetu/l10n/server_text.dart';
 import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'dart:io';
 
+import 'package:daalsetu/modules/admin_guide/admin_task_guide.dart';
 import 'package:daalsetu/modules/products/controller/product_controller.dart';
 import 'package:daalsetu/modules/products/model/offer_option_model.dart';
 import 'package:daalsetu/network/api_client.dart';
@@ -88,11 +89,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
   String quantityUnit = 'ton';
   bool loading = true;
   bool saving = false;
+  late final Future<void> _loaded;
 
   @override
   void initState() {
     super.initState();
-    _loadInitial();
+    _loaded = _loadInitial();
   }
 
   Future<void> _loadInitial() async {
@@ -300,16 +302,24 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AdminTaskTourHost(
+        task: AdminTask.createOffer,
+        whenReady: () => _loaded,
+        builder: _buildPage,
+      );
+
+  Widget _buildPage(BuildContext context, AdminTaskTour tour) {
     if (loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
-      appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), title: Text('Create offer'.tr)),
+      appBar: AppBar(leading: const AppBarLeading(), leadingWidth: AppBarLeading.widthFor(context), title: Text('Create offer'.tr), actions: [tour.helpButton()]),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
+          // The list builds only what is near the screen; the tour needs every part of the form.
+          cacheExtent: tour.running ? 5000 : null,
           children: [
             _section('Offer information'.tr, [
               _dropdown(
@@ -336,8 +346,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ? 'No registered company found for the selected seller.'.tr
                     : null,
               ),
-              _branches(),
-            ]),
+              KeyedSubtree(key: tour.key('branches'), child: _branches()),
+            ], key: tour.key('goods')),
             _section('Quantity & pricing'.tr, [
               Row(
                 children: [
@@ -393,7 +403,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
-            ]),
+            ], key: tour.key('quantity')),
             _section('Loading & delivery'.tr, [
               _dateTile(
                 'Loading from date'.tr,
@@ -436,7 +446,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ],
               ),
               _text(_location, 'Enter Loading Location'.tr, required: true),
-            ]),
+            ], key: tour.key('loading')),
             _section('Offer media (optional)'.tr, [
               _mediaTile(
                 images.isEmpty ? 'Offer images (up to @maxOfferImages)'.trParams({'maxOfferImages': '$maxOfferImages'}) : 'Offer images'.tr,
@@ -470,6 +480,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ]),
             const SizedBox(height: 8),
             SizedBox(
+              key: tour.key('submit'),
               height: 54,
               child: FilledButton.icon(
                 onPressed: saving ? null : _submit,
@@ -490,7 +501,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
-  Widget _section(String title, List<Widget> children) => Card(
+  Widget _section(String title, List<Widget> children, {Key? key}) => Card(
+    key: key,
     margin: const EdgeInsets.only(bottom: 14),
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -587,6 +599,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }) => DropdownButtonFormField<String>(
     key: ValueKey('$label-${units.join()}-$value'),
     initialValue: value,
+    isExpanded: true,
     decoration: InputDecoration(labelText: label),
     items: [
       for (final unit in units)

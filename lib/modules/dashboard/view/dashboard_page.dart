@@ -14,6 +14,7 @@ import '../../../theme/glass_widgets.dart';
 import '../../../l10n/server_text.dart';
 import '../../../routes/app_routes.dart';
 import '../../admin_notifications/controller/admin_notification_controller.dart';
+import '../../admin_guide/admin_task_guide.dart';
 import '../../contracts/view/contract_view.dart';
 import '../../nav_bar/controller/nav_controller.dart';
 import 'admin_overview_kpis_view.dart';
@@ -52,6 +53,7 @@ class AdminDashboardScreen extends StatelessWidget {
   static final GlobalKey _overviewKey = GlobalKey();
   static final GlobalKey _kpiKey = GlobalKey();
   static final GlobalKey _activityKey = GlobalKey();
+  static final GlobalKey _learnKey = GlobalKey();
   static int _lastTourSessionVersion = -1;
   static final RxInt _replayTrigger = 0.obs;
 
@@ -111,8 +113,19 @@ class AdminDashboardScreen extends StatelessWidget {
             descriptionKey:
                 'View recent platform activity, approvals, and admin actions.',
           ),
+          AppTourStep(
+            targetKey: _learnKey,
+            titleKey: 'Learn the work',
+            descriptionKey: 'Learn from here how to do your work.',
+            leadsToKey: 'Show the work',
+          ),
         ],
         showLanguageSwitcher: true,
+        skipKey: 'Close',
+        // The tour goes on through the screens where the work is done, unless the user hid the work card.
+        onEnd: (end) {
+          if (end == TourEnd.finished && _learnKey.currentContext != null) AdminTaskGuide.openAll();
+        },
         onCompleteOrSkip: () => AppPreferences.setAdminTourCompleted(true),
       );
     });
@@ -205,6 +218,8 @@ class AdminDashboardScreen extends StatelessWidget {
                   margin: EdgeInsets.zero,
                 ),
                 const SizedBox(height: 10),
+
+                LearnTasksCard(targetKey: _learnKey),
 
                 if (data.approvals.isNotEmpty) ...[
                   ApprovalsPanel(
