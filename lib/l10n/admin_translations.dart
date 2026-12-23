@@ -1621,6 +1621,14 @@ class AdminTranslations {
     'Select at least one visible branch.': 'Select at least one visible branch.',
     'Offer created successfully.': 'Offer created successfully.',
     'Offer could not be created. Please verify all fields.': 'Offer could not be created. Please verify all fields.',
+    'The price must be a whole number greater than zero.':
+        'The price must be a whole number greater than zero.',
+    'The quantity must be a whole number greater than zero.':
+        'The quantity must be a whole number greater than zero.',
+    'The packing weight must be greater than zero.':
+        'The packing weight must be greater than zero.',
+    'The server took too long to respond. The offer may already be created: check the Offers list before trying again.':
+        'The server took too long to respond. The offer may already be created: check the Offers list before trying again.',
     'Quantity & pricing': 'Quantity & pricing',
     'Offer quantity': 'Offer quantity',
     'Price unit': 'Price unit',
@@ -4125,6 +4133,14 @@ class AdminTranslations {
     'Select at least one visible branch.': 'कम से कम एक शाखा चुनें जहाँ ऑफ़र दिखे।',
     'Offer created successfully.': 'ऑफ़र बन गया।',
     'Offer could not be created. Please verify all fields.': 'ऑफ़र नहीं बन पाया। सभी जानकारी जाँचें।',
+    'The price must be a whole number greater than zero.':
+        'कीमत पूरे रुपये में डालें, जैसे 8500। शून्य या दशमलव नहीं चलेगा।',
+    'The quantity must be a whole number greater than zero.':
+        'मात्रा पूरी संख्या में डालें, जैसे 99। शून्य या दशमलव नहीं चलेगा।',
+    'The packing weight must be greater than zero.':
+        'पैकिंग का वज़न शून्य से ज़्यादा होना चाहिए।',
+    'The server took too long to respond. The offer may already be created: check the Offers list before trying again.':
+        'सर्वर ने जवाब देने में बहुत देर की। हो सकता है ऑफ़र बन गया हो। दोबारा बनाने से पहले ऑफ़र की सूची देख लें।',
     'Quantity & pricing': 'मात्रा और भाव',
     'Offer quantity': 'ऑफ़र की मात्रा',
     'Price unit': 'मूल्य की इकाई',
@@ -6625,6 +6641,14 @@ class AdminTranslations {
     'Select at least one visible branch.': 'ऑफर दिसेल अशी किमान एक शाखा निवडा.',
     'Offer created successfully.': 'ऑफर तयार झाली.',
     'Offer could not be created. Please verify all fields.': 'ऑफर तयार झाली नाही. सर्व माहिती तपासा.',
+    'The price must be a whole number greater than zero.':
+        'किंमत पूर्ण रुपयांत टाका, जसे 8500. शून्य किंवा दशांश चालणार नाही.',
+    'The quantity must be a whole number greater than zero.':
+        'प्रमाण पूर्ण संख्येत टाका, जसे 99. शून्य किंवा दशांश चालणार नाही.',
+    'The packing weight must be greater than zero.':
+        'पॅकिंगचे वजन शून्यापेक्षा जास्त असावे.',
+    'The server took too long to respond. The offer may already be created: check the Offers list before trying again.':
+        'सर्व्हरने उत्तर द्यायला खूप वेळ लावला. ऑफर तयार झाली असू शकते. पुन्हा तयार करण्याआधी ऑफरची यादी पाहा.',
     'Quantity & pricing': 'प्रमाण आणि भाव',
     'Offer quantity': 'ऑफरचे प्रमाण',
     'Price unit': 'किंमतीचे एकक',
@@ -9114,6 +9138,14 @@ class AdminTranslations {
     'Select at least one visible branch.': 'ઑફર દેખાય તેવી ઓછામાં ઓછી એક શાખા પસંદ કરો.',
     'Offer created successfully.': 'ઑફર બની ગઈ.',
     'Offer could not be created. Please verify all fields.': 'ઑફર બની નહીં. બધી વિગતો તપાસો.',
+    'The price must be a whole number greater than zero.':
+        'ભાવ પૂરા રૂપિયામાં નાખો, જેમ કે 8500. શૂન્ય કે દશાંશ નહીં ચાલે.',
+    'The quantity must be a whole number greater than zero.':
+        'જથ્થો પૂરી સંખ્યામાં નાખો, જેમ કે 99. શૂન્ય કે દશાંશ નહીં ચાલે.',
+    'The packing weight must be greater than zero.':
+        'પેકિંગનું વજન શૂન્યથી વધારે હોવું જોઈએ.',
+    'The server took too long to respond. The offer may already be created: check the Offers list before trying again.':
+        'સર્વરે જવાબ આપવામાં ઘણી વાર કરી. ઑફર બની ગઈ હોય એવું બની શકે. ફરી બનાવતા પહેલાં ઑફરની યાદી જોઈ લો.',
     'Quantity & pricing': 'જથ્થો અને ભાવ',
     'Offer quantity': 'ઑફરનો જથ્થો',
     'Price unit': 'કિંમતનો એકમ',

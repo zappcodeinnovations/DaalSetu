@@ -4,6 +4,7 @@ import '../modules/products/model/offer_interest_model.dart';
 import '../modules/products/model/offer_option_model.dart';
 import '../modules/products/model/product_model.dart';
 import '../network/api_client.dart';
+import 'seller_services.dart';
 
 class ProductService {
   /// [silent] keeps background lookups from opening the error popup.
@@ -174,12 +175,14 @@ class ProductService {
         .toList();
   }
 
-  static Future<Map<String, dynamic>> createOffer(Map<String, dynamic> body) {
-    return ApiClient.post(
-      endpoint: ApiUrls.products,
-      body: body,
-      requireAuth: true,
-    );
+  /// The Admin creates an offer through the same request as the Seller (/api/offers/create/); the body names
+  /// the seller with `seller_id`.
+  static Future<Map<String, dynamic>> createOffer(
+    Map<String, dynamic> body, {
+    List<String> imagePaths = const [],
+    String? videoPath,
+  }) {
+    return SellerServices.createOffer(body, imagePaths: imagePaths, videoPath: videoPath);
   }
 
   static Future<dynamic> uploadProductVideo({

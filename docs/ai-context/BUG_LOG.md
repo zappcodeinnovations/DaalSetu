@@ -1,5 +1,12 @@
 # Bug Log & Historical Fixes
 
+## Bug 101: Admin Create Offer Used the Wrong API (23 Dec 2026)
+- **Symptom**: The Admin could not create an offer; the server answered `{"title": ["This field is required."]}`.
+- **Root Cause**: `ProductService.createOffer` posted to `/api/products/` with `seller`, `company`, `brand`. The offer endpoint is `/api/offers/create/` (`seller_id`, `seller_company_id`, `brand_id`), which the Seller's form already used. This answers the open point of Bug 97.
+- **Fix**: `ProductService.createOffer` now goes through `SellerServices.createOffer` (JSON, or multipart with `product_image` / `product_video`). The form sends the documented fields only. Price and quantity must be whole numbers and fill whole bags (no silent rounding); Bags is read-only because the server counts them; Brand is optional. Photos and video go in the create request, so a failed upload no longer leaves an offer behind that is then made twice. After a timeout the message says to check the Offers list first. Media upload timeout is 3 minutes for photos too (also for the Seller).
+- **Files Changed**: `product_services.dart`, `seller_services.dart`, `add_product.dart`, `admin_translations.dart`, new `test/admin_create_offer_api_test.dart`.
+- **Verification**: `flutter test test/admin_create_offer_api_test.dart` (**8/8 passed**, failing before the fix). Full suite: the same 46 tests fail before and after, compared by name. **Not yet tried against a server or on a phone**: check there that photos are attached and that main categories are accepted.
+
 ## Bug 100: Admin Work Guide Did Not Start on Create Challan; Dashboard Tour Stopped at the Dashboard (22 Dec 2026)
 - **Symptom**: "How to create a challan" on the dashboard's "Learn the work" card opened the form but no step showed. The dashboard tour never went on to the work screens.
 - **Root Cause**: (1) The guide wrapped `AdminCreateChallanView` (`adminCreateDC`, opened from a contract), but the card opens `adminCreateManualDC`, which is `AdminManualChallanView`. The test registered its own routes with the wrong screen, so it passed. (2) Nothing led from the dashboard tour to the next screen, and only two jobs had a guide.

@@ -1,8 +1,15 @@
 # Current Task State
 
-## Current Task: Admin Work Tour Across Screens (22 Dec 2026)
+## Current Task: Admin Create Offer API Correction (23 Dec 2026)
+- **Goal**: The Admin's Create Offer uses `POST /api/offers/create/` with the documented fields.
+- **Status**: **Implemented with automated tests (Bug 101 in `BUG_LOG.md`); not yet tried against a server or on a phone**
+- **Next Steps**: With a test server URL and an Admin login: offer with and without brand / photos / video, a wrong company and branch, price per TON on QUINTAL stock; check seller, company and branches on the created offer. Then build the APK. `ApiUrls.baseUrl` is the production site: do not create test offers there.
+
+---
+
+## Previous Task: Admin Work Tour Across Screens (22 Dec 2026)
 - **Goal**: Teach the admin the whole work on its real screens: offer, deal approval, transporter bid, challan, dispatch and delivery.
-- **Status**: **Implemented with automated tests (Bug 100 in `BUG_LOG.md`); not yet checked on a phone; not committed**
+- **Status**: **Implemented with automated tests (Bug 100 in `BUG_LOG.md`); not yet checked on a phone**
 - **Next Steps**: Phone check as Super Admin, Admin and Sub Admin: Settings, replay tour, "Show the work", through to the last screen, with and without data.
 
 ---

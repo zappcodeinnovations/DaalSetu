@@ -1,4 +1,5 @@
 import 'package:daalsetu/l10n/server_text.dart';
+import 'package:daalsetu/modules/seller/products/controller/seller_product_controller.dart';
 import 'package:daalsetu/modules/seller/products/offer_date_defaults.dart';
 import 'dart:io';
 
@@ -24,16 +25,47 @@ class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
 
   static const _offerErrorFallback = 'Offer could not be created. Please verify all fields.';
+  static const _offerTimeoutText =
+      'The server took too long to respond. The offer may already be created: check the Offers list before trying again.';
 
   /// What the Admin sees when creating fails: the server's own reason (the API client has already
   /// made it readable), not always the general message (ClickUp 14yjutqjcrp).
   static String offerErrorText(Object error) {
     if (error is ApiRequestException) {
       final message = error.message.trim();
+      // The server may have finished after the app stopped waiting: trying again would make the offer twice.
+      if (message.contains('took too long to respond')) return _offerTimeoutText;
       return message.isEmpty ? _offerErrorFallback : message;
     }
     final match = RegExp(r'"([^"]+)":\s*\["([^"]+)"\]').firstMatch(error.toString());
     return match == null ? _offerErrorFallback : '${match.group(1)}: ${match.group(2)}';
+  }
+
+  /// Why the server would refuse the price or quantity: both are whole numbers and the bags must be full
+  /// (never rounded silently). Null when they are fine.
+  static String? amountsProblem({
+    required String price,
+    required String quantity,
+    required String unit,
+    required String packing,
+  }) {
+    bool wholeAndPositive(double? value) =>
+        value != null && value > 0 && SellerProductController.isWholeNumber(value);
+    if (!wholeAndPositive(double.tryParse(price.trim()))) {
+      return 'The price must be a whole number greater than zero.'.tr;
+    }
+    final amount = double.tryParse(quantity.trim());
+    if (!wholeAndPositive(amount)) return 'The quantity must be a whole number greater than zero.'.tr;
+    final packingKg = double.tryParse(packing.trim()) ?? 0;
+    if (packingKg <= 0) return 'The packing weight must be greater than zero.'.tr;
+    if (SellerProductController.wholeBags(quantity: amount!, unit: unit, packingKg: packingKg) == null) {
+      return '@quantity @unit is not a whole number of @packing KG bags.'.trParams({
+        'quantity': '${amount.round()}',
+        'unit': trUnits(PriceUnitRules.labels[unit] ?? unit),
+        'packing': packing.trim(),
+      });
+    }
+    return null;
   }
 
   /// The new offer's id: at the top of the answer, or under "data" / "product".
@@ -152,13 +184,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void _syncFromQuantity(String value) {
     final quantity = double.tryParse(value);
     final weight = double.tryParse(_packingWeight.text);
-    if (quantity == null || weight == null || weight <= 0) return;
-    final quantityKg = switch (quantityUnit) {
-      'ton' => quantity * 1000,
-      'qtl' => quantity * 100,
-      _ => quantity,
-    };
-    _bags.text = (quantityKg / weight).round().toString();
+    if (quantity == null || weight == null || weight <= 0) {
+      _bags.clear();
+      return;
+    }
+    final bags = SellerProductController.wholeBags(quantity: quantity, unit: quantityUnit, packingKg: weight);
+    _bags.text = bags == null ? '' : '$bags';
   }
 
   Future<void> _pickDate(String type) async {
@@ -219,6 +250,16 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _message('Category, seller and company are required.'.tr, error: true);
       return;
     }
+    final amounts = AddProductScreen.amountsProblem(
+      price: _rate.text,
+      quantity: _quantity.text,
+      unit: quantityUnit,
+      packing: _packingWeight.text,
+    );
+    if (amounts != null) {
+      _message(amounts, error: true);
+      return;
+    }
     if (loadingFrom == null || loadingTo == null || expiry == null) {
       _message('Select all loading and expiry dates.'.tr, error: true);
       return;
@@ -246,21 +287,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
     setState(() => saving = true);
     try {
-      final bagCount = int.parse(_bags.text);
       final response = await ProductService.createOffer({
         'description': _description.text.trim(),
         'category_id': category!.id,
-        'root_category_id': category!.id,
-        if (brand != null) 'brand': brand!.id,
-        'seller': seller!.id,
-        'company': company!.id,
+        if (brand != null) 'brand_id': brand!.id,
+        'seller_id': seller!.id,
+        'seller_company_id': company!.id,
         // The server reads visible_branch_ids; visible_branches (the old key) was ignored, so every branch got the offer.
         'visible_branch_ids': selectedBranchIds.toList(),
-        'amount': _rate.text.trim(),
+        'amount': '${double.parse(_rate.text.trim()).round()}',
         'amount_unit': rateUnit,
-        'quantity': _quantity.text.trim(),
-        'original_bag_count': bagCount,
-        'remaining_bag_count': bagCount,
+        // The server counts the bags itself from the quantity and the packing weight.
+        'quantity': '${double.parse(_quantity.text.trim()).round()}',
         'packing_weight_kg': _packingWeight.text.trim(),
         'quantity_unit': quantityUnit,
         'loading_from': _apiDate(loadingFrom!),
@@ -270,23 +308,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
         'deal_expiry_datetime': _apiDateTime(expiry!),
         'loading_location': _location.text.trim(),
         'remark': _remark.text.trim(),
-        'status': 'available',
-        'is_active': true,
-      });
-      final id = AddProductScreen.offerIdFrom(response);
-      if (id == null) throw Exception('Offer ID missing');
-      for (var i = 0; i < images.length; i++) {
-        await ProductService.uploadProductImage(
-          productId: id,
-          imagePath: images[i].path,
-          isPrimary: i == 0,
-        );
-      }
-      if (video != null) {
-        await ProductService.uploadProductVideo(
-          productId: id,
-          videoPath: video!.path,
-        );
+      }, imagePaths: [for (final file in images) file.path], videoPath: video?.path);
+      if (response['success'] != true && AddProductScreen.offerIdFrom(response) == null) {
+        throw ApiRequestException('${response['message'] ?? ''}');
       }
       await _productController.fetchProducts();
       if (mounted) Navigator.pop(context);
@@ -334,6 +358,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 brands,
                 (value) => setState(() => brand = value),
                 enabled: category != null,
+                required: false,
               ),
               _dropdown('Seller'.tr, seller, sellers, _selectSeller),
               _dropdown(
@@ -431,7 +456,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _text(_bags, 'Bags'.tr, number: true, required: true),
+                    child: _text(_bags, 'Bags'.tr, number: true, readOnly: true),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -532,10 +557,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
     String label, {
     bool required = false,
     bool number = false,
+    bool readOnly = false,
     int maxLines = 1,
     ValueChanged<String>? onChanged,
   }) => TextFormField(
     controller: controller,
+    readOnly: readOnly,
     maxLines: maxLines,
     keyboardType: number
         ? const TextInputType.numberWithOptions(decimal: true)
@@ -564,12 +591,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
     List<OfferOption> items,
     ValueChanged<OfferOption?> onChanged, {
     bool enabled = true,
+    bool required = true,
     String? helperText,
   }) => DropdownButtonFormField<OfferOption>(
     initialValue: value,
     isExpanded: true,
     decoration: InputDecoration(
-      labelText: '$label *',
+      labelText: required ? '$label *' : label,
       helperText: helperText,
       helperStyle: helperText != null
           ? const TextStyle(color: Color(0xFFE65100), fontSize: 12)
@@ -588,7 +616,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         )
         .toList(),
     onChanged: enabled ? onChanged : null,
-    validator: (selected) => selected == null ? 'Select @label'.trParams({'label': label}) : null,
+    validator: (selected) => required && selected == null ? 'Select @label'.trParams({'label': label}) : null,
   );
 
   Widget _unit(

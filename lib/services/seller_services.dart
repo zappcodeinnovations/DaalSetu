@@ -1134,8 +1134,8 @@ class SellerServices {
         // Up to 10 offer images in one request.
         fileLists: hasImage ? {'product_image': images} : null,
         requireAuth: true,
-        // Offer videos can take longer than the normal API timeout to upload.
-        timeout: hasVideo ? const Duration(minutes: 3) : null,
+        // Photos and videos can take longer than the normal API timeout to upload.
+        timeout: const Duration(minutes: 3),
       );
     } else {
       response = await ApiClient.post(

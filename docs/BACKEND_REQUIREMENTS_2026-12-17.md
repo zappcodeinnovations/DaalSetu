@@ -5,19 +5,12 @@ and how the app team will test it once it is live. The ticket links are in Click
 
 ---
 
-## 1. Create Offer by Admin fails (Urgent): `POST /api/products/`
-Ticket: "Admin - Unable to create a new offer in the Admin App".
+## 1. Create Offer by Admin: corrected, no backend change needed
 
-Since 9 Dec the app can send a **price unit smaller than the quantity unit**, for example
-`quantity_unit: "ton"` with `amount_unit: "qtl"` (the price is per quintal).
+This item asked for changes to `POST /api/products/`. That was the app's mistake: the Admin app called the wrong
+endpoint. It now uses `POST /api/offers/create/` with `seller_id`, `seller_company_id` and `brand_id`.
 
-Please confirm or fix:
-- The endpoint accepts `amount_unit` different from `quantity_unit` (kg ≤ qtl ≤ ton).
-- It accepts `visible_branch_ids` (a list of ints), `delivery_from`, `delivery_to` and `deal_expiry_datetime` (`YYYY-MM-DDTHH:MM`).
-- On success it returns **201** with the new offer's `id`, either at the top or under `data`.
-- On a validation error it returns **400** with `{"errors": {"<field>": ["<reason>"]}}`. The app now shows this reason on screen.
-
-**How we test:** Admin > Create Offer > quantity 10 TON, price 4000 per QTL, one branch > Create. The offer must appear in Offers. A wrong field must show the server's reason on screen.
+**How we test:** on the test server, Admin > Create Offer > quantity 99 QTL, packing 30 kg, price 8500 per QTL, one branch > Create. The offer must appear in Offers with the chosen seller, company and branch, and with its photos.
 
 ## 2. Transport bids: live updates and speed
 Tickets: "Transport Bids sheet slow and no auto-refresh" (and the shared bidding tickets).

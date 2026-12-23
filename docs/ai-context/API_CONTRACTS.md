@@ -52,3 +52,14 @@
   - Response: `{"status": "success", "data": {...}}`.
 - `POST /api/negotiations/accept/`: Accept current terms.
 - `POST /api/negotiations/reject/`: Reject counter-offer.
+
+---
+
+## 5. Offers
+- `POST /api/offers/create/`: Create an offer (Seller, and Admin for a seller). Not `POST /api/products/`, which wants a `title`.
+  - Source: backend team's correction document (Dec 2026).
+  - Required: `seller_id` (Admin only; KYC-approved, in a branch), `category_id`, `amount` (whole number), `amount_unit`, `quantity` (whole number, whole bags), `quantity_unit`, `packing_weight_kg`, `loading_from`, `loading_to`.
+  - Optional: `seller_company_id`, `brand_id`, `visible_branch_ids`, `tag_ids`, `delivery_from`, `delivery_to`, `deal_expiry_datetime`, `loading_location`, `description`, `remark`.
+  - Units: `kg`, `qtl`, `ton`; the price unit is never larger than the quantity unit.
+  - With media: multipart/form-data, `product_image` (up to 10, first is the cover), `product_video` (1), lists comma-separated (`1,2`).
+  - Response: `{"success": true, "message": string, "product": {"id": int, ...}}`; error: `{"success": false, "message": string, "field": string?}`.
