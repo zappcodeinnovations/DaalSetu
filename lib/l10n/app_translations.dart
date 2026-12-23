@@ -90,30 +90,31 @@ class AppTranslations extends Translations {
     await Get.updateLocale(option.locale);
   }
 
+  /// Later maps win: Buyer and Admin wording stays as approved when a Seller / Transporter key repeats it.
   @override
   Map<String, Map<String, String>> get keys => {
         'en_US': {
-          ...BuyerTranslations.en,
           ...SellerTranslations.en,
           ...TransporterTranslations.en,
+          ...BuyerTranslations.en,
           ...AdminTranslations.en,
         },
         'hi_IN': {
-          ...BuyerTranslations.hi,
           ...SellerTranslations.hi,
           ...TransporterTranslations.hi,
+          ...BuyerTranslations.hi,
           ...AdminTranslations.hi,
         },
         'mr_IN': {
-          ...BuyerTranslations.mr,
           ...SellerTranslations.mr,
           ...TransporterTranslations.mr,
+          ...BuyerTranslations.mr,
           ...AdminTranslations.mr,
         },
         'gu_IN': {
-          ...BuyerTranslations.gu,
           ...SellerTranslations.gu,
           ...TransporterTranslations.gu,
+          ...BuyerTranslations.gu,
           ...AdminTranslations.gu,
         },
       };

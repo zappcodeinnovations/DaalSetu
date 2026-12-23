@@ -948,13 +948,13 @@ class SellerTranslations {
     'Create New Brand': 'नवीन ब्रँड तयार करा',
     'Brand name': 'ब्रँड नाव',
     'Your brand is ready to use at once; no admin approval is needed.':
-        'तुमचा ब्रँड लगेच वापरण्यासाठी तयार आहे; अॅडमिन मंजुरीची गरज नाही.',
+        'तुमचा ब्रँड लगेच वापरण्यासाठी तयार आहे; ॲडमिन मंजुरीची गरज नाही.',
     'Brands mapped to the selected category.':
         'निवडलेल्या श्रेणीशी जोडलेले ब्रँड.',
     'Add Tag': 'टॅग जोडा',
     'Tag name': 'टॅग नाव',
     'New tags are available immediately without admin approval.':
-        'नवीन टॅग अॅडमिन मंजुरीशिवाय लगेच उपलब्ध होतात.',
+        'नवीन टॅग ॲडमिन मंजुरीशिवाय लगेच उपलब्ध होतात.',
     'Company': 'कंपनी',
     'You have not registered a company yet. An offer can be published only with a registered company and approved KYC.':
         'तुम्ही अद्याप कंपनी नोंदवलेली नाही. ऑफर फक्त नोंदणीकृत कंपनी आणि मंजूर KYC सह प्रकाशित करता येते.',
@@ -1012,7 +1012,7 @@ class SellerTranslations {
     'Create': 'तयार करा',
     "You don't have a category yet": 'तुमच्याकडे अद्याप कोणतीही श्रेणी नाही',
     'Every offer needs a category. Create one first; it can carry offers once the admin approves it.':
-        'प्रत्येक ऑफरसाठी श्रेणी आवश्यक आहे. प्रथम एक तयार करा; अॅडमिनने मंजूर केल्यावर ती ऑफर स्वीकारू शकते.',
+        'प्रत्येक ऑफरसाठी श्रेणी आवश्यक आहे. प्रथम एक तयार करा; ॲडमिनने मंजूर केल्यावर ती ऑफर स्वीकारू शकते.',
     'Create Category': 'श्रेणी तयार करा',
 
     // Master Data Screen
@@ -1028,10 +1028,10 @@ class SellerTranslations {
     'Type': 'प्रकार',
     'Product': 'उत्पादन',
     'Owner': 'मालक',
-    'Admin': 'अॅडमिन',
-    'Admin tag': 'अॅडमिन टॅग',
+    'Admin': 'ॲडमिन',
+    'Admin tag': 'ॲडमिन टॅग',
     'You can add these tags to your offers. Only the admin can edit them.':
-        'तुम्ही हे टॅग तुमच्या ऑफरमध्ये जोडू शकता. फक्त अॅडमिन ते संपादित करू शकतो.',
+        'तुम्ही हे टॅग तुमच्या ऑफरमध्ये जोडू शकता. फक्त ॲडमिन ते संपादित करू शकतो.',
     'Edit Quality Tag': 'गुणवत्ता टॅग संपादित करा',
     'Delete Quality Tag': 'गुणवत्ता टॅग हटवा',
     'Add': 'जोडा',
